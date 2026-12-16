@@ -508,18 +508,21 @@ final class FlutterDebugConsoleProperties {
   /// tab shows, hides and moves them while the app runs.
   final List<String>? header;
 
-  /// The panes the build has, by name: `logs` (the records of the log
-  /// buffer, with their selection and the `export` command), `commands`
-  /// (the commands and their input line, with the application's
-  /// `@ConsoleCommand` classes), a starter's (`network`), an application's
-  /// own (`@ConsolePane`); `*` stands for every one. Read by the build: a
-  /// pane it does not name (and no `*`) is left out of the build, its code
-  /// and bean with it. `[logs]` by default; listed, `logs` is in only when
-  /// named.
+  /// The panes the build has, by name, in their order under the header,
+  /// top to bottom: `logs` (the records of the log buffer, with their
+  /// selection and the `export` command), `commands` (the commands and
+  /// their input line, with the application's `@ConsoleCommand` classes),
+  /// a starter's (`network`), an application's own (`@ConsolePane`); `*`
+  /// stands for every one. `[commands, logs]` puts the records at the
+  /// bottom. The panes `*` lets in without naming them come after the
+  /// listed ones, wherever it stands, by their `@ConsolePane` order (`logs`
+  /// 0, `commands` 10). Read by the build: a pane it does not name (and no
+  /// `*`) is left out of the build, its code and bean with it. `[logs]` by
+  /// default; listed, `logs` is in only when named.
   final List<String> panes;
 
-  /// The panes shown at the start, under the header by their own order;
-  /// `*` stands for all of `panes`. Not set: `logs` when the build has it;
+  /// The panes shown at the start, under the header in the order of
+  /// `panes`, whatever this list's; `*` stands for all of `panes`. Not set: `logs` when the build has it;
   /// empty: the header alone. A name that `panes` does not have fails the
   /// start. The debug panel's Console tab shows and hides them while the
   /// app runs.

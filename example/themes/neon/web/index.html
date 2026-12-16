@@ -164,6 +164,7 @@ font:600 calc(var(--box-height,46) * .42px)/1 "NEON JetBrains Mono",monospace}
     done = true;
     clearTimeout(timer);
     clearInterval(creep);
+    zoom(false);
     if (root.parentNode) root.parentNode.removeChild(root);
     var style = document.getElementById('spring-loader-style');
     if (style && style.parentNode) style.parentNode.removeChild(style);
@@ -214,6 +215,36 @@ font:600 calc(var(--box-height,46) * .42px)/1 "NEON JetBrains Mono",monospace}
       return load.call(loader, options);
     };
   }
+  var zoomKeys = ['+', '=', '-', '_'];
+  var zoomOptions = { capture: true, passive: false };
+  function shows() {
+    return !done && document.documentElement.contains(root);
+  }
+  function zoomWheel(event) {
+    if (event.ctrlKey && shows()) event.preventDefault();
+  }
+  function zoomGesture(event) {
+    if (shows()) event.preventDefault();
+  }
+  function zoomTouch(event) {
+    if (event.touches && event.touches.length > 1 && shows()) event.preventDefault();
+  }
+  function zoomKey(event) {
+    if ((event.ctrlKey || event.metaKey) && zoomKeys.indexOf(event.key) >= 0 && shows()) {
+      event.preventDefault();
+    }
+  }
+  var zoomListeners = [
+    ['wheel', zoomWheel], ['gesturestart', zoomGesture], ['gesturechange', zoomGesture],
+    ['touchmove', zoomTouch], ['keydown', zoomKey]
+  ];
+  function zoom(lock) {
+    var method = lock ? 'addEventListener' : 'removeEventListener';
+    for (var i = 0; i < zoomListeners.length; i++) {
+      window[method](zoomListeners[i][0], zoomListeners[i][1], zoomOptions);
+    }
+  }
+  zoom(true);
   var flutter = window._flutter = window._flutter || {};
   if (flutter.loader) {
     wrap(flutter.loader);

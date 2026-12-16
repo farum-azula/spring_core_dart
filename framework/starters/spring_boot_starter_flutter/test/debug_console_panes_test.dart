@@ -1,5 +1,7 @@
-// The debug console's panes: the shown panes by their order under the
-// header, the `logs` pane on top max-lines high, each its own height (the
+// The debug console's panes: the shown panes under the header in the
+// order of `panes` (those `*` lets in after the listed ones, by their
+// order), from the config files and from code alike, the `logs` pane
+// max-lines high, each its own height (the
 // commands pane six lines and its input), a divider between neighbours; a
 // hidden pane not built, not started, its place given to the next; with
 // none shown the header alone, without a handle; the handle on the lower edge stretching and shrinking the
@@ -65,9 +67,11 @@ final class _Probe extends DebugConsolePane {
 
 Future<DebugConsole> _start(
   WidgetTester tester, {
-  String panes = 'logs,commands',
-  String shown = 'logs,commands',
+  String? panes = 'logs,commands',
+  String? shown = 'logs,commands',
   Map<String, (int, _Probe)> probes = const {},
+  Map<String, Object?> defaultProperties = const {},
+  List<String> args = const [],
   VoidCallback? onTap,
 }) async {
   await tester.pumpWidget(
@@ -92,12 +96,13 @@ Future<DebugConsole> _start(
                 'spring.flutter.debug.console.enabled=true\n'
                 'spring.flutter.debug.console.max-lines=4\n'
                 'spring.flutter.debug.console.slide-duration=0\n'
-                'spring.flutter.debug.console.panes=$panes\n'
-                'spring.flutter.debug.console.shown-panes=$shown\n',
+                '${panes == null ? '' : 'spring.flutter.debug.console.panes=$panes\n'}'
+                '${shown == null ? '' : 'spring.flutter.debug.console.shown-panes=$shown\n'}',
               ),
             },
           ),
         ],
+        defaultProperties: defaultProperties,
         autoConfigurations: [
           springBootStarterFlutterAutoConfiguration,
           springBootStarterFlutterDebugConsoleAutoConfiguration,
@@ -107,6 +112,7 @@ Future<DebugConsole> _start(
         ],
         bannerMode: BannerMode.off,
       ),
+      args: args,
       home: _Home(onTap ?? () {}),
     ),
   );
@@ -536,6 +542,118 @@ void main() {
         'spring.flutter.debug.console.panes does not have',
       ),
     );
+  });
+
+  group('the order of panes is the order on screen', () {
+    // The tops of the panes [names] on screen, top to bottom.
+    void expectStacked(WidgetTester tester, List<String> names) {
+      final tops = [
+        for (final name in names) tester.getTopLeft(_pane(name)).dy,
+      ];
+      expect(tops, orderedEquals([...tops]..sort()), reason: '$names');
+      expect(_dividerOf(names.first), findsNothing, reason: names.first);
+      for (final name in names.skip(1)) {
+        expect(_dividerOf(name), findsOneWidget, reason: name);
+      }
+    }
+
+    testWidgets('the logs at the bottom when panes lists them last', (
+      tester,
+    ) async {
+      final console = await _start(
+        tester,
+        panes: 'alpha,commands,logs',
+        shown: 'logs,commands,alpha',
+        probes: {'alpha': (5, _Probe('Alpha'))},
+      );
+      expect(console.namedPanes.keys, ['alpha', 'commands', 'logs']);
+      expect(console.panes, ['alpha', 'commands', 'logs']);
+      expectStacked(tester, ['alpha', 'commands', 'logs']);
+    });
+
+    testWidgets('the commands on top when panes lists them first', (
+      tester,
+    ) async {
+      final console = await _start(tester, panes: 'commands,logs');
+      expect(console.panes, ['commands', 'logs']);
+      expectStacked(tester, ['commands', 'logs']);
+      expect(
+        tester.getBottomLeft(_handle).dy,
+        greaterThan(tester.getBottomLeft(_logs).dy - 1),
+        reason: 'the handle under the lowest, the logs',
+      );
+    });
+
+    testWidgets("an application's pane between two built-in ones", (
+      tester,
+    ) async {
+      final console = await _start(
+        tester,
+        panes: 'logs,zeta,commands',
+        shown: '*',
+        probes: {'zeta': (20, _Probe('Zeta'))},
+      );
+      expect(console.panes, ['logs', 'zeta', 'commands']);
+      expectStacked(tester, ['logs', 'zeta', 'commands']);
+    });
+
+    for (final panes in ['commands,logs,*', '*,commands,logs']) {
+      testWidgets('a pane panes does not name, let in by *, comes after the '
+          'listed ones by its order, wherever * stands ($panes)', (
+        tester,
+      ) async {
+        final console = await _start(
+          tester,
+          panes: panes,
+          shown: '*',
+          probes: {'zeta': (20, _Probe('Zeta')), 'alpha': (5, _Probe('Alpha'))},
+        );
+        expect(console.panes, ['commands', 'logs', 'alpha', 'zeta']);
+        expectStacked(tester, ['commands', 'logs', 'alpha', 'zeta']);
+      });
+    }
+
+    testWidgets('a list given in code (SpringApplication.defaultProperties) '
+        'orders them the same', (tester) async {
+      final console = await _start(
+        tester,
+        panes: null,
+        shown: null,
+        probes: {'alpha': (5, _Probe('Alpha'))},
+        defaultProperties: {
+          'spring.flutter.debug.console.panes': ['commands', 'alpha', 'logs'],
+          'spring.flutter.debug.console.shown-panes': ['*'],
+        },
+      );
+      expect(console.panes, ['commands', 'alpha', 'logs']);
+      expectStacked(tester, ['commands', 'alpha', 'logs']);
+    });
+
+    testWidgets('arguments over the config files reorder what the files '
+        'put in the build', (tester) async {
+      final console = await _start(
+        tester,
+        panes: 'logs,commands',
+        args: const ['--spring.flutter.debug.console.panes=commands,logs'],
+      );
+      expect(console.panes, ['commands', 'logs']);
+      expectStacked(tester, ['commands', 'logs']);
+    });
+
+    testWidgets('a console made in code stacks its panes in the order given', (
+      tester,
+    ) async {
+      final console = DebugConsole(
+        panes: {
+          'commands': _Probe('Commands'),
+          'zeta': _Probe('Zeta'),
+          'logs': _Probe('Logs'),
+        },
+        shownPanes: const ['logs', 'zeta', 'commands'],
+      );
+      expect(console.namedPanes.keys, ['commands', 'zeta', 'logs']);
+      expect(console.panes, ['commands', 'zeta', 'logs']);
+    });
   });
 
   test('fitHeights: the upper ones give way first, none under its least', () {

@@ -4,6 +4,7 @@ import 'package:spring_core_dart_generator/src/core/builder/build_environment.da
 import 'package:spring_core_dart_generator/src/flutter/spring_key_files.dart';
 import 'package:spring_core_dart_generator/src/flutter/theme_references.dart';
 import 'package:spring_core_dart_generator/src/flutter/typed_theme_keys.dart';
+import 'package:spring_core_dart_generator/src/flutter/web_loader_zoom.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_head.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_loader.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_part.dart';
@@ -24,7 +25,8 @@ abstract final class WebPageScripts {
   /// `lib/resources/` read as the page's builder reads them (with the
   /// files they import from the dependencies, the profile files after the
   /// files without one, as in a browser): the page
-  /// loader's script when the app has a splash (or the script of
+  /// loader's script when the app has a splash, with the lock of
+  /// `spring.flutter.web.loader.zoom` or without it (or the script of
   /// `wasm-allow-list` without one), the swipe block's with
   /// `spring.flutter.web.page.swipe-to-close: false` (or a page part that
   /// keeps the page open), the pixel ratio block's with `max-pixel-ratio`,
@@ -76,8 +78,20 @@ abstract final class WebPageScripts {
     }
     final parts = await WebPageParts.of(buildStep, environment, webPageParts);
     final keepsPageOpen = parts.any((p) => p.block?.keepsPageOpen ?? false);
+    bool lockZoom;
+    try {
+      lockZoom = WebLoaderZoom.locked(
+        environment,
+        problem: (_) {}, // the page loader's builder reports it
+      );
+    } on Exception {
+      lockZoom = true; // the config's own reading reports it
+    }
     final loader = set != null && WebPageLoader.hasSplash(set)
-        ? WebPageLoader.scriptFor(wasmAllowList: wasmAllowList)
+        ? WebPageLoader.scriptFor(
+            wasmAllowList: wasmAllowList,
+            lockZoom: lockZoom,
+          )
         : wasmAllowList == null
         ? null
         : WebPageLoader.wasmScript(wasmAllowList);

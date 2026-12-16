@@ -1531,6 +1531,23 @@ class WarmCache extends SplashTask {
 }
 ```
 
+**The page loader on the web.** Before Flutter runs, the browser shows
+the page loader the generator writes into `web/index.html` from the same
+splash. A zoom made over it (a pinch, ⌘ or Ctrl with the wheel, ⌘ or
+Ctrl with + and -) would stay on the site after Flutter starts, and
+Flutter takes those gestures, so the same gesture could not undo it. The
+loader cancels them while it is in the page
+(`spring.flutter.web.loader.zoom: locked`, the default), and nothing
+after; ⌘0 or Ctrl+0 still resets. The page stays zoomable for
+accessibility once the app shows, as Flutter keeps it (no
+`user-scalable=no`). The build adds the hash of the loader's script, with
+or without the lock, to the policies it writes.
+
+```yaml
+# lib/resources/application-web.yaml
+spring.flutter.web.loader.zoom: allowed   # the browser zooms over the loader too
+```
+
 **Shortcuts.** An action's keys are configuration, its handler a bean
 method; keys and taps are written the same way, on every platform:
 
@@ -1679,14 +1696,15 @@ bottom:
 - **the header**, a row of compact segments
   (`fps 60  3D 120  lost 0  logs all`): numbers in the debug theme's number
   color, states green, amber or red;
-- **the shown panes**, by their order. The built-in `logs` (order 0, in
-  the build and shown by default) is the newest log records only, colored
+- **the shown panes**, in the order of `panes`, top to bottom. The
+  built-in `logs` (in the build and shown by default) is the newest log
+  records only, colored
   as the console colors them (the time faint, the level green, yellow or
   red, the logger cyan), by the filter of the debug panel's Logs tab, live
   (without the panel, by its own `filter`); long records wrap, a wheel, a
   trackpad or a drag scrolls back through the log buffer, and at the
-  bottom it follows the newest again. The built-in `commands` (order 10)
-  is what the commands printed over an input line. `help` is the one
+  bottom it follows the newest again. The built-in `commands` is what the
+  commands printed over an input line. `help` is the one
   command built in and lists every command, your `@ConsoleCommand` classes
   included; while the line has the focus nothing typed reaches the app, up
   and down go through the last `history` lines.
@@ -1714,6 +1732,34 @@ selection or focusing the input line switches to interacting, and it stays
 so until the toggle switches back. The state lives on the `debugConsole`
 bean (`interaction`); the debug panel is always interactive.
 
+The order of `panes` is the order on screen, for the built-in panes, a
+starter's and yours alike: `[commands, logs]` puts the records at the
+bottom, `[logs, cart, commands]` your pane between the two. The panes
+`*` lets in without naming them come after the listed ones, by their
+`@ConsolePane` order (`logs` 0, `commands` 10, `graph` 25, `network` 30).
+
+```yaml
+spring.flutter.debug.console:
+  panes: [commands, logs]   # the commands on top, the records at the bottom
+  shown-panes: ['*']
+```
+
+The list may come from code as any property does: over the config
+files with the widget's `args` (or `--dart-define`), under them with
+`springApplication.setDefaultProperties` when they do not set it, or
+`springBootTest(properties: {...})` in a test. The build reads the files
+for what is in it, so a list from code orders and picks among those
+panes.
+
+```dart
+// The config files put both in the build: panes: [logs, commands].
+SpringApplicationWidget(
+  application: () => springApplication,
+  args: const ['--spring.flutter.debug.console.panes=commands,logs'],
+  home: const HomePage(),
+);
+```
+
 `enabled` decides whether the console is in the build, as the panel's
 switch: not set, in debug builds only (a release build has none of it);
 `true`, in every build, a release build included; `false`, in none. The
@@ -1731,7 +1777,7 @@ spring:
         enabled: true        # every build; not set: debug builds only; false: none
         segments: [fps, scene-fps, frames-lost, filter]  # the rest: not built
         header: [fps, filter]  # shown at the start; not set: all of segments
-        panes: [logs, commands]  # the rest: not built; default [logs]
+        panes: [logs, commands]  # top to bottom; the rest: not built; default [logs]
         shown-panes: [logs]  # shown at the start; default [logs]; [] header only
         history: 50          # the commands pane's lines up and down go through
         position: top-left
@@ -1773,10 +1819,12 @@ class PingSegment extends SampledDebugConsoleSegment {
 
 A pane is built only while it shows; `start` runs while it shows and what
 it returns runs when it hides, so a hidden pane costs nothing. Draw it at
-most once a frame and take its colors and fonts from the debug theme:
+most once a frame and take its colors and fonts from the debug theme. It
+stands where `panes` names it; `order` places it only among the panes
+`*` lets in:
 
 ```dart
-@ConsolePane('cart', order: 20)   // under `commands` (10)
+@ConsolePane('cart', order: 20)   // with `*`: after `commands` (10)
 class CartPane extends DebugConsolePane {
   CartPane(this.cart);
   final Cart cart;               // a ChangeNotifier
@@ -1806,7 +1854,7 @@ class CartPane extends DebugConsolePane {
 ```yaml
 spring.flutter.debug.console:
   enabled: true
-  panes: [logs, commands, cart]
+  panes: [logs, cart, commands]   # top to bottom
   shown-panes: [logs, cart]
 ```
 
@@ -2108,7 +2156,8 @@ line, and leaves the file as it is, when your rule of `/*` sets a header
 the build writes there as well; keep one of the two.
 
 The build adds what its own scripts in `web/index.html` need to the
-policy's `script-src`: the page loader of the theme's splash, the script
+policy's `script-src`: the page loader of the theme's splash (with the
+zoom lock of `spring.flutter.web.loader.zoom` or without it), the script
 of `spring.flutter.web.page.wasm-allow-list`, the blocks of
 `swipe-to-close: false` and `max-pixel-ratio`, and a page part's script
 (the Telegram starter's), each by the `'sha256-...'` hash of exactly its
@@ -2176,13 +2225,15 @@ which Cloudflare Pages, GitHub Pages and Netlify serve at `<path>`).
 The build also fills `web/index.html` and `web/manifest.json` from
 `spring.flutter.app.title`, `spring.flutter.app.description` and the
 theme's colors, and writes the page settings of
-`spring.flutter.web.page.*` into `web/index.html`:
+`spring.flutter.web.page.*` and `spring.flutter.web.loader.*` into
+`web/index.html`:
 
 | Key | Default | Meaning |
 |---|---|---|
 | `spring.flutter.web.page.translate` | `true` | `false`: browsers and Google no longer offer to translate the page (Flutter's text is on a canvas) |
 | `spring.flutter.web.page.max-pixel-ratio` | the screen's | The most pixels per point Flutter draws at: `2` on a 3x phone draws 2.25 times fewer pixels |
 | `spring.flutter.web.page.swipe-to-close` | `true` | `false` keeps an app's own browser (a messenger's, a social app's) from closing the page on a swipe down |
+| `spring.flutter.web.loader.zoom` | `locked` | `locked`: the page loader cancels the browser's zoom gestures while it shows, nothing after (⌘0 or Ctrl+0 still resets); `allowed`: the browser zooms over the loader too, and that zoom stays after Flutter starts. Another value fails the build |
  Every key, what is written where, and how to serve the
 pages: [Configuration, the site's pages](https://github.com/farum-azula/spring_core_dart/blob/main/docs/configuration.md#the-sites-pages-springflutterwebseo).
 

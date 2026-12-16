@@ -233,6 +233,7 @@ globalThis.document = { getElementById: function (id) { return id === 'spring-lo
 globalThis.requestAnimationFrame = function () {};
 globalThis.CustomEvent = function (type, init) { this.type = type; this.detail = init.detail; };
 globalThis.addEventListener = function () {};
+globalThis.removeEventListener = function () {};
 globalThis.dispatchEvent = function (e) { events.push(e.type + ':' + e.detail.stage); };
 ''';
         const run = '''

@@ -711,8 +711,10 @@ final List<BeanDefinition<Object>> _debugLogFilter = [
 /// `@ConsoleSegment`, those of `spring.flutter.debug.console.header`
 /// shown), and under it the panes of `shown-panes` (every
 /// `DebugConsolePane` bean the build has, by the name of its
-/// `@ConsolePane`; not set: `logs` when the build has it); with none shown,
-/// the header alone. A name in `header` or `shown-panes` that `segments`
+/// `@ConsolePane`; not set: `logs` when the build has it), top to bottom
+/// as `spring.flutter.debug.console.panes` lists them, those its `*` lets
+/// in after them by their `@ConsolePane` order; with none shown, the
+/// header alone. A name in `header` or `shown-panes` that `segments`
 /// or `panes` does not have fails the start.
 /// The generator puts this module into the app by
 /// `spring.flutter.debug.console.enabled`, as the panel's switch: not set,
@@ -990,7 +992,7 @@ final BeanModule springBootStarterFlutterDebugConsoleTimelineAutoConfiguration =
       ],
     );
 
-/// The debug console's `logs` pane (`logsPane`, order 0, on top): the
+/// The debug console's `logs` pane (`logsPane`, order 0): the
 /// newest records, coloured as the console colours them, wrapped and
 /// scrolling back through the buffer, by the filter of the panel's Logs tab
 /// (`debugLogFilter`), or by `spring.flutter.debug.console.filter.*`

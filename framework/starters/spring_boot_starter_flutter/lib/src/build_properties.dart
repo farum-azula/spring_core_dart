@@ -58,3 +58,49 @@ abstract final class FlutterWebHeadersProperties {
   /// the generator.
   bool? contentSecurityPolicyReportOnly;
 }
+
+/// The page loader of the web build, `spring.flutter.web.loader.*`: what
+/// the browser shows from the first byte of the page until the Flutter
+/// splash paints, written into `web/index.html` from the `splash` of the
+/// active theme.
+///
+/// The generator reads the keys from the config files as the app reads
+/// them in a browser (`application.*`, then `application-web.*` and the
+/// profiles named there) when it writes the page; a value it cannot use
+/// fails the build. The class describes the keys for editors; it is
+/// abstract, so it is no bean either.
+///
+/// ```yaml
+/// # lib/resources/application-web.yaml
+/// spring:
+///   flutter:
+///     web:
+///       loader:
+///         zoom: allowed   # not set: locked
+/// ```
+@ConfigurationProperties('spring.flutter.web.loader')
+abstract final class FlutterWebLoaderProperties {
+  /// Whether the browser zooms the page while the loader shows. A zoom
+  /// made over the loader (a pinch, ⌘ or Ctrl with the wheel, ⌘ or Ctrl
+  /// with + and -) stays on the page after Flutter starts, and Flutter
+  /// takes those gestures for itself, so the same gesture cannot undo it.
+  /// `locked` (the default) makes the loader's script cancel them while
+  /// the loader is in the page, and nothing after; ⌘0 or Ctrl+0 still
+  /// resets. `allowed` writes the script without the lock. The script's
+  /// hash, which the build adds to the policies it writes, differs between
+  /// the two. Read by the generator.
+  WebLoaderZoom zoom = WebLoaderZoom.locked;
+}
+
+/// Whether the browser zooms the page while the page loader shows
+/// (`spring.flutter.web.loader.zoom`).
+enum WebLoaderZoom {
+  /// The loader's script cancels the zoom gestures (a pinch, ⌘ or Ctrl
+  /// with the wheel, ⌘ or Ctrl with + and -) while the loader is in the
+  /// page, and nothing after; ⌘0 or Ctrl+0 still resets.
+  locked,
+
+  /// The browser zooms the page over the loader too; a zoom made then
+  /// stays after Flutter starts.
+  allowed,
+}

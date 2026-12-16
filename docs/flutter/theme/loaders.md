@@ -260,6 +260,12 @@ properties are read, until the context is ready:
 On the web, when the Flutter splash has painted its first frame it calls
 `window.springLoaderHandOff(progress)` if the page defines it, so the page
 loader can remove itself without a jump. Off the web nothing is called.
+While the page loader is in the page it cancels the browser's zoom
+gestures (a pinch, ⌘ or Ctrl with the wheel, ⌘ or Ctrl with + and -), so
+a zoom made over it does not stay on the app, where Flutter takes those
+gestures; ⌘0 or Ctrl+0 still resets, and nothing is cancelled once it is
+gone. `spring.flutter.web.loader.zoom: allowed` turns this off
+([Configuration, the page loader](../../configuration.md#the-page-loader)).
 
 ## The stages of the start
 

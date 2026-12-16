@@ -597,6 +597,10 @@ const Map<String, String> _$dartDefines = {
     'SPRING_FLUTTER_WEB_DEVSERVER_PROXY_0_TARGET': String.fromEnvironment(
       'SPRING_FLUTTER_WEB_DEVSERVER_PROXY_0_TARGET',
     ),
+  if (bool.hasEnvironment('SPRING_FLUTTER_WEB_LOADER_ZOOM'))
+    'SPRING_FLUTTER_WEB_LOADER_ZOOM': String.fromEnvironment(
+      'SPRING_FLUTTER_WEB_LOADER_ZOOM',
+    ),
   if (bool.hasEnvironment('SPRING_FLUTTER_WEB_PAGE_MAXPIXELRATIO'))
     'SPRING_FLUTTER_WEB_PAGE_MAXPIXELRATIO': String.fromEnvironment(
       'SPRING_FLUTTER_WEB_PAGE_MAXPIXELRATIO',
@@ -1628,6 +1632,10 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.flutter.web.dev-server.proxy[0].target'))
     'spring.flutter.web.dev-server.proxy[0].target': String.fromEnvironment(
       'spring.flutter.web.dev-server.proxy[0].target',
+    ),
+  if (bool.hasEnvironment('spring.flutter.web.loader.zoom'))
+    'spring.flutter.web.loader.zoom': String.fromEnvironment(
+      'spring.flutter.web.loader.zoom',
     ),
   if (bool.hasEnvironment('spring.flutter.web.page.max-pixel-ratio'))
     'spring.flutter.web.page.max-pixel-ratio': String.fromEnvironment(

@@ -115,6 +115,7 @@ globalThis.document = { getElementById: function (id) { return id === 'spring-lo
 globalThis.requestAnimationFrame = function () {};
 globalThis.CustomEvent = function (type, init) { this.type = type; this.detail = init.detail; };
 globalThis.addEventListener = function () {};
+globalThis.removeEventListener = function () {};
 globalThis.dispatchEvent = function () {};
 var seen = {};
 var fake = {
@@ -148,13 +149,19 @@ var fake = {
 void main() {
   group('not set', () {
     test('the script is the one it was, to the byte', () {
-      // The hash a Content-Security-Policy of an existing app allows.
+      // The hash a Content-Security-Policy of an existing app allows: the
+      // script without the zoom lock (spring.flutter.web.loader.zoom:
+      // allowed); the default adds the lock alone.
       expect(
-        WebPageLoader.scriptHash,
+        WebPageHead.hashOf(WebPageLoader.scriptFor(lockZoom: false)),
         "'sha256-MsT7XidyuUte+QLs64HPO/KBzV4DO4qYux8Qq0oDoc0='",
       );
       expect(WebPageLoader.scriptFor(), WebPageLoader.script);
       expect(WebPageLoader.scriptFor(wasmAllowList: {}), WebPageLoader.script);
+      expect(
+        WebPageLoader.scriptFor(wasmAllowList: {}, lockZoom: false),
+        WebPageLoader.scriptFor(lockZoom: false),
+      );
     });
 
     test('a splash: its block only, nothing of Wasm', () async {

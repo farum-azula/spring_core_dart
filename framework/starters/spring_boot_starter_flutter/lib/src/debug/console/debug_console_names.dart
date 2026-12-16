@@ -23,18 +23,19 @@ Map<String, T> pickDebugConsoleNamed<T>(
   return picked;
 }
 
-/// The items of [all] (by name) that the build list [names] lets in (it
-/// names them or holds `*`), in [all]'s order.
+/// The items of [all] (by name) that the build list [names] lets in, in
+/// its order: those it names first, as it lists them; then, when it holds
+/// `*`, the others in [all]'s order, wherever `*` stands. A name no item
+/// has is left out.
 Map<String, T> keepDebugConsoleNamed<T>(
   Map<String, T> all,
   List<String> names,
-) {
-  final every = names.contains('*');
-  return {
+) => {
+  for (final name in names) name: ?all[name],
+  if (names.contains('*'))
     for (final MapEntry(key: name, value: item) in all.entries)
-      if (every || names.contains(name)) name: item,
-  };
-}
+      if (!names.contains(name)) name: item,
+};
 
 /// Fails the start when [shown], the list [shownKey] (what shows at the
 /// start), names what the build list [built] ([builtKey]) does not let

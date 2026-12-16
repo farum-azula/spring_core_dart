@@ -30,8 +30,13 @@ import 'package:spring_core_dart_generator/src/flutter/web_page_head.dart';
 /// starts) in `window.springLoader.stages`, `data-splash-stage` and a
 /// `spring-splash-stage` event, and removes the loader
 /// when the Flutter side calls `window.springLoaderHandOff()`; a timeout
-/// removes it anyway. Because the script never changes, a
-/// Content-Security-Policy can allow it by hash ([scriptHash]).
+/// removes it anyway. While the loader is in the page it cancels the
+/// browser's zoom gestures (`spring.flutter.web.loader.zoom: locked`, the
+/// default; `allowed` leaves them be): a zoom made over the loader would
+/// stay on the page after Flutter starts, which takes the gestures that
+/// would undo it. Because the script changes only with those settings, a
+/// Content-Security-Policy can allow it by hash ([scriptHash], or the hash
+/// of [scriptFor]).
 ///
 /// Spring has no counterpart.
 abstract final class WebPageLoader {
@@ -50,8 +55,10 @@ abstract final class WebPageLoader {
     'spinner', 'dots', 'pulse', 'bar', 'skeleton', //
   };
 
-  /// The script of the block, the same for every app.
-  static const String script = _scriptStart + _install + _scriptEnd;
+  /// The script of the block, the same for every app of the default
+  /// settings: the zoom locked while the loader shows, no
+  /// `wasm-allow-list` ([scriptFor] for the others).
+  static final String script = scriptFor();
 
   static const _scriptStart =
       '''
@@ -185,21 +192,79 @@ abstract final class WebPageLoader {
   requestAnimationFrame(paint);
 })();''';
 
+  // Cancels the browser's zoom while the loader is in the page
+  // (`spring.flutter.web.loader.zoom: locked`): a zoom made over the loader
+  // stays on the page after Flutter starts, and Flutter takes the gestures
+  // that would undo it (a wheel with Ctrl, which a trackpad's pinch is, and
+  // the touches). The wheel with Ctrl, ⌘ or Ctrl with + and - (= and _
+  // with or without Shift), Safari's gesture events and a touch move of
+  // two fingers or more; ⌘0 or Ctrl+0, the reset, is left alone. Each
+  // listener is active (`passive: false`, else the browser may not let it
+  // cancel) and captures, so it runs before the page's own; the hand-off
+  // removes them all (`remove` calls `zoom(false)`), and while it has not,
+  // a loader taken out of the page by other code cancels nothing.
+  static const _zoomLock = '''
+  var zoomKeys = ['+', '=', '-', '_'];
+  var zoomOptions = { capture: true, passive: false };
+  function shows() {
+    return !done && document.documentElement.contains(root);
+  }
+  function zoomWheel(event) {
+    if (event.ctrlKey && shows()) event.preventDefault();
+  }
+  function zoomGesture(event) {
+    if (shows()) event.preventDefault();
+  }
+  function zoomTouch(event) {
+    if (event.touches && event.touches.length > 1 && shows()) event.preventDefault();
+  }
+  function zoomKey(event) {
+    if ((event.ctrlKey || event.metaKey) && zoomKeys.indexOf(event.key) >= 0 && shows()) {
+      event.preventDefault();
+    }
+  }
+  var zoomListeners = [
+    ['wheel', zoomWheel], ['gesturestart', zoomGesture], ['gesturechange', zoomGesture],
+    ['touchmove', zoomTouch], ['keydown', zoomKey]
+  ];
+  function zoom(lock) {
+    var method = lock ? 'addEventListener' : 'removeEventListener';
+    for (var i = 0; i < zoomListeners.length; i++) {
+      window[method](zoomListeners[i][0], zoomListeners[i][1], zoomOptions);
+    }
+  }
+  zoom(true);
+''';
+
+  // The line of `remove` after which the locked script lets the zoom go.
+  static const _removed = '    clearInterval(creep);\n';
+
   /// The hash of [script] for a Content-Security-Policy `script-src`
   /// (`'sha256-...'`).
   static String get scriptHash => WebPageHead.hashOf(script);
 
-  /// [script]; with [wasmAllowList]
+  /// The script of the block: [script] by default; with [wasmAllowList]
   /// (`spring.flutter.web.page.wasm-allow-list`), the script that also
-  /// passes it to Flutter's loader, as [wasmScript] does.
-  static String scriptFor({Map<String, bool>? wasmAllowList}) {
-    if (wasmAllowList == null || wasmAllowList.isEmpty) {
-      return script;
+  /// passes it to Flutter's loader, as [wasmScript] does. With [lockZoom]
+  /// (`spring.flutter.web.loader.zoom: locked`, the default) it cancels
+  /// the browser's zoom gestures while the loader is in the page, and
+  /// nothing after; without it, it is the script of a page without the
+  /// lock, to the byte.
+  static String scriptFor({
+    Map<String, bool>? wasmAllowList,
+    bool lockZoom = true,
+  }) {
+    var start = _scriptStart;
+    if (wasmAllowList != null && wasmAllowList.isNotEmpty) {
+      start = start
+          .replaceFirst(_wrapStart, '${_wasmConfig(wasmAllowList)}$_wrapStart')
+          .replaceFirst(_config, _wasmLine);
     }
-    final start = _scriptStart
-        .replaceFirst(_wrapStart, '${_wasmConfig(wasmAllowList)}$_wrapStart')
-        .replaceFirst(_config, _wasmLine);
-    return '$start$_install$_scriptEnd';
+    if (!lockZoom) {
+      return '$start$_install$_scriptEnd';
+    }
+    start = start.replaceFirst(_removed, '$_removed    zoom(false);\n');
+    return '$start$_zoomLock$_install$_scriptEnd';
   }
 
   /// The script of a page without a splash that passes [wasmAllowList]
@@ -454,12 +519,15 @@ abstract final class WebPageLoader {
   /// [readFile] gives the text of a file below the app's directory (the
   /// `web:` of a loader), or `null`. Problems go to [diagnostics] as
   /// warnings: a page loader never fails a build.
-  /// [wasmAllowList] goes to Flutter's loader ([scriptFor]).
+  /// [wasmAllowList] goes to Flutter's loader, and [lockZoom] says whether
+  /// the script cancels the browser's zoom while the loader shows
+  /// ([scriptFor]).
   static String? generate(
     ThemeSet set,
     KeysDiagnostics diagnostics, {
     required String? Function(String path) readFile,
     Map<String, bool>? wasmAllowList,
+    bool lockZoom = true,
   }) {
     final (:light, :dark) = _active(set);
     final scope = set.scope(light);
@@ -524,7 +592,11 @@ abstract final class WebPageLoader {
       ..writeln('</div></div>')
       // Nothing between the tags but the script: a policy allows it by
       // the hash of exactly that text ([scriptHash], or of [scriptFor]).
-      ..writeln('<script>${scriptFor(wasmAllowList: wasmAllowList)}</script>')
+      ..writeln(
+        '<script>'
+        '${scriptFor(wasmAllowList: wasmAllowList, lockZoom: lockZoom)}'
+        '</script>',
+      )
       ..write(endMarker);
     return out.toString();
   }

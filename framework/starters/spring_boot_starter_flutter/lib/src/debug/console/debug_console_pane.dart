@@ -15,10 +15,12 @@ import 'package:spring_boot_starter_flutter/src/debug/console/debug_console_view
 /// the start; the debug panel's Console tab shows or hides each while the
 /// app runs (`DebugConsole.showPane`).
 ///
-/// The shown panes stack under the header by their annotation's `order`,
-/// a divider between neighbours that a drag moves; each keeps its height
-/// while the app runs, [initialHeight] until dragged, never under
-/// [minHeight]. A hidden pane is not built at all, and the next one moves
+/// The shown panes stack under the header as `panes` lists them, top to
+/// bottom (`[commands, logs]` puts the records at the bottom); those it
+/// does not name but lets in with `*` come after, by their annotation's
+/// `order`. A divider between neighbours, which a drag moves; each pane
+/// keeps its height while the app runs, [initialHeight] until dragged,
+/// never under [minHeight]. A hidden pane is not built at all, and the next one moves
 /// up; [start] runs while it shows, and what it returns stops it when it
 /// hides (or the console does), so a hidden pane costs nothing. Draw it
 /// again at most once a frame (a `ListenableBuilder` over what notifies
@@ -32,8 +34,8 @@ import 'package:spring_boot_starter_flutter/src/debug/console/debug_console_view
 ///
 /// The framework's own, `logs` (the records of the log buffer, order 0)
 /// and `commands` (the commands and their input line, order 10), are beans
-/// like an application's. With no pane shown the console is its header
-/// alone.
+/// like an application's, placed by the list as an application's are.
+/// With no pane shown the console is its header alone.
 ///
 /// ```dart
 /// @ConsolePane('cart', order: 20)
@@ -64,7 +66,7 @@ import 'package:spring_boot_starter_flutter/src/debug/console/debug_console_view
 /// ```yaml
 /// spring.flutter.debug.console:
 ///   enabled: true
-///   panes: [logs, commands, cart]   # in the build
+///   panes: [logs, commands, cart]   # in the build, top to bottom
 ///   shown-panes: [logs, cart]       # shown at the start
 /// ```
 ///

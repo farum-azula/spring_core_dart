@@ -846,6 +846,16 @@ jobs:
         working-directory: framework/starters/spring_boot_starter_flutter
         run: flutter test --platform chrome test/file_template_web_test.dart test/asset_location_web_test.dart
 
+      # The page loader's zoom lock (spring.flutter.web.loader.zoom), the
+      # generator's script, in a real browser: the browser's own wheel, key,
+      # gesture and touch events are cancelled while #spring-loader is in
+      # the page, and none after. The generator's VM run skips it:
+      # @TestOn('browser').
+      - name: The page loader's zoom lock in Chrome
+        if: needs.changes.outputs.flutter_starter == 'true'
+        working-directory: framework/core/spring_core_dart_generator
+        run: dart test -p chrome test/flutter/web_page_loader_zoom_web_test.dart
+
       # Material's ThemeData and component themes from the theme's
       # properties, the MaterialApp of `spring.flutter.app.type: material`.
       - name: Tests of spring_boot_starter_flutter_material

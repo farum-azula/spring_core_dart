@@ -15,8 +15,10 @@ import 'package:spring_boot_starter_flutter/src/shortcuts/shortcut_invocation.da
 /// The debug console over the running app (the `debugConsole` bean), top
 /// to bottom: a header row of compact segments ([segments]: `fps 60 · 3D
 /// 120 · lost 0 · logs all`), then the shown panes ([panes],
-/// `DebugConsolePane` beans: `logs`, the records of the log buffer, on
-/// top; `commands`; a starter's; the application's) by their order.
+/// `DebugConsolePane` beans: `logs`, the records of the log buffer;
+/// `commands`; a starter's; the application's) in the order of
+/// [namedPanes]: as `spring.flutter.debug.console.panes` lists them, then
+/// those its `*` lets in, by their `@ConsolePane` order.
 /// [width] of the screen wide (all of a phone's). With no pane shown it is
 /// a strip, the header alone.
 ///
@@ -58,8 +60,9 @@ class DebugConsole extends ChangeNotifier
     implements KeyedShortcutHandler, DebugOverlay {
   /// The console with the segments [segments] (by name, in their order), of
   /// which [header] shows (by name, in its order; `*` for the others;
-  /// `null`: all), and the panes [panes] (by name, top to bottom), of which
-  /// [shownPanes] show; hidden, in the corner [position], with a background
+  /// `null`: all), and the panes [panes] (by name, top to bottom, in the
+  /// map's order), of which [shownPanes] show (in [panes]' order, whatever
+  /// theirs); hidden, in the corner [position], with a background
   /// of [opacity] (0 to 1), its panes taking the pointer as [interaction]
   /// says, theirs of [passThroughOpacity] while they pass it through, and
   /// [width] (0.2 to 1) of a wide screen wide.

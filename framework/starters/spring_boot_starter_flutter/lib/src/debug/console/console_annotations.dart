@@ -76,8 +76,9 @@ class ConsoleCommand extends Component implements Order {
 }
 
 /// Makes a class a pane of the debug console (`DebugConsolePane`), a bean
-/// with constructor injection like any `@Component`: shown under the log
-/// pane, among the other shown panes by [order].
+/// with constructor injection like any `@Component`: shown under the
+/// header in the order of `spring.flutter.debug.console.panes`, or by
+/// [order] when only its `*` lets it in.
 ///
 /// The generator registers it only in the application's debug part
 /// (`<library>.spring.debug.dart`), and only when the build has the console
@@ -90,8 +91,9 @@ class ConsoleCommand extends Component implements Order {
 /// [pane] is the pane's name, which `panes` and `shown-panes` pick it by;
 /// the class need not repeat it (`DebugConsolePane.name` is for a pane
 /// without the annotation), and a `name` that disagrees fails the build.
-/// [order] places it among the shown panes, top to bottom (the built-in
-/// `commands` is 10).
+/// The panes stack top to bottom as `panes` lists them; [order] places it
+/// among the panes `panes` does not name but lets in with `*`, which come
+/// after the listed ones (the built-in `logs` is 0, `commands` 10).
 ///
 /// ```dart
 /// @ConsolePane('cart', order: 20)
@@ -106,7 +108,9 @@ class ConsolePane extends Component implements Order {
   /// The pane's name.
   final String pane;
 
-  /// Its place among the panes, top to bottom.
+  /// Its place, top to bottom, among the panes that
+  /// `spring.flutter.debug.console.panes` lets in by `*` without naming
+  /// them.
   @override
   final int value;
 }
@@ -140,7 +144,10 @@ Map<String, DebugConsoleCommand> consoleCommandsByName(
 /// The [DebugConsolePane] beans of [beans] by name, as
 /// [consoleSegmentsByName] names segments (their `@ConsolePane`'s name,
 /// else their `name`), ordered by their annotation's `order`, top to
-/// bottom; of one order, in the beans' order.
+/// bottom; of one order, in the beans' order. The console stacks them as
+/// `spring.flutter.debug.console.panes` lists them
+/// ([keepDebugConsoleNamed]); this order is that of the ones its `*` lets
+/// in.
 Map<String, DebugConsolePane> consolePanesByName(DependencyResolver beans) {
   final named = _byName<DebugConsolePane, ConsolePane>(
     beans,

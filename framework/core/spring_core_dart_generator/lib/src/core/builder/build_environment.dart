@@ -247,8 +247,8 @@ final class StaticBuildConfig {
   bool setsWebHeaders = false;
 
   /// The keys of `spring.flutter.web.*` that are none of `dev-server`,
-  /// `seo`, `page` and [webHeadersFields] (the dev server's keys before
-  /// 0.7.1), with their files.
+  /// `seo`, `page`, `loader` and [webHeadersFields] (the dev server's keys
+  /// before 0.7.1), with their files.
   final moved = <String, String>{};
 
   /// The files that do not parse.
@@ -344,7 +344,7 @@ final class StaticBuildConfig {
         if (webHeadersFields.contains(field)) {
           setsWebHeaders = true;
         } else if (field != null &&
-            !const {'devserver', 'seo', 'page'}.contains(field)) {
+            !const {'devserver', 'seo', 'page', 'loader'}.contains(field)) {
           // A key of the dev server before it moved under dev-server.
           moved.putIfAbsent(keys.first, () => path);
         }

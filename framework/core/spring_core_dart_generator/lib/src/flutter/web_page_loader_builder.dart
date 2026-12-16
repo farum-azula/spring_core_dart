@@ -20,6 +20,7 @@ import 'package:spring_core_dart_generator/src/flutter/typed_theme_keys.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_cache_headers.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_headers.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_headers_file.dart';
+import 'package:spring_core_dart_generator/src/flutter/web_loader_zoom.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_head.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_loader.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_part.dart';
@@ -124,6 +125,8 @@ Future<String?> _fromDependency(BuildStep buildStep, String path) async {
 /// `spring.flutter.web.page.wasm-allow-list` goes into the same block
 /// ([WasmAllowList]): the splash's script passes it to Flutter's loader;
 /// without a splash, the block has only a script that does.
+/// `spring.flutter.web.loader.zoom` ([WebLoaderZoom]) says whether the
+/// splash's script cancels the browser's zoom while the loader shows.
 ///
 /// The headers of `spring.flutter.web.headers.*` and
 /// `spring.flutter.web.content-security-policy` ([WebHeaders]) and the
@@ -137,7 +140,7 @@ Future<String?> _fromDependency(BuildStep buildStep, String path) async {
 /// It runs for a package that depends on `spring_boot_starter_flutter`,
 /// reads `lib/resources/` as the keys builder does, and never fails a
 /// build for the splash: what it cannot use is a warning. A bad
-/// `wasm-allow-list` fails it.
+/// `wasm-allow-list` or `loader.zoom` fails it.
 ///
 /// Spring has no counterpart.
 final class WebPageLoaderBuilder implements Builder {
@@ -255,6 +258,7 @@ final class WebPageLoaderBuilder implements Builder {
                 diagnostics,
                 readFile: (path) => files[path],
                 wasmAllowList: wasmAllowList,
+                lockZoom: _lockZoom(texts),
               )) ??
         (wasmAllowList == null ? null : WebPageLoader.wasmBlock(wasmAllowList));
     final problems = <String>[];
@@ -333,6 +337,20 @@ final class WebPageLoaderBuilder implements Builder {
       );
     } on Exception {
       return null; // the config's own reading reports it
+    }
+  }
+
+  // spring.flutter.web.loader.zoom as the app reads it in a browser; a
+  // value that is neither `locked` nor `allowed` fails the build, and the
+  // zoom stays locked.
+  static bool _lockZoom(Map<String, String> texts) {
+    try {
+      return WebLoaderZoom.locked(
+        readPlatformEnvironment(texts, profiles: const ['web']),
+        problem: (message) => log.severe('The page loader: $message'),
+      );
+    } on Exception {
+      return true; // the config's own reading reports it
     }
   }
 
