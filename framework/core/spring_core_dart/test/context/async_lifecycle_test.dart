@@ -37,6 +37,13 @@ class Db implements InitializingBean, DisposableBean {
   }
 }
 
+/// An asynchronous `afterPropertiesSet` that fails in its first step,
+/// before the refresh awaits it.
+class _FailsAtOnce implements InitializingBean {
+  @override
+  Future<void> afterPropertiesSet() async => throw StateError('fails at once');
+}
+
 class Repo {
   Repo(this.db);
   final Db db;
@@ -263,6 +270,29 @@ void main() {
         'second:destroy',
         'first:destroy',
       ]);
+    });
+
+    test('an asynchronous init that fails at once fails the refresh naming '
+        'the bean, never as an uncaught error', () async {
+      final c = ctx([
+        BeanDefinition<_FailsAtOnce>(
+          name: 'quick',
+          types: const [_FailsAtOnce, InitializingBean],
+          create: (_) => _FailsAtOnce(),
+        ),
+        db('later'),
+      ]);
+      await expectLater(
+        c.refreshAsync(),
+        throwsA(
+          isA<BeanCreationException>().having(
+            (e) => e.beanName,
+            'beanName',
+            'quick',
+          ),
+        ),
+      );
+      expect(c.isActive, isFalse);
     });
 
     test('a bean created after the refresh needs synchronous init', () async {

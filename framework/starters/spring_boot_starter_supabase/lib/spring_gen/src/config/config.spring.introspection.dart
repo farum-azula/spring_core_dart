@@ -99,6 +99,13 @@ _i1.SupabaseRateLimitProperties _$create44(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.SupabaseRateLimitProperties();
+Object? _$get45(_i1.SupabaseLockRegistryProperties object) => object.table;
+void _$set46(_i1.SupabaseLockRegistryProperties object, Object? value) =>
+    object.table = (value as String);
+_i1.SupabaseLockRegistryProperties _$create47(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.SupabaseLockRegistryProperties();
 
 /// The descriptions of the classes the module `supabaseConfigBeans` uses: its
 /// `@Introspected` classes, and those its beans read, write or call by
@@ -313,5 +320,25 @@ List<_i2.Introspection<Object>> get $supabaseConfigBeansIntrospections => [
       parameters: [],
       create: _$create44,
     ),
+  ),
+  const _i2.Introspection<_i1.SupabaseLockRegistryProperties>(
+    className: r'SupabaseLockRegistryProperties',
+    properties: [
+      _i2.IntrospectedProperty<_i1.SupabaseLockRegistryProperties>(
+        r'table',
+        typeInfo: _i2.ClassType<String>(),
+        hasInitialValue: true,
+        initialValue: r'spring_lock',
+        get: _$get45,
+        set: _$set46,
+      ),
+    ],
+    library: r'package:spring_boot_starter_supabase/src/config/supabase_properties.dart',
+    instantiate: _i1.SupabaseLockRegistryProperties.new,
+    constructor:
+        _i2.IntrospectedConstructor<_i1.SupabaseLockRegistryProperties>(
+          parameters: [],
+          create: _$create47,
+        ),
   ),
 ];

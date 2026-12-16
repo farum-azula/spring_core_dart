@@ -4,6 +4,7 @@
 - `JdbcLockRegistrySchemaInitializer` creates the table as `spring.data.jdbc.lock-registry.initialize-schema` says (`embedded`: an in-memory database only, the default; `always`; `never`) and checks it at the start: a table that cannot be read fails the start, naming the migration to copy (`lib/sql/lock/postgresql.sql`, `lib/sql/lock/sqlite.sql`, shipped with the package) and the properties to set. `spring.data.jdbc.lock-registry.table` renames it (`name` or `schema.name`; anything else is refused).
 - The registry of `spring.task.scheduling.lock.registry: jdbc` (the scheduling starter's locks of `@Scheduled`): with the locks on and the property naming it, the starter registers `jdbcLockRegistry` and its schema initializer on the primary `DataSource`, in the build only then; without a `DataSource` the start fails naming `spring.datasource.url`. An application's own `LockRegistry` bean replaces it.
 - Docs: the README's section "Locks across servers: `JdbcLockRegistry`" shows the properties, the statements, the table and the registry in code.
+- Tests: the contract of a `LockRegistry` is shared (`test/lock/lock_registry_contract.dart`), so another starter's registry passes the same tests as `JdbcLockRegistry`.
 
 ## 0.12.1
 

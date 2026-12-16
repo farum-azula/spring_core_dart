@@ -24,7 +24,7 @@ void main() {
   tearDown(() => deleteTemp(directory));
 
   group('on SQLite', () {
-    lockRegistryContract(
+    jdbcLockRegistryContract(
       () async {
         final source = PooledDataSource(
           name: 'sqlite',

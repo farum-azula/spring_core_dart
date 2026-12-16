@@ -6,7 +6,7 @@ This directory is a Supabase CLI project: what the tests
 | File | What |
 |---|---|
 | `supabase/config.toml` | Auth (sign-up without confirmation, the redirect list, refresh tokens refused at once after use, mail templates), the functions, no Studio |
-| `supabase/migrations/*.sql` | `todos`, `notes`, `messages`, `tickets`, `readings`, `archived_readings` (no policy of update), `posts` (a feed read window after window) with row-level security and written-out grants, `close_all`, the publication `supabase_realtime`, the bucket `avatars` with its policies |
+| `supabase/migrations/*.sql` | `todos`, `notes`, `messages`, `tickets`, `readings`, `archived_readings` (no policy of update), `posts` (a feed read window after window) with row-level security and written-out grants, `close_all`, the publication `supabase_realtime`, the bucket `avatars` with its policies; `*_spring_lock_registry_ai_sessions_vector_store.sql`, written by `dart run spring_boot_starter_supabase:migrations` (never by hand): the locks, Spring AI's sessions and a vector store of 3 dimensions with their functions and the pg_cron job |
 | `supabase/functions/` | `send-invite`, `stats`, `reports` (the `Functions` interface of the test application), `events` (server-sent events), `download` (a file) |
 | `supabase/templates/mail.html` | A mail a test can read: the code, the token hash and the link |
 

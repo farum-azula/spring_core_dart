@@ -3095,7 +3095,10 @@ about it such as its genre or source, which a filter can read.
 `VectorStore` is Spring AI's API. The starter ships `SimpleVectorStore`
 (in memory) and `AbstractVectorStore`, the base of a store of your own
 on a database. No store is made by a property: a store is a bean the
-application declares.
+application declares. On Supabase, `spring_boot_starter_supabase` makes
+one by its properties (`spring.ai.vectorstore.supabase.*`: pgvector with
+an HNSW index, filters run in the database; its README's "Vector store:
+`SupabaseVectorStore`").
 
 ### A store and a search
 
@@ -4065,6 +4068,12 @@ The `sessionService` bean needs exactly one `SessionRepository` bean.
 
 `schema`, `platform` and `continue-on-error` (`true`) under the same
 prefix change the schema script.
+
+On Supabase over the REST API (an Edge Function, or a server without
+SQL), `spring_boot_starter_supabase` keeps them in the project:
+`spring.ai.session.repository.supabase.enabled: true` (its README's
+"Sessions: `SupabaseSessionRepository`"; the tables come from its
+migrations command).
 
 More: [Sessions](https://farum-azula.org/components/spring-boot-starter-ai/sessions).
 

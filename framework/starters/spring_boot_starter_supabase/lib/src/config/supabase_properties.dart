@@ -62,6 +62,10 @@ class SupabaseProperties {
 
   /// The rate limiter's store (`rate-limit.*`).
   SupabaseRateLimitProperties rateLimit = SupabaseRateLimitProperties();
+
+  /// The locks of the scheduled tasks (`lock-registry.*`).
+  SupabaseLockRegistryProperties lockRegistry =
+      SupabaseLockRegistryProperties();
 }
 
 /// As whom the SQL path talks to the database
@@ -193,4 +197,14 @@ class SupabaseRateLimitProperties {
   /// The database function an acquisition calls; the one of the
   /// package's `sql/rate_limit.sql` unless that was renamed.
   String function = 'rate_limit_acquire';
+}
+
+/// The `spring.supabase.lock-registry.*` properties: the locks of
+/// `spring.task.scheduling.lock.registry: supabase` (`SupabaseLockRegistry`).
+@Introspected()
+class SupabaseLockRegistryProperties {
+  /// The table of the locks; its functions are `<table>_acquire` and
+  /// `<table>_renew`. `dart run spring_boot_starter_supabase:migrations`
+  /// writes all three.
+  String table = 'spring_lock';
 }

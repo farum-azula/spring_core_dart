@@ -2172,7 +2172,9 @@ class DefaultListableBeanFactory
           'needs synchronous ones.',
         );
       }
-      pending.add((name, init));
+      // Marked as handled at once: it may fail before the refresh awaits
+      // it, and its failure is the refresh's, not an uncaught error.
+      pending.add((name, init..ignore()));
     }
     for (final processor in _postProcessors) {
       exposed = processor.postProcessAfterInitialization(exposed, name);

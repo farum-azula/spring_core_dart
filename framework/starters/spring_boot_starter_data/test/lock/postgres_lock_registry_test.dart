@@ -18,7 +18,7 @@ void main() {
     late String schema;
     setUp(() async => schema = await newSchema());
 
-    lockRegistryContract(
+    jdbcLockRegistryContract(
       () => postgresSource(schema, maxSize: 8),
       ddlFile: _shipped('lib/sql/lock/postgresql.sql').readAsStringSync(),
     );

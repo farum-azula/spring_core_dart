@@ -15,6 +15,7 @@ import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
 import 'package:test/test.dart';
 
 import 'app_support.dart';
+import 'spring_gen/sql_app/sql_app.spring.dart' as sql;
 
 export 'app/supabase_app.dart';
 export 'app_support.dart' show supabaseRunner;
@@ -112,6 +113,34 @@ abstract final class Stack {
   static String? get skipDb => dbUrl == null
       ? 'SUPABASE_DB_URL is not set: no PostgreSQL address of the project'
       : null;
+
+  /// [work] on a connection to the project's database as its owner
+  /// (`SUPABASE_DB_URL`): the SQL a deploy runs, and what a test reads of
+  /// the database that no client of the REST API can.
+  static Future<T> asDatabaseOwner<T>(
+    Future<T> Function(JdbcConnection connection) work,
+  ) async {
+    final sslMode = isLocal ? 'disable' : 'require';
+    final database = await StackApp.start(
+      runner: () => supabaseRunner(sql.$application),
+      properties: [
+        'spring.supabase.db.url=$dbUrl',
+        'spring.datasource.postgresql.sslmode=$sslMode',
+        'spring.data.jdbc.schema=none',
+      ],
+    );
+    try {
+      final source = database.bean<DataSource>();
+      final connection = await source.getConnection();
+      try {
+        return await work(connection);
+      } finally {
+        await source.releaseConnection(connection);
+      }
+    } finally {
+      await database.close();
+    }
+  }
 
   /// Fails when the stack is given without its keys: a half-configured
   /// run must not pass as skipped.

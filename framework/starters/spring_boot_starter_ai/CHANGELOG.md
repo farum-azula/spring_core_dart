@@ -1,3 +1,7 @@
+## Unreleased
+
+- Docs: the sections "Vector stores" and "Repositories: in memory and JDBC" point to the Supabase starter's vector store and session repository.
+
 ## 0.12.1
 
 - No changes of its own; released with the family version 0.12.1.
