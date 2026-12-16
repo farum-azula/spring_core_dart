@@ -2025,6 +2025,14 @@ final class AccessHooks {
   String? pointcutMatch;
 }
 
+/// The value of `spring.main.cloud-platform` that names the `CloudPlatform`
+/// [constant]: `aws-lambda` for `awsLambda`, as `CloudPlatform.propertyValue`
+/// says.
+String cloudPlatformValue(String constant) => constant.replaceAllMapped(
+  RegExp('[A-Z]'),
+  (match) => '-${match[0]!.toLowerCase()}',
+);
+
 /// One bean of the module: everything the emitter needs to write its
 /// `BeanDefinition`.
 ///
@@ -2094,6 +2102,7 @@ class BeanModel {
     this.dependsOn = const [],
     this.qualifiers = const {},
     this.conditions = const [],
+    this.requiredCloudPlatforms = const [],
     this.properties = const [],
     this.methods = const [],
     this.postConstruct = const [],
@@ -2180,6 +2189,12 @@ class BeanModel {
   /// The conditions under which the bean is registered; for a `@Bean`
   /// method, the class's conditions come first.
   final List<ConditionModel> conditions;
+
+  /// The `CloudPlatform` constants (`supabase`, `denoDeploy`) of the
+  /// bean's `@RequiresCloudPlatform`, for
+  /// `BeanDefinition.requiredCloudPlatforms`; for a `@Bean` method those
+  /// its class allows too. Empty: every platform.
+  final List<String> requiredCloudPlatforms;
 
   /// The injected fields and setters.
   final List<PropertyInjection> properties;

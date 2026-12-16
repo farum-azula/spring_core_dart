@@ -77,7 +77,7 @@
     {
       "name": "spring.main.cloud-platform",
       "type": "CloudPlatform?",
-      "description": "Forces the cloud platform instead of detecting it; `none` turns detection off.",
+      "description": "Forces the cloud platform instead of detecting it; `none` turns detection off. The build of a function compiles in its platform.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_core_dart/src/core/env/core_properties.dart",
@@ -180,6 +180,30 @@
         {
           "value": "amazon-ecs",
           "description": "Amazon ECS: `ECS_CONTAINER_METADATA_URI` or `ECS_CONTAINER_METADATA_URI_V4` is set."
+        },
+        {
+          "value": "supabase",
+          "description": "Supabase Edge Functions: `SB_REGION` or `SB_EXECUTION_ID` is set (a hosted project; a local stack sets neither, and a function built for Supabase has the platform compiled in)."
+        },
+        {
+          "value": "cloudflare",
+          "description": "Cloudflare Workers. Never detected: a Worker's environment holds only its own bindings; a function built for Cloudflare has the platform compiled in."
+        },
+        {
+          "value": "aws-lambda",
+          "description": "AWS Lambda: `AWS_LAMBDA_FUNCTION_NAME` is set."
+        },
+        {
+          "value": "deno-deploy",
+          "description": "Deno Deploy: `DENO_DEPLOY` is set. Not `DENO_DEPLOYMENT_ID`, which a hosted Supabase function has too."
+        },
+        {
+          "value": "netlify",
+          "description": "Netlify Edge Functions. Never detected: Netlify's own variables are those of its build; a function built for Netlify has the platform compiled in."
+        },
+        {
+          "value": "vercel",
+          "description": "Vercel Functions: `VERCEL` is set (with the project's system environment variables exposed, Vercel's default)."
         }
       ]
     },
@@ -230,6 +254,30 @@
         {
           "value": "amazon-ecs",
           "description": "Amazon ECS: `ECS_CONTAINER_METADATA_URI` or `ECS_CONTAINER_METADATA_URI_V4` is set."
+        },
+        {
+          "value": "supabase",
+          "description": "Supabase Edge Functions: `SB_REGION` or `SB_EXECUTION_ID` is set (a hosted project; a local stack sets neither, and a function built for Supabase has the platform compiled in)."
+        },
+        {
+          "value": "cloudflare",
+          "description": "Cloudflare Workers. Never detected: a Worker's environment holds only its own bindings; a function built for Cloudflare has the platform compiled in."
+        },
+        {
+          "value": "aws-lambda",
+          "description": "AWS Lambda: `AWS_LAMBDA_FUNCTION_NAME` is set."
+        },
+        {
+          "value": "deno-deploy",
+          "description": "Deno Deploy: `DENO_DEPLOY` is set. Not `DENO_DEPLOYMENT_ID`, which a hosted Supabase function has too."
+        },
+        {
+          "value": "netlify",
+          "description": "Netlify Edge Functions. Never detected: Netlify's own variables are those of its build; a function built for Netlify has the platform compiled in."
+        },
+        {
+          "value": "vercel",
+          "description": "Vercel Functions: `VERCEL` is set (with the project's system environment variables exposed, Vercel's default)."
         }
       ]
     },

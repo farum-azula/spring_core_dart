@@ -66,6 +66,7 @@ final List<AnnotationPlacement> corePlacements = [
     _spring('Description'),
     _spring('Profile'),
     _spring('Conditional'),
+    _spring('RequiresCloudPlatform'),
   ], beanMethods: true),
   const _ConditionPlacement(),
   _DefinitionPlacement(

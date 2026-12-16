@@ -27,6 +27,7 @@ import 'package:spring_core_dart_generator/src/core/beans/bean_scanner.dart';
 import 'package:spring_core_dart_generator/src/core/beans/module_emitter.dart';
 import 'package:spring_core_dart_generator/src/core/builder/build_environment.dart';
 import 'package:spring_core_dart_generator/src/core/builder/build_inclusion.dart';
+import 'package:spring_core_dart_generator/src/core/builder/cloud_platform_build.dart';
 import 'package:spring_core_dart_generator/src/core/builder/dart_format.dart';
 import 'package:spring_core_dart_generator/src/core/builder/generated_path.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_directory.dart';
@@ -469,9 +470,10 @@ class SpringBuilder implements Builder {
     );
 
     final resources = await SpringBuilder.resources(buildStep);
+    final keys = BuildKeys(() => textsOf(resources));
     final (built: started, :conditions) = await _startedGenerations(
       buildStep,
-      BuildKeys(() => textsOf(resources)),
+      keys,
     );
     final packageParts = await _moduleParts(buildStep, started);
     final coreParts = await _coreParts(buildStep);
@@ -495,6 +497,7 @@ class SpringBuilder implements Builder {
     for (final generation in started) {
       await generation.scanModule(build);
     }
+    leaveOutOtherCloudPlatforms(module, keys);
     scanner.collectErrors(() => _checkUniqueNames(module.beans));
     await _checkModule(build, started);
     scanner.throwErrors();
@@ -1036,6 +1039,7 @@ class SpringBuilder implements Builder {
     for (final generation in started) {
       await generation.scanModule(build);
     }
+    leaveOutOtherCloudPlatforms(module, keys);
     scanner.collectErrors(() => _checkUniqueNames(module.beans));
     await _checkModule(build, started);
     scanner.throwErrors();

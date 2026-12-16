@@ -132,6 +132,12 @@ Future<void> main(List<String> args) async {
       '(${result.files.join(', ')}; $kb KB of '
       '${target == EdgeTarget.wasm ? 'WebAssembly' : 'JavaScript'})',
     );
+    for (final warning in result.warnings) {
+      stderr.writeln('Warning: $warning');
+    }
+  } on EdgeBuildCheckException catch (error) {
+    stderr.writeln(error.message);
+    exit(1);
   } on ProcessException catch (error) {
     stderr.writeln(error.message);
     exit(error.errorCode == 0 ? 1 : error.errorCode);

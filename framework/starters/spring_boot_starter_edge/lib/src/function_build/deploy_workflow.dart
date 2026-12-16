@@ -1,3 +1,4 @@
+import 'package:spring_boot_starter_edge/src/edge_platform.dart';
 import 'package:spring_boot_starter_edge/src/function_build/edge_build.dart';
 
 /// A GitHub Actions workflow that builds the function and deploys it on

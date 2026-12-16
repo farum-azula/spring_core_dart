@@ -24,7 +24,8 @@ const _cloudflare = ConditionalOnProperty(
 ///
 /// Always:
 ///
-/// - `edgeRuntime` ([EdgeRuntime]): the platform, and `waitUntil`.
+/// - `edgeRuntime` ([EdgeRuntime]): the runtime, the cloud platform, and
+///   `waitUntil`.
 ///
 /// Only in a function (`spring.edge.runtime` is set, which
 /// `runFetchApplication` does on a fetch platform):
@@ -63,7 +64,10 @@ final edgeAutoConfiguration = <BeanDefinition<Object>>[
     source: _source,
     create: (r) {
       final runtime = r.dependency<EdgeProperties>().runtime?.trim();
-      return EdgeRuntime(runtime == null || runtime.isEmpty ? null : runtime);
+      return EdgeRuntime(
+        runtime == null || runtime.isEmpty ? null : runtime,
+        platform: CloudPlatform.getActive(r.dependency<Environment>()),
+      );
     },
   ),
   BeanDefinition<WebServerFactory>(

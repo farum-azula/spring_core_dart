@@ -1,5 +1,6 @@
 import 'package:dart_spring_language_server/src/dart_index.dart';
 import 'package:dart_spring_language_server/src/index/class_index.dart';
+import 'package:dart_spring_language_server/src/index/cloud_platform_conditions.dart';
 import 'package:dart_spring_language_server/src/index/package_layout.dart';
 import 'package:dart_spring_language_server/src/index/project_files.dart';
 import 'package:dart_spring_language_server/src/index/property_conditions.dart';
@@ -113,6 +114,7 @@ final class MetadataBeans {
             c.startsWith('@Fallback'),
       ),
       propertyConditions: PropertyCondition.ofTexts(bean.conditions),
+      cloudPlatforms: cloudPlatformsOfTexts(bean.conditions),
     )..extraTypes = bean.types;
   }
 

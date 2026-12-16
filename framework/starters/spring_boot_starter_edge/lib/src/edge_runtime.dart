@@ -38,19 +38,33 @@ const _log = SpringLog('spring.edge');
 /// - On a server (the same application run with `dart run`): the work
 ///   just runs.
 ///
+/// [platform] is where the function runs, the one answer the whole
+/// application gets: `CloudPlatform.getActive`, which the build of the
+/// function makes certain (it compiles `spring.main.cloud-platform` in).
+/// `@RequiresCloudPlatform` and `@ConditionalOnCloudPlatform` read the
+/// same.
+///
 /// Spring (Java): no counterpart; Spring Cloud Function leaves it to the
 /// platform's SDK.
 final class EdgeRuntime {
-  /// The runtime named [platform] (`spring.edge.runtime`); `null` on a
-  /// server.
-  const EdgeRuntime(this.platform);
+  /// The function the entry of [runtime] started (`spring.edge.runtime`),
+  /// on [platform]; a [runtime] of `null` on a server.
+  const EdgeRuntime(this.runtime, {this.platform});
 
-  /// `supabase`, `cloudflare`, `aws`; `null` when the application runs as
-  /// an ordinary server.
-  final String? platform;
+  /// The name the platform's entry gave the function
+  /// (`spring.edge.runtime`: `supabase`, `cloudflare`, `aws`, `deno`,
+  /// `netlify`, `vercel`; `test` in a `FetchApplication` of a test);
+  /// `null` when the application runs as an ordinary server.
+  final String? runtime;
+
+  /// The cloud platform the application runs on,
+  /// `CloudPlatform.getActive` of its environment: in a function, the
+  /// platform the build compiled in (`CloudPlatform.awsLambda` for the
+  /// runtime `aws`); `null` where none is forced or detected (a test).
+  final CloudPlatform? platform;
 
   /// Whether the application runs as a function.
-  bool get isFunction => platform != null;
+  bool get isFunction => runtime != null;
 
   /// Keeps the instance until [work] ends, after the response of the
   /// current request went out. A failure of [work] is logged, never

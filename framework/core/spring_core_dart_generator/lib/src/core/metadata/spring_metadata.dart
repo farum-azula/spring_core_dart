@@ -36,6 +36,7 @@ abstract final class SpringMetadata {
     'qualifiers',
     'profiles',
     'conditions',
+    'requiredCloudPlatforms',
     'modules',
     'source',
     'line',
@@ -44,7 +45,7 @@ abstract final class SpringMetadata {
   ];
 
   // The keys of a bean written only when it has them.
-  static const _optionalBeanKeys = {'modules'};
+  static const _optionalBeanKeys = {'modules', 'requiredCloudPlatforms'};
 
   /// The metadata of [package] as a JSON-ready map.
   ///

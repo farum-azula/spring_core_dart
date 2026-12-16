@@ -1,4 +1,5 @@
 import 'package:spring_core_dart/src/beans/scope.dart';
+import 'package:spring_core_dart/src/core/env/cloud_platform.dart';
 
 // Annotations are plain const classes; `spring_core_dart_generator` reads
 // them at build time (Dart has no runtime reflection in Flutter/AOT).
@@ -955,6 +956,65 @@ class Conditional {
 
   /// `Condition` implementations that all have to match.
   final List<Type> value;
+}
+
+/// The cloud platforms a bean works on: a bean of the class, or of the
+/// `@Bean` method, on another platform fails the start of the
+/// application, naming the bean, the platforms it needs and the platform
+/// the application runs on.
+///
+/// For what exists only on one platform: an API of a platform's runtime
+/// (the Supabase Edge Runtime's embedding model), an endpoint only that
+/// platform calls. Unlike `@ConditionalOnCloudPlatform`, which leaves the
+/// bean out on another platform without a word, the requirement says that
+/// the configuration chose a bean that cannot work there. The bean's
+/// conditions still decide whether it is registered; only a registered
+/// bean is checked, before any bean is created. On a configuration class
+/// it applies to the class and its `@Bean` methods (one with its own
+/// requirement then needs a platform both name).
+///
+/// The platform is `CloudPlatform.isActive`: forced by
+/// `spring.main.cloud-platform` (which a function built by
+/// `spring_boot_starter_edge:build` has compiled in), or detected. The
+/// build of a function checks the requirements of the beans its
+/// configuration selects before it compiles.
+///
+/// ```dart
+/// @Service()
+/// @RequiresCloudPlatform(CloudPlatform.supabase)
+/// @ConditionalOnProperty('app.embeddings', havingValue: 'edge')
+/// class EdgeEmbeddings implements Embeddings { ... }
+///
+/// @Bean()
+/// @RequiresCloudPlatform.anyOf([
+///   CloudPlatform.supabase,
+///   CloudPlatform.denoDeploy,
+/// ])
+/// DenoKv kv() => DenoKv();
+/// ```
+///
+/// The generator writes it into `BeanDefinition.requiredCloudPlatforms`
+/// and into the bean's entry of `spring_metadata.json`
+/// (`requiredCloudPlatforms`).
+///
+/// Spring (Java): no counterpart; Spring Boot's
+/// `@ConditionalOnCloudPlatform` is the condition.
+class RequiresCloudPlatform {
+  /// The bean works on [platform] only.
+  const RequiresCloudPlatform(CloudPlatform this.platform) : anyOf = const [];
+
+  /// The bean works on any of [anyOf].
+  const RequiresCloudPlatform.anyOf(this.anyOf) : platform = null;
+
+  /// The one platform of the unnamed constructor; `null` with [anyOf].
+  final CloudPlatform? platform;
+
+  /// The platforms of [RequiresCloudPlatform.anyOf]; empty with the
+  /// unnamed constructor.
+  final List<CloudPlatform> anyOf;
+
+  /// The platforms the bean works on.
+  List<CloudPlatform> get platforms => [?platform, ...anyOf];
 }
 
 /// Adds beans that the component scan does not find: configuration

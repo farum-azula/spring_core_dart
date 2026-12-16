@@ -188,6 +188,7 @@ final class BeanInfo {
     this.origin,
     this.backsOff = false,
     this.propertyConditions = const [],
+    this.cloudPlatforms = const {},
   });
 
   /// The bean name: the one given in the annotation, else the class name in
@@ -278,6 +279,12 @@ final class BeanInfo {
   /// both are never in one context, and do not make an injection point
   /// ambiguous.
   final List<PropertyCondition> propertyConditions;
+
+  /// The platforms its `@ConditionalOnCloudPlatform` annotations ask for
+  /// (the `CloudPlatform` constants' names, those of a `@Bean` method's
+  /// class included): beans of different platforms are never in one
+  /// context, and do not make an injection point ambiguous.
+  final Set<String> cloudPlatforms;
 
   /// For a bean from the metadata: where it is declared as a `package:` URI.
   final String? origin;

@@ -37,6 +37,8 @@ export 'package:spring_core_dart/src/context/application_context.dart';
 export 'package:spring_core_dart/src/context/background_work_tracker.dart';
 export 'package:spring_core_dart/src/context/bean_module.dart';
 export 'package:spring_core_dart/src/context/bean_registrar.dart';
+export 'package:spring_core_dart/src/context/cloud_platform_requirements.dart'
+    show CloudPlatformRequirementException;
 export 'package:spring_core_dart/src/context/condition.dart';
 export 'package:spring_core_dart/src/context/context_aware.dart';
 export 'package:spring_core_dart/src/context/event/application_event.dart';

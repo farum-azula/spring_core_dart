@@ -21,7 +21,8 @@ class PublicController {
     @RequestParam() String name = 'world',
   }) => {
     'message': 'hello $name',
-    'platform': runtime.platform,
+    'platform': runtime.runtime,
+    'cloudPlatform': runtime.platform?.propertyValue,
     'remote': request.remoteAddress,
     'greeting': environment.getProperty('greeting'),
     'path': request.path,

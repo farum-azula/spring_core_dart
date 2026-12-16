@@ -9,7 +9,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_edge/src/config/edge_properties.dart",
-      "line": 44,
+      "line": 45,
       "class": "EdgeCloudflareRateLimitProperties"
     },
     {
@@ -19,17 +19,17 @@
       "default": "rate_limit",
       "deprecated": null,
       "source": "package:spring_boot_starter_edge/src/config/edge_properties.dart",
-      "line": 47,
+      "line": 48,
       "class": "EdgeCloudflareRateLimitProperties"
     },
     {
       "name": "spring.edge.runtime",
       "type": "String?",
-      "description": "The platform the function runs on (`supabase`, `cloudflare`, `aws`), set by the platform's entry file when the function starts; not set when the application runs as an ordinary server. Read it, do not write it.",
+      "description": "The entry the function was started by (`supabase`, `cloudflare`, `aws`, `deno`, `netlify`, `vercel`), set by the platform's entry file when the function starts; not set when the application runs as an ordinary server. Read it, do not write it. The cloud platform (`spring.main.cloud-platform`, `EdgeRuntime.platform`) is the build's.",
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_edge/src/config/edge_properties.dart",
-      "line": 17,
+      "line": 18,
       "class": "EdgeProperties"
     },
     {
@@ -39,7 +39,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_edge/src/config/edge_properties.dart",
-      "line": 58,
+      "line": 59,
       "class": "EdgeSupabaseProperties"
     },
     {
@@ -49,7 +49,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_edge/src/config/edge_properties.dart",
-      "line": 22,
+      "line": 23,
       "class": "EdgeProperties"
     }
   ],
@@ -73,7 +73,7 @@
         "springBootStarterEdgeAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_edge/src/edge_auto_configuration.dart",
-      "line": 96,
+      "line": 100,
       "injects": [],
       "members": [
         {
@@ -104,7 +104,7 @@
         "springBootStarterEdgeAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_edge/src/edge_auto_configuration.dart",
-      "line": 125,
+      "line": 129,
       "injects": [],
       "members": [
         {
@@ -156,7 +156,7 @@
         "springBootStarterEdgeAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_edge/src/edge_auto_configuration.dart",
-      "line": 112,
+      "line": 116,
       "injects": [],
       "members": [
         {
@@ -224,7 +224,7 @@
         "springBootStarterEdgeAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_edge/src/edge_auto_configuration.dart",
-      "line": 61,
+      "line": 62,
       "injects": [],
       "members": [
         {
@@ -234,6 +234,11 @@
         },
         {
           "name": "platform",
+          "kind": "field",
+          "type": "CloudPlatform?"
+        },
+        {
+          "name": "runtime",
           "kind": "field",
           "type": "String?"
         },
@@ -268,7 +273,7 @@
         "springBootStarterEdgeStartupChecksAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_edge/src/edge_auto_configuration.dart",
-      "line": 233,
+      "line": 237,
       "injects": [],
       "members": [
         {
@@ -320,7 +325,7 @@
         "springBootStarterEdgeAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_edge/src/edge_auto_configuration.dart",
-      "line": 137,
+      "line": 141,
       "injects": [],
       "members": [
         {
@@ -356,7 +361,7 @@
         "springBootStarterEdgeAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_edge/src/edge_auto_configuration.dart",
-      "line": 166,
+      "line": 170,
       "injects": [],
       "members": [
         {
@@ -394,7 +399,7 @@
         "springBootStarterEdgeAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_edge/src/edge_auto_configuration.dart",
-      "line": 69,
+      "line": 73,
       "injects": [],
       "members": [
         {

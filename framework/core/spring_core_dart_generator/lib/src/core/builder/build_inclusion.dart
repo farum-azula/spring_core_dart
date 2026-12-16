@@ -9,6 +9,7 @@ import 'package:analyzer/dart/constant/value.dart';
 import 'package:build/build.dart' show log;
 import 'package:path/path.dart' as p;
 import 'package:source_gen/source_gen.dart';
+import 'package:spring_core_dart/core.dart' show CloudPlatform;
 import 'package:spring_core_dart_generator/src/core/builder/build_environment.dart';
 import 'package:yaml/yaml.dart';
 
@@ -219,6 +220,33 @@ final class BuildKeys {
     r'^\s*(?:spring\.config\.activate\.)?on-profile\s*[:=]\s*(.+)$',
     multiLine: true,
   );
+
+  /// The cloud platform `spring.main.cloud-platform` gives every profile:
+  /// set in application.yml or application.properties without a profile,
+  /// and in no profile's file or document (which could give another).
+  /// `null` when the build cannot be sure: not set there, set by a
+  /// profile too, a placeholder only the running app resolves, a value
+  /// that names no platform, a configuration the build cannot read. The
+  /// running app decides then, as ever.
+  ///
+  /// ```dart
+  /// keys.cloudPlatform(); // CloudPlatform.supabase
+  /// ```
+  CloudPlatform? cloudPlatform() {
+    const key = CloudPlatform.propertyName;
+    final String? value;
+    try {
+      value = property(key);
+    } on Object {
+      return null;
+    }
+    if (value == null ||
+        value.isEmpty ||
+        profileSetting(configuration, key) != null) {
+      return null;
+    }
+    return CloudPlatform.parse(value);
+  }
 
   /// Where the code [key] decides goes: `true` in every build, `false` in
   /// none, not set (or neither) as [whenMissing] says. [subject] names

@@ -11,7 +11,7 @@ class AccountController {
   @GetMapping('/health')
   Map<String, Object?> health() => {
     'status': 'UP',
-    'runtime': runtime.platform ?? 'server',
+    'runtime': runtime.runtime ?? 'server',
   };
 
   /// Who calls, as the resource server read it from the project's token:

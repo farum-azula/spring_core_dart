@@ -851,6 +851,11 @@ class ModuleEmitter {
             for (final condition in bean.conditions)
               _condition(condition, element),
           ]),
+        if (bean.requiredCloudPlatforms.isNotEmpty)
+          'requiredCloudPlatforms': literalConstList([
+            for (final platform in bean.requiredCloudPlatforms)
+              _spring('CloudPlatform').property(platform),
+          ]),
         if (dependencies.isNotEmpty)
           'dependencies':
               dependencies.every(

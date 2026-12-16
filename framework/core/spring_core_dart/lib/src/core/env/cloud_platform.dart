@@ -4,8 +4,9 @@ import 'package:spring_core_dart/src/core/env/property_source.dart';
 import 'package:spring_core_dart/src/core/env/system_environment_property_source.dart';
 
 /// A cloud platform an application can run on (Kubernetes, Heroku, Cloud
-/// Foundry, ...), recognised from the environment variables the platform
-/// sets.
+/// Foundry, ...), or a platform of functions (Supabase Edge Functions,
+/// Cloudflare Workers, AWS Lambda, ...), recognised from the environment
+/// variables the platform sets.
 ///
 /// It lets one build behave differently in the cloud without a profile per
 /// platform. Applications mostly name a value: in a config file document
@@ -16,7 +17,14 @@ import 'package:spring_core_dart/src/core/env/system_environment_property_source
 /// The property `spring.main.cloud-platform` ([propertyName]) overrides
 /// the detection: a platform name (`kubernetes`, `cloud-foundry`,
 /// `CLOUD_FOUNDRY`; case and separators are ignored) forces it, and
-/// `none` turns detection off.
+/// `none` turns detection off. A function built by
+/// `dart run spring_boot_starter_edge:build` has it compiled in, so its
+/// platform is known even where nothing could detect it (Cloudflare,
+/// Netlify).
+///
+/// A bean that works on some platforms only says so with
+/// `@RequiresCloudPlatform`: unlike the condition, which leaves the bean
+/// out elsewhere, the requirement fails the start on another platform.
 ///
 /// ```dart
 /// // Health probes only make sense where Kubernetes calls them.
@@ -29,7 +37,8 @@ import 'package:spring_core_dart/src/core/env/system_environment_property_source
 ///     CloudPlatform.getActive(environment) == CloudPlatform.kubernetes;
 /// ```
 ///
-/// Spring (Java):
+/// Spring (Java), whose `CloudPlatform` has no platforms of functions
+/// (`supabase` to `vercel` are this framework's):
 /// ```java
 /// @Bean
 /// @ConditionalOnCloudPlatform(CloudPlatform.KUBERNETES)
@@ -67,11 +76,45 @@ enum CloudPlatform {
 
   /// Amazon ECS: `ECS_CONTAINER_METADATA_URI` or
   /// `ECS_CONTAINER_METADATA_URI_V4` is set.
-  amazonEcs;
+  amazonEcs,
+
+  /// Supabase Edge Functions: `SB_REGION` or `SB_EXECUTION_ID` is set
+  /// (a hosted project; a local stack sets neither, and a function built
+  /// for Supabase has the platform compiled in).
+  supabase,
+
+  /// Cloudflare Workers. Never detected: a Worker's environment holds
+  /// only its own bindings; a function built for Cloudflare has the
+  /// platform compiled in.
+  cloudflare,
+
+  /// AWS Lambda: `AWS_LAMBDA_FUNCTION_NAME` is set.
+  awsLambda,
+
+  /// Deno Deploy: `DENO_DEPLOY` is set. Not `DENO_DEPLOYMENT_ID`, which a
+  /// hosted Supabase function has too.
+  denoDeploy,
+
+  /// Netlify Edge Functions. Never detected: Netlify's own variables are
+  /// those of its build; a function built for Netlify has the platform
+  /// compiled in.
+  netlify,
+
+  /// Vercel Functions: `VERCEL` is set (with the project's system
+  /// environment variables exposed, Vercel's default).
+  vercel;
 
   /// The property that forces a platform, or turns detection off with
   /// `none`: `spring.main.cloud-platform`, as in Spring Boot.
   static const propertyName = 'spring.main.cloud-platform';
+
+  /// The name of this platform as a value of [propertyName] and of
+  /// `spring.config.activate.on-cloud-platform`: `aws-lambda`,
+  /// `cloud-foundry`, `supabase`.
+  String get propertyValue => name.replaceAllMapped(
+    RegExp('[A-Z]'),
+    (match) => '-${match[0]!.toLowerCase()}',
+  );
 
   /// Whether this platform is active in [environment]: forced by
   /// [propertyName], or detected when that property is not set at all.
@@ -106,6 +149,13 @@ enum CloudPlatform {
     amazonEcs =>
       environment.containsProperty('ECS_CONTAINER_METADATA_URI') ||
           environment.containsProperty('ECS_CONTAINER_METADATA_URI_V4'),
+    supabase =>
+      environment.containsProperty('SB_REGION') ||
+          environment.containsProperty('SB_EXECUTION_ID'),
+    cloudflare || netlify => false,
+    awsLambda => environment.containsProperty('AWS_LAMBDA_FUNCTION_NAME'),
+    denoDeploy => environment.containsProperty('DENO_DEPLOY'),
+    vercel => environment.containsProperty('VERCEL'),
   };
 
   /// The platform the application runs on: the first, in declaration

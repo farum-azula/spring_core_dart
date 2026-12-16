@@ -1,65 +1,9 @@
 import 'dart:io';
 
+import 'package:spring_boot_dart/spring_boot_dart.dart' show CloudPlatform;
+import 'package:spring_boot_starter_edge/src/edge_platform.dart';
+import 'package:spring_boot_starter_edge/src/function_build/edge_build_checks.dart';
 import 'package:spring_boot_starter_edge/src/function_build/entry_templates.dart';
-
-/// The platforms a function is built for.
-enum EdgePlatform {
-  /// Supabase Edge Functions (Deno): `index.ts`, `main.js`. WebAssembly
-  /// compiled by Dart 3.13 only, for now ([newestWasmDart]).
-  supabase(
-    'supabase/functions',
-    'deno',
-    newestWasmDart: '3.13.7',
-    wasmLimit:
-        "Supabase's Edge Runtime is Deno 2.1, whose V8 (13.0) lacks the "
-        'WebAssembly exception handling (exnref) that dart compile wasm '
-        'uses from Dart 3.14 on',
-  ),
-
-  /// Cloudflare Workers: `worker.mjs`, `main.js`, and `wrangler.toml` in
-  /// the application's directory.
-  cloudflare('build/cloudflare', 'cloudflare'),
-
-  /// AWS Lambda on the Node.js runtime: `index.mjs`, `main.cjs`.
-  aws('build/aws', 'node'),
-
-  /// Deno Deploy, and Deno anywhere: `main.ts`, `main.js`.
-  deno('build/deno', 'deno'),
-
-  /// Netlify Edge Functions (Deno): `index.js`, `main.js`.
-  netlify('netlify/edge-functions', 'deno'),
-
-  /// Vercel Functions with the `fetch` export (Node.js): `index.mjs`,
-  /// `main.cjs`.
-  vercel('build/vercel', 'node');
-
-  EdgePlatform(
-    this.defaultOutput,
-    this.runtime, {
-    this.newestWasmDart,
-    this.wasmLimit,
-  });
-
-  /// Where the function goes by default, from the application's
-  /// directory; on Supabase and Netlify the function's name is added.
-  final String defaultOutput;
-
-  /// The JavaScript runtime of the platform: `deno`, `node`,
-  /// `cloudflare`.
-  final String runtime;
-
-  /// The newest Dart whose WebAssembly the platform runs (its minor
-  /// version counts: `3.13.7` allows every 3.13); `null` when it runs that
-  /// of every Dart. A deploy workflow installs this one for such a build.
-  final String? newestWasmDart;
-
-  /// Why the platform runs no WebAssembly of a newer Dart than
-  /// [newestWasmDart].
-  final String? wasmLimit;
-
-  /// Whether the function's name is a directory under [defaultOutput].
-  bool get namedDirectory => this == supabase || this == netlify;
-}
 
 /// What the application is compiled to.
 enum EdgeTarget {
@@ -74,8 +18,14 @@ enum EdgeTarget {
 
 /// What a build wrote.
 final class EdgeBuildResult {
-  /// The files in [directory], and the size of the compiled application.
-  const EdgeBuildResult(this.directory, this.files, this.scriptBytes);
+  /// The files in [directory], the size of the compiled application, and
+  /// what the build could not check ([warnings]).
+  const EdgeBuildResult(
+    this.directory,
+    this.files,
+    this.scriptBytes, {
+    this.warnings = const [],
+  });
 
   /// The directory of the function.
   final Directory directory;
@@ -86,6 +36,12 @@ final class EdgeBuildResult {
   /// The size of the compiled application (`main.js`, or `app.wasm`), in
   /// bytes.
   final int scriptBytes;
+
+  /// What the checks before the compiler could not decide: beans of
+  /// another platform whose conditions the configuration alone does not
+  /// decide, a configuration or metadata that could not be read. The
+  /// function may still fail to start for them.
+  final List<String> warnings;
 }
 
 /// Compiles an application to JavaScript and writes the entry file of a
@@ -98,16 +54,26 @@ final class EdgeBuildResult {
 /// ).run();
 /// ```
 ///
-/// The compile command is
-/// `dart compile js -O<n> -DSPRING_ALL_PLATFORMS=true -Ddart.vm.product=true`:
-/// the first definition keeps the modules of a
-/// server (the web and the security starters), which a JavaScript build
-/// otherwise leaves out as code for a browser; the second makes it a
-/// release build for the build switches, as `dart compile exe` and
-/// `flutter build --release` are (`dart compile js` and `wasm` do not
+/// The compile command is `dart compile js -O<n>` with
+/// `-DSPRING_ALL_PLATFORMS=true`, `-Ddart.vm.product=true` and
+/// `-Dspring.main.cloud-platform=<platform>`: the first definition keeps the
+/// modules of a server (the web and the security starters), which a
+/// JavaScript build otherwise leaves out as code for a browser; the second
+/// makes it a release build for the build switches, as `dart compile exe`
+/// and `flutter build --release` are (`dart compile js` and `wasm` do not
 /// define it), so the debug part (the startup checks, the statement
 /// logging of a profile, the hot-reload entry points) is left out. [debug]
-/// keeps it.
+/// keeps it. The third is the platform ([EdgePlatform.cloudPlatform]):
+/// `CloudPlatform.getActive` gives it in the function, where most
+/// platforms set no variable to detect it by.
+///
+/// Before it compiles, the build checks the function against its platform
+/// and stops with an [EdgeBuildCheckException] that reports every problem
+/// at once: a `spring.main.cloud-platform` of another platform in the
+/// configuration (the files below `lib/resources/` and the profiles that
+/// [defines] activate) or in [defines], and a bean of the application or
+/// of a module its build keeps that requires another platform
+/// (`@RequiresCloudPlatform`) and that the configuration brings in.
 final class EdgeBuild {
   /// A build of [entry] (from [application], the application's directory)
   /// for [platform].
@@ -167,6 +133,23 @@ final class EdgeBuild {
   /// The `dart` executable.
   final String dart;
 
+  /// The definitions the compiler gets besides the build's own: [defines]
+  /// and the platform as `spring.main.cloud-platform`, unless a definition
+  /// names it in some spelling (the checks refuse one of another
+  /// platform).
+  Map<String, String> get compiledDefines {
+    String lenient(String name) =>
+        name.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '');
+    final named = defines.keys.any(
+      (key) => lenient(key) == lenient(CloudPlatform.propertyName),
+    );
+    return {
+      if (!named)
+        CloudPlatform.propertyName: platform.cloudPlatform.propertyValue,
+      ...defines,
+    };
+  }
+
   /// The directory the function is written to.
   Directory get directory {
     final path =
@@ -223,11 +206,22 @@ final class EdgeBuild {
     return a[0] != b[0] ? a[0] > b[0] : a[1] > b[1];
   }
 
-  /// Compiles and writes. Throws a [ProcessException] with the compiler's
+  /// Checks, compiles and writes. Throws an [EdgeBuildCheckException]
+  /// with every problem of the function on its platform before anything
+  /// is compiled or written, a [ProcessException] with the compiler's
   /// output when the application does not compile, and an
   /// [UnsupportedError] for a WebAssembly build that [dart] is too new
   /// for on the platform ([EdgePlatform.newestWasmDart]).
   Future<EdgeBuildResult> run() async {
+    final definitions = compiledDefines;
+    final checks = EdgeBuildChecks(
+      platform: platform,
+      application: application,
+      defines: definitions,
+    )..run();
+    if (checks.problems.isNotEmpty) {
+      throw EdgeBuildCheckException(platform, checks.problems);
+    }
     if (target == EdgeTarget.wasm) {
       await _checkWasmDart();
     }
@@ -253,7 +247,7 @@ final class EdgeBuild {
       '-O$optimization',
       '-DSPRING_ALL_PLATFORMS=true',
       if (!debug) '-Ddart.vm.product=true',
-      for (final MapEntry(:key, :value) in defines.entries) '-D$key=$value',
+      for (final MapEntry(:key, :value) in definitions.entries) '-D$key=$value',
       if (target == EdgeTarget.js) '--no-source-maps',
       '-o',
       '${directory.path}/$compiled',
@@ -339,6 +333,7 @@ final class EdgeBuild {
       out,
       files,
       File('${out.path}/$compiled').lengthSync(),
+      warnings: checks.warnings,
     );
   }
 }

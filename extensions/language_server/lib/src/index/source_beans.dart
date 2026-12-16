@@ -1,6 +1,7 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:dart_spring_language_server/src/dart_index.dart';
 import 'package:dart_spring_language_server/src/data_model.dart';
+import 'package:dart_spring_language_server/src/index/cloud_platform_conditions.dart';
 import 'package:dart_spring_language_server/src/index/property_conditions.dart';
 
 /// The beans a Dart file declares in its source: the classes with a
@@ -57,6 +58,7 @@ final class SourceBeans {
     profiles: profilesOf(info.annotations),
     backsOff: backsOff(info.annotations),
     propertyConditions: PropertyCondition.of(info.annotations),
+    cloudPlatforms: cloudPlatformsOf(info.annotations),
   );
 
   BeanInfo _component(DartFile file, ClassInfo info, Annotation stereotype) {
@@ -76,6 +78,7 @@ final class SourceBeans {
       contextGetter: _contextGetter(info.annotations, name),
       backsOff: backsOff(info.annotations),
       propertyConditions: PropertyCondition.of(info.annotations),
+      cloudPlatforms: cloudPlatformsOf(info.annotations),
     );
   }
 
@@ -106,6 +109,10 @@ final class SourceBeans {
         profiles: profilesOf(member.metadata),
         backsOff: backsOff(member.metadata),
         propertyConditions: PropertyCondition.of(member.metadata),
+        cloudPlatforms: cloudPlatformsOf([
+          ...info.annotations,
+          ...member.metadata,
+        ]),
         owner: info.name,
         contextGetter: _contextGetter(member.metadata, name),
       );

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:spring_boot_starter_edge/build.dart';
 import 'package:test/test.dart';
 
 import 'platform_support.dart';
@@ -11,7 +12,8 @@ import 'support.dart';
 /// application answers the same way wherever it runs. [client] gives the
 /// way to call it, once the platform is up.
 ///
-/// - [platform]: what `spring.edge.runtime` is there;
+/// - [platform]: what `spring.edge.runtime` is there (the name of its
+///   [EdgePlatform], whose cloud platform the build compiled in);
 /// - [greeting]: the value of the environment variable `GREETING` the
 ///   platform was started with;
 /// - [keepsInstance]: whether consecutive requests reach one instance
@@ -33,6 +35,10 @@ void platformChecks(
     final body = answer.json! as Map;
     expect(body['message'], 'hello Ada L');
     expect(body['platform'], platform);
+    expect(
+      body['cloudPlatform'],
+      EdgePlatform.values.byName(platform).cloudPlatform.propertyValue,
+    );
     expect(body['greeting'], greeting);
     expect(body['path'], '/hello');
   });

@@ -76,6 +76,7 @@ void main() {
         expect(await jsonOf(response), {
           'message': 'hello Ada',
           'platform': 'test',
+          'cloudPlatform': null,
           'remote': '203.0.113.9',
           'greeting': 'from-env',
           'path': '/hello',
@@ -522,12 +523,38 @@ void main() {
       expect((await call('GET', '/warnings', on: release)).status, 200);
     });
 
-    test('the runtime bean names the platform', () async {
-      await call('GET', '/hello');
-      final runtime = function.context!.getBean<EdgeRuntime>();
-      expect(runtime.platform, 'test');
-      expect(runtime.isFunction, isTrue);
-      expect(const EdgeRuntime(null).isFunction, isFalse);
+    test(
+      'the runtime bean names the entry that started the function',
+      () async {
+        await call('GET', '/hello');
+        final runtime = function.context!.getBean<EdgeRuntime>();
+        expect(runtime.runtime, 'test');
+        expect(runtime.platform, isNull, reason: 'a test is no platform');
+        expect(runtime.isFunction, isTrue);
+        expect(const EdgeRuntime(null).isFunction, isFalse);
+      },
+    );
+
+    test('the platform of a runtime is its cloud platform: EdgeRuntime and '
+        'CloudPlatform.getActive say the same', () async {
+      for (final (runtime, platform) in [
+        ('supabase', CloudPlatform.supabase),
+        ('aws', CloudPlatform.awsLambda),
+        ('deno', CloudPlatform.denoDeploy),
+        ('vercel', CloudPlatform.vercel),
+      ]) {
+        final started = application(runtime: runtime);
+        addTearDown(started.close);
+        await call('GET', '/hello', on: started);
+        final context = started.context!;
+        expect(context.getBean<EdgeRuntime>().platform, platform);
+        expect(context.getBean<EdgeRuntime>().runtime, runtime);
+        expect(
+          CloudPlatform.getActive(context.getBean<Environment>()),
+          platform,
+          reason: runtime,
+        );
+      }
     });
   });
 

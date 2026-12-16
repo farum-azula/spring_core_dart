@@ -524,7 +524,7 @@ registered at all:
 | `@ConditionalOnBooleanProperty` | a property is `true` |
 | `@ConditionalOnExpression` | a SpEL expression is true (placeholders resolved first) |
 | `@ConditionalOnResource` | a resource exists |
-| `@ConditionalOnCloudPlatform` | the application runs on a platform: `CloudPlatform.kubernetes`, `heroku`, `cloudFoundry`, `azureAppService`, `amazonEcs`, ..., detected from environment variables as in Boot, or set with `spring.main.cloud-platform` |
+| `@ConditionalOnCloudPlatform` | the application runs on a platform: `CloudPlatform.kubernetes`, `heroku`, `cloudFoundry`, `azureAppService`, `amazonEcs`, ..., and the function platforms `supabase`, `cloudflare`, `awsLambda`, `denoDeploy`, `netlify`, `vercel`; detected from environment variables as in Boot, or set with `spring.main.cloud-platform` (see [Cloud platforms](#cloud-platforms)) |
 
 Bean conditions (`@ConditionalOnBean`, `@ConditionalOnMissingBean`,
 `@ConditionalOnSingleCandidate`) depend on what was registered before
@@ -554,6 +554,45 @@ To see why a bean is there or not, start with `--debug` (or
 `debug=true`): the condition evaluation report (`ConditionEvaluationReport`,
 with the positive and negative matches) is logged at INFO after the
 refresh or a failed start.
+
+### Cloud platforms
+
+`CloudPlatform.getActive(environment)` says where the application runs.
+`spring.main.cloud-platform` forces it (`kubernetes`, `aws-lambda`,
+`AWS_LAMBDA`: case and separators are ignored; `none` turns the detection
+off); without it the platform is detected from its variables:
+
+| Platform | Detected by |
+|---|---|
+| Boot's (`kubernetes`, `cloud-foundry`, `heroku`, `sap`, `nomad`, `azure-app-service`, `amazon-ecs`) | the variables Boot reads |
+| `supabase` | `SB_REGION` or `SB_EXECUTION_ID` (hosted Edge Functions) |
+| `aws-lambda` | `AWS_LAMBDA_FUNCTION_NAME` |
+| `deno-deploy` | `DENO_DEPLOY` |
+| `vercel` | `VERCEL` |
+| `cloudflare`, `netlify` | nothing: only the property |
+
+A function built by `dart run spring_boot_starter_edge:build` has the
+property compiled in, so every function platform is known.
+
+```dart
+// Only where the platform calls it.
+@RestController()
+@ConditionalOnCloudPlatform(CloudPlatform.supabase)
+class CronController { ... }
+
+// Programmatically.
+final onLambda = CloudPlatform.awsLambda.isActive(environment);
+```
+
+When the configuration sets `spring.main.cloud-platform` for every profile
+(in `application.yml` or `application.properties`, not in a profile's file
+or an `on-profile` document, and not by a placeholder), the generator
+leaves the beans conditional on another platform out of the build. Set in
+a profile or at run time, the condition decides at the start.
+
+A bean that cannot work elsewhere says so with `@RequiresCloudPlatform`:
+on another platform it fails the start instead of being left out (see
+`spring_core_dart`'s [Conditions](https://farum-azula.org/components/spring-core-dart)).
 
 ### Order
 

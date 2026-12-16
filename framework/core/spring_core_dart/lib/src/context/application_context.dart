@@ -16,6 +16,7 @@ import 'package:spring_core_dart/src/context/annotations.dart'
 import 'package:spring_core_dart/src/context/background_work_tracker.dart';
 import 'package:spring_core_dart/src/context/bean_module.dart';
 import 'package:spring_core_dart/src/context/bean_registrar.dart';
+import 'package:spring_core_dart/src/context/cloud_platform_requirements.dart';
 import 'package:spring_core_dart/src/context/condition.dart';
 import 'package:spring_core_dart/src/context/context_aware.dart';
 import 'package:spring_core_dart/src/context/event/application_event.dart';
@@ -921,6 +922,9 @@ class AnnotationConfigApplicationContext
     _prepareBeanFactory();
     _loadModules();
     postProcessBeanFactory(_factory);
+    // Before any bean exists (the factory post-processors are beans), and
+    // again for what they registered.
+    _checkCloudPlatforms();
     _invokeBeanFactoryPostProcessors();
     _registerBeanPostProcessors();
     _initMessageSource();
@@ -932,6 +936,7 @@ class AnnotationConfigApplicationContext
     onRefresh();
     _registerListeners();
     _registerConverterService();
+    _checkCloudPlatforms();
     _factory.validateBeanGraph();
     _finishBeanFactoryInitialization();
     // A starter's bean whose proxy class no module brought fails now if
@@ -940,6 +945,13 @@ class AnnotationConfigApplicationContext
     // dependencies, convert their @Value with it.
     _autoProxyCreator?.checkDeferredProxies();
   }
+
+  // The beans registered on a cloud platform none of their
+  // `requiredCloudPlatforms` names fail the start, all in one error.
+  void _checkCloudPlatforms() => checkCloudPlatformRequirements([
+    for (final name in _factory.beanDefinitionNames)
+      _factory.getBeanDefinition(name),
+  ], environment);
 
   // A failed refresh: like Spring's cancelRefresh, but the lifecycle beans
   // started so far (an earlier phase, or all of them when a

@@ -291,7 +291,7 @@ class TasksController {
   @PostMapping('/tasks')
   String accept() {
     runtime.waitUntil(Future<void>.value());
-    return runtime.platform ?? 'server';
+    return runtime.runtime ?? 'server';
   }
 }
 ''',

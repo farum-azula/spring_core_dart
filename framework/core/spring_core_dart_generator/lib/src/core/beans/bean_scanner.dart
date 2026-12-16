@@ -59,6 +59,7 @@ final TypeChecker _postConstruct = _spring('PostConstruct');
 final TypeChecker _preDestroy = _spring('PreDestroy');
 final TypeChecker _profile = _spring('Profile');
 final TypeChecker _conditional = _spring('Conditional');
+final TypeChecker _requiresCloudPlatform = _spring('RequiresCloudPlatform');
 final TypeChecker _condition = _spring('Condition');
 final TypeChecker _import = _spring('Import');
 final TypeChecker _async = _spring('Async');
@@ -1051,6 +1052,7 @@ class BeanScanner {
       dependsOn: _dependsOnOf(element),
       qualifiers: _qualifiersOf(element),
       conditions: classConditions,
+      requiredCloudPlatforms: _requiredCloudPlatforms(element),
       properties: _propertyInjections(type),
       methods: _methodInjections(type),
       postConstruct: _lifecycleMethods(type, _postConstruct, superFirst: true),
@@ -1503,6 +1505,7 @@ class BeanScanner {
           inferred ? declaredType : null,
         ),
       ],
+      requiredCloudPlatforms: _methodCloudPlatforms(owner, method),
       // Like Spring, the returned object is processed like any bean:
       // its `@Autowired`/`@Value` members, lifecycle methods and listeners
       // (declared on the return type) apply too. An init/destroy method
@@ -4942,6 +4945,58 @@ class BeanScanner {
     return named == null
         ? null
         : ConstantReader(named).peek('name')?.stringValue ?? element.name;
+  }
+
+  // The `CloudPlatform` constants of the `@RequiresCloudPlatform` of
+  // [element]: those every one of its annotations allows.
+  static List<String> _requiredCloudPlatforms(Element element) {
+    List<String>? allowed;
+    for (final annotation in _requiresCloudPlatform.annotationsOf(element)) {
+      final reader = ConstantReader(annotation);
+      final named = [
+        ?reader.peek('platform')?.objectValue.variable?.name,
+        for (final platform
+            in reader.peek('anyOf')?.listValue ?? const <DartObject>[])
+          ?platform.variable?.name,
+      ];
+      allowed = allowed == null
+          ? named
+          : [
+              for (final name in allowed)
+                if (named.contains(name)) name,
+            ];
+    }
+    return allowed ?? const [];
+  }
+
+  // The platforms of a `@Bean` method: its own that its class allows too.
+  // None in common is no platform at all: the build fails.
+  static List<String> _methodCloudPlatforms(
+    BeanModel owner,
+    MethodElement method,
+  ) {
+    final own = _requiredCloudPlatforms(method);
+    final ofClass = owner.requiredCloudPlatforms;
+    if (own.isEmpty || ofClass.isEmpty) {
+      return own.isEmpty ? ofClass : own;
+    }
+    final both = [
+      for (final name in own)
+        if (ofClass.contains(name)) name,
+    ];
+    if (both.isEmpty) {
+      String values(List<String> names) =>
+          names.map(cloudPlatformValue).join(' or ');
+      _fail(
+        '@RequiresCloudPlatform on ${owner.type.element.name}.${method.name}: '
+        '${owner.type.element.name} requires ${values(ofClass)} and the '
+        'method ${values(own)}, so the bean works on no platform. Name a '
+        'platform of the class on the method, or move the method into '
+        'another configuration class.',
+        method,
+      );
+    }
+    return both;
   }
 
   // Three kinds of conditions: `@Profile`, `@Conditional([Type])` (or a

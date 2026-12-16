@@ -8,6 +8,7 @@ import 'package:spring_core_dart/src/beans/null_bean.dart';
 import 'package:spring_core_dart/src/beans/scope.dart';
 import 'package:spring_core_dart/src/context/condition.dart';
 import 'package:spring_core_dart/src/context/event/event_listener_method.dart';
+import 'package:spring_core_dart/src/core/env/cloud_platform.dart';
 
 /// The form of an injection point that a [Dependency] describes: one bean,
 /// all beans of a type, a provider, a `@Value`, and so on.
@@ -313,6 +314,7 @@ final class BeanDefinition<T extends Object> {
     List<String> dependsOn = const [],
     List<Dependency> dependencies = const [],
     List<Condition> conditions = const [],
+    List<CloudPlatform> requiredCloudPlatforms = const [],
     List<EventListenerMethod<T>> eventListeners = const [],
     List<IntrospectedMethod<T>> annotatedMethods = const [],
     List<Object> annotations = const [],
@@ -325,6 +327,7 @@ final class BeanDefinition<T extends Object> {
        dependsOn = List.unmodifiable(dependsOn),
        dependencies = List.unmodifiable(dependencies),
        conditions = List.unmodifiable(conditions),
+       requiredCloudPlatforms = List.unmodifiable(requiredCloudPlatforms),
        eventListeners = List.unmodifiable(eventListeners),
        annotatedMethods = List.unmodifiable(annotatedMethods),
        annotations = List.unmodifiable(annotations),
@@ -442,6 +445,29 @@ final class BeanDefinition<T extends Object> {
   /// The bean is registered only when all of these match (`@Profile`,
   /// `@Conditional...`).
   final List<Condition> conditions;
+
+  /// The cloud platforms the bean works on (`@RequiresCloudPlatform`);
+  /// empty, the default, for every platform. Unlike [conditions], which
+  /// leave a bean out, a requirement fails the start: when the bean is
+  /// registered on another platform (`CloudPlatform.isActive` of none of
+  /// them), the context throws a `CloudPlatformRequirementException` that
+  /// names it, before any bean is created.
+  ///
+  /// ```dart
+  /// // An embedding model only the Supabase Edge Runtime has.
+  /// BeanDefinition<EmbeddingModel>(
+  ///   name: 'edgeEmbeddingModel',
+  ///   requiredCloudPlatforms: const [CloudPlatform.supabase],
+  ///   conditions: const [
+  ///     ConditionalOnProperty('app.embedding.model', havingValue: 'edge'),
+  ///   ],
+  ///   create: (_) => EdgeEmbeddingModel(),
+  /// )
+  /// ```
+  ///
+  /// Spring (Java): no counterpart; a bean of the wrong platform fails
+  /// when it is used.
+  final List<CloudPlatform> requiredCloudPlatforms;
 
   /// The bean's `@EventListener` methods (and its `ApplicationListener`
   /// implementation), which the application context subscribes to events.

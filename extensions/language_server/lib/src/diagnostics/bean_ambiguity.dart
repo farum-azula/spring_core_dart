@@ -1,4 +1,5 @@
 import 'package:dart_spring_language_server/src/dart_index.dart';
+import 'package:dart_spring_language_server/src/index/cloud_platform_conditions.dart';
 import 'package:dart_spring_language_server/src/index/property_conditions.dart';
 
 final _profileName = RegExp(r'[A-Za-z0-9_][\w\-.]*');
@@ -8,8 +9,9 @@ final _profileName = RegExp(r'[A-Za-z0-9_][\w\-.]*');
 /// nor do beans of one name (the later one replaces the earlier), nor
 /// beans whose profiles can never be active together, nor beans whose
 /// `@ConditionalOnProperty` annotations ask one property for values no
-/// setting gives both (`havingValue: 'memory'` and `'supabase'`). Empty
-/// when the injection point is not ambiguous.
+/// setting gives both (`havingValue: 'memory'` and `'supabase'`), nor
+/// beans whose `@ConditionalOnCloudPlatform` annotations name different
+/// platforms. Empty when the injection point is not ambiguous.
 List<BeanInfo> competingBeans(List<BeanInfo> candidates) {
   final firm = [
     for (final bean in candidates)
@@ -57,13 +59,17 @@ List<BeanInfo> competingBeans(List<BeanInfo> candidates) {
 
 // The beans of [beans] that can be in one context with another bean of
 // another name: those whose property conditions some setting satisfies
-// together with another's.
+// together with another's, on a platform both allow.
 List<BeanInfo> _sharingProperties(List<BeanInfo> beans) => [
   for (final bean in beans)
     if (beans.any(
       (other) =>
           other.name != bean.name &&
-          !propertiesExclude(bean.propertyConditions, other.propertyConditions),
+          !propertiesExclude(
+            bean.propertyConditions,
+            other.propertyConditions,
+          ) &&
+          !cloudPlatformsExclude(bean.cloudPlatforms, other.cloudPlatforms),
     ))
       bean,
 ];

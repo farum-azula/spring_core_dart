@@ -834,7 +834,10 @@ of the same prefix nor on a continued line (`a=base\` then `#---` sets
 `spring.config.activate.on-profile` matches, or its
 `spring.config.activate.on-cloud-platform` matches the `CloudPlatform`
 detected from environment variables (as Boot does) or set with
-`spring.main.cloud-platform`.
+`spring.main.cloud-platform`. Besides Boot's platforms there are the
+function platforms `supabase`, `cloudflare`, `aws-lambda`, `deno-deploy`,
+`netlify` and `vercel`; a function built by `spring_boot_starter_edge:build`
+has its platform compiled in.
 
 **Imports.** `spring.config.import` loads more files or directories,
 relative to the importing file, with their `-{profile}` variants (which,
@@ -1057,6 +1060,38 @@ A `ConfigurationCondition` chooses when it is decided, with its
   `@ConditionalOnBean`.
 
 Plain conditions count in both phases.
+
+**A bean of some cloud platforms only.** `@RequiresCloudPlatform` is no
+condition: it says that a bean cannot work elsewhere (a platform's own API,
+an endpoint only that platform calls). Its conditions still decide whether
+it is registered; when it is, on another platform the start fails before
+any bean is created, with every such bean, the platforms each needs, the
+platform the application runs on (`spring.main.cloud-platform`, or
+detected) and the conditions that brought the bean in. A `@Bean` method
+needs a platform of its class's requirement too.
+
+```dart
+@Service()
+@RequiresCloudPlatform(CloudPlatform.supabase)
+@ConditionalOnProperty('app.embeddings', havingValue: 'edge')
+class EdgeEmbeddings implements Embeddings { ... }
+
+// The same, written by hand.
+BeanDefinition<Embeddings>(
+  name: 'edgeEmbeddings',
+  requiredCloudPlatforms: const [CloudPlatform.supabase],
+  conditions: const [
+    ConditionalOnProperty('app.embeddings', havingValue: 'edge'),
+  ],
+  create: (_) => EdgeEmbeddings(),
+)
+```
+
+`@RequiresCloudPlatform.anyOf([...])` names several. The platforms are in
+the bean's entry of `spring_metadata.json` (`requiredCloudPlatforms`), and
+the build of a function (`spring_boot_starter_edge:build`) refuses a bean
+its configuration selects for another platform. The error is
+`CloudPlatformRequirementException`.
 
 ### Modules
 

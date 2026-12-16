@@ -10,10 +10,11 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 /// ```
 @ConfigurationProperties('spring.edge')
 class EdgeProperties {
-  /// The platform the function runs on (`supabase`, `cloudflare`, `aws`),
-  /// set by the platform's entry file when the function starts; not set
-  /// when the application runs as an ordinary server. Read it, do not
-  /// write it.
+  /// The entry the function was started by (`supabase`, `cloudflare`,
+  /// `aws`, `deno`, `netlify`, `vercel`), set by the platform's entry file
+  /// when the function starts; not set when the application runs as an
+  /// ordinary server. Read it, do not write it. The cloud platform
+  /// (`spring.main.cloud-platform`, `EdgeRuntime.platform`) is the build's.
   String? runtime;
 
   /// Whether the starter says once, when the function starts, which parts

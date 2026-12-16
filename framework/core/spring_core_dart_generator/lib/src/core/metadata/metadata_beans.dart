@@ -30,6 +30,11 @@ abstract final class MetadataBeans {
           ..._conditionSources(owner, bean),
         ..._conditionSources(element, bean),
       ],
+      if (bean.requiredCloudPlatforms.isNotEmpty)
+        'requiredCloudPlatforms': [
+          for (final platform in bean.requiredCloudPlatforms)
+            cloudPlatformValue(platform),
+        ],
       'source': sourceOf(element),
       'line': lineOf(element),
       'injects': _injects(bean),
@@ -247,6 +252,9 @@ final class BeanDefinitionReader extends RecursiveAstVisitor<void> {
       },
       'profiles': conditionProfiles,
       'conditions': conditions,
+      if (_platforms(named['requiredCloudPlatforms']) case final platforms
+          when platforms.isNotEmpty)
+        'requiredCloudPlatforms': platforms,
       'source': _sourceOf(node),
       'line': _lineOf(node),
       'injects': _dependencies(named['dependencies']),
@@ -304,6 +312,31 @@ final class BeanDefinitionReader extends RecursiveAstVisitor<void> {
         break;
     }
   }
+
+  // The values of the `CloudPlatform.x` constants of a list
+  // (`aws-lambda` for `awsLambda`), or of the variable that holds it.
+  static List<String> _platforms(Expression? expression) =>
+      switch (expression) {
+        ListLiteral(:final elements) => [
+          for (final element in elements)
+            if (switch (element) {
+                  PrefixedIdentifier(:final identifier) => identifier.name,
+                  PropertyAccess(:final propertyName) => propertyName.name,
+                  _ => null,
+                }
+                case final name?)
+              cloudPlatformValue(name),
+        ],
+        SimpleIdentifier(:final element) => switch (element is GetterElement
+            ? element.variable
+            : element) {
+          final TopLevelVariableElement variable => _platforms(
+            _declarationOf(_unitOf(expression), variable.name),
+          ),
+          _ => const [],
+        },
+        _ => const [],
+      };
 
   static String _withoutConst(String source) =>
       source.startsWith('const ') ? source.substring(6) : source;

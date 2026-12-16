@@ -395,6 +395,74 @@ void main() {
       expect(off.containsBean('heroku'), isFalse);
       expect(context(conditions).containsBean('k8s'), isFalse);
     });
+
+    test('a function platform matches its compiled-in value', () {
+      final conditions = [
+        marker(
+          'lambda',
+          const ConditionalOnCloudPlatform(CloudPlatform.awsLambda),
+        ),
+        marker(
+          'worker',
+          const ConditionalOnCloudPlatform(CloudPlatform.cloudflare),
+        ),
+      ];
+      final lambda = context(
+        conditions,
+        properties: const {'spring.main.cloud-platform': 'aws-lambda'},
+      );
+      expect(lambda.containsBean('lambda'), isTrue);
+      expect(lambda.containsBean('worker'), isFalse);
+      final detected = context(
+        conditions,
+        system: const {'AWS_LAMBDA_FUNCTION_NAME': 'orders'},
+      );
+      expect(detected.containsBean('lambda'), isTrue);
+    });
+  });
+
+  group('@RequiresCloudPlatform', () {
+    test('a bean a property brought onto another platform fails the start, '
+        'naming the property', () {
+      final edge = BeanDefinition<Marker>(
+        name: 'edgeEmbeddings',
+        source: 'package:app/src/edge_embeddings.dart',
+        requiredCloudPlatforms: const [CloudPlatform.supabase],
+        conditions: const [
+          ConditionalOnProperty('app.embeddings', havingValue: 'edge'),
+        ],
+        create: (_) => Marker(),
+      );
+      expect(
+        () => context(
+          [edge],
+          properties: const {
+            'app.embeddings': 'edge',
+            'spring.main.cloud-platform': 'vercel',
+          },
+        ),
+        throwsA(
+          isA<CloudPlatformRequirementException>().having(
+            (e) => e.message,
+            'message',
+            allOf(
+              contains("'edgeEmbeddings'"),
+              contains('runs only on supabase'),
+              contains('spring.main.cloud-platform=vercel'),
+              contains('@ConditionalOnProperty (app.embeddings=edge)'),
+            ),
+          ),
+        ),
+      );
+      expect(
+        context(
+          [edge],
+          properties: const {'spring.main.cloud-platform': 'vercel'},
+        ).containsBean('edgeEmbeddings'),
+        isFalse,
+        reason: 'not brought in, not checked',
+      );
+    });
   });
 
   group(

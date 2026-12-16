@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_boot_starter_edge/src/edge_platform.dart';
 import 'package:spring_boot_starter_edge/src/edge_scheduled.dart';
 import 'package:spring_boot_starter_edge/src/fetch/fetch_exchange.dart';
 import 'package:spring_boot_starter_edge/src/fetch/fetch_web_server.dart';
@@ -33,8 +34,15 @@ const _log = SpringLog('spring.edge');
 /// and proxies every event to its `DispatcherServlet`.
 final class FetchApplication {
   /// The function of [application] (the generated `springApplication`),
-  /// on [runtime] (`supabase`, `cloudflare`, `aws`; `test` by default)
-  /// with [properties] above every other property source.
+  /// on [runtime] (`supabase`, `cloudflare`, `aws`, `deno`, `netlify`,
+  /// `vercel`; `test` by default) with [properties] above every other
+  /// property source.
+  ///
+  /// A [runtime] of a platform is its cloud platform too: the function
+  /// starts with `spring.main.cloud-platform` of that platform
+  /// (`aws-lambda` for `aws`), as the build of a function compiles it in,
+  /// so `@RequiresCloudPlatform` beans start in a test as on the
+  /// platform. [properties] may set another.
   FetchApplication(
     this.application, {
     this.runtime = 'test',
@@ -75,6 +83,8 @@ final class FetchApplication {
         systemEnvironment: environment,
         properties: {
           'spring.edge.runtime': runtime,
+          if (EdgePlatform.ofRuntime(runtime) case final platform?)
+            CloudPlatform.propertyName: platform.cloudPlatform.propertyValue,
           // A function has no process to end and no signals to wait for.
           'spring.main.register-shutdown-hook': false,
           ...properties,

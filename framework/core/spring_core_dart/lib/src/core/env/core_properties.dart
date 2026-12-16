@@ -85,7 +85,7 @@ class ProfilesProperties {
 @ConfigurationProperties('spring.main')
 class CloudPlatformProperties {
   /// Forces the cloud platform instead of detecting it; `none` turns
-  /// detection off.
+  /// detection off. The build of a function compiles in its platform.
   CloudPlatform? cloudPlatform;
 }
 

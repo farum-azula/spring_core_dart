@@ -2,6 +2,7 @@
 
 - The `defaultValidator` bean, the validator method validation makes when there is none and the one that checks a `@Validated` `@ConfigurationProperties` class get the context's bean factory (`BeanValidator(beanFactory:)`), so a `@ValidWhen` calls the application's and the starters' beans by name.
 - `ConditionalOnLockRegistry(name)`: the condition of a `LockRegistry` bean that a starter offers for `spring.task.scheduling.lock.registry`. It matches when `spring.task.scheduling.lock.enabled` is `true`, the registry property names it (ignoring case), and the application has no `LockRegistry` bean of its own, which always wins. The data starter's `jdbc` registry and the scheduling starter's `memory` one use it; a starter of another store registers its registry the same way, in the build only when the property names it (`AutoConfigurationBuild.named`).
+- `@ConditionalOnCloudPlatform` takes the function platforms of `CloudPlatform` (`supabase`, `cloudflare`, `awsLambda`, `denoDeploy`, `netlify`, `vercel`), and a start that fails for a `@RequiresCloudPlatform` bean on another platform names the `@ConditionalOnProperty` that brought it in. The README has a section on cloud platforms: the detection of each, the property, the build-time exclusion and the requirement.
 
 ## 0.12.1
 
