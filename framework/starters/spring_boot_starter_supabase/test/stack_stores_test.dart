@@ -50,6 +50,20 @@ void main() {
   });
 
   group('the locks', skip: Stack.skip, () {
+    // Each test of the contract on an empty table, as on the fake REST API
+    // each one has a store of its own: the contract's keys are the same in
+    // every test, and a test leaves its locks held.
+    setUp(() async {
+      final response = await server.credentials.asServiceRole(
+        () => server.rest(
+          HttpMethod.delete,
+          '/spring_lock',
+          query: {'lock_key': 'not.is.null'},
+        ),
+      );
+      expect(response.statusCode, inInclusiveRange(200, 299));
+    });
+
     lockRegistryContract(
       () async => SupabaseLockRegistry(
         http: server.http,

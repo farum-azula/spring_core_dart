@@ -56,6 +56,17 @@ void main() {
       return result.rows;
     }
 
+    // [text] as the owner, one statement at a time, as the framework's
+    // migration runners run a script: the postgres package fails a query
+    // of several statements when more than one of them returns rows.
+    Future<int> script(String text, String description) => asOwner(
+      (connection) => ScriptUtils.executeSqlScript(
+        connection,
+        text,
+        description: description,
+      ),
+    );
+
     // The migration the command writes for [scheduled] (entries of
     // spring_metadata.json), into a directory of its own.
     Future<String> migration(List<Map<String, Object?>> scheduled) async {
@@ -96,12 +107,10 @@ void main() {
       if (Stack.skip != null) {
         return;
       }
-      await asOwner(
-        (connection) => connection.execute('''
+      await script('''
 select cron.unschedule(jobid) from cron.job where starts_with(jobname, '$name.');
 delete from vault.secrets where name like 'spring_schedule_${name}_%';
-'''),
-      );
+''', 'the cleanup');
     });
 
     test('pgcrypto signs the task and the slot as the application checks '
@@ -146,8 +155,8 @@ select to_char(date_trunc('minute', now() at time zone 'utc'), 'YYYY-MM-DD"T"HH2
         task('report', cron: '0 */5 * * * *'),
         task('refresh', rate: '30s'),
       ]);
-      await asOwner((connection) => connection.execute(text));
-      await asOwner((connection) => connection.execute(text));
+      await script(text, 'the migration');
+      await script(text, 'the migration, again');
       final jobs = await rows(
         'select jobname, schedule from cron.job where starts_with(jobname, '
         "'$name.') order by jobname",
@@ -159,13 +168,11 @@ select to_char(date_trunc('minute', now() at time zone 'utc'), 'YYYY-MM-DD"T"HH2
 
       // The deploy's secrets: an address nothing answers at, so pg_net
       // records a failure and nothing is called.
-      await asOwner(
-        (connection) => connection.execute('''
+      await script('''
 select vault.create_secret('http://127.0.0.1:9', 'spring_schedule_${name}_url');
 select vault.create_secret('$_secret', 'spring_schedule_${name}_secret');
 select vault.create_secret('${Stack.anonKey}', 'spring_schedule_${name}_anon_key');
-'''),
-      );
+''', "the deploy's secrets");
       final [command] = await rows(
         "select command from cron.job where jobname = '$name.jobs.report'",
       );
@@ -173,7 +180,7 @@ select vault.create_secret('${Stack.anonKey}', 'spring_schedule_${name}_anon_key
       expect(request.values.single, isA<int>());
 
       final none = await migration(const []);
-      await asOwner((connection) => connection.execute(none));
+      await script(none, 'the migration without the methods');
       expect(
         await rows(
           "select jobname from cron.job where starts_with(jobname, '$name.')",
