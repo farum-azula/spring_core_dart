@@ -72,6 +72,16 @@ _i1.A2uiClientCatalogProperties _$create30(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.A2uiClientCatalogProperties();
+Object? _$get31(_i1.A2uiMemoryProperties object) => object.maxConversations;
+void _$set32(_i1.A2uiMemoryProperties object, Object? value) =>
+    object.maxConversations = (value as int);
+Object? _$get33(_i1.A2uiMemoryProperties object) => object.maxTurns;
+void _$set34(_i1.A2uiMemoryProperties object, Object? value) =>
+    object.maxTurns = (value as int);
+_i1.A2uiMemoryProperties _$create35(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.A2uiMemoryProperties();
 
 /// The binding of the `@ConfigurationProperties` classes of the module
 /// `a2uiBeans`: the descriptions only its binder uses. The module hands
@@ -229,6 +239,35 @@ List<_i2.Introspection<Object>> get $a2uiBeansPropertiesIntrospections => [
     constructor: _i2.IntrospectedConstructor<_i1.A2uiClientCatalogProperties>(
       parameters: [],
       create: _$create30,
+    ),
+  ),
+  const _i2.Introspection<_i1.A2uiMemoryProperties>(
+    className: r'A2uiMemoryProperties',
+    properties: [
+      _i2.IntrospectedProperty<_i1.A2uiMemoryProperties>(
+        r'maxConversations',
+        typeInfo: _i2.ClassType<int>(),
+        hasInitialValue: true,
+        initialValue: 1000,
+        get: _$get31,
+        set: _$set32,
+      ),
+      _i2.IntrospectedProperty<_i1.A2uiMemoryProperties>(
+        r'maxTurns',
+        typeInfo: _i2.ClassType<int>(),
+        hasInitialValue: true,
+        initialValue: 20,
+        get: _$get33,
+        set: _$set34,
+      ),
+    ],
+    annotations: [_i2.ConfigurationProperties(r'spring.ai.a2ui.memory')],
+    library: r'package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart',
+    parts: {_i2.IntrospectionPart.read, _i2.IntrospectionPart.write},
+    instantiate: _i1.A2uiMemoryProperties.new,
+    constructor: _i2.IntrospectedConstructor<_i1.A2uiMemoryProperties>(
+      parameters: [],
+      create: _$create35,
     ),
   ),
 ];

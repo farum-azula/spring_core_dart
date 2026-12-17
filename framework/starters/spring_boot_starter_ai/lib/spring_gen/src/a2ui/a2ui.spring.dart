@@ -44,6 +44,12 @@ const _$target4 = _i1.AopTarget(
   annotations: [_i1.ConfigurationProperties(r'spring.ai.a2ui.client-catalogs')],
   annotationTypes: [r'ConfigurationProperties'],
 );
+const _$target5 = _i1.AopTarget(
+  r'A2uiMemoryProperties',
+  types: [r'A2uiMemoryProperties'],
+  annotations: [_i1.ConfigurationProperties(r'spring.ai.a2ui.memory')],
+  annotationTypes: [r'ConfigurationProperties'],
+);
 
 /// Beans found by `@ComponentScan` in `lib/src/a2ui`.
 _i1.BeanModule get $a2uiBeans => _i1.BeanModule(
@@ -262,6 +268,42 @@ _i1.BeanModule get $a2uiBeans => _i1.BeanModule(
             _$target4,
             kind: _i1.MemberKind.setter,
             returnType: r'DataSize',
+          ),
+        ],
+      ),
+    ),
+    _i1.BeanDefinition<_i2.A2uiMemoryProperties>(
+      name: r'a2uiMemoryProperties',
+      source: r'package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart#A2uiMemoryProperties',
+      create: (r) => _i2.A2uiMemoryProperties(),
+      annotations: const [
+        _i1.ConfigurationProperties(r'spring.ai.a2ui.memory'),
+      ],
+      aopProxy: const _i1.AopProxyFactory.deferred(
+        signatures: [
+          _i1.MethodSignature.of(
+            r'maxConversations',
+            _$target5,
+            kind: _i1.MemberKind.getter,
+            returnType: r'int',
+          ),
+          _i1.MethodSignature.of(
+            r'maxTurns',
+            _$target5,
+            kind: _i1.MemberKind.getter,
+            returnType: r'int',
+          ),
+          _i1.MethodSignature.of(
+            r'maxConversations',
+            _$target5,
+            kind: _i1.MemberKind.setter,
+            returnType: r'int',
+          ),
+          _i1.MethodSignature.of(
+            r'maxTurns',
+            _$target5,
+            kind: _i1.MemberKind.setter,
+            returnType: r'int',
           ),
         ],
       ),

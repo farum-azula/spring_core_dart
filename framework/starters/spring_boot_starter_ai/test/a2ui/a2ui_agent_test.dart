@@ -505,6 +505,110 @@ void main() {
     );
   });
 
+  test('without a SessionService a conversation keeps its last '
+      'spring.ai.a2ui.memory.max-turns turns in memory', () async {
+    final model = MockChatModel();
+    for (var turn = 1; turn <= 4; turn++) {
+      model.respondStream(['Answer $turn.']);
+    }
+    final agent = A2uiAgent(
+      ChatClient.create(model),
+      _catalog(),
+      maxConversationTurns: 2,
+    );
+    final id = conversationIn(
+      await describe(agent.reply(const A2uiClientMessage(text: 'Turn 1'))),
+    );
+    for (var turn = 2; turn <= 4; turn++) {
+      await describe(
+        agent.reply(A2uiClientMessage(conversationId: id, text: 'Turn $turn')),
+      );
+    }
+    expect(
+      [
+        for (final m in model.prompts.last.messages)
+          if (m is! SystemMessage) m.text,
+      ],
+      ['Turn 2', 'Answer 2.', 'Turn 3', 'Answer 3.', 'Turn 4'],
+    );
+  });
+
+  test('a surface made in a turn the memory no longer keeps is forgotten: '
+      'its update goes back to the model, never to the client', () async {
+    final catalog = _catalog();
+    final model = MockChatModel()
+      ..respondStream([
+        block('Oslo.', [weatherCard(catalog.id)]),
+      ])
+      ..respondStream(['Noted.'])
+      ..respondStream([
+        block('Warmer.', [
+          {
+            'version': '1.0',
+            'updateComponents': {
+              'surfaceId': 'weather',
+              'components': [
+                {
+                  'id': 'root',
+                  'component': 'WeatherCard',
+                  'city': 'Oslo',
+                  'temperature': 9,
+                },
+              ],
+            },
+          },
+        ]),
+      ])
+      ..respondStream([
+        block('Made again.', [weatherCard(catalog.id, temperature: 9)]),
+      ]);
+    final agent = A2uiAgent(
+      ChatClient.create(model),
+      catalog,
+      maxConversationTurns: 1,
+    );
+    final id = conversationIn(
+      await describe(agent.reply(const A2uiClientMessage(text: 'Oslo?'))),
+    );
+    await describe(
+      agent.reply(A2uiClientMessage(conversationId: id, text: 'Thanks.')),
+    );
+    final events = await describe(
+      agent.reply(A2uiClientMessage(conversationId: id, text: 'Warmer?')),
+    );
+    expect(events, isNot(contains('message: updateComponents')));
+    expect(events, contains(startsWith('error: ')));
+    expect(events, contains('message: createSurface'));
+    expect(model.prompts, hasLength(4));
+  });
+
+  test('without a SessionService the memory keeps the '
+      'spring.ai.a2ui.memory.max-conversations used last; the id of one it '
+      'let go is refused as unknown', () async {
+    final model = MockChatModel();
+    for (var reply = 1; reply <= 5; reply++) {
+      model.respondStream(['Reply $reply.']);
+    }
+    final agent = A2uiAgent(
+      ChatClient.create(model),
+      _catalog(),
+      maxConversations: 2,
+    );
+    Future<String> start(String text) async => conversationIn(
+      await describe(agent.reply(A2uiClientMessage(text: text))),
+    );
+    Future<List<String>> again(String id, String text) => describe(
+      agent.reply(A2uiClientMessage(conversationId: id, text: text)),
+    );
+    final a = await start('a');
+    final b = await start('b');
+    await again(a, 'a, again');
+    await start('c');
+    expect(await again(b, 'b, again'), [_unknown]);
+    expect(await again(a, 'a, the third time'), ['text: Reply 5.']);
+    expect(model.prompts, hasLength(5));
+  });
+
   test('a client that supports a catalog the server does not know is '
       'refused, naming both', () async {
     final catalog = _catalog();
@@ -963,7 +1067,7 @@ void main() {
     });
 
     test('the defaults: 64KB a message, 64KB of inline catalogs, the last 10 '
-        'turns', () {
+        'turns, and in memory 1000 conversations of 20 turns', () {
       final agent = A2uiAgent(
         ChatClient.create(MockChatModel()),
         _catalog(),
@@ -971,6 +1075,31 @@ void main() {
       expect(agent.maxMessageBytes, 64 * 1024);
       expect(agent.clientCatalogMaxTotalBytes, 64 * 1024);
       expect(agent.maxHistoryTurns, 10);
+      expect(agent.maxConversations, 1000);
+      expect(agent.maxConversationTurns, 20);
+    });
+
+    test('a limit that is not positive is an ArgumentError naming it', () {
+      final chat = ChatClient.create(MockChatModel());
+      final catalog = _catalog();
+      for (final (name, make) in [
+        ('maxMessageBytes', () => A2uiAgent(chat, catalog, maxMessageBytes: 0)),
+        ('maxHistoryTurns', () => A2uiAgent(chat, catalog, maxHistoryTurns: 0)),
+        (
+          'maxConversations',
+          () => A2uiAgent(chat, catalog, maxConversations: 0),
+        ),
+        (
+          'maxConversationTurns',
+          () => A2uiAgent(chat, catalog, maxConversationTurns: -1),
+        ),
+      ]) {
+        expect(
+          make,
+          throwsA(isA<ArgumentError>().having((e) => e.name, 'name', name)),
+          reason: name,
+        );
+      }
     });
 
     test('the bean takes them from spring.ai.a2ui.*', () async {
@@ -978,12 +1107,16 @@ void main() {
         'spring.ai.a2ui.max-message-size=1KB',
         'spring.ai.a2ui.max-history-turns=3',
         'spring.ai.a2ui.client-catalogs.max-total-size=2KB',
+        'spring.ai.a2ui.memory.max-conversations=5',
+        'spring.ai.a2ui.memory.max-turns=4',
       ]).withBean<ChatModel>(MockChatModel.new).runAsync((context) async {
         expect(context.startupFailure, isNull);
         final agent = context.getBean<A2uiAgent>();
         expect(agent.maxMessageBytes, 1024);
         expect(agent.maxHistoryTurns, 3);
         expect(agent.clientCatalogMaxTotalBytes, 2048);
+        expect(agent.maxConversations, 5);
+        expect(agent.maxConversationTurns, 4);
       });
     });
   });

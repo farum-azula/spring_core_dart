@@ -81,8 +81,9 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 /// The history of each conversation is kept in [sessions] when given (a
 /// Spring AI `SessionService`, which a stateless server such as an Edge
 /// Function needs), its session made by the first turn with the owner as
-/// its `SessionAttributes.principalName`; else in memory, for the
-/// [maxConversations] used last. A turn is kept once the model
+/// its `SessionAttributes.principalName`; else in memory: the
+/// [maxConversations] conversations used last, each its last
+/// [maxConversationTurns] turns. A turn is kept once the model
 /// replied: the client's message and the reply together. The surfaces'
 /// data model goes with the latest message only, not into the history.
 /// Each turn rebuilds the surfaces of the conversation from its history,
@@ -131,6 +132,9 @@ final class A2uiAgent {
   ///   sent, the last ones; 10 by default.
   /// - [maxConversations]: how many conversations the memory keeps,
   ///   without [sessions]; the one used longest ago goes first.
+  /// - [maxConversationTurns]: how many turns of a conversation the memory
+  ///   keeps, without [sessions]; the oldest goes first, and the surfaces
+  ///   made in it are forgotten.
   ///
   /// A limit that is not positive throws an `ArgumentError`.
   A2uiAgent(
@@ -149,6 +153,7 @@ final class A2uiAgent {
     this.maxMessageBytes = 64 * 1024,
     this.maxHistoryTurns = 10,
     this.maxConversations = 1000,
+    this.maxConversationTurns = 20,
   }) : _format =
            format ??
            switch (capabilities?.contextWindow) {
@@ -166,6 +171,7 @@ final class A2uiAgent {
       (maxMessageBytes, 'maxMessageBytes'),
       (maxHistoryTurns, 'maxHistoryTurns'),
       (maxConversations, 'maxConversations'),
+      (maxConversationTurns, 'maxConversationTurns'),
     ]) {
       if (value < 1) {
         throw ArgumentError.value(value, name, 'must be positive');
@@ -312,12 +318,18 @@ catalog.
   final int maxMessageBytes;
 
   /// How many turns of the history the model is sent, the last ones
-  /// (`spring.ai.a2ui.max-history-turns`). The history keeps them all, and
-  /// the surfaces are rebuilt from all of them.
+  /// (`spring.ai.a2ui.max-history-turns`). The surfaces are rebuilt from
+  /// all the turns the history keeps: all of them in [sessions], the last
+  /// [maxConversationTurns] in memory.
   final int maxHistoryTurns;
 
-  /// How many conversations the memory keeps, without [sessions].
+  /// How many conversations the memory keeps, without [sessions]
+  /// (`spring.ai.a2ui.memory.max-conversations`).
   final int maxConversations;
+
+  /// How many turns of a conversation the memory keeps, the last ones,
+  /// without [sessions] (`spring.ai.a2ui.memory.max-turns`).
+  final int maxConversationTurns;
 
   final agent.InferenceFormatFactory _format;
   final List<agent.CatalogConfig> _registered;
@@ -749,7 +761,8 @@ catalog.
 
   // Keeps [messages] (the client's message and the reply) in the
   // conversation's history: appended to the session in one append, or to
-  // the memory.
+  // the memory, which then drops the turns before its last
+  // [maxConversationTurns].
   Future<void> _keep(
     String conversationId,
     String? owner,
@@ -773,9 +786,15 @@ catalog.
         }
       }
     }
-    (_memory[conversationId] ??= _Conversation(owner)).messages.addAll(
-      messages,
-    );
+    final kept = (_memory[conversationId] ??= _Conversation(owner)).messages
+      ..addAll(messages);
+    var turns = 0;
+    for (var i = kept.length - 1; i > 0; i--) {
+      if (kept[i] is UserMessage && ++turns == maxConversationTurns) {
+        kept.removeRange(0, i);
+        return;
+      }
+    }
   }
 
   static A2uiAgentEvent _event(A2uiAgentEventKind kind, String text) =>

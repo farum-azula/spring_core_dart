@@ -5225,8 +5225,11 @@ together by `max-message-size`, its inline catalogs together by
 
 The history of each conversation lives in the `SessionService` bean (see
 [Sessions](#sessions)), which a stateless server such as an Edge
-Function needs. Without the bean it is kept in memory, for the 1000
-conversations used last.
+Function needs. Without the bean it is kept in memory: the
+`memory.max-conversations` conversations used last (1000), each its last
+`memory.max-turns` turns (20). A surface made in a turn the memory no
+longer keeps is forgotten: the model's update of it goes back to the
+model as an error, and the model makes it again.
 
 Each turn rebuilds the conversation's surfaces from its history, so a
 later turn may update a surface made in an earlier one. The data model
@@ -5406,6 +5409,8 @@ allow their origins in `media.allowed-origins` and
 | `spring.ai.a2ui.catalogs` | empty | Other parties' catalog documents (`resources:` or `https://`), read once at start |
 | `spring.ai.a2ui.max-message-size` | `64KB` | The largest client turn: its text, data model and messages together |
 | `spring.ai.a2ui.max-history-turns` | `10` | The turns of the history the model is sent, the last ones |
+| `spring.ai.a2ui.memory.max-conversations` | `1000` | Without a `SessionService`: the conversations kept in memory, those used last |
+| `spring.ai.a2ui.memory.max-turns` | `20` | Without a `SessionService`: the turns of a conversation kept in memory, the last ones |
 | `spring.ai.a2ui.media.allowed-origins` | empty: no media | The https origins whose URLs `Image`, `Video`, `AudioPlayer` and a catalog's `media` marks may load |
 | `spring.ai.a2ui.links.allowed-origins` | empty: no links | The https origins of the URLs a catalog marks as `link` |
 | `spring.ai.a2ui.remote-catalogs.allowed-origins` | empty | The https origins `catalogs` may be read from |

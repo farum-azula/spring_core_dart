@@ -44,7 +44,8 @@ class A2uiProperties {
   DataSize maxMessageSize = DataSize.ofKilobytes(64);
 
   /// How many turns of a conversation's history the agent sends the
-  /// model, the last ones; the history keeps them all. 10 by default.
+  /// model, the last ones; a `SessionService` keeps them all, the memory
+  /// the last `spring.ai.a2ui.memory.max-turns`. 10 by default.
   int maxHistoryTurns = 10;
 
   /// The id of the catalog: [catalogId], else [catalogUrl], else
@@ -172,4 +173,35 @@ class A2uiClientCatalogProperties {
   /// message together, all of which go into the model's system prompt;
   /// more is refused. 64KB by default.
   DataSize maxTotalSize = DataSize.ofKilobytes(64);
+}
+
+/// The `spring.ai.a2ui.memory.*` properties: how much of the agent's
+/// conversations the memory keeps when there is no `SessionService` bean
+/// (with one, its store keeps them).
+///
+/// A memory limit: at most [maxConversations] conversations of at most
+/// [maxTurns] turns each, a turn at most `spring.ai.a2ui.max-message-size`
+/// and the model's reply. The conversation used longest ago goes first,
+/// and then its id is refused as an unknown one; of a conversation, its
+/// oldest turn goes first, and the surfaces made in it are forgotten (a
+/// later update of one is reported to the model, which makes it again).
+///
+/// ```yaml
+/// spring:
+///   ai:
+///     a2ui:
+///       memory:
+///         max-conversations: 10000
+///         max-turns: 50
+/// ```
+@ConfigurationProperties('spring.ai.a2ui.memory')
+class A2uiMemoryProperties {
+  /// How many conversations the memory keeps, those used last. 1000 by
+  /// default.
+  int maxConversations = 1000;
+
+  /// How many turns of each conversation the memory keeps, the last ones;
+  /// not fewer than `spring.ai.a2ui.max-history-turns` to give the model
+  /// all it may be sent. 20 by default.
+  int maxTurns = 20;
 }

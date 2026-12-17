@@ -39,7 +39,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 165,
+      "line": 166,
       "class": "A2uiClientCatalogProperties"
     },
     {
@@ -49,7 +49,7 @@
       "default": "32KB",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 169,
+      "line": 170,
       "class": "A2uiClientCatalogProperties"
     },
     {
@@ -59,7 +59,7 @@
       "default": "64KB",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 174,
+      "line": 175,
       "class": "A2uiClientCatalogProperties"
     },
     {
@@ -79,17 +79,17 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 111,
+      "line": 112,
       "class": "A2uiLinkProperties"
     },
     {
       "name": "spring.ai.a2ui.max-history-turns",
       "type": "int",
-      "description": "How many turns of a conversation's history the agent sends the model, the last ones; the history keeps them all. 10 by default.",
+      "description": "How many turns of a conversation's history the agent sends the model, the last ones; a `SessionService` keeps them all, the memory the last `spring.ai.a2ui.memory.max-turns`. 10 by default.",
       "default": 10,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 48,
+      "line": 49,
       "class": "A2uiProperties"
     },
     {
@@ -109,8 +109,28 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 84,
+      "line": 85,
       "class": "A2uiMediaProperties"
+    },
+    {
+      "name": "spring.ai.a2ui.memory.max-conversations",
+      "type": "int",
+      "description": "How many conversations the memory keeps, those used last. 1000 by default.",
+      "default": 1000,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
+      "line": 201,
+      "class": "A2uiMemoryProperties"
+    },
+    {
+      "name": "spring.ai.a2ui.memory.max-turns",
+      "type": "int",
+      "description": "How many turns of each conversation the memory keeps, the last ones; not fewer than `spring.ai.a2ui.max-history-turns` to give the model all it may be sent. 20 by default.",
+      "default": 20,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
+      "line": 206,
+      "class": "A2uiMemoryProperties"
     },
     {
       "name": "spring.ai.a2ui.remote-agent.enabled",
@@ -129,7 +149,7 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 137,
+      "line": 138,
       "class": "A2uiRemoteCatalogProperties"
     },
     {
@@ -139,7 +159,7 @@
       "default": "256KB",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 141,
+      "line": 142,
       "class": "A2uiRemoteCatalogProperties"
     },
     {
@@ -6139,6 +6159,11 @@
           "type": "String"
         },
         {
+          "name": "maxConversationTurns",
+          "kind": "field",
+          "type": "int"
+        },
+        {
           "name": "maxConversations",
           "kind": "field",
           "type": "int"
@@ -6472,7 +6497,7 @@
         "springBootStarterAiA2uiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 162,
+      "line": 163,
       "injects": [],
       "members": [
         {
@@ -6507,7 +6532,7 @@
         "springBootStarterAiA2uiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 108,
+      "line": 109,
       "injects": [],
       "members": [
         {
@@ -6532,13 +6557,43 @@
         "springBootStarterAiA2uiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 81,
+      "line": 82,
       "injects": [],
       "members": [
         {
           "name": "allowedOrigins",
           "kind": "field",
           "type": "List<String>"
+        }
+      ]
+    },
+    {
+      "name": "a2uiMemoryProperties",
+      "type": "A2uiMemoryProperties",
+      "types": [
+        "A2uiMemoryProperties"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterAiA2uiAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
+      "line": 198,
+      "injects": [],
+      "members": [
+        {
+          "name": "maxConversations",
+          "kind": "field",
+          "type": "int"
+        },
+        {
+          "name": "maxTurns",
+          "kind": "field",
+          "type": "int"
         }
       ]
     },
@@ -6661,7 +6716,7 @@
         "springBootStarterAiA2uiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 134,
+      "line": 135,
       "injects": [],
       "members": [
         {

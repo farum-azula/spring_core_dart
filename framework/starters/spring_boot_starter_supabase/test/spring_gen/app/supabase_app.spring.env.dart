@@ -431,6 +431,14 @@ const Map<String, String> _$dartDefines = {
     'SPRING_AI_A2UI_MEDIA_ALLOWEDORIGINS': String.fromEnvironment(
       'SPRING_AI_A2UI_MEDIA_ALLOWEDORIGINS',
     ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_MEMORY_MAXCONVERSATIONS'))
+    'SPRING_AI_A2UI_MEMORY_MAXCONVERSATIONS': String.fromEnvironment(
+      'SPRING_AI_A2UI_MEMORY_MAXCONVERSATIONS',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_MEMORY_MAXTURNS'))
+    'SPRING_AI_A2UI_MEMORY_MAXTURNS': String.fromEnvironment(
+      'SPRING_AI_A2UI_MEMORY_MAXTURNS',
+    ),
   if (bool.hasEnvironment('SPRING_AI_A2UI_REMOTEAGENT_ENABLED'))
     'SPRING_AI_A2UI_REMOTEAGENT_ENABLED': String.fromEnvironment(
       'SPRING_AI_A2UI_REMOTEAGENT_ENABLED',
@@ -4292,6 +4300,14 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.ai.a2ui.media.allowed-origins'))
     'spring.ai.a2ui.media.allowed-origins': String.fromEnvironment(
       'spring.ai.a2ui.media.allowed-origins',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.memory.max-conversations'))
+    'spring.ai.a2ui.memory.max-conversations': String.fromEnvironment(
+      'spring.ai.a2ui.memory.max-conversations',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.memory.max-turns'))
+    'spring.ai.a2ui.memory.max-turns': String.fromEnvironment(
+      'spring.ai.a2ui.memory.max-turns',
     ),
   if (bool.hasEnvironment('spring.ai.a2ui.remote-agent.enabled'))
     'spring.ai.a2ui.remote-agent.enabled': String.fromEnvironment(

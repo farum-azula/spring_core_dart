@@ -1020,6 +1020,7 @@ final BeanModule springBootStarterAiA2uiAutoConfiguration = BeanModule(
       create: (r) {
         final a2ui = r.dependency<A2uiProperties>();
         final clients = r.dependency<A2uiClientCatalogProperties>();
+        final memory = r.dependency<A2uiMemoryProperties>();
         return A2uiAgent(
           r.dependency<ChatClientBuilder>().build(),
           r.dependency<A2uiCatalogSchema>(),
@@ -1030,6 +1031,8 @@ final BeanModule springBootStarterAiA2uiAutoConfiguration = BeanModule(
           clientCatalogMaxTotalBytes: clients.maxTotalSize.toBytes(),
           maxMessageBytes: a2ui.maxMessageSize.toBytes(),
           maxHistoryTurns: a2ui.maxHistoryTurns,
+          maxConversations: memory.maxConversations,
+          maxConversationTurns: memory.maxTurns,
         );
       },
     ),
