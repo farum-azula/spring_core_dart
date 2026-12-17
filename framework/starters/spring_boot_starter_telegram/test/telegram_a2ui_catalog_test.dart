@@ -5,6 +5,7 @@
 // spring.ai.a2ui.catalogs names it.
 import 'dart:convert';
 import 'dart:io' as io;
+import 'dart:isolate';
 
 import 'package:a2ui_core/a2ui_core.dart';
 import 'package:spring_boot_starter_telegram/spring_auto_configuration.dart';
@@ -30,9 +31,15 @@ Map<String, Object?> _surface(List<Map<String, Object?>> components) => {
 
 void main() {
   test('the catalog is the resource of its location, in the build only '
-      'when spring.ai.a2ui.catalogs names it', () {
-    final source = io.File('lib/spring_auto_configuration.dart')
-        .readAsStringSync();
+      'when spring.ai.a2ui.catalogs names it', () async {
+    // Through the package, not the working directory: the tests run from
+    // the package and from the workspace root.
+    final library = await Isolate.resolvePackageUri(
+      Uri.parse('package:spring_boot_starter_telegram/'),
+    );
+    final source = io.File.fromUri(
+      library!.resolve('spring_auto_configuration.dart'),
+    ).readAsStringSync();
     final module = source.indexOf(
       'final BeanModule springBootStarterTelegramA2uiCatalogAutoConfiguration',
     );
@@ -77,6 +84,26 @@ void main() {
       'Poll',
     ]);
     expect(catalog.toJson(), document);
+  });
+
+  test("its URLs are marked for the agent's origin checks: a photo and a "
+      'document as media, a link button and a text_link as links', () {
+    final components = _document()['components']! as Map<String, Object?>;
+    Map<String, Object?> property(String component, List<String> path) {
+      var schema = components[component]! as Map<String, Object?>;
+      for (final name in path) {
+        schema = name == '*'
+            ? schema['items']! as Map<String, Object?>
+            : (schema['properties']! as Map<String, Object?>)[name]!
+                  as Map<String, Object?>;
+      }
+      return schema;
+    }
+
+    expect(property('Photo', ['photo'])['x-a2ui-url'], 'media');
+    expect(property('Document', ['document'])['x-a2ui-url'], 'media');
+    expect(property('UrlButton', ['url'])['x-a2ui-url'], 'link');
+    expect(property('Text', ['entities', '*', 'url'])['x-a2ui-url'], 'link');
   });
 
   test('a message of text with entities, a photo, a document, a keyboard '

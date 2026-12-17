@@ -29,17 +29,13 @@ class _$A2uiAgentClientProxy
 
   /// reply: no advice of its own found by the build
   @override
-  _i3.EventStream<_i4.A2uiAgentEvent> reply(
-    String conversationId,
-    _i4.A2uiClientMessage message,
-  ) => (this.aopInvoker.invoke(
-    proxy: this,
-    target: this._target,
-    methodIndex: 0,
-    arguments: [conversationId, message],
-    original: (args) => this._target.reply(
-      (args[0] as String),
-      (args[1] as _i4.A2uiClientMessage),
-    ),
-  ) as _i3.EventStream<_i4.A2uiAgentEvent>);
+  _i3.EventStream<_i4.A2uiAgentEvent> reply(_i4.A2uiClientMessage message) =>
+      (this.aopInvoker.invoke(
+        proxy: this,
+        target: this._target,
+        methodIndex: 0,
+        arguments: [message],
+        original: (args) =>
+            this._target.reply((args[0] as _i4.A2uiClientMessage)),
+      ) as _i3.EventStream<_i4.A2uiAgentEvent>);
 }

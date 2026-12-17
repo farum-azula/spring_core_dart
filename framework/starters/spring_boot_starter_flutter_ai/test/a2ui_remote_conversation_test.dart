@@ -48,9 +48,9 @@ void main() {
       ]);
     final agent = A2uiAgent(ChatClient.create(model), catalog.schema);
     final sent = <A2uiClientMessage>[];
-    final conversation = A2uiConversation.remote((conversationId, message) {
+    final conversation = A2uiConversation.remote((message) {
       sent.add(message);
-      return agent.reply(conversationId, message);
+      return agent.reply(message);
     }, catalog);
     addTearDown(conversation.dispose);
     await tester.runAsync(() => conversation.send('A book for a rainy day'));
@@ -88,9 +88,9 @@ void main() {
       ..respondStream(['Reserved: the hardcover.']);
     final agent = A2uiAgent(ChatClient.create(model), catalog.schema);
     final sent = <A2uiClientMessage>[];
-    final conversation = A2uiConversation.remote((conversationId, message) {
+    final conversation = A2uiConversation.remote((message) {
       sent.add(message);
-      return agent.reply(conversationId, message);
+      return agent.reply(message);
     }, catalog);
     addTearDown(conversation.dispose);
     await tester.runAsync(() => conversation.send('A book'));
@@ -109,12 +109,88 @@ void main() {
     expect(reservations.byTitle, isEmpty);
   });
 
+  testWidgets('the first turn starts a conversation without an id, and the '
+      'next turns continue it with the id the agent issued', (tester) async {
+    final (catalog, _) = await startLibraryIn(tester);
+    final model = MockChatModel()
+      ..respondStream(['A rainy-day book: Dune.'])
+      ..respondStream(['Its author is Frank Herbert.']);
+    final agent = A2uiAgent(ChatClient.create(model), catalog.schema);
+    final sent = <A2uiClientMessage>[];
+    final conversation = A2uiConversation.remote((message) {
+      sent.add(message);
+      return agent.reply(message);
+    }, catalog);
+    addTearDown(conversation.dispose);
+    expect(conversation.conversationId, isNull);
+    await tester.runAsync(() => conversation.send('A book for a rainy day'));
+    await drain(tester, conversation);
+    final issued = conversation.conversationId;
+    expect(issued, matches(RegExp(r'^[0-9a-f]{32}$')));
+    await tester.runAsync(() => conversation.send('Who wrote it?'));
+    await drain(tester, conversation);
+    expect(
+      [for (final message in sent) message.conversationId],
+      [
+        null,
+        issued,
+      ],
+    );
+    expect(conversation.conversationId, issued);
+    expect(kindsOf(conversation), [
+      A2uiEntryKind.user,
+      A2uiEntryKind.model,
+      A2uiEntryKind.user,
+      A2uiEntryKind.model,
+    ]);
+    expect(
+      model.prompts.last.messages.map((message) => message.text),
+      anyElement(contains('A book for a rainy day')),
+    );
+  });
+
+  testWidgets('a conversation the agent no longer knows is shown as a '
+      'failure, and the next turn starts a new one', (tester) async {
+    final (catalog, _) = await startLibraryIn(tester);
+    final model = MockChatModel()
+      ..respondStream(['A rainy-day book: Dune.'])
+      ..respondStream(['Hello again.']);
+    var agent = A2uiAgent(ChatClient.create(model), catalog.schema);
+    final sent = <A2uiClientMessage>[];
+    final conversation = A2uiConversation.remote((message) {
+      sent.add(message);
+      return agent.reply(message);
+    }, catalog);
+    addTearDown(conversation.dispose);
+    await tester.runAsync(() => conversation.send('A book for a rainy day'));
+    await drain(tester, conversation);
+    final forgotten = conversation.conversationId;
+    agent = A2uiAgent(ChatClient.create(model), catalog.schema);
+    await tester.runAsync(() => conversation.send('Who wrote it?'));
+    await drain(tester, conversation);
+    expect(conversation.entries.last.kind, A2uiEntryKind.failure);
+    expect(conversation.entries.last.text, A2uiAgent.unknownConversation);
+    expect(conversation.conversationId, isNull);
+    await tester.runAsync(() => conversation.send('Hello'));
+    await drain(tester, conversation);
+    expect(
+      [for (final message in sent) message.conversationId],
+      [
+        null,
+        forgotten,
+        null,
+      ],
+    );
+    expect(conversation.conversationId, allOf(isNotNull, isNot(forgotten)));
+    expect(conversation.entries.last.text.trim(), 'Hello again.');
+  });
+
   testWidgets('a remote conversation has no chat client of its own', (
     tester,
   ) async {
     final (catalog, _) = await startLibraryIn(tester);
     final conversation = A2uiConversation.remote(
-      (conversationId, message) => const Stream.empty(),
+      (message) => const Stream.empty(),
       catalog,
     );
     addTearDown(conversation.dispose);

@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:a2ui_agent/a2ui_agent.dart' as agent;
 import 'package:a2ui_core/a2ui_core.dart';
+import 'package:spring_boot_dart/spring_boot_dart.dart' show SpringLog;
 import 'package:spring_boot_starter_ai/src/a2ui/a2ui_catalog_schema.dart';
 import 'package:spring_boot_starter_ai/src/a2ui_protocol/a2ui_messages.dart';
 import 'package:spring_boot_starter_ai/src/chat/client/chat_client.dart';
@@ -25,21 +27,35 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 /// ([instructions], the catalogs' prompt, then [dataModelInstructions]),
 /// and streams the reply back as [A2uiAgentEvent]s: the model's text as it
 /// comes, and each A2UI message for the client's renderer once A2UI's
-/// state accepted it. At the reply's end the surfaces it touched are
-/// checked against the catalog ([A2uiCatalogSchema.validate]: each
-/// component's data against its class's constraints, each media URL
-/// against `spring.ai.a2ui.media.allowed-origins`), and what fails goes
-/// back to the model in a turn of its own (at most [maxErrorTurns] in a
-/// row), its corrections streamed in the same reply.
+/// state accepted it. A message after which a surface would draw a media
+/// URL of an origin `spring.ai.a2ui.media.allowed-origins` does not allow,
+/// or hold a URL a catalog marks (`"x-a2ui-url"`) of an origin the media
+/// or the link origins (`spring.ai.a2ui.links.allowed-origins`) do not
+/// allow ([A2uiCatalogSchema.disallowedUrls], its components' properties
+/// as resolved, data bindings too) never reaches the client: the surface is
+/// held back from then on, and sent again whole (deleted, then created as
+/// it stands) once the model has corrected it. At the reply's end the
+/// surfaces it touched are checked against the catalog
+/// ([A2uiCatalogSchema.validate]: each component's data against its
+/// class's constraints, each media URL), and what fails goes back to the
+/// model in a turn of its own (at most [maxErrorTurns] in a row), its
+/// corrections streamed in the same reply; a surface still held back
+/// then is never sent.
 ///
 /// The agent imposes no endpoint, path or security: an application's
 /// controller calls [reply] and streams its events as server-sent events.
-/// The conversation's id is the controller's to choose and check: derive
-/// it from the authenticated user, never take a client's alone, or one
-/// client continues another's conversation.
+/// The agent issues each conversation's id itself (128 random bits, in
+/// the first event of a new conversation's first reply), and continues
+/// only a conversation it issued: a client's turn without an id starts a
+/// new one, and an id it did not issue is refused. Each conversation has
+/// the owner its first turn gave [reply] (the authenticated user's name),
+/// and is continued for that owner alone: another owner's turn is refused
+/// exactly as an unknown id is, so a client learns nothing of another's
+/// conversations.
 ///
 /// ```dart
-/// // Declarative: the starter's a2uiAgent bean behind a controller.
+/// // Declarative: the starter's a2uiAgent bean behind a controller, each
+/// // conversation the authenticated user's.
 /// @RestController()
 /// @RequestMapping('/assistant')
 /// class AssistantController {
@@ -47,11 +63,11 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 ///
 ///   final A2uiAgent _agent;
 ///
-///   @PostMapping('/{conversationId}')
+///   @PostMapping()
 ///   EventStream<A2uiAgentEvent> reply(
-///     @PathVariable() String conversationId,
 ///     @RequestBody() A2uiClientMessage message,
-///   ) => _agent.reply(conversationId, message);
+///     Authentication authentication,
+///   ) => _agent.reply(message, owner: authentication.name);
 /// }
 ///
 /// // Programmatic: an agent of a catalog, its history in a session.
@@ -64,21 +80,32 @@ import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.da
 ///
 /// The history of each conversation is kept in [sessions] when given (a
 /// Spring AI `SessionService`, which a stateless server such as an Edge
-/// Function needs), its session made by the first turn; else in memory,
-/// for the [maxConversations] used last. A turn is kept once the model
+/// Function needs), its session made by the first turn with the owner as
+/// its `SessionAttributes.principalName`; else in memory, for the
+/// [maxConversations] used last. A turn is kept once the model
 /// replied: the client's message and the reply together. The surfaces'
 /// data model goes with the latest message only, not into the history.
 /// Each turn rebuilds the surfaces of the conversation from its history,
 /// so a later turn may update a surface of an earlier one.
 ///
-/// What a client sends is untrusted. Each of its messages must be an
-/// A2UI message, or the turn is refused (a [A2uiAgentEventKind.failure]
-/// event, the model not asked); the data model of a surface the agent did
-/// not create with `sendDataModel` is not passed on. A client that names
-/// a catalog the agent does not have is refused; a catalog sent inline
-/// goes into the model's system prompt, so it is refused unless
-/// [clientCatalogs] (`spring.ai.a2ui.client-catalogs.enabled`), and then
-/// when its JSON is over [clientCatalogMaxBytes].
+/// No error of the server reaches the client: a store or a provider that
+/// fails is a [A2uiAgentEventKind.failure] event of a fixed text
+/// ([conversationFailed], [modelFailed], [replyNotKept]) and an `errorId`,
+/// under which the error is logged (`spring_boot_starter_ai.a2ui`).
+///
+/// What a client sends is untrusted. A message over [maxMessageBytes]
+/// (`spring.ai.a2ui.max-message-size`: its text, data model and messages
+/// together) is refused (a [A2uiAgentEventKind.failure] event, the model
+/// not asked), and so is one whose messages are not all A2UI messages;
+/// the data model of a surface the agent did not create with
+/// `sendDataModel` is not passed on. A client that names a catalog the
+/// agent does not have is refused; a catalog sent inline goes into the
+/// model's system prompt, so it is refused unless [clientCatalogs]
+/// (`spring.ai.a2ui.client-catalogs.enabled`), and then when its JSON is
+/// over [clientCatalogMaxBytes], or the JSON of all of them over
+/// [clientCatalogMaxTotalBytes]. The model is sent the last
+/// [maxHistoryTurns] turns of the history
+/// (`spring.ai.a2ui.max-history-turns`), however many the history keeps.
 ///
 /// More: the README's "A2UI".
 final class A2uiAgent {
@@ -96,10 +123,16 @@ final class A2uiAgent {
   ///   catalog's own (`spring.ai.a2ui.catalogs`).
   /// - [sessions]: where the history is kept; in memory without it.
   /// - [maxErrorTurns]: the most error turns in a row, 2 by default.
-  /// - [clientCatalogs], [clientCatalogMaxBytes]: whether a client's inline
-  ///   catalogs are taken, and the largest one.
+  /// - [clientCatalogs], [clientCatalogMaxBytes],
+  ///   [clientCatalogMaxTotalBytes]: whether a client's inline catalogs are
+  ///   taken, the largest one, and the most of all of a message together.
+  /// - [maxMessageBytes]: the largest client message, 64KB by default.
+  /// - [maxHistoryTurns]: how many turns of the history the model is
+  ///   sent, the last ones; 10 by default.
   /// - [maxConversations]: how many conversations the memory keeps,
   ///   without [sessions]; the one used longest ago goes first.
+  ///
+  /// A limit that is not positive throws an `ArgumentError`.
   A2uiAgent(
     this.chat,
     this.catalog, {
@@ -112,6 +145,9 @@ final class A2uiAgent {
     this.maxErrorTurns = 2,
     this.clientCatalogs = false,
     this.clientCatalogMaxBytes = 32 * 1024,
+    this.clientCatalogMaxTotalBytes = 64 * 1024,
+    this.maxMessageBytes = 64 * 1024,
+    this.maxHistoryTurns = 10,
     this.maxConversations = 1000,
   }) : _format =
            format ??
@@ -123,7 +159,19 @@ final class A2uiAgent {
        _registered = [
          ...catalogsOf(catalog, components: components),
          for (final other in catalogs) agent.CatalogConfig(other),
-       ];
+       ] {
+    for (final (value, name) in [
+      (clientCatalogMaxBytes, 'clientCatalogMaxBytes'),
+      (clientCatalogMaxTotalBytes, 'clientCatalogMaxTotalBytes'),
+      (maxMessageBytes, 'maxMessageBytes'),
+      (maxHistoryTurns, 'maxHistoryTurns'),
+      (maxConversations, 'maxConversations'),
+    ]) {
+      if (value < 1) {
+        throw ArgumentError.value(value, name, 'must be positive');
+      }
+    }
+  }
 
   /// The default [instructions]: answer in a sentence or two, and show
   /// forms, choices, lists and cards as surfaces of the catalog; a new
@@ -190,7 +238,34 @@ catalog.
   /// Express, unless the constructor's `format` says otherwise.
   static const smallWindow = 32000;
 
+  /// The text of the [A2uiAgentEventKind.failure] event of a turn in a
+  /// conversation the agent did not issue, or issued to another owner.
+  static const unknownConversation =
+      'The conversation is unknown: start a new one without a '
+      'conversationId.';
+
+  /// The text of the [A2uiAgentEventKind.failure] event of a turn whose
+  /// conversation could not be read or made (its [sessions] failed). The
+  /// event's `errorId` names the error in the server's log.
+  static const conversationFailed = 'The conversation could not be continued.';
+
+  /// The text of the [A2uiAgentEventKind.failure] event of a turn whose
+  /// request to the model failed (the provider's error, a timeout). The
+  /// event's `errorId` names the error in the server's log.
+  static const modelFailed = 'The model could not answer.';
+
+  /// The text of the [A2uiAgentEventKind.failure] event of a reply that
+  /// was sent but could not be kept in the conversation's history, so the
+  /// model will not see it again. The event's `errorId` names the error
+  /// in the server's log.
+  static const replyNotKept =
+      'The reply was sent, but the conversation could not keep it.';
+
+  static const _log = SpringLog('spring_boot_starter_ai.a2ui');
+
   static final String _version = A2uiProtocolVersion.v1_0.jsonValue;
+
+  static final _random = Random.secure();
 
   // How many times a turn is appended to a session other writers append
   // to meanwhile.
@@ -225,12 +300,28 @@ catalog.
   /// (`spring.ai.a2ui.client-catalogs.max-size`).
   final int clientCatalogMaxBytes;
 
+  /// The most UTF-8 bytes of the JSON of all the inline catalogs of one
+  /// client message together
+  /// (`spring.ai.a2ui.client-catalogs.max-total-size`): all of them go
+  /// into the system prompt of each turn.
+  final int clientCatalogMaxTotalBytes;
+
+  /// The largest client message: the UTF-8 bytes of its text and of the
+  /// JSON of its data model and its messages, together
+  /// (`spring.ai.a2ui.max-message-size`).
+  final int maxMessageBytes;
+
+  /// How many turns of the history the model is sent, the last ones
+  /// (`spring.ai.a2ui.max-history-turns`). The history keeps them all, and
+  /// the surfaces are rebuilt from all of them.
+  final int maxHistoryTurns;
+
   /// How many conversations the memory keeps, without [sessions].
   final int maxConversations;
 
   final agent.InferenceFormatFactory _format;
   final List<agent.CatalogConfig> _registered;
-  final _memory = <String, List<Message>>{};
+  final _memory = <String, _Conversation>{};
 
   /// The catalogs the model is told of, and its replies are checked
   /// against, of [catalog]: the application's, pruned to [components];
@@ -268,35 +359,60 @@ catalog.
     ];
   }
 
-  /// The reply to [message] in the conversation [conversationId]: its
-  /// events, as they come (see [A2uiAgent]). The stream never fails: a
-  /// refused message, a failed request, an empty reply or a history that
-  /// could not be kept is a [A2uiAgentEventKind.failure] event.
+  /// The reply to [message] in its conversation, of [owner]: its events,
+  /// as they come (see [A2uiAgent]). A message without a
+  /// `conversationId` starts a new conversation of [owner], whose id is
+  /// the first event ([A2uiAgentEventKind.conversation]); one with an id
+  /// the agent did not issue, or issued to another owner, is refused with
+  /// [unknownConversation]. Give the authenticated user's name as
+  /// [owner]; `null` for an application without users. The stream never
+  /// fails: a refused message, a failed request, an empty reply or a
+  /// history that could not be kept is a [A2uiAgentEventKind.failure]
+  /// event.
   EventStream<A2uiAgentEvent> reply(
-    String conversationId,
-    A2uiClientMessage message,
-  ) => EventStream.of(_reply(conversationId, message));
+    A2uiClientMessage message, {
+    String? owner,
+  }) => EventStream.of(_reply(message, owner));
 
   Stream<A2uiAgentEvent> _reply(
-    String conversationId,
     A2uiClientMessage message,
+    String? owner,
   ) async* {
     final List<CatalogApi> active;
     final List<RendererToAgentMessage> messages;
     try {
+      _checkSize(message);
       active = _activeCatalogs(message.capabilities);
       messages = _clientMessages(message);
     } on _Refusal catch (refusal) {
       yield _event(A2uiAgentEventKind.failure, refusal.message);
       return;
     }
+    final String conversationId;
     final List<Message> history;
     try {
-      history = await _history(conversationId);
-    } on Object catch (error) {
-      yield _event(
-        A2uiAgentEventKind.failure,
-        'The conversation could not be read: $error',
+      if (message.conversationId case final id?) {
+        final found = await _history(id, owner);
+        if (found == null) {
+          yield _event(A2uiAgentEventKind.failure, unknownConversation);
+          return;
+        }
+        conversationId = id;
+        history = found;
+      } else {
+        conversationId = await _start(owner);
+        history = [];
+        yield A2uiAgentEvent(
+          kind: A2uiAgentEventKind.conversation,
+          conversationId: conversationId,
+        );
+      }
+    } on Object catch (error, stackTrace) {
+      yield _failure(
+        conversationFailed,
+        'its history could not be read or made',
+        error,
+        stackTrace,
       );
       return;
     }
@@ -305,6 +421,7 @@ catalog.
       formatFactory: _format,
     );
     final state = processor.createState();
+    final hold = _Hold(state, catalog);
     try {
       _replay(processor, state, history);
       final system =
@@ -313,21 +430,22 @@ catalog.
       var (sent, kept) = _userTurn(message.text, messages, message, state);
       var correcting = <String>{};
       for (var errorTurns = 0; ; errorTurns++) {
-        final turn = _Turn(processor, state);
-        yield* turn.run(chat, system, history, sent);
+        final turn = _Turn(processor, state, hold);
+        yield* turn.run(chat, system, _window(history), sent);
         if (turn.answer.isNotEmpty) {
           final keptMessages = [
             UserMessage(kept),
             AssistantMessage.text(turn.answer),
           ];
           try {
-            await _keep(conversationId, keptMessages);
+            await _keep(conversationId, owner, keptMessages);
             history.addAll(keptMessages);
-          } on Object catch (error) {
-            yield _event(
-              A2uiAgentEventKind.failure,
-              'The reply was sent, but the conversation did not keep it, so '
-              'the model will not see it again: $error',
+          } on Object catch (error, stackTrace) {
+            yield _failure(
+              replyNotKept,
+              'its history did not keep the reply sent',
+              error,
+              stackTrace,
             );
             return;
           }
@@ -338,6 +456,12 @@ catalog.
           return;
         }
         yield* turn.replace(correcting);
+        for (final again in hold.release()) {
+          yield A2uiAgentEvent(
+            kind: A2uiAgentEventKind.message,
+            message: again.toJson(),
+          );
+        }
         final errors = turn.errors(catalog);
         if (errors.isEmpty) {
           return;
@@ -404,6 +528,7 @@ catalog.
           'catalog to spring.ai.a2ui.catalogs.',
         );
       }
+      var total = 0;
       for (final catalog in inline) {
         final size = utf8.encode(jsonEncode(catalog.toJson())).length;
         if (size > clientCatalogMaxBytes) {
@@ -413,6 +538,14 @@ catalog.
             '($clientCatalogMaxBytes bytes).',
           );
         }
+        total += size;
+      }
+      if (total > clientCatalogMaxTotalBytes) {
+        throw _Refusal(
+          'The inline catalogs of the client are $total bytes together, '
+          'over spring.ai.a2ui.client-catalogs.max-total-size '
+          '($clientCatalogMaxTotalBytes bytes).',
+        );
       }
     }
     final known = {
@@ -442,6 +575,40 @@ catalog.
     } on Object catch (error) {
       throw _Refusal(_first(error));
     }
+  }
+
+  // Refuses [message] when its text, data model and messages are over
+  // [maxMessageBytes] together.
+  void _checkSize(A2uiClientMessage message) {
+    var size = 0;
+    if (message.text case final text?) {
+      size += utf8.encode(text).length;
+    }
+    if (message.dataModel case final dataModel?) {
+      size += utf8.encode(jsonEncode(dataModel)).length;
+    }
+    if (message.messages.isNotEmpty) {
+      size += utf8.encode(jsonEncode(message.messages)).length;
+    }
+    if (size > maxMessageBytes) {
+      throw _Refusal(
+        'The client message is $size bytes (its text, data model and '
+        'messages), over spring.ai.a2ui.max-message-size '
+        '($maxMessageBytes bytes).',
+      );
+    }
+  }
+
+  // The last [maxHistoryTurns] turns of [history], each from its user
+  // message on.
+  List<Message> _window(List<Message> history) {
+    var turns = 0;
+    for (var i = history.length - 1; i >= 0; i--) {
+      if (history[i] is UserMessage && ++turns == maxHistoryTurns) {
+        return history.sublist(i);
+      }
+    }
+    return history;
   }
 
   // The renderer's messages of [message], each an A2UI message; a turn of
@@ -534,25 +701,60 @@ catalog.
     }
   }
 
-  // The history of [conversationId]: its session's, or the memory's.
-  Future<List<Message>> _history(String conversationId) async {
+  // A new conversation of [owner]: its id, 128 random bits, and its
+  // session (the owner its principalName) or its place in the memory.
+  Future<String> _start(String? owner) async {
+    final id = _hex(16);
     if (sessions case final sessions?) {
-      await sessions.findOrCreate(CreateSessionRequest(id: conversationId));
-      final messages = await sessions.getActiveMessages(conversationId);
-      return List.of(messages);
+      await sessions.create(
+        CreateSessionRequest(
+          id: id,
+          metadata: {SessionAttributes.principalName: ?owner},
+        ),
+      );
+      return id;
     }
-    final kept = _memory.remove(conversationId) ?? <Message>[];
-    _memory[conversationId] = kept;
+    _memory[id] = _Conversation(owner);
     while (_memory.length > maxConversations) {
       _memory.remove(_memory.keys.first);
     }
-    return List.of(kept);
+    return id;
+  }
+
+  // The history of the conversation [conversationId] of [owner]: its
+  // session's, or the memory's. `null` when there is no such
+  // conversation, it has expired, or it is another owner's.
+  Future<List<Message>?> _history(String conversationId, String? owner) async {
+    if (sessions case final sessions?) {
+      final session = await sessions.findById(conversationId);
+      if (session == null ||
+          SessionAttributes.principalNameOf(session) != owner ||
+          (session.expiresAt?.isBefore(DateTime.now()) ?? false)) {
+        return null;
+      }
+      final messages = await sessions.getActiveMessages(conversationId);
+      return List.of(messages);
+    }
+    final kept = _memory[conversationId];
+    if (kept == null || kept.owner != owner) {
+      return null;
+    }
+    // The conversation used last goes last, the one used longest ago
+    // first.
+    _memory
+      ..remove(conversationId)
+      ..[conversationId] = kept;
+    return List.of(kept.messages);
   }
 
   // Keeps [messages] (the client's message and the reply) in the
   // conversation's history: appended to the session in one append, or to
   // the memory.
-  Future<void> _keep(String conversationId, List<Message> messages) async {
+  Future<void> _keep(
+    String conversationId,
+    String? owner,
+    List<Message> messages,
+  ) async {
     if (sessions case final sessions?) {
       final events = [
         for (final message in messages)
@@ -571,11 +773,42 @@ catalog.
         }
       }
     }
-    (_memory[conversationId] ??= []).addAll(messages);
+    (_memory[conversationId] ??= _Conversation(owner)).messages.addAll(
+      messages,
+    );
   }
 
   static A2uiAgentEvent _event(A2uiAgentEventKind kind, String text) =>
       A2uiAgentEvent(kind: kind, text: text);
+
+  // The failure event of [error]: the fixed [text] and a new id, the
+  // error logged under that id with [what] failed. What the error says (a
+  // store's answer, a provider's) stays on the server.
+  static A2uiAgentEvent _failure(
+    String text,
+    String what,
+    Object error,
+    StackTrace stackTrace,
+  ) {
+    final errorId = _hex(8);
+    _log.error(
+      'An A2UI conversation could not be continued: $what (error $errorId)',
+      error: error,
+      stackTrace: stackTrace,
+      fields: {'errorId': errorId},
+    );
+    return A2uiAgentEvent(
+      kind: A2uiAgentEventKind.failure,
+      text: text,
+      errorId: errorId,
+    );
+  }
+
+  // [bytes] random bytes, in hex.
+  static String _hex(int bytes) => [
+    for (var i = 0; i < bytes; i++)
+      _random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+  ].join();
 
   static String _first(Object error) => switch (error) {
     A2uiError(:final message) => message,
@@ -584,13 +817,14 @@ catalog.
 }
 
 /// One request to the model and its reply, read as it streams into
-/// [state]: its text and messages as events, the blocks the state
-/// refused, the surfaces it touched.
+/// [state]: its text and messages as events (those the hold lets through),
+/// the blocks the state refused, the surfaces it touched.
 final class _Turn {
-  _Turn(this._processor, this._state);
+  _Turn(this._processor, this._state, this._hold);
 
   final agent.A2uiRequestProcessor _processor;
   final agent.RendererState _state;
+  final _Hold _hold;
   final _refused = <A2uiRendererError>[];
   final _touched = <String>{};
   final _created = <String>{};
@@ -622,15 +856,17 @@ final class _Turn {
         stream = next;
         yield* Stream.fromIterable(events);
       }
-    } on Object catch (error) {
+    } on Object catch (error, stackTrace) {
       try {
         stream?.close();
       } on Object {
         // The stream is dropped with the failed turn.
       }
-      yield A2uiAgentEvent(
-        kind: A2uiAgentEventKind.failure,
-        text: 'The request failed: $error',
+      yield A2uiAgent._failure(
+        A2uiAgent.modelFailed,
+        'the request to the model failed',
+        error,
+        stackTrace,
       );
       return;
     }
@@ -677,12 +913,14 @@ final class _Turn {
               _created.add(surfaceId);
             }
           }
-          events.add(
-            A2uiAgentEvent(
-              kind: A2uiAgentEventKind.message,
-              message: message.toJson(),
-            ),
-          );
+          if (_hold.passes(message)) {
+            events.add(
+              A2uiAgentEvent(
+                kind: A2uiAgentEventKind.message,
+                message: message.toJson(),
+              ),
+            );
+          }
         }
       case agent.ErrorPart(:final error):
         _refuse(error, error.surfaceId ?? '');
@@ -735,10 +973,12 @@ final class _Turn {
       _refused.removeWhere((error) => error.surfaceId == surfaceId);
       _touched.add(surfaceId);
       for (final message in again) {
-        yield A2uiAgentEvent(
-          kind: A2uiAgentEventKind.message,
-          message: message.toJson(),
-        );
+        if (_hold.passes(message)) {
+          yield A2uiAgentEvent(
+            kind: A2uiAgentEventKind.message,
+            message: message.toJson(),
+          );
+        }
       }
     }
   }
@@ -783,6 +1023,86 @@ final class _Turn {
         DeleteSurfaceMessage(:final surfaceId) => surfaceId,
         _ => null,
       };
+}
+
+/// The surfaces of a reply held back from the client: those on which,
+/// once a message was applied to [_state], the renderer would load a URL
+/// the [_catalog] does not allow ([A2uiCatalogSchema.disallowedUrls]).
+/// None of their messages reaches the client until the model has
+/// corrected them; then each is sent again whole.
+final class _Hold {
+  _Hold(this._state, this._catalog);
+
+  final agent.RendererState _state;
+  final A2uiCatalogSchema _catalog;
+  final _held = <String>{};
+
+  /// Whether [message], applied to the state, goes to the client: a
+  /// deletion always (a renderer ignores the deletion of a surface it
+  /// does not have); else not when its surface is held back, or would now
+  /// draw a URL not allowed, which holds it back.
+  bool passes(AgentToRendererMessage message) {
+    final surfaceId = _Turn._surfaceOf(message);
+    if (surfaceId == null) {
+      return true;
+    }
+    if (message is DeleteSurfaceMessage) {
+      _held.remove(surfaceId);
+      return true;
+    }
+    if (_held.contains(surfaceId)) {
+      return false;
+    }
+    final surface = _state.getSurface(surfaceId);
+    if (surface != null && _catalog.disallowedUrls(surface).isNotEmpty) {
+      _held.add(surfaceId);
+      return false;
+    }
+    return true;
+  }
+
+  /// The surfaces held back that draw no URL not allowed any more, each
+  /// sent again whole: deleted, then created as the state holds it (its
+  /// components and data model).
+  Iterable<AgentToRendererMessage> release() sync* {
+    for (final surfaceId in List.of(_held)) {
+      final surface = _state.getSurface(surfaceId);
+      if (surface != null && _catalog.disallowedUrls(surface).isNotEmpty) {
+        continue;
+      }
+      _held.remove(surfaceId);
+      if (surface == null) {
+        continue;
+      }
+      final data = surface.dataModel.get('/');
+      yield DeleteSurfaceMessage(
+        version: A2uiAgent._version,
+        surfaceId: surfaceId,
+      );
+      yield CreateSurfaceMessage(
+        version: A2uiAgent._version,
+        surfaceId: surfaceId,
+        catalogId: surface.defaultCatalog?.id,
+        sendDataModel: surface.sendDataModel,
+        components: [
+          for (final component in surface.componentsModel.all)
+            component.toJson().cast<String, Object?>(),
+        ],
+        dataModel: data is Map<String, Object?> && data.isNotEmpty
+            ? data
+            : null,
+        metadata: surface.metadata,
+      );
+    }
+  }
+}
+
+/// A conversation kept in memory: its [owner] and its [messages].
+final class _Conversation {
+  _Conversation(this.owner);
+
+  final String? owner;
+  final messages = <Message>[];
 }
 
 /// A client message the agent refuses: its [message] is the failure

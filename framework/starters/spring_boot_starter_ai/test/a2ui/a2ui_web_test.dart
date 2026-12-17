@@ -1,6 +1,7 @@
 // The agent behind a controller the application writes: a client's message
 // posted as JSON, the reply streamed back as server-sent events, the
-// second request continuing the conversation.
+// conversation's id issued in the first event, the second request
+// continuing the conversation with it.
 import 'dart:convert';
 
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
@@ -29,7 +30,7 @@ void main() {
           final mvc = MockMvc.of(context.context);
           final first = await mvc
               .post(
-                '/assistant/c1',
+                '/assistant',
                 json: {
                   'text': 'Oslo?',
                   'capabilities': {
@@ -53,7 +54,9 @@ void main() {
               if (event.data case final String data)
                 jsonDecode(data) as Map<String, Object?>,
           ];
-          expect(events.first, {'kind': 'text', 'text': 'Here.'});
+          final id = events.first['conversationId'];
+          expect(events.first, {'kind': 'conversation', 'conversationId': id});
+          expect(events[1], {'kind': 'text', 'text': 'Here.'});
           expect(
             events.any(
               (e) =>
@@ -64,7 +67,10 @@ void main() {
           );
 
           final second = await mvc
-              .post('/assistant/c1', json: {'text': 'And now?'})
+              .post(
+                '/assistant',
+                json: {'conversationId': id, 'text': 'And now?'},
+              )
               .andReturn();
           await second.completion;
           expect(

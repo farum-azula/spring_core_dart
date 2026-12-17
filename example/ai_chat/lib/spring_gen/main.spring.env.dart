@@ -259,8 +259,24 @@ const Map<String, String> _$dartDefines = {
     'SPRING_AI_A2UI_CLIENTCATALOGS_MAXSIZE': String.fromEnvironment(
       'SPRING_AI_A2UI_CLIENTCATALOGS_MAXSIZE',
     ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_CLIENTCATALOGS_MAXTOTALSIZE'))
+    'SPRING_AI_A2UI_CLIENTCATALOGS_MAXTOTALSIZE': String.fromEnvironment(
+      'SPRING_AI_A2UI_CLIENTCATALOGS_MAXTOTALSIZE',
+    ),
   if (bool.hasEnvironment('SPRING_AI_A2UI_ENABLED'))
     'SPRING_AI_A2UI_ENABLED': String.fromEnvironment('SPRING_AI_A2UI_ENABLED'),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_LINKS_ALLOWEDORIGINS'))
+    'SPRING_AI_A2UI_LINKS_ALLOWEDORIGINS': String.fromEnvironment(
+      'SPRING_AI_A2UI_LINKS_ALLOWEDORIGINS',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_MAXHISTORYTURNS'))
+    'SPRING_AI_A2UI_MAXHISTORYTURNS': String.fromEnvironment(
+      'SPRING_AI_A2UI_MAXHISTORYTURNS',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_MAXMESSAGESIZE'))
+    'SPRING_AI_A2UI_MAXMESSAGESIZE': String.fromEnvironment(
+      'SPRING_AI_A2UI_MAXMESSAGESIZE',
+    ),
   if (bool.hasEnvironment('SPRING_AI_A2UI_MEDIA_ALLOWEDORIGINS'))
     'SPRING_AI_A2UI_MEDIA_ALLOWEDORIGINS': String.fromEnvironment(
       'SPRING_AI_A2UI_MEDIA_ALLOWEDORIGINS',
@@ -3749,8 +3765,24 @@ const Map<String, String> _$dartDefines = {
     'spring.ai.a2ui.client-catalogs.max-size': String.fromEnvironment(
       'spring.ai.a2ui.client-catalogs.max-size',
     ),
+  if (bool.hasEnvironment('spring.ai.a2ui.client-catalogs.max-total-size'))
+    'spring.ai.a2ui.client-catalogs.max-total-size': String.fromEnvironment(
+      'spring.ai.a2ui.client-catalogs.max-total-size',
+    ),
   if (bool.hasEnvironment('spring.ai.a2ui.enabled'))
     'spring.ai.a2ui.enabled': String.fromEnvironment('spring.ai.a2ui.enabled'),
+  if (bool.hasEnvironment('spring.ai.a2ui.links.allowed-origins'))
+    'spring.ai.a2ui.links.allowed-origins': String.fromEnvironment(
+      'spring.ai.a2ui.links.allowed-origins',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.max-history-turns'))
+    'spring.ai.a2ui.max-history-turns': String.fromEnvironment(
+      'spring.ai.a2ui.max-history-turns',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.max-message-size'))
+    'spring.ai.a2ui.max-message-size': String.fromEnvironment(
+      'spring.ai.a2ui.max-message-size',
+    ),
   if (bool.hasEnvironment('spring.ai.a2ui.media.allowed-origins'))
     'spring.ai.a2ui.media.allowed-origins': String.fromEnvironment(
       'spring.ai.a2ui.media.allowed-origins',

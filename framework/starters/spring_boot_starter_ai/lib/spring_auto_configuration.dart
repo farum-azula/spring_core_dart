@@ -984,6 +984,7 @@ final BeanModule springBootStarterAiA2uiAutoConfiguration = BeanModule(
           r.dependency<Environment>().getProperty('spring.application.name'),
         ),
         allowedMediaOrigins: r.dependency<A2uiMediaProperties>().allowedOrigins,
+        allowedLinkOrigins: r.dependency<A2uiLinkProperties>().allowedOrigins,
       ),
     ),
     BeanDefinition<A2uiCatalogDocuments>(
@@ -1017,6 +1018,7 @@ final BeanModule springBootStarterAiA2uiAutoConfiguration = BeanModule(
         ]),
       ],
       create: (r) {
+        final a2ui = r.dependency<A2uiProperties>();
         final clients = r.dependency<A2uiClientCatalogProperties>();
         return A2uiAgent(
           r.dependency<ChatClientBuilder>().build(),
@@ -1025,6 +1027,9 @@ final BeanModule springBootStarterAiA2uiAutoConfiguration = BeanModule(
           sessions: r.optionalDependency<SessionService>(),
           clientCatalogs: clients.enabled,
           clientCatalogMaxBytes: clients.maxSize.toBytes(),
+          clientCatalogMaxTotalBytes: clients.maxTotalSize.toBytes(),
+          maxMessageBytes: a2ui.maxMessageSize.toBytes(),
+          maxHistoryTurns: a2ui.maxHistoryTurns,
         );
       },
     ),

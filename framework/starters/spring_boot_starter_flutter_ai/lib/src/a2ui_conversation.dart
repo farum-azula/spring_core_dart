@@ -5,13 +5,10 @@ import 'package:a2ui_agent/a2ui_agent.dart' as agent;
 import 'package:a2ui_core/a2ui_core.dart';
 import 'package:a2ui_flutter/a2ui_flutter.dart' show ComponentImplementation;
 import 'package:flutter/foundation.dart' show ChangeNotifier;
-import 'package:spring_boot_dart/spring_boot_dart.dart' show RandomIdGenerator;
+import 'package:spring_boot_starter_ai/a2ui.dart'
+    show A2uiAgent, A2uiAgentEvent, A2uiAgentEventKind, A2uiClientMessage;
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart'
     show
-        A2uiAgent,
-        A2uiAgentEvent,
-        A2uiAgentEventKind,
-        A2uiClientMessage,
         AssistantMessage,
         ChatClient,
         Media,
@@ -237,7 +234,6 @@ final class A2uiConversation extends ChangeNotifier {
     this.maxErrorTurns = 2,
   }) : _chat = chat,
        _reply = null,
-       conversationId = null,
        _agent = agent.A2uiGenerator(
          catalogs: A2uiAgent.catalogsOf(
            catalog.schema,
@@ -261,8 +257,10 @@ final class A2uiConversation extends ChangeNotifier {
   /// the model, keeps the history and has the model correct its
   /// surfaces; [chat], [sessions] and the prompt's options are its own.
   ///
-  /// - [conversationId]: the id the server keeps the history by; a new
-  ///   random one by default.
+  /// - [conversationId]: the id of a conversation the agent issued
+  ///   before, to continue it (of the same user: the agent refuses
+  ///   another's); by default the first turn starts a new conversation,
+  ///   whose id the agent issues in its reply.
   /// - [maxErrorTurns]: the most turns in a row that send the agent the
   ///   errors the surfaces met here (an A2UI expression that failed), 2
   ///   by default; an error the user caused always goes.
@@ -293,17 +291,12 @@ final class A2uiConversation extends ChangeNotifier {
   ///     A2uiConversation.remote(agent.reply, catalog);
   /// ```
   A2uiConversation.remote(
-    Stream<A2uiAgentEvent> Function(
-      String conversationId,
-      A2uiClientMessage message,
-    )
-    reply,
+    Stream<A2uiAgentEvent> Function(A2uiClientMessage message) reply,
     this.catalog, {
-    String? conversationId,
+    this._conversationId,
     this.maxErrorTurns = 2,
   }) : _chat = null,
        _reply = reply,
-       conversationId = conversationId ?? RandomIdGenerator().generateId(),
        _agent = null,
        instructions = '',
        sessions = null,
@@ -388,15 +381,16 @@ final class A2uiConversation extends ChangeNotifier {
   final ChatClient? _chat;
 
   // The agent's events of a turn, for a remote conversation.
-  final Stream<A2uiAgentEvent> Function(
-    String conversationId,
-    A2uiClientMessage message,
-  )?
-  _reply;
+  final Stream<A2uiAgentEvent> Function(A2uiClientMessage message)? _reply;
 
-  /// The id the server keeps a remote conversation's history by; `null`
-  /// for a conversation with its own [chat].
-  final String? conversationId;
+  /// The id the agent issued for a remote conversation, which each of its
+  /// turns sends to continue it: `null` until the agent's first reply
+  /// (unless the constructor's `conversationId` continues one), and
+  /// again after the agent no longer knows it, so that the next turn
+  /// starts a new conversation. Always `null` for a conversation with
+  /// its own [chat].
+  String? get conversationId => _conversationId;
+  String? _conversationId;
 
   /// The catalog of the model's surfaces: its components (those the
   /// constructor's `components` names, when it does) are what the model
@@ -941,6 +935,7 @@ final class A2uiConversation extends ChangeNotifier {
     String? text,
     List<RendererToAgentMessage> messages = const [],
   }) => A2uiClientMessage(
+    conversationId: _conversationId,
     text: text,
     messages: [
       if (messages.isNotEmpty)
@@ -958,11 +953,7 @@ final class A2uiConversation extends ChangeNotifier {
   // and has it correct its surfaces: what the renderer meets meanwhile is
   // not reported, but what the user does.
   Future<void> _remoteTurn(
-    Stream<A2uiAgentEvent> Function(
-      String conversationId,
-      A2uiClientMessage message,
-    )
-    reply,
+    Stream<A2uiAgentEvent> Function(A2uiClientMessage message) reply,
     A2uiClientMessage message,
   ) async {
     if (_disposed) {
@@ -981,7 +972,7 @@ final class A2uiConversation extends ChangeNotifier {
     }
 
     try {
-      _subscription = reply(conversationId!, message).listen(
+      _subscription = reply(message).listen(
         (event) {
           if (!_disposed && !ending.isCompleted) {
             _event(event);
@@ -1021,11 +1012,14 @@ final class A2uiConversation extends ChangeNotifier {
     }
   }
 
-  // An event of the agent: its model's text and messages, what it sent
-  // the model, the errors it met, a failure.
+  // An event of the agent: the id of the conversation it started, its
+  // model's text and messages, what it sent the model, the errors it
+  // met, a failure.
   void _event(A2uiAgentEvent event) {
     final text = event.text ?? '';
     switch (event.kind) {
+      case A2uiAgentEventKind.conversation:
+        _conversationId = event.conversationId;
       case A2uiAgentEventKind.text:
         (_modelText ??= _entry(A2uiEntryKind.model)).text += text;
       case A2uiAgentEventKind.message:
@@ -1046,6 +1040,9 @@ final class A2uiConversation extends ChangeNotifier {
       case A2uiAgentEventKind.error:
         _entry(A2uiEntryKind.error, text);
       case A2uiAgentEventKind.failure:
+        if (text == A2uiAgent.unknownConversation) {
+          _conversationId = null;
+        }
         _entry(A2uiEntryKind.failure, text);
     }
   }

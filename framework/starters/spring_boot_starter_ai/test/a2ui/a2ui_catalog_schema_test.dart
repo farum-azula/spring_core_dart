@@ -3,7 +3,7 @@
 // a catalog at start, the catalog document, the module's build switch and
 // the catalog's id.
 import 'package:a2ui_core/a2ui_core.dart' show Catalog;
-import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+import 'package:spring_boot_starter_ai/a2ui.dart';
 import 'package:test/test.dart';
 
 import '../support/build_switch.dart';
@@ -257,4 +257,27 @@ void main() {
       contains('spring.ai.a2ui.media.allowed-origins'),
     );
   });
+
+  test(
+    'the bean takes the link origins of spring.ai.a2ui.links.allowed-origins '
+    '(none by default), and an origin that is no https origin fails the '
+    'start naming the property',
+    () async {
+      expect((await startWeather()).allowedLinkOrigins, isEmpty);
+      expect(
+        (await startWeather([
+          'spring.ai.a2ui.links.allowed-origins=https://weather.example.org/',
+        ])).allowedLinkOrigins,
+        {'https://weather.example.org'},
+      );
+      await weatherRunner([
+        'spring.ai.a2ui.links.allowed-origins=http://weather.example.org',
+      ]).runAsync((context) async {
+        expect(
+          '${context.startupFailure}',
+          contains('spring.ai.a2ui.links.allowed-origins'),
+        );
+      });
+    },
+  );
 }

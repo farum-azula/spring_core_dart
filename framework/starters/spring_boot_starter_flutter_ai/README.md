@@ -63,7 +63,8 @@ The package needs Flutter 3.50 or later (Dart 3.14). It is the only
 framework package an app has to list: it brings the AI starter
 (`spring_boot_starter_ai`: the chat client, the model providers,
 sessions) and the Flutter starter (`spring_boot_starter_flutter`: the
-application widget, beans in widgets), and re-exports both.
+application widget, beans in widgets), and re-exports both, with the AI
+starter's A2UI library (`package:spring_boot_starter_ai/a2ui.dart`).
 
 The generator writes the code that Dart's missing reflection would
 otherwise provide. Run it after you add or change a component's class:
@@ -3251,15 +3252,22 @@ class RemoteAssistant {
 // Programmatic: any function that answers a turn with the agent's events,
 // here an agent in the same process.
 A2uiConversation localConversation(A2uiAgent agent, A2uiCatalog catalog) =>
-    A2uiConversation.remote(agent.reply, catalog, conversationId: 'local');
+    A2uiConversation.remote(agent.reply, catalog);
 ```
 
 | Parameter | Default | Meaning |
 |---|---|---|
 | `reply` (positional) | required | The agent's reply to one turn: `client.reply` or `agent.reply` |
 | `catalog` (positional) | required | The components the app draws |
-| `conversationId` | a random id | The conversation's id on the server; the server's controller should check it against the user |
+| `conversationId` | none: a new conversation | The id of a conversation the agent issued before, to continue it |
 | `maxErrorTurns` | `2` | The most turns in a row that send the agent the errors the user caused |
+
+The agent issues the conversation's id: the first turn goes without
+one, the agent's reply starts with the id of the new conversation
+(`conversationId` keeps it), and each next turn sends it. The agent
+continues only a conversation it issued, of the same user; one it no
+longer knows (a restart without sessions, one evicted) is a failure
+entry, and the next turn starts a new conversation.
 
 Each turn posts the user's text, or the renderer's messages, with the
 data model of the surfaces created with `sendDataModel` and the

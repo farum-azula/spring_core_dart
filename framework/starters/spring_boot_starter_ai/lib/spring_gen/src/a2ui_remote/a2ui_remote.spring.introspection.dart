@@ -20,11 +20,14 @@ _i1.A2uiAgentEvent _$create0(
   kind: (named[#kind] as _i1.A2uiAgentEventKind),
   text: named.argumentOr(#text, null),
   message: named.argumentOr(#message, null),
+  conversationId: named.argumentOr(#conversationId, null),
+  errorId: named.argumentOr(#errorId, null),
 );
-Object? _$get1(_i1.A2uiClientMessage object) => object.text;
-Object? _$get2(_i1.A2uiClientMessage object) => object.messages;
-Object? _$get3(_i1.A2uiClientMessage object) => object.dataModel;
-Object? _$get4(_i1.A2uiClientMessage object) => object.capabilities;
+Object? _$get1(_i1.A2uiClientMessage object) => object.conversationId;
+Object? _$get2(_i1.A2uiClientMessage object) => object.text;
+Object? _$get3(_i1.A2uiClientMessage object) => object.messages;
+Object? _$get4(_i1.A2uiClientMessage object) => object.dataModel;
+Object? _$get5(_i1.A2uiClientMessage object) => object.capabilities;
 
 /// The descriptions of the classes the module `a2uiRemoteBeans` uses: its
 /// `@Introspected` classes, and those its beans read, write or call by
@@ -55,6 +58,16 @@ List<_i2.Introspection<Object>> get $a2uiRemoteBeansIntrospections => [
           nullable: true,
         ),
       ),
+      _i2.IntrospectedProperty<_i1.A2uiAgentEvent>(
+        r'conversationId',
+        nullable: true,
+        typeInfo: _i2.ClassType<String>(nullable: true),
+      ),
+      _i2.IntrospectedProperty<_i1.A2uiAgentEvent>(
+        r'errorId',
+        nullable: true,
+        typeInfo: _i2.ClassType<String>(nullable: true),
+      ),
     ],
     annotations: [_i2.JsonInclude(_i2.JsonInclusion.nonNull)],
     library:
@@ -84,6 +97,16 @@ List<_i2.Introspection<Object>> get $a2uiRemoteBeansIntrospections => [
           ),
           symbol: #message,
         ),
+        _i2.IntrospectedParameter(
+          r'conversationId',
+          type: _i2.ClassType<String>(nullable: true),
+          symbol: #conversationId,
+        ),
+        _i2.IntrospectedParameter(
+          r'errorId',
+          type: _i2.ClassType<String>(nullable: true),
+          symbol: #errorId,
+        ),
       ],
       create: _$create0,
     ),
@@ -92,10 +115,16 @@ List<_i2.Introspection<Object>> get $a2uiRemoteBeansIntrospections => [
     className: r'A2uiClientMessage',
     properties: [
       _i2.IntrospectedProperty<_i1.A2uiClientMessage>(
-        r'text',
+        r'conversationId',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
         get: _$get1,
+      ),
+      _i2.IntrospectedProperty<_i1.A2uiClientMessage>(
+        r'text',
+        nullable: true,
+        typeInfo: _i2.ClassType<String>(nullable: true),
+        get: _$get2,
       ),
       _i2.IntrospectedProperty<_i1.A2uiClientMessage>(
         r'messages',
@@ -105,7 +134,7 @@ List<_i2.Introspection<Object>> get $a2uiRemoteBeansIntrospections => [
             _i2.DynamicType(),
           ),
         ),
-        get: _$get2,
+        get: _$get3,
       ),
       _i2.IntrospectedProperty<_i1.A2uiClientMessage>(
         r'dataModel',
@@ -116,7 +145,7 @@ List<_i2.Introspection<Object>> get $a2uiRemoteBeansIntrospections => [
           _i2.DynamicType(),
           nullable: true,
         ),
-        get: _$get3,
+        get: _$get4,
       ),
       _i2.IntrospectedProperty<_i1.A2uiClientMessage>(
         r'capabilities',
@@ -127,7 +156,7 @@ List<_i2.Introspection<Object>> get $a2uiRemoteBeansIntrospections => [
           _i2.DynamicType(),
           nullable: true,
         ),
-        get: _$get4,
+        get: _$get5,
       ),
     ],
     annotations: [_i2.JsonInclude(_i2.JsonInclusion.nonNull)],

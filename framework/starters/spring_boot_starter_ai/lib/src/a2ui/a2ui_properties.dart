@@ -38,6 +38,15 @@ class A2uiProperties {
   /// start. Empty by default.
   List<String> catalogs = [];
 
+  /// The largest message of a client of the agent: its text and the JSON
+  /// of its data model and its messages, in UTF-8, together; a larger one
+  /// is refused, the model not asked. 64KB by default.
+  DataSize maxMessageSize = DataSize.ofKilobytes(64);
+
+  /// How many turns of a conversation's history the agent sends the
+  /// model, the last ones; the history keeps them all. 10 by default.
+  int maxHistoryTurns = 10;
+
   /// The id of the catalog: [catalogId], else [catalogUrl], else
   /// `<applicationName>:a2ui/v1` (`app:a2ui/v1` without a name).
   String catalogIdOf(String? applicationName) =>
@@ -53,9 +62,12 @@ class A2uiProperties {
 /// reads) could make the app call any server, with what the conversation
 /// holds in the URL. Off by default: the media components are left out of
 /// the model's prompt and refused in its replies (by the agent on a
-/// server too, which sends the model the refusal to correct), and the
-/// renderer draws an empty placeholder for any URL. An origin listed here
-/// (https only) enables them for the URLs of that origin.
+/// server too, which sends the model the refusal to correct and never the
+/// message to its client), and the renderer draws an empty placeholder
+/// for any URL. An origin listed here (https only) enables them for the
+/// URLs of that origin. The same origins apply to the properties a
+/// catalog document marks as media (`"x-a2ui-url": "media"`: the photos
+/// and files of spring_boot_starter_telegram's catalog).
 ///
 /// ```yaml
 /// spring:
@@ -69,6 +81,33 @@ class A2uiProperties {
 class A2uiMediaProperties {
   /// The origins (`https://host`, or `https://host:port`) whose URLs the
   /// media components load. Empty by default: no media.
+  List<String> allowedOrigins = [];
+}
+
+/// The `spring.ai.a2ui.links.*` properties: which URLs the properties a
+/// catalog document marks as links (`"x-a2ui-url": "link"`: the URL
+/// buttons and text links of spring_boot_starter_telegram's catalog) may
+/// hold.
+///
+/// A security control. A link the model writes is opened by whoever taps
+/// it, wherever it leads, with what the conversation put in it. Off by
+/// default: a marked link of any origin is refused (by the agent, which
+/// sends the model the refusal to correct, and never the message to its
+/// client). An origin listed here (https only) allows the links of that
+/// origin.
+///
+/// ```yaml
+/// spring:
+///   ai:
+///     a2ui:
+///       links:
+///         allowed-origins:
+///           - https://weather.example.org
+/// ```
+@ConfigurationProperties('spring.ai.a2ui.links')
+class A2uiLinkProperties {
+  /// The origins (`https://host`, or `https://host:port`) whose URLs a
+  /// marked link may hold. Empty by default: no links.
   List<String> allowedOrigins = [];
 }
 
@@ -108,7 +147,8 @@ class A2uiRemoteCatalogProperties {
 /// A security control. An inline catalog is the client's text in the
 /// model's system prompt: any client could inject a prompt, or make every
 /// turn cost more tokens. Off by default: a client message with an inline
-/// catalog is refused. When on, each inline catalog is at most [maxSize].
+/// catalog is refused. When on, each inline catalog is at most [maxSize],
+/// and all of those of one message together at most [maxTotalSize].
 ///
 /// ```yaml
 /// spring:
@@ -127,4 +167,9 @@ class A2uiClientCatalogProperties {
   /// The largest inline catalog, its JSON in UTF-8; a larger one is
   /// refused. 32KB by default.
   DataSize maxSize = DataSize.ofKilobytes(32);
+
+  /// The most JSON, in UTF-8, of all the inline catalogs of one client
+  /// message together, all of which go into the model's system prompt;
+  /// more is refused. 64KB by default.
+  DataSize maxTotalSize = DataSize.ofKilobytes(64);
 }

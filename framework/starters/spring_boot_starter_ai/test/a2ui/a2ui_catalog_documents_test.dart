@@ -2,6 +2,7 @@
 // application's resources or from a URL of an allowed origin, each at most
 // spring.ai.a2ui.remote-catalogs.max-size, and told to the model beside
 // the application's own.
+import 'package:spring_boot_starter_ai/a2ui.dart';
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
 import 'package:spring_boot_starter_ai/testing.dart';
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart'
@@ -49,8 +50,8 @@ void main() {
           final documents = context.getBean<A2uiCatalogDocuments>();
           expect([for (final c in documents.catalogs) c.id], ['notes:a2ui/v1']);
           final agent = context.getBean<A2uiAgent>();
-          await describe(agent.reply('a', const A2uiClientMessage(text: 'x')));
-          await describe(agent.reply('b', const A2uiClientMessage(text: 'y')));
+          await describe(agent.reply(const A2uiClientMessage(text: 'x')));
+          await describe(agent.reply(const A2uiClientMessage(text: 'y')));
           expect(
             model.prompts.first.systemMessage!.text,
             contains('StickyNote'),

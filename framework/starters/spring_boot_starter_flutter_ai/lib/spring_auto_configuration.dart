@@ -9,9 +9,7 @@
 library;
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
-import 'package:spring_boot_starter_ai/spring_auto_configuration.dart'
-    show a2uiBeans, a2uiFunctionMethods;
-import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart'
+import 'package:spring_boot_starter_ai/a2ui.dart'
     show
         A2uiActionHandler,
         A2uiCatalogSchema,
@@ -19,6 +17,8 @@ import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart'
         A2uiFunction,
         A2uiMediaProperties,
         A2uiProperties;
+import 'package:spring_boot_starter_ai/spring_auto_configuration.dart'
+    show a2uiBeans, a2uiFunctionMethods;
 import 'package:spring_boot_starter_flutter_ai/src/a2ui_catalog.dart';
 import 'package:spring_boot_starter_flutter_ai/src/a2ui_component.dart';
 

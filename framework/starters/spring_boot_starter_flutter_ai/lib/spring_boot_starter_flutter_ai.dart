@@ -70,7 +70,8 @@
 /// the agent of a server (`A2uiCatalogSchema`, `A2uiAgent`) are the AI
 /// starter's, so a server and an app share one catalog.
 ///
-/// This library also exports the AI starter (`spring_boot_starter_ai`),
+/// This library also exports the AI starter (`spring_boot_starter_ai`, and
+/// its A2UI library `package:spring_boot_starter_ai/a2ui.dart`),
 /// the Flutter starter (`spring_boot_starter_flutter`) and the A2UI types
 /// its API takes and returns, so an app lists and imports this package
 /// alone. Three names are left out: the AI starter's `Image` and
@@ -84,6 +85,10 @@ library;
 // alone.
 export 'package:a2ui_flutter/a2ui_flutter.dart'
     show A2uiSurface, CatalogImplementation, ComponentImplementation;
+// The AI starter's A2UI without widgets (the catalog's schema, the actions,
+// bindings and functions, the agent and its client) and the A2UI types
+// its API takes and returns: a library of its own in the AI starter.
+export 'package:spring_boot_starter_ai/a2ui.dart';
 // The AI starter's `Image` (a generated image) and `TextInput` (a decision
 // model's input) are hidden: Flutter has an `Image` widget
 // (`package:flutter/widgets.dart`) and a `TextInput` service

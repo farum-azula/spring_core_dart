@@ -77,7 +77,8 @@ One import gives you everything:
 starter and, through the RestClient starter, `spring_boot_dart`,
 `spring_core_dart`, `spring_web_dart` and the logging starter, so
 `@Service()`, `@Bean()`, `@Log()` and `ApplicationRunner` come with it.
-The test support is `package:spring_boot_starter_ai/testing.dart`. The
+The test support is `package:spring_boot_starter_ai/testing.dart`, and
+A2UI is `package:spring_boot_starter_ai/a2ui.dart` ([A2UI](#a2ui)). The
 starter is found automatically: listing it in `pubspec.yaml` is enough.
 
 Then, after every change to your beans or to `application.yml`, run the
@@ -5077,6 +5078,21 @@ Drawing belongs to a renderer. In a Flutter app that is
 where A2UI is on without any setting, both in one app and against an
 agent here. Any other A2UI renderer works too.
 
+A2UI is a library of its own, with the A2UI types its API takes and
+returns:
+
+```dart
+import 'package:spring_boot_starter_ai/a2ui.dart';
+import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
+```
+
+The agent's package, `a2ui_agent`, brings `antlr4`, which does not
+compile to JavaScript. The starter's main library leaves A2UI out, so a
+function built to JavaScript (`spring_boot_starter_edge`, `--target js`)
+still compiles with the rest of the starter. An application with A2UI
+compiles to WebAssembly or runs on the Dart VM. The Flutter AI starter
+exports both libraries.
+
 ### The catalog
 
 Each component is an `A2uiComponentSchema<T>` bean over an
@@ -5141,7 +5157,7 @@ for agents and renderers elsewhere. Publish it at `catalog-url`.
 
 ### An agent on a server
 
-`A2uiAgent.reply(conversationId, message)` handles one turn:
+`A2uiAgent.reply(message, {owner})` handles one turn:
 1. It takes the client's turn, an `A2uiClientMessage`.
 2. It asks the model.
 3. It streams back `A2uiAgentEvent`s:
@@ -5150,10 +5166,15 @@ for agents and renderers elsewhere. Publish it at `catalog-url`.
 
 At the end of the reply, every surface is checked against the catalog:
 - each component's constraints;
-- media URLs against `media.allowed-origins`.
+- media URLs against `media.allowed-origins`, and the URLs a catalog
+  marks (`"x-a2ui-url": "media"` or `"link"`) against
+  `media.allowed-origins` or `links.allowed-origins`.
 
 What fails goes back to the model in a turn of its own, at most twice
-in a row. The corrections are streamed in the same reply.
+in a row. The corrections are streamed in the same reply. A URL is
+checked as each message arrives too: a message that would make a URL of
+another origin drawable is held back, reported to the model as an
+error, and its surface is sent only once the model has corrected it.
 
 The starter imposes no endpoint, path or security; the application
 writes the controller:
@@ -5167,11 +5188,11 @@ class AssistantController {
 
   final A2uiAgent _agent;
 
-  @PostMapping('/{conversationId}')
+  @PostMapping()
   EventStream<A2uiAgentEvent> reply(
-    @PathVariable() String conversationId,
     @RequestBody() A2uiClientMessage message,
-  ) => _agent.reply(conversationId, message);
+    Authentication authentication,
+  ) => _agent.reply(message, owner: authentication.name);
 }
 
 // Programmatic: an agent of a catalog made in code, its history in a
@@ -5183,9 +5204,24 @@ A2uiAgent weatherAgent(
 ) => A2uiAgent(ChatClient.create(model), catalog, sessions: sessions);
 ```
 
-Choosing the conversation's id is the controller's job. Derive it from
-the authenticated user, and never take a client's id alone: otherwise
-one client continues another client's conversation.
+The agent issues each conversation's id: 128 random bits, sent as the
+first event of the reply to a turn without a `conversationId`. A client
+continues the conversation by sending that id with its next turns. The
+conversation belongs to the `owner` of its first turn: pass the
+authenticated user's name (stored as the session's
+`SessionAttributes.principalName`). An id the agent did not issue, or
+issued to another owner, is refused with the same failure, so a client
+can neither choose an id nor learn that another user's exists. `owner`
+is `null` only in an application without users.
+
+A failure the server meets (the model's provider, the session store) is
+logged with an error id; the client gets a fixed text and that id
+(`errorId`), never the error's own text.
+
+What a client sends is limited: its text, data model and messages
+together by `max-message-size`, its inline catalogs together by
+`client-catalogs.max-total-size`. The model is sent the last
+`max-history-turns` turns of the history.
 
 The history of each conversation lives in the `SessionService` bean (see
 [Sessions](#sessions)), which a stateless server such as an Edge
@@ -5204,6 +5240,7 @@ server-sent events:
 
 ```json
 {
+  "conversationId": "4f1c9e0b7a2d48e6b3c5a9d1e7f02468",
   "text": "The weather in Oslo?",
   "capabilities": {
     "1.0": {
@@ -5217,6 +5254,7 @@ server-sent events:
 ```
 
 The request may carry:
+- the `conversationId` the agent issued, except on the first turn;
 - the user's `text`;
 - the renderer's `messages`, each an A2UI v1.0 message (an action no
   handler of the client took, the errors its surfaces met, a function
@@ -5226,11 +5264,14 @@ The request may carry:
 
 The client sends `supportedCatalogIds` with each turn. Each event's data
 is one of these:
+- `{"kind": "conversation", "conversationId": ...}`, the id of a new
+  conversation, first in the reply to its first turn;
 - `{"kind": "text", "text": ...}`;
 - `{"kind": "message", "message": {...}}`, an A2UI message for the
   renderer;
 - `sent` or `error`, diagnostics of a correction turn;
-- `failure`, a turn refused or failed.
+- `failure`, a turn refused or failed; a failure of the server carries a
+  fixed text and the `errorId` of its log entry.
 
 A Dart application reaches the agent through `A2uiAgentClient`, an
 `@HttpExchange` interface of the HTTP service group `a2ui`. Its base
@@ -5257,13 +5298,17 @@ class Forecasts {
   // Declarative: the A2uiAgentClient bean of the group a2ui.
   final A2uiAgentClient _client;
 
-  Stream<A2uiAgentEvent> ask(String conversationId, String text) =>
-      _client.reply(conversationId, A2uiClientMessage(text: text));
+  // conversationId: null on the first turn, then the id of its
+  // conversation event.
+  Stream<A2uiAgentEvent> ask(String? conversationId, String text) =>
+      _client.reply(
+        A2uiClientMessage(conversationId: conversationId, text: text),
+      );
 }
 
 // Programmatic: the agent in the same process, no HTTP in between.
 Stream<A2uiAgentEvent> askHere(A2uiAgent agent, String text) =>
-    agent.reply('local', A2uiClientMessage(text: text));
+    agent.reply(A2uiClientMessage(text: text));
 ```
 
 The group's other settings apply to the client: headers, timeouts, and a
@@ -5324,7 +5369,10 @@ the id `telegram:a2ui/message/v1`:
 
 Naming its location `resources:a2ui/telegram_message_catalog.json` in
 `spring.ai.a2ui.catalogs` puts it in the build. The bot draws the
-messages itself; the catalog has no renderer.
+messages itself; the catalog has no renderer. Its photo and document
+URLs are marked as media, its URL buttons and `text_link`s as links:
+allow their origins in `media.allowed-origins` and
+`links.allowed-origins`.
 
 ### What fails
 
@@ -5340,7 +5388,11 @@ messages itself; the catalog has no renderer.
 |---|---|
 | `The client sent 1 inline catalog, which this agent does not take ...` | An inline catalog without `client-catalogs.enabled` |
 | `The inline catalog <id> of the client is <n> bytes, over spring.ai.a2ui.client-catalogs.max-size ...` | A catalog that is too large |
+| `The inline catalogs of the client are <n> bytes together, over spring.ai.a2ui.client-catalogs.max-total-size ...` | Inline catalogs too large together |
 | `The client draws the catalog <id>, which this agent does not have ...` | An unknown catalog id |
+| `The client message is <n> bytes (its text, data model and messages), over spring.ai.a2ui.max-message-size ...` | A turn that is too large |
+| `The conversation is unknown: start a new one without a conversationId.` | An id the agent did not issue, issued to another owner, or forgotten |
+| `The model could not answer.`, `The conversation could not be continued.`, `The reply was sent, but the conversation could not keep it.` (with an `errorId`) | A failure of the provider or the session store, logged with the same id |
 | `A message of the client is no A2UI message: ...`, `The client message has no text and no messages.` | A message that is not an A2UI message, or an empty turn |
 | `The client's capabilities declare nothing for A2UI v1.0, ...` | Capabilities of another version only |
 
@@ -5352,11 +5404,15 @@ messages itself; the catalog has no renderer.
 | `spring.ai.a2ui.catalog-id` | `catalog-url`, else `<spring.application.name>:a2ui/v1` | The id of the application's catalog |
 | `spring.ai.a2ui.catalog-url` | none | Where the application publishes its catalog's document; nothing is fetched from it |
 | `spring.ai.a2ui.catalogs` | empty | Other parties' catalog documents (`resources:` or `https://`), read once at start |
-| `spring.ai.a2ui.media.allowed-origins` | empty: no media | The https origins whose URLs `Image`, `Video` and `AudioPlayer` may load |
+| `spring.ai.a2ui.max-message-size` | `64KB` | The largest client turn: its text, data model and messages together |
+| `spring.ai.a2ui.max-history-turns` | `10` | The turns of the history the model is sent, the last ones |
+| `spring.ai.a2ui.media.allowed-origins` | empty: no media | The https origins whose URLs `Image`, `Video`, `AudioPlayer` and a catalog's `media` marks may load |
+| `spring.ai.a2ui.links.allowed-origins` | empty: no links | The https origins of the URLs a catalog marks as `link` |
 | `spring.ai.a2ui.remote-catalogs.allowed-origins` | empty | The https origins `catalogs` may be read from |
 | `spring.ai.a2ui.remote-catalogs.max-size` | `256KB` | The largest catalog document read from a URL |
 | `spring.ai.a2ui.client-catalogs.enabled` | `false` | Whether the agent takes a client's inline catalogs |
 | `spring.ai.a2ui.client-catalogs.max-size` | `32KB` | The largest inline catalog |
+| `spring.ai.a2ui.client-catalogs.max-total-size` | `64KB` | The largest inline catalogs of a turn, together |
 | `spring.ai.a2ui.remote-agent.enabled` | `false` | `A2uiAgentClient` is in the build and the context (build switch) |
 
 More: [A2UI](https://farum-azula.org/components/spring-boot-starter-ai/a2ui).

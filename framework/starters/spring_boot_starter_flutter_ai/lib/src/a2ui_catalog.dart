@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/widgets.dart' show BuildContext, SizedBox, Widget;
 import 'package:spring_boot_dart/spring_boot_dart.dart'
     show BeanValidator, ObjectMapper, SpringLog;
-import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart'
+import 'package:spring_boot_starter_ai/a2ui.dart'
     show
         A2uiActionHandler,
         A2uiCatalogSchema,

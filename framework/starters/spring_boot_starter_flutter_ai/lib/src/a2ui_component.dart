@@ -3,7 +3,7 @@ import 'package:a2ui_flutter/a2ui_flutter.dart'
     show ChildWidgetBuilder, ComponentImplementation, NodeKey;
 import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/widgets.dart';
-import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart'
+import 'package:spring_boot_starter_ai/a2ui.dart'
     show A2uiCatalogSchema, A2uiComponentSchema;
 
 /// A component of the application's A2UI catalog: one kind of widget the

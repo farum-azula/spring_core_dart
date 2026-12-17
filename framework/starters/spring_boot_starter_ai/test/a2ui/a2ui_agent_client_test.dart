@@ -1,9 +1,11 @@
 // The client of an agent on a server: an HTTP service of the group
 // `a2ui`, its base URL the group's (spring.http.serviceclient.a2ui.*), in
 // the build with spring.ai.a2ui.remote-agent.enabled. It posts the client
-// message to <base-url>/<conversationId> and reads the reply's events.
+// message (with the id of the conversation the agent issued, after the
+// first turn) to <base-url> and reads the reply's events.
 import 'dart:convert';
 
+import 'package:spring_boot_starter_ai/a2ui.dart';
 import 'package:spring_boot_starter_ai/spring_auto_configuration.dart';
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
@@ -40,7 +42,7 @@ void main() {
     final server = MockHttpTransport()
       ..when(
         HttpMethod.post,
-        'https://agent.example.org/assistant/c1',
+        'https://agent.example.org/assistant',
       ).respondEvents([
         ServerSentEvent(jsonEncode({'kind': 'text', 'text': 'Here.\n'})),
         ServerSentEvent(
@@ -60,7 +62,12 @@ void main() {
       expect(context.startupFailure, isNull);
       final client = context.getBean<A2uiAgentClient>();
       final events = await client
-          .reply('c1', const A2uiClientMessage(text: 'Oslo'))
+          .reply(
+            const A2uiClientMessage(
+              conversationId: '0123456789abcdef0123456789abcdef',
+              text: 'Oslo',
+            ),
+          )
           .toList();
       expect(
         [for (final e in events) e.kind],
@@ -71,7 +78,13 @@ void main() {
       );
       expect(events.first.text, 'Here.\n');
       expect(events.last.message!['deleteSurface'], {'surfaceId': 'old'});
-      expect(jsonBody(server.requests.single), containsPair('text', 'Oslo'));
+      expect(
+        jsonBody(server.requests.single),
+        allOf(
+          containsPair('text', 'Oslo'),
+          containsPair('conversationId', '0123456789abcdef0123456789abcdef'),
+        ),
+      );
     });
   });
 

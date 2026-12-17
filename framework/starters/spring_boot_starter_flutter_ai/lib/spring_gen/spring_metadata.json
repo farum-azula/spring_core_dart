@@ -169,6 +169,11 @@
           ]
         },
         {
+          "name": "allowedLinkOrigins",
+          "kind": "field",
+          "type": "Set<String>"
+        },
+        {
           "name": "allowedMediaOrigins",
           "kind": "field",
           "type": "Set<String>"
@@ -202,6 +207,14 @@
           "type": "Object?",
           "parameters": [
             "ComponentNode<ComponentApi> node"
+          ]
+        },
+        {
+          "name": "disallowedUrls",
+          "kind": "method",
+          "type": "List<A2uiRendererError>",
+          "parameters": [
+            "SurfaceModel<ComponentApi> surface"
           ]
         },
         {

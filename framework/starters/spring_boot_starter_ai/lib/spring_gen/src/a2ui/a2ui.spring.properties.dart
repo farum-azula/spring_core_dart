@@ -24,35 +24,51 @@ void _$set5(_i1.A2uiProperties object, Object? value) =>
 Object? _$get6(_i1.A2uiProperties object) => object.catalogs;
 void _$set7(_i1.A2uiProperties object, Object? value) =>
     object.catalogs = (value as List<String>);
-_i1.A2uiProperties _$create8(
+Object? _$get8(_i1.A2uiProperties object) => object.maxMessageSize;
+void _$set9(_i1.A2uiProperties object, Object? value) =>
+    object.maxMessageSize = (value as _i2.DataSize);
+Object? _$get10(_i1.A2uiProperties object) => object.maxHistoryTurns;
+void _$set11(_i1.A2uiProperties object, Object? value) =>
+    object.maxHistoryTurns = (value as int);
+_i1.A2uiProperties _$create12(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.A2uiProperties();
-Object? _$get9(_i1.A2uiMediaProperties object) => object.allowedOrigins;
-void _$set10(_i1.A2uiMediaProperties object, Object? value) =>
+Object? _$get13(_i1.A2uiMediaProperties object) => object.allowedOrigins;
+void _$set14(_i1.A2uiMediaProperties object, Object? value) =>
     object.allowedOrigins = (value as List<String>);
-_i1.A2uiMediaProperties _$create11(
+_i1.A2uiMediaProperties _$create15(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.A2uiMediaProperties();
-Object? _$get12(_i1.A2uiRemoteCatalogProperties object) =>
-    object.allowedOrigins;
-void _$set13(_i1.A2uiRemoteCatalogProperties object, Object? value) =>
+Object? _$get16(_i1.A2uiLinkProperties object) => object.allowedOrigins;
+void _$set17(_i1.A2uiLinkProperties object, Object? value) =>
     object.allowedOrigins = (value as List<String>);
-Object? _$get14(_i1.A2uiRemoteCatalogProperties object) => object.maxSize;
-void _$set15(_i1.A2uiRemoteCatalogProperties object, Object? value) =>
+_i1.A2uiLinkProperties _$create18(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.A2uiLinkProperties();
+Object? _$get19(_i1.A2uiRemoteCatalogProperties object) =>
+    object.allowedOrigins;
+void _$set20(_i1.A2uiRemoteCatalogProperties object, Object? value) =>
+    object.allowedOrigins = (value as List<String>);
+Object? _$get21(_i1.A2uiRemoteCatalogProperties object) => object.maxSize;
+void _$set22(_i1.A2uiRemoteCatalogProperties object, Object? value) =>
     object.maxSize = (value as _i2.DataSize);
-_i1.A2uiRemoteCatalogProperties _$create16(
+_i1.A2uiRemoteCatalogProperties _$create23(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.A2uiRemoteCatalogProperties();
-Object? _$get17(_i1.A2uiClientCatalogProperties object) => object.enabled;
-void _$set18(_i1.A2uiClientCatalogProperties object, Object? value) =>
+Object? _$get24(_i1.A2uiClientCatalogProperties object) => object.enabled;
+void _$set25(_i1.A2uiClientCatalogProperties object, Object? value) =>
     object.enabled = (value as bool);
-Object? _$get19(_i1.A2uiClientCatalogProperties object) => object.maxSize;
-void _$set20(_i1.A2uiClientCatalogProperties object, Object? value) =>
+Object? _$get26(_i1.A2uiClientCatalogProperties object) => object.maxSize;
+void _$set27(_i1.A2uiClientCatalogProperties object, Object? value) =>
     object.maxSize = (value as _i2.DataSize);
-_i1.A2uiClientCatalogProperties _$create21(
+Object? _$get28(_i1.A2uiClientCatalogProperties object) => object.maxTotalSize;
+void _$set29(_i1.A2uiClientCatalogProperties object, Object? value) =>
+    object.maxTotalSize = (value as _i2.DataSize);
+_i1.A2uiClientCatalogProperties _$create30(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.A2uiClientCatalogProperties();
@@ -91,6 +107,20 @@ List<_i2.Introspection<Object>> get $a2uiBeansPropertiesIntrospections => [
         get: _$get6,
         set: _$set7,
       ),
+      _i2.IntrospectedProperty<_i1.A2uiProperties>(
+        r'maxMessageSize',
+        typeInfo: _i2.ClassType<_i2.DataSize>(),
+        get: _$get8,
+        set: _$set9,
+      ),
+      _i2.IntrospectedProperty<_i1.A2uiProperties>(
+        r'maxHistoryTurns',
+        typeInfo: _i2.ClassType<int>(),
+        hasInitialValue: true,
+        initialValue: 10,
+        get: _$get10,
+        set: _$set11,
+      ),
     ],
     annotations: [_i2.ConfigurationProperties(r'spring.ai.a2ui')],
     library: r'package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart',
@@ -98,7 +128,7 @@ List<_i2.Introspection<Object>> get $a2uiBeansPropertiesIntrospections => [
     instantiate: _i1.A2uiProperties.new,
     constructor: _i2.IntrospectedConstructor<_i1.A2uiProperties>(
       parameters: [],
-      create: _$create8,
+      create: _$create12,
     ),
   ),
   const _i2.Introspection<_i1.A2uiMediaProperties>(
@@ -107,8 +137,8 @@ List<_i2.Introspection<Object>> get $a2uiBeansPropertiesIntrospections => [
       _i2.IntrospectedProperty<_i1.A2uiMediaProperties>(
         r'allowedOrigins',
         typeInfo: _i2.ListType<String>(_i2.ClassType<String>()),
-        get: _$get9,
-        set: _$set10,
+        get: _$get13,
+        set: _$set14,
       ),
     ],
     annotations: [_i2.ConfigurationProperties(r'spring.ai.a2ui.media')],
@@ -117,7 +147,26 @@ List<_i2.Introspection<Object>> get $a2uiBeansPropertiesIntrospections => [
     instantiate: _i1.A2uiMediaProperties.new,
     constructor: _i2.IntrospectedConstructor<_i1.A2uiMediaProperties>(
       parameters: [],
-      create: _$create11,
+      create: _$create15,
+    ),
+  ),
+  const _i2.Introspection<_i1.A2uiLinkProperties>(
+    className: r'A2uiLinkProperties',
+    properties: [
+      _i2.IntrospectedProperty<_i1.A2uiLinkProperties>(
+        r'allowedOrigins',
+        typeInfo: _i2.ListType<String>(_i2.ClassType<String>()),
+        get: _$get16,
+        set: _$set17,
+      ),
+    ],
+    annotations: [_i2.ConfigurationProperties(r'spring.ai.a2ui.links')],
+    library: r'package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart',
+    parts: {_i2.IntrospectionPart.read, _i2.IntrospectionPart.write},
+    instantiate: _i1.A2uiLinkProperties.new,
+    constructor: _i2.IntrospectedConstructor<_i1.A2uiLinkProperties>(
+      parameters: [],
+      create: _$create18,
     ),
   ),
   const _i2.Introspection<_i1.A2uiRemoteCatalogProperties>(
@@ -126,14 +175,14 @@ List<_i2.Introspection<Object>> get $a2uiBeansPropertiesIntrospections => [
       _i2.IntrospectedProperty<_i1.A2uiRemoteCatalogProperties>(
         r'allowedOrigins',
         typeInfo: _i2.ListType<String>(_i2.ClassType<String>()),
-        get: _$get12,
-        set: _$set13,
+        get: _$get19,
+        set: _$set20,
       ),
       _i2.IntrospectedProperty<_i1.A2uiRemoteCatalogProperties>(
         r'maxSize',
         typeInfo: _i2.ClassType<_i2.DataSize>(),
-        get: _$get14,
-        set: _$set15,
+        get: _$get21,
+        set: _$set22,
       ),
     ],
     annotations: [
@@ -144,7 +193,7 @@ List<_i2.Introspection<Object>> get $a2uiBeansPropertiesIntrospections => [
     instantiate: _i1.A2uiRemoteCatalogProperties.new,
     constructor: _i2.IntrospectedConstructor<_i1.A2uiRemoteCatalogProperties>(
       parameters: [],
-      create: _$create16,
+      create: _$create23,
     ),
   ),
   const _i2.Introspection<_i1.A2uiClientCatalogProperties>(
@@ -155,14 +204,20 @@ List<_i2.Introspection<Object>> get $a2uiBeansPropertiesIntrospections => [
         typeInfo: _i2.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: false,
-        get: _$get17,
-        set: _$set18,
+        get: _$get24,
+        set: _$set25,
       ),
       _i2.IntrospectedProperty<_i1.A2uiClientCatalogProperties>(
         r'maxSize',
         typeInfo: _i2.ClassType<_i2.DataSize>(),
-        get: _$get19,
-        set: _$set20,
+        get: _$get26,
+        set: _$set27,
+      ),
+      _i2.IntrospectedProperty<_i1.A2uiClientCatalogProperties>(
+        r'maxTotalSize',
+        typeInfo: _i2.ClassType<_i2.DataSize>(),
+        get: _$get28,
+        set: _$set29,
       ),
     ],
     annotations: [
@@ -173,7 +228,7 @@ List<_i2.Introspection<Object>> get $a2uiBeansPropertiesIntrospections => [
     instantiate: _i1.A2uiClientCatalogProperties.new,
     constructor: _i2.IntrospectedConstructor<_i1.A2uiClientCatalogProperties>(
       parameters: [],
-      create: _$create21,
+      create: _$create30,
     ),
   ),
 ];

@@ -3,6 +3,146 @@
   "package": "spring_boot_starter_ai",
   "properties": [
     {
+      "name": "spring.ai.a2ui.catalog-id",
+      "type": "String?",
+      "description": "The id of the application's catalog, named by each surface the model writes (its `catalogId`). Default: [catalogUrl] when it is set, else `<spring.application.name>:a2ui/v1` (`app:a2ui/v1` without a name).",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
+      "line": 25,
+      "class": "A2uiProperties"
+    },
+    {
+      "name": "spring.ai.a2ui.catalog-url",
+      "type": "String?",
+      "description": "The URL where the application publishes its catalog's document (see `A2uiCatalogSchema.document`), for agents and renderers elsewhere; the catalog's id unless [catalogId] gives another. Nothing is fetched from it.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
+      "line": 31,
+      "class": "A2uiProperties"
+    },
+    {
+      "name": "spring.ai.a2ui.catalogs",
+      "type": "List<String>",
+      "description": "Catalog documents of other parties the agent knows beside the application's: `resources:` locations (read from the application's resources, no network) and `https://` URLs of an origin of `spring.ai.a2ui.remote-catalogs.allowed-origins`. Each is read once, when the application starts; one that cannot be read fails the start. Empty by default.",
+      "default": [],
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
+      "line": 39,
+      "class": "A2uiProperties"
+    },
+    {
+      "name": "spring.ai.a2ui.client-catalogs.enabled",
+      "type": "bool",
+      "description": "Whether the agent takes inline catalogs from its clients. `false` by default.",
+      "default": false,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
+      "line": 165,
+      "class": "A2uiClientCatalogProperties"
+    },
+    {
+      "name": "spring.ai.a2ui.client-catalogs.max-size",
+      "type": "DataSize",
+      "description": "The largest inline catalog, its JSON in UTF-8; a larger one is refused. 32KB by default.",
+      "default": "32KB",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
+      "line": 169,
+      "class": "A2uiClientCatalogProperties"
+    },
+    {
+      "name": "spring.ai.a2ui.client-catalogs.max-total-size",
+      "type": "DataSize",
+      "description": "The most JSON, in UTF-8, of all the inline catalogs of one client message together, all of which go into the model's system prompt; more is refused. 64KB by default.",
+      "default": "64KB",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
+      "line": 174,
+      "class": "A2uiClientCatalogProperties"
+    },
+    {
+      "name": "spring.ai.a2ui.enabled",
+      "type": "bool?",
+      "description": "Whether A2UI is in the build: its catalog, its agent and their code. A build key, read when the application is built. Off in the AI starter unless `true`; on in the Flutter AI starter unless `false`.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
+      "line": 20,
+      "class": "A2uiProperties"
+    },
+    {
+      "name": "spring.ai.a2ui.links.allowed-origins",
+      "type": "List<String>",
+      "description": "The origins (`https://host`, or `https://host:port`) whose URLs a marked link may hold. Empty by default: no links.",
+      "default": [],
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
+      "line": 111,
+      "class": "A2uiLinkProperties"
+    },
+    {
+      "name": "spring.ai.a2ui.max-history-turns",
+      "type": "int",
+      "description": "How many turns of a conversation's history the agent sends the model, the last ones; the history keeps them all. 10 by default.",
+      "default": 10,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
+      "line": 48,
+      "class": "A2uiProperties"
+    },
+    {
+      "name": "spring.ai.a2ui.max-message-size",
+      "type": "DataSize",
+      "description": "The largest message of a client of the agent: its text and the JSON of its data model and its messages, in UTF-8, together; a larger one is refused, the model not asked. 64KB by default.",
+      "default": "64KB",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
+      "line": 44,
+      "class": "A2uiProperties"
+    },
+    {
+      "name": "spring.ai.a2ui.media.allowed-origins",
+      "type": "List<String>",
+      "description": "The origins (`https://host`, or `https://host:port`) whose URLs the media components load. Empty by default: no media.",
+      "default": [],
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
+      "line": 84,
+      "class": "A2uiMediaProperties"
+    },
+    {
+      "name": "spring.ai.a2ui.remote-agent.enabled",
+      "type": "bool",
+      "description": "Whether the client is in the build and the context. A build key too: without it, none of the client's code is in the application. `false` by default.",
+      "default": false,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/a2ui_remote/a2ui_remote_agent_properties.dart",
+      "line": 23,
+      "class": "A2uiRemoteAgentProperties"
+    },
+    {
+      "name": "spring.ai.a2ui.remote-catalogs.allowed-origins",
+      "type": "List<String>",
+      "description": "The origins (`https://host`, or `https://host:port`) whose catalog documents the agent reads. Empty by default: none.",
+      "default": [],
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
+      "line": 137,
+      "class": "A2uiRemoteCatalogProperties"
+    },
+    {
+      "name": "spring.ai.a2ui.remote-catalogs.max-size",
+      "type": "DataSize",
+      "description": "The largest catalog document read from a URL; a larger one fails the start. 256KB by default.",
+      "default": "256KB",
+      "deprecated": null,
+      "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
+      "line": 141,
+      "class": "A2uiRemoteCatalogProperties"
+    },
+    {
       "name": "spring.ai.anthropic.api-key",
       "type": "String?",
       "description": "The API key, sent as `x-api-key`. Default: none (the environment variable `ANTHROPIC_API_KEY` for `https://api.anthropic.com`).",
@@ -5949,6 +6089,594 @@
   ],
   "beans": [
     {
+      "name": "a2uiAgent",
+      "type": "A2uiAgent",
+      "types": [
+        "A2uiAgent"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnMissingBean(A2uiAgent)"
+      ],
+      "modules": [
+        "springBootStarterAiA2uiAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_ai/spring_auto_configuration.dart",
+      "line": 1011,
+      "injects": [],
+      "members": [
+        {
+          "name": "catalog",
+          "kind": "field",
+          "type": "A2uiCatalogSchema"
+        },
+        {
+          "name": "chat",
+          "kind": "field",
+          "type": "ChatClient"
+        },
+        {
+          "name": "clientCatalogMaxBytes",
+          "kind": "field",
+          "type": "int"
+        },
+        {
+          "name": "clientCatalogMaxTotalBytes",
+          "kind": "field",
+          "type": "int"
+        },
+        {
+          "name": "clientCatalogs",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "instructions",
+          "kind": "field",
+          "type": "String"
+        },
+        {
+          "name": "maxConversations",
+          "kind": "field",
+          "type": "int"
+        },
+        {
+          "name": "maxErrorTurns",
+          "kind": "field",
+          "type": "int"
+        },
+        {
+          "name": "maxHistoryTurns",
+          "kind": "field",
+          "type": "int"
+        },
+        {
+          "name": "maxMessageBytes",
+          "kind": "field",
+          "type": "int"
+        },
+        {
+          "name": "reply",
+          "kind": "method",
+          "type": "EventStream<A2uiAgentEvent>",
+          "parameters": [
+            "A2uiClientMessage message",
+            "{String? owner}"
+          ]
+        },
+        {
+          "name": "sessions",
+          "kind": "field",
+          "type": "SessionService?"
+        }
+      ]
+    },
+    {
+      "name": "a2uiCatalogAddresses",
+      "type": "AllowedAddressesContributor",
+      "types": [
+        "AllowedAddressesContributor"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterAiA2uiAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_ai/spring_auto_configuration.dart",
+      "line": 1004,
+      "injects": [],
+      "members": [
+        {
+          "name": "allowedAddresses",
+          "kind": "method",
+          "type": "Iterable<String>",
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "name": "a2uiCatalogDocuments",
+      "type": "A2uiCatalogDocuments",
+      "types": [
+        "A2uiCatalogDocuments",
+        "InitializingBean"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterAiA2uiAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_ai/spring_auto_configuration.dart",
+      "line": 990,
+      "injects": [],
+      "members": [
+        {
+          "name": "afterPropertiesSet",
+          "kind": "method",
+          "type": "Future<void>",
+          "parameters": []
+        },
+        {
+          "name": "allowedOrigins",
+          "kind": "field",
+          "type": "Set<String>"
+        },
+        {
+          "name": "catalogs",
+          "kind": "getter",
+          "type": "List<Catalog<ComponentApi, FunctionApi>>"
+        },
+        {
+          "name": "locations",
+          "kind": "field",
+          "type": "List<String>"
+        },
+        {
+          "name": "maxBytes",
+          "kind": "field",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "name": "a2uiCatalogSchema",
+      "type": "A2uiCatalogSchema",
+      "types": [
+        "A2uiCatalogSchema"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnMissingBean(A2uiCatalogSchema)"
+      ],
+      "modules": [
+        "springBootStarterAiA2uiAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_ai/spring_auto_configuration.dart",
+      "line": 965,
+      "injects": [],
+      "members": [
+        {
+          "name": "actionOf",
+          "kind": "method",
+          "type": "void Function()?",
+          "parameters": [
+            "Object context"
+          ]
+        },
+        {
+          "name": "allowedLinkOrigins",
+          "kind": "field",
+          "type": "Set<String>"
+        },
+        {
+          "name": "allowedMediaOrigins",
+          "kind": "field",
+          "type": "Set<String>"
+        },
+        {
+          "name": "argumentsSchemaOf",
+          "kind": "method",
+          "type": "Map<String, Object?>",
+          "parameters": [
+            "A2uiFunction<Object, Object?> function"
+          ]
+        },
+        {
+          "name": "basic",
+          "kind": "field",
+          "type": "Catalog<ComponentApi, FunctionImplementation>"
+        },
+        {
+          "name": "catalogs",
+          "kind": "getter",
+          "type": "List<Catalog<ComponentApi, FunctionImplementation>>"
+        },
+        {
+          "name": "components",
+          "kind": "field",
+          "type": "List<A2uiComponentSchema<Object>>"
+        },
+        {
+          "name": "dataOf",
+          "kind": "method",
+          "type": "Object?",
+          "parameters": [
+            "ComponentNode<ComponentApi> node"
+          ]
+        },
+        {
+          "name": "disallowedUrls",
+          "kind": "method",
+          "type": "List<A2uiRendererError>",
+          "parameters": [
+            "SurfaceModel<ComponentApi> surface"
+          ]
+        },
+        {
+          "name": "document",
+          "kind": "method",
+          "type": "Map<String, Object?>",
+          "parameters": []
+        },
+        {
+          "name": "functions",
+          "kind": "field",
+          "type": "List<A2uiFunction<Object, Object?>>"
+        },
+        {
+          "name": "hasComponent",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "String name"
+          ]
+        },
+        {
+          "name": "id",
+          "kind": "field",
+          "type": "String"
+        },
+        {
+          "name": "implementation",
+          "kind": "field",
+          "type": "Catalog<ComponentApi, FunctionImplementation>"
+        },
+        {
+          "name": "isUsersDoing",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "A2uiRendererError error"
+          ]
+        },
+        {
+          "name": "isViolation",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "A2uiRendererError error"
+          ]
+        },
+        {
+          "name": "mapper",
+          "kind": "field",
+          "type": "ObjectMapper"
+        },
+        {
+          "name": "mayDraw",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "String component",
+            "Map<String, Object?> props"
+          ]
+        },
+        {
+          "name": "mayLoad",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "String? url"
+          ]
+        },
+        {
+          "name": "nameOf",
+          "kind": "method",
+          "type": "String",
+          "parameters": [
+            "A2uiComponentSchema<Object> component"
+          ]
+        },
+        {
+          "name": "nodeOf",
+          "kind": "method",
+          "type": "ComponentNode<ComponentApi>?",
+          "parameters": [
+            "Object data"
+          ]
+        },
+        {
+          "name": "parentOf",
+          "kind": "method",
+          "type": "Object?",
+          "parameters": [
+            "ComponentNode<ComponentApi> node"
+          ]
+        },
+        {
+          "name": "processorOf",
+          "kind": "method",
+          "type": "MessageProcessor<C>",
+          "parameters": [
+            "List<Catalog<C, FunctionImplementation>> catalogs",
+            "{void Function(RendererToAgentMessage)? outbound}",
+            "{void Function(A2uiRendererAction)? unhandled}",
+            "{void Function(A2uiRendererAction, Object)? handlerFailed}"
+          ]
+        },
+        {
+          "name": "schemaOf",
+          "kind": "method",
+          "type": "Map<String, Object?>",
+          "parameters": [
+            "A2uiComponentSchema<Object> component"
+          ]
+        },
+        {
+          "name": "validate",
+          "kind": "method",
+          "type": "List<A2uiRendererError>",
+          "parameters": [
+            "SurfaceModel<ComponentApi> surface"
+          ]
+        },
+        {
+          "name": "validator",
+          "kind": "field",
+          "type": "BeanValidator"
+        },
+        {
+          "name": "write",
+          "kind": "method",
+          "type": "bool",
+          "parameters": [
+            "Object data"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a2uiClientCatalogProperties",
+      "type": "A2uiClientCatalogProperties",
+      "types": [
+        "A2uiClientCatalogProperties"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterAiA2uiAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
+      "line": 162,
+      "injects": [],
+      "members": [
+        {
+          "name": "enabled",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "maxSize",
+          "kind": "field",
+          "type": "DataSize"
+        },
+        {
+          "name": "maxTotalSize",
+          "kind": "field",
+          "type": "DataSize"
+        }
+      ]
+    },
+    {
+      "name": "a2uiLinkProperties",
+      "type": "A2uiLinkProperties",
+      "types": [
+        "A2uiLinkProperties"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterAiA2uiAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
+      "line": 108,
+      "injects": [],
+      "members": [
+        {
+          "name": "allowedOrigins",
+          "kind": "field",
+          "type": "List<String>"
+        }
+      ]
+    },
+    {
+      "name": "a2uiMediaProperties",
+      "type": "A2uiMediaProperties",
+      "types": [
+        "A2uiMediaProperties"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterAiA2uiAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
+      "line": 81,
+      "injects": [],
+      "members": [
+        {
+          "name": "allowedOrigins",
+          "kind": "field",
+          "type": "List<String>"
+        }
+      ]
+    },
+    {
+      "name": "a2uiProperties",
+      "type": "A2uiProperties",
+      "types": [
+        "A2uiProperties"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterAiA2uiAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
+      "line": 16,
+      "injects": [],
+      "members": [
+        {
+          "name": "catalogId",
+          "kind": "field",
+          "type": "String?"
+        },
+        {
+          "name": "catalogIdOf",
+          "kind": "method",
+          "type": "String",
+          "parameters": [
+            "String? applicationName"
+          ]
+        },
+        {
+          "name": "catalogUrl",
+          "kind": "field",
+          "type": "String?"
+        },
+        {
+          "name": "catalogs",
+          "kind": "field",
+          "type": "List<String>"
+        },
+        {
+          "name": "enabled",
+          "kind": "field",
+          "type": "bool?"
+        },
+        {
+          "name": "maxHistoryTurns",
+          "kind": "field",
+          "type": "int"
+        },
+        {
+          "name": "maxMessageSize",
+          "kind": "field",
+          "type": "DataSize"
+        }
+      ]
+    },
+    {
+      "name": "a2uiRemoteAgentConfiguration",
+      "type": "A2uiRemoteAgentConfiguration",
+      "types": [
+        "A2uiRemoteAgentConfiguration"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnProperty('spring.ai.a2ui.remote-agent.enabled', havingValue: 'true')"
+      ],
+      "modules": [
+        "springBootStarterAiA2uiRemoteAgentAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_ai/src/a2ui_remote/a2ui_remote_agent_configuration.dart",
+      "line": 12,
+      "injects": [],
+      "members": []
+    },
+    {
+      "name": "a2uiRemoteAgentProperties",
+      "type": "A2uiRemoteAgentProperties",
+      "types": [
+        "A2uiRemoteAgentProperties"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterAiA2uiRemoteAgentAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_ai/src/a2ui_remote/a2ui_remote_agent_properties.dart",
+      "line": 19,
+      "injects": [],
+      "members": [
+        {
+          "name": "enabled",
+          "kind": "field",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "a2uiRemoteCatalogProperties",
+      "type": "A2uiRemoteCatalogProperties",
+      "types": [
+        "A2uiRemoteCatalogProperties"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterAiA2uiAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
+      "line": 134,
+      "injects": [],
+      "members": [
+        {
+          "name": "allowedOrigins",
+          "kind": "field",
+          "type": "List<String>"
+        },
+        {
+          "name": "maxSize",
+          "kind": "field",
+          "type": "DataSize"
+        }
+      ]
+    },
+    {
       "name": "aiApiKeyConfiguration",
       "type": "AiApiKeyConfiguration",
       "types": [
@@ -10261,7 +10989,7 @@
         "springBootStarterAiMcpServerAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/spring_auto_configuration.dart",
-      "line": 825,
+      "line": 848,
       "injects": [],
       "members": [
         {
@@ -11239,7 +11967,7 @@
         "springBootStarterAiMcpServerBrowserAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/spring_auto_configuration.dart",
-      "line": 898,
+      "line": 921,
       "injects": [],
       "members": []
     },
@@ -19204,7 +19932,7 @@
         "springBootStarterAiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/spring_auto_configuration.dart",
-      "line": 83,
+      "line": 106,
       "injects": [],
       "members": [
         {

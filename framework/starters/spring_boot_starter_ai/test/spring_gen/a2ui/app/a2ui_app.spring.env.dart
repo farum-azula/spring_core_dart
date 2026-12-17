@@ -407,8 +407,24 @@ const Map<String, String> _$dartDefines = {
     'SPRING_AI_A2UI_CLIENTCATALOGS_MAXSIZE': String.fromEnvironment(
       'SPRING_AI_A2UI_CLIENTCATALOGS_MAXSIZE',
     ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_CLIENTCATALOGS_MAXTOTALSIZE'))
+    'SPRING_AI_A2UI_CLIENTCATALOGS_MAXTOTALSIZE': String.fromEnvironment(
+      'SPRING_AI_A2UI_CLIENTCATALOGS_MAXTOTALSIZE',
+    ),
   if (bool.hasEnvironment('SPRING_AI_A2UI_ENABLED'))
     'SPRING_AI_A2UI_ENABLED': String.fromEnvironment('SPRING_AI_A2UI_ENABLED'),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_LINKS_ALLOWEDORIGINS'))
+    'SPRING_AI_A2UI_LINKS_ALLOWEDORIGINS': String.fromEnvironment(
+      'SPRING_AI_A2UI_LINKS_ALLOWEDORIGINS',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_MAXHISTORYTURNS'))
+    'SPRING_AI_A2UI_MAXHISTORYTURNS': String.fromEnvironment(
+      'SPRING_AI_A2UI_MAXHISTORYTURNS',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_MAXMESSAGESIZE'))
+    'SPRING_AI_A2UI_MAXMESSAGESIZE': String.fromEnvironment(
+      'SPRING_AI_A2UI_MAXMESSAGESIZE',
+    ),
   if (bool.hasEnvironment('SPRING_AI_A2UI_MEDIA_ALLOWEDORIGINS'))
     'SPRING_AI_A2UI_MEDIA_ALLOWEDORIGINS': String.fromEnvironment(
       'SPRING_AI_A2UI_MEDIA_ALLOWEDORIGINS',
@@ -2810,6 +2826,18 @@ const Map<String, String> _$dartDefines = {
     'SPRING_AI_SESSION_TIMETOLIVE': String.fromEnvironment(
       'SPRING_AI_SESSION_TIMETOLIVE',
     ),
+  if (bool.hasEnvironment('SPRING_AI_SUPABASE_EMBEDDING_MEANPOOL'))
+    'SPRING_AI_SUPABASE_EMBEDDING_MEANPOOL': String.fromEnvironment(
+      'SPRING_AI_SUPABASE_EMBEDDING_MEANPOOL',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_SUPABASE_EMBEDDING_MODEL'))
+    'SPRING_AI_SUPABASE_EMBEDDING_MODEL': String.fromEnvironment(
+      'SPRING_AI_SUPABASE_EMBEDDING_MODEL',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_SUPABASE_EMBEDDING_NORMALIZE'))
+    'SPRING_AI_SUPABASE_EMBEDDING_NORMALIZE': String.fromEnvironment(
+      'SPRING_AI_SUPABASE_EMBEDDING_NORMALIZE',
+    ),
   if (bool.hasEnvironment('SPRING_AI_SYSTEMONE_APIKEY'))
     'SPRING_AI_SYSTEMONE_APIKEY': String.fromEnvironment(
       'SPRING_AI_SYSTEMONE_APIKEY',
@@ -3032,6 +3060,14 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('SPRING_DATA_JDBC_FORMATSQL'))
     'SPRING_DATA_JDBC_FORMATSQL': String.fromEnvironment(
       'SPRING_DATA_JDBC_FORMATSQL',
+    ),
+  if (bool.hasEnvironment('SPRING_DATA_JDBC_LOCKREGISTRY_INITIALIZESCHEMA'))
+    'SPRING_DATA_JDBC_LOCKREGISTRY_INITIALIZESCHEMA': String.fromEnvironment(
+      'SPRING_DATA_JDBC_LOCKREGISTRY_INITIALIZESCHEMA',
+    ),
+  if (bool.hasEnvironment('SPRING_DATA_JDBC_LOCKREGISTRY_TABLE'))
+    'SPRING_DATA_JDBC_LOCKREGISTRY_TABLE': String.fromEnvironment(
+      'SPRING_DATA_JDBC_LOCKREGISTRY_TABLE',
     ),
   if (bool.hasEnvironment('SPRING_DATA_JDBC_RATELIMIT_CREATETABLE'))
     'SPRING_DATA_JDBC_RATELIMIT_CREATETABLE': String.fromEnvironment(
@@ -3558,6 +3594,18 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('SPRING_TASK_EXECUTION_ISOLATES_QUEUECAPACITY'))
     'SPRING_TASK_EXECUTION_ISOLATES_QUEUECAPACITY': String.fromEnvironment(
       'SPRING_TASK_EXECUTION_ISOLATES_QUEUECAPACITY',
+    ),
+  if (bool.hasEnvironment('SPRING_TASK_SCHEDULING_LOCK_ENABLED'))
+    'SPRING_TASK_SCHEDULING_LOCK_ENABLED': String.fromEnvironment(
+      'SPRING_TASK_SCHEDULING_LOCK_ENABLED',
+    ),
+  if (bool.hasEnvironment('SPRING_TASK_SCHEDULING_LOCK_MAXHOLD'))
+    'SPRING_TASK_SCHEDULING_LOCK_MAXHOLD': String.fromEnvironment(
+      'SPRING_TASK_SCHEDULING_LOCK_MAXHOLD',
+    ),
+  if (bool.hasEnvironment('SPRING_TASK_SCHEDULING_LOCK_REGISTRY'))
+    'SPRING_TASK_SCHEDULING_LOCK_REGISTRY': String.fromEnvironment(
+      'SPRING_TASK_SCHEDULING_LOCK_REGISTRY',
     ),
   if (bool.hasEnvironment('SPRING_TEST_WEBENVIRONMENT'))
     'SPRING_TEST_WEBENVIRONMENT': String.fromEnvironment(
@@ -4136,8 +4184,24 @@ const Map<String, String> _$dartDefines = {
     'spring.ai.a2ui.client-catalogs.max-size': String.fromEnvironment(
       'spring.ai.a2ui.client-catalogs.max-size',
     ),
+  if (bool.hasEnvironment('spring.ai.a2ui.client-catalogs.max-total-size'))
+    'spring.ai.a2ui.client-catalogs.max-total-size': String.fromEnvironment(
+      'spring.ai.a2ui.client-catalogs.max-total-size',
+    ),
   if (bool.hasEnvironment('spring.ai.a2ui.enabled'))
     'spring.ai.a2ui.enabled': String.fromEnvironment('spring.ai.a2ui.enabled'),
+  if (bool.hasEnvironment('spring.ai.a2ui.links.allowed-origins'))
+    'spring.ai.a2ui.links.allowed-origins': String.fromEnvironment(
+      'spring.ai.a2ui.links.allowed-origins',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.max-history-turns'))
+    'spring.ai.a2ui.max-history-turns': String.fromEnvironment(
+      'spring.ai.a2ui.max-history-turns',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.max-message-size'))
+    'spring.ai.a2ui.max-message-size': String.fromEnvironment(
+      'spring.ai.a2ui.max-message-size',
+    ),
   if (bool.hasEnvironment('spring.ai.a2ui.media.allowed-origins'))
     'spring.ai.a2ui.media.allowed-origins': String.fromEnvironment(
       'spring.ai.a2ui.media.allowed-origins',
@@ -6575,6 +6639,18 @@ const Map<String, String> _$dartDefines = {
     'spring.ai.session.time-to-live': String.fromEnvironment(
       'spring.ai.session.time-to-live',
     ),
+  if (bool.hasEnvironment('spring.ai.supabase.embedding.mean-pool'))
+    'spring.ai.supabase.embedding.mean-pool': String.fromEnvironment(
+      'spring.ai.supabase.embedding.mean-pool',
+    ),
+  if (bool.hasEnvironment('spring.ai.supabase.embedding.model'))
+    'spring.ai.supabase.embedding.model': String.fromEnvironment(
+      'spring.ai.supabase.embedding.model',
+    ),
+  if (bool.hasEnvironment('spring.ai.supabase.embedding.normalize'))
+    'spring.ai.supabase.embedding.normalize': String.fromEnvironment(
+      'spring.ai.supabase.embedding.normalize',
+    ),
   if (bool.hasEnvironment('spring.ai.systemone.api-key'))
     'spring.ai.systemone.api-key': String.fromEnvironment(
       'spring.ai.systemone.api-key',
@@ -6727,6 +6803,14 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.data.jdbc.format-sql'))
     'spring.data.jdbc.format-sql': String.fromEnvironment(
       'spring.data.jdbc.format-sql',
+    ),
+  if (bool.hasEnvironment('spring.data.jdbc.lock-registry.initialize-schema'))
+    'spring.data.jdbc.lock-registry.initialize-schema': String.fromEnvironment(
+      'spring.data.jdbc.lock-registry.initialize-schema',
+    ),
+  if (bool.hasEnvironment('spring.data.jdbc.lock-registry.table'))
+    'spring.data.jdbc.lock-registry.table': String.fromEnvironment(
+      'spring.data.jdbc.lock-registry.table',
     ),
   if (bool.hasEnvironment('spring.data.jdbc.rate-limit.create-table'))
     'spring.data.jdbc.rate-limit.create-table': String.fromEnvironment(
@@ -7332,6 +7416,18 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.task.execution.isolates.queue-capacity'))
     'spring.task.execution.isolates.queue-capacity': String.fromEnvironment(
       'spring.task.execution.isolates.queue-capacity',
+    ),
+  if (bool.hasEnvironment('spring.task.scheduling.lock.enabled'))
+    'spring.task.scheduling.lock.enabled': String.fromEnvironment(
+      'spring.task.scheduling.lock.enabled',
+    ),
+  if (bool.hasEnvironment('spring.task.scheduling.lock.max-hold'))
+    'spring.task.scheduling.lock.max-hold': String.fromEnvironment(
+      'spring.task.scheduling.lock.max-hold',
+    ),
+  if (bool.hasEnvironment('spring.task.scheduling.lock.registry'))
+    'spring.task.scheduling.lock.registry': String.fromEnvironment(
+      'spring.task.scheduling.lock.registry',
     ),
   if (bool.hasEnvironment('spring.test.web-environment'))
     'spring.test.web-environment': String.fromEnvironment(

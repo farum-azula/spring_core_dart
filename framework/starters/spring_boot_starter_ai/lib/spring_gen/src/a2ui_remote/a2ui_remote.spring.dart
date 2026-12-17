@@ -35,17 +35,15 @@ class _$A2uiAgentClientHttpService implements _i2.A2uiAgentClient {
   final _i3.RestClient _rest;
 
   @override
-  _i3.EventStream<_i4.A2uiAgentEvent> reply(
-    String conversationId,
-    _i4.A2uiClientMessage message,
-  ) => _rest
-      .post()
-      .uri(r'/{conversationId}', {r'conversationId': conversationId})
-      .accept(r'text/event-stream')
-      .contentType(r'application/json')
-      .body(message)
-      .retrieve()
-      .eventStream<_i4.A2uiAgentEvent>();
+  _i3.EventStream<_i4.A2uiAgentEvent> reply(_i4.A2uiClientMessage message) =>
+      _rest
+          .post()
+          .uri(r'')
+          .accept(r'text/event-stream')
+          .contentType(r'application/json')
+          .body(message)
+          .retrieve()
+          .eventStream<_i4.A2uiAgentEvent>();
 }
 
 const _$target0 = _i1.AopTarget(
@@ -147,13 +145,12 @@ _i1.BeanModule get $a2uiRemoteBeans => _i1.BeanModule(
             r'reply',
             _$target1,
             returnType: r'EventStream',
-            parameterTypes: [r'String', r'A2uiClientMessage'],
-            parameterNames: [r'conversationId', r'message'],
+            parameterTypes: [r'A2uiClientMessage'],
+            parameterNames: [r'message'],
             parameterAnnotations: [
-              [_i3.PathVariable()],
               [_i3.RequestBody()],
             ],
-            annotations: [_i3.PostExchange(r'/{conversationId}')],
+            annotations: [_i3.PostExchange()],
             annotationTypes: [r'PostExchange'],
           ),
         ],

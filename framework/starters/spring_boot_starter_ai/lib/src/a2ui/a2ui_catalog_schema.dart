@@ -49,7 +49,11 @@ import 'package:spring_boot_starter_ai/src/tool/tool_execution_exception.dart'
 /// URL as soon as they are drawn, with no tap: a URL whose origin is not
 /// one of [allowedMediaOrigins] (none by default) is refused by
 /// [validate], and an agent leaves them out of the model's prompt while
-/// there is none.
+/// there is none. A catalog document marks the URL properties of its own
+/// components with [urlKeyword] (`"x-a2ui-url": "media"` for what a
+/// renderer loads, `"link"` for what it opens: spring_boot_starter_telegram's
+/// photos, files and links), and they are checked the same way, against
+/// [allowedMediaOrigins] and [allowedLinkOrigins] (none by default).
 ///
 /// The application's [functions] are in the catalog beside its
 /// components: what the surfaces call by name from their dynamic values,
@@ -104,6 +108,9 @@ final class A2uiCatalogSchema {
   /// - [allowedMediaOrigins]: the origins (`https://host` or
   ///   `https://host:port`) whose URLs the media components load; none by
   ///   default.
+  /// - [allowedLinkOrigins]: the origins whose URLs the properties a
+  ///   catalog document marks `"x-a2ui-url": "link"` may hold; none by
+  ///   default.
   /// - [reportFailure]: where a failure of an application's function or
   ///   action handler goes, with its stack trace and what was running
   ///   (`while running the A2UI function lateFee`); the log by default.
@@ -135,6 +142,7 @@ final class A2uiCatalogSchema {
     OpenUrlCallback? openUrl,
     String locale = 'en-US',
     Iterable<String> allowedMediaOrigins = const [],
+    Iterable<String> allowedLinkOrigins = const [],
     void Function(Object error, StackTrace stack, String context)?
     reportFailure,
   }) : components = List.unmodifiable(components),
@@ -142,7 +150,20 @@ final class A2uiCatalogSchema {
        validator =
            validator ?? BeanValidator(introspector: mapper.introspector),
        allowedMediaOrigins = Set.unmodifiable(
-         allowedMediaOrigins.map(_origin),
+         allowedMediaOrigins.map(
+           (origin) => _origin(
+             origin,
+             'allowedMediaOrigins (spring.ai.a2ui.media.allowed-origins)',
+           ),
+         ),
+       ),
+       allowedLinkOrigins = Set.unmodifiable(
+         allowedLinkOrigins.map(
+           (origin) => _origin(
+             origin,
+             'allowedLinkOrigins (spring.ai.a2ui.links.allowed-origins)',
+           ),
+         ),
        ),
        _reportFailure = reportFailure ?? _logFailure,
        basic = BasicCatalog.v1_0(openUrl: openUrl, locale: locale) {
@@ -227,6 +248,24 @@ final class A2uiCatalogSchema {
   /// URLs' origins for a `Video` with a `posterUrl`).
   static const mediaComponents = {'Image', 'Video', 'AudioPlayer'};
 
+  /// The JSON Schema keyword with which a catalog document marks a
+  /// property of its component that holds a URL: `"x-a2ui-url": "media"`
+  /// for one a renderer loads as soon as it draws it (a photo, a file),
+  /// checked against [allowedMediaOrigins]; any other value (`"link"`)
+  /// for one it opens (a button's link, a link in a text), checked
+  /// against [allowedLinkOrigins]. The keyword may be on a property of an
+  /// object, or of the items of an array, at any depth. A value with no
+  /// scheme and no host (a file id of the renderer's own) is no URL, and
+  /// passes.
+  ///
+  /// ```json
+  /// "photo": {
+  ///   "$ref": "common_types.json#/$defs/DynamicString",
+  ///   "x-a2ui-url": "media"
+  /// }
+  /// ```
+  static const urlKeyword = 'x-a2ui-url';
+
   // The URL properties of each media component.
   static const _mediaUrls = {
     'Image': ['url'],
@@ -268,6 +307,11 @@ final class A2uiCatalogSchema {
   /// default) for no media.
   final Set<String> allowedMediaOrigins;
 
+  /// The https origins whose URLs the properties a catalog document marks
+  /// as links ([urlKeyword]) may hold, each as `https://host` or
+  /// `https://host:port`; empty (the default) for no links.
+  final Set<String> allowedLinkOrigins;
+
   /// A2UI's basic catalog, v1.0: its components' schemas and its
   /// functions.
   final Catalog<ComponentApi, FunctionImplementation> basic;
@@ -298,6 +342,8 @@ final class A2uiCatalogSchema {
   );
   // Each surface's own: the errors sent to it, the actions in flight.
   final _surfaces = Expando<_SurfaceState>('A2UI surface');
+  // The properties each component's schema marks as URLs (urlKeyword).
+  final _markedUrls = Expando<List<_MarkedUrl>>('A2UI marked URLs');
   // The errors this catalog's checks of a component's data sent.
   final _violations = Expando<bool>('A2UI violation');
   // The errors this catalog sent for what the user did: a value refused
@@ -844,6 +890,7 @@ final class A2uiCatalogSchema {
             if (media) {
               _mediaFailures(node).forEach(add);
             }
+            _markedUrlFailures(node).forEach(add);
             if (own &&
                 _byName.containsKey(node.type) &&
                 !_waitsForChildren(node)) {
@@ -857,6 +904,56 @@ final class A2uiCatalogSchema {
                 if (!unmapped.pending) {
                   unmapped.failures.forEach(add);
                 }
+              }
+            }
+            node.props.value.values.forEach(visit);
+          case final List<Object?> values:
+            values.forEach(visit);
+        }
+      }
+
+      visit(resolver.rootNode.peek());
+    } finally {
+      resolver.dispose();
+    }
+    return errors;
+  }
+
+  /// The URLs on [surface] as it is built now that its renderer would
+  /// load or open and the catalog does not allow: those of the basic
+  /// catalog's media components whose origin is not one of
+  /// [allowedMediaOrigins], and those of the properties a catalog document
+  /// marks ([urlKeyword]) whose origin is not one of [allowedMediaOrigins]
+  /// or [allowedLinkOrigins]. One `VALIDATION_FAILED` error per URL, at
+  /// its property, as [validate] gives it; nothing else is checked, and
+  /// nothing is recorded. A component the surface's root does not reach
+  /// is not drawn, so not checked.
+  ///
+  /// An agent checks each message of a streamed reply with it as the
+  /// message is applied, and holds back from its client a message after
+  /// which a surface would draw such a URL (see `A2uiAgent`).
+  ///
+  /// ```dart
+  /// bool drawable(
+  ///   A2uiCatalogSchema catalog,
+  ///   SurfaceModel<ComponentApi> surface,
+  /// ) => catalog.disallowedUrls(surface).isEmpty;
+  /// ```
+  List<A2uiRendererError> disallowedUrls(SurfaceModel<ComponentApi> surface) {
+    final media = surface.defaultCatalog?.id == basic.id;
+    final errors = <A2uiRendererError>[];
+    final seen = <String>{};
+    final resolver = NodeResolver<ComponentApi>(surface);
+    try {
+      void visit(Object? value) {
+        switch (value) {
+          case final ComponentNode<ComponentApi> node when !node.isPlaceholder:
+            for (final failure in [
+              if (media) ..._mediaFailures(node),
+              ..._markedUrlFailures(node),
+            ]) {
+              if (seen.add(failure.key)) {
+                errors.add(failure.toError(surface.id));
               }
             }
             node.props.value.values.forEach(visit);
@@ -1545,11 +1642,114 @@ final class A2uiCatalogSchema {
     }
   }
 
+  // The failures of the URLs of [node]'s properties its catalog marks
+  // ([urlKeyword]), as resolved: each URL of an origin not allowed, at its
+  // property.
+  Iterable<_Failure> _markedUrlFailures(
+    ComponentNode<ComponentApi> node,
+  ) sync* {
+    final api = node.impl;
+    if (api == null) {
+      return;
+    }
+    final marked = _markedUrls[api] ??= _markedIn(api.schema.value, const []);
+    if (marked.isEmpty) {
+      return;
+    }
+    final props = node.props.value;
+    for (final url in marked) {
+      final origins = url.media ? allowedMediaOrigins : allowedLinkOrigins;
+      final property = url.media
+          ? 'spring.ai.a2ui.media.allowed-origins'
+          : 'spring.ai.a2ui.links.allowed-origins';
+      for (final (path, value) in _valuesAt(
+        props[url.path.first],
+        url.path,
+        1,
+        '/${url.path.first}',
+      )) {
+        if (!_allowedUrl(value, origins)) {
+          final allowed = origins.isEmpty ? 'none' : origins.join(', ');
+          yield _Failure(
+            '/components/${node.componentId}$path',
+            '${path.substring(1)}: $value is of no origin $property allows '
+                '($allowed): use a URL of one of them, or none',
+          );
+        }
+      }
+    }
+  }
+
+  // The properties [schema] marks with [urlKeyword], below [path] ('*' for
+  // the items of an array), at most eight levels down.
+  static List<_MarkedUrl> _markedIn(
+    Map<String, Object?> schema,
+    List<String> path,
+  ) {
+    if (path.length > 8) {
+      return const [];
+    }
+    return [
+      if (schema['properties'] case final Map<String, Object?> properties)
+        for (final MapEntry(key: name, :value) in properties.entries)
+          if (value case final Map<String, Object?> property) ...[
+            if (property[urlKeyword] case final Object kind)
+              _MarkedUrl([...path, name], media: kind == 'media'),
+            ..._markedIn(property, [...path, name]),
+          ],
+      if (schema['items'] case final Map<String, Object?> items)
+        ..._markedIn(items, [...path, '*']),
+    ];
+  }
+
+  // The strings at [path] (from its [index]th segment) in [value], each
+  // with its JSON pointer below the component ([at]).
+  static Iterable<(String, String)> _valuesAt(
+    Object? value,
+    List<String> path,
+    int index,
+    String at,
+  ) sync* {
+    final resolved = _Props._unwrap(value);
+    if (index == path.length) {
+      if (resolved is String && resolved.isNotEmpty) {
+        yield (at, resolved);
+      }
+      return;
+    }
+    final segment = path[index];
+    if (segment == '*') {
+      if (resolved is List<Object?>) {
+        for (final (i, item) in resolved.indexed) {
+          yield* _valuesAt(item, path, index + 1, '$at/$i');
+        }
+      }
+    } else if (resolved is Map<String, Object?>) {
+      yield* _valuesAt(resolved[segment], path, index + 1, '$at/$segment');
+    }
+  }
+
+  // Whether a marked property may hold [value]: no URL (no scheme and no
+  // host: an id of the renderer's own), or an https URL of [origins].
+  static bool _allowedUrl(String value, Set<String> origins) {
+    final uri = Uri.tryParse(value.trim());
+    if (uri == null) {
+      return false;
+    }
+    if (!uri.hasScheme && !uri.hasAuthority && !value.trim().startsWith('//')) {
+      return true;
+    }
+    return uri.scheme == 'https' &&
+        uri.host.isNotEmpty &&
+        origins.contains(uri.origin);
+  }
+
   static void _logFailure(Object error, StackTrace stack, String context) =>
       _log.error('A failure $context', error: error, stackTrace: stack);
 
-  // [origin] as `https://host[:port]`; anything else is refused.
-  static String _origin(String origin) {
+  // [origin] as `https://host[:port]`; anything else is refused, naming
+  // the parameter [name].
+  static String _origin(String origin, String name) {
     final uri = Uri.tryParse(origin.trim());
     if (uri == null ||
         uri.scheme != 'https' ||
@@ -1560,7 +1760,7 @@ final class A2uiCatalogSchema {
         uri.hasFragment) {
       throw ArgumentError.value(
         origin,
-        'allowedMediaOrigins (spring.ai.a2ui.media.allowed-origins)',
+        name,
         'is not an https origin (https://host or https://host:port)',
       );
     }
@@ -1664,6 +1864,16 @@ final class _Action {
 final class _SurfaceState {
   final reported = <String>{};
   final dispatching = <String, _Action>{};
+}
+
+/// A property a catalog document marks as a URL (`x-a2ui-url`): its
+/// [path] below the component ('*' for the items of an array), and
+/// whether a renderer loads it ([media]) or opens it.
+final class _MarkedUrl {
+  const _MarkedUrl(this.path, {required this.media});
+
+  final List<String> path;
+  final bool media;
 }
 
 /// A failure of a component's data: its [path] in the surface and its

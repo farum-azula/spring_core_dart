@@ -2,52 +2,16 @@
 /// models and messages, tools, and every provider's model on an HTTP
 /// service client of a group of its own.
 ///
-/// Spring AI 2.1's API; see the README.
+/// Spring AI 2.1's API; see the README. A2UI is
+/// `package:spring_boot_starter_ai/a2ui.dart`, a library of its own (its
+/// agent package does not compile to JavaScript).
 library;
 
-// A2UI (spring.ai.a2ui.*): of the A2UI packages, the types this
-// package's API takes and returns, so an application lists this package
-// alone. A2UI's `Catalog` itself is not exported (a common name): its
-// typedef `CatalogApi` is.
-export 'package:a2ui_agent/a2ui_agent.dart'
-    show
-        CatalogConfig,
-        DirectJsonFormatFactory,
-        ExpressFormatFactory,
-        InferenceFormatFactory;
-export 'package:a2ui_core/a2ui_core.dart'
-    show
-        A2uiError,
-        A2uiErrorDetail,
-        A2uiRendererAction,
-        A2uiRendererError,
-        A2uiReturnType,
-        A2uiValidationError,
-        AllowedCallers,
-        CatalogApi,
-        ComponentApi,
-        ComponentNode,
-        FunctionImplementation,
-        MessageProcessor,
-        OpenUrlCallback,
-        RendererToAgentMessage,
-        SurfaceModel,
-        ValidationResult;
 // The core's AOP `Advisor` is hidden: `Advisor` here is Spring AI's, of
 // the ChatClient (an application that uses both imports one with a prefix).
 export 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
     hide Advisor;
 
-export 'src/a2ui/a2ui_actions.dart';
-export 'src/a2ui/a2ui_agent.dart';
-export 'src/a2ui/a2ui_catalog_documents.dart';
-export 'src/a2ui/a2ui_catalog_schema.dart';
-export 'src/a2ui/a2ui_component_schema.dart';
-export 'src/a2ui/a2ui_function.dart';
-export 'src/a2ui/a2ui_properties.dart';
-export 'src/a2ui_protocol/a2ui_messages.dart';
-export 'src/a2ui_remote/a2ui_agent_client.dart';
-export 'src/a2ui_remote/a2ui_remote_agent_properties.dart';
 export 'src/anthropic/anthropic_api.dart';
 export 'src/anthropic/anthropic_cache_eligibility_resolver.dart';
 export 'src/anthropic/anthropic_cache_options.dart';

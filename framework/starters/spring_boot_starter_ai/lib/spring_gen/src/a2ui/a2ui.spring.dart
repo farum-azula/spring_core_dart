@@ -27,12 +27,18 @@ const _$target1 = _i1.AopTarget(
   annotationTypes: [r'ConfigurationProperties'],
 );
 const _$target2 = _i1.AopTarget(
+  r'A2uiLinkProperties',
+  types: [r'A2uiLinkProperties'],
+  annotations: [_i1.ConfigurationProperties(r'spring.ai.a2ui.links')],
+  annotationTypes: [r'ConfigurationProperties'],
+);
+const _$target3 = _i1.AopTarget(
   r'A2uiRemoteCatalogProperties',
   types: [r'A2uiRemoteCatalogProperties'],
   annotations: [_i1.ConfigurationProperties(r'spring.ai.a2ui.remote-catalogs')],
   annotationTypes: [r'ConfigurationProperties'],
 );
-const _$target3 = _i1.AopTarget(
+const _$target4 = _i1.AopTarget(
   r'A2uiClientCatalogProperties',
   types: [r'A2uiClientCatalogProperties'],
   annotations: [_i1.ConfigurationProperties(r'spring.ai.a2ui.client-catalogs')],
@@ -82,6 +88,18 @@ _i1.BeanModule get $a2uiBeans => _i1.BeanModule(
             returnType: r'List',
           ),
           _i1.MethodSignature.of(
+            r'maxMessageSize',
+            _$target0,
+            kind: _i1.MemberKind.getter,
+            returnType: r'DataSize',
+          ),
+          _i1.MethodSignature.of(
+            r'maxHistoryTurns',
+            _$target0,
+            kind: _i1.MemberKind.getter,
+            returnType: r'int',
+          ),
+          _i1.MethodSignature.of(
             r'enabled',
             _$target0,
             kind: _i1.MemberKind.setter,
@@ -104,6 +122,18 @@ _i1.BeanModule get $a2uiBeans => _i1.BeanModule(
             _$target0,
             kind: _i1.MemberKind.setter,
             returnType: r'List',
+          ),
+          _i1.MethodSignature.of(
+            r'maxMessageSize',
+            _$target0,
+            kind: _i1.MemberKind.setter,
+            returnType: r'DataSize',
+          ),
+          _i1.MethodSignature.of(
+            r'maxHistoryTurns',
+            _$target0,
+            kind: _i1.MemberKind.setter,
+            returnType: r'int',
           ),
         ],
       ),
@@ -130,6 +160,28 @@ _i1.BeanModule get $a2uiBeans => _i1.BeanModule(
         ],
       ),
     ),
+    _i1.BeanDefinition<_i2.A2uiLinkProperties>(
+      name: r'a2uiLinkProperties',
+      source: r'package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart#A2uiLinkProperties',
+      create: (r) => _i2.A2uiLinkProperties(),
+      annotations: const [_i1.ConfigurationProperties(r'spring.ai.a2ui.links')],
+      aopProxy: const _i1.AopProxyFactory.deferred(
+        signatures: [
+          _i1.MethodSignature.of(
+            r'allowedOrigins',
+            _$target2,
+            kind: _i1.MemberKind.getter,
+            returnType: r'List',
+          ),
+          _i1.MethodSignature.of(
+            r'allowedOrigins',
+            _$target2,
+            kind: _i1.MemberKind.setter,
+            returnType: r'List',
+          ),
+        ],
+      ),
+    ),
     _i1.BeanDefinition<_i2.A2uiRemoteCatalogProperties>(
       name: r'a2uiRemoteCatalogProperties',
       source: r'package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart#A2uiRemoteCatalogProperties',
@@ -141,25 +193,25 @@ _i1.BeanModule get $a2uiBeans => _i1.BeanModule(
         signatures: [
           _i1.MethodSignature.of(
             r'allowedOrigins',
-            _$target2,
+            _$target3,
             kind: _i1.MemberKind.getter,
             returnType: r'List',
           ),
           _i1.MethodSignature.of(
             r'maxSize',
-            _$target2,
+            _$target3,
             kind: _i1.MemberKind.getter,
             returnType: r'DataSize',
           ),
           _i1.MethodSignature.of(
             r'allowedOrigins',
-            _$target2,
+            _$target3,
             kind: _i1.MemberKind.setter,
             returnType: r'List',
           ),
           _i1.MethodSignature.of(
             r'maxSize',
-            _$target2,
+            _$target3,
             kind: _i1.MemberKind.setter,
             returnType: r'DataSize',
           ),
@@ -177,25 +229,37 @@ _i1.BeanModule get $a2uiBeans => _i1.BeanModule(
         signatures: [
           _i1.MethodSignature.of(
             r'enabled',
-            _$target3,
+            _$target4,
             kind: _i1.MemberKind.getter,
             returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'maxSize',
-            _$target3,
+            _$target4,
+            kind: _i1.MemberKind.getter,
+            returnType: r'DataSize',
+          ),
+          _i1.MethodSignature.of(
+            r'maxTotalSize',
+            _$target4,
             kind: _i1.MemberKind.getter,
             returnType: r'DataSize',
           ),
           _i1.MethodSignature.of(
             r'enabled',
-            _$target3,
+            _$target4,
             kind: _i1.MemberKind.setter,
             returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'maxSize',
-            _$target3,
+            _$target4,
+            kind: _i1.MemberKind.setter,
+            returnType: r'DataSize',
+          ),
+          _i1.MethodSignature.of(
+            r'maxTotalSize',
+            _$target4,
             kind: _i1.MemberKind.setter,
             returnType: r'DataSize',
           ),

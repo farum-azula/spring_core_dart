@@ -14,6 +14,8 @@ part of 'example.spring.dart';
 /// (`SpringApplication.dartDefines`).
 const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('DEBUG')) 'DEBUG': String.fromEnvironment('DEBUG'),
+  if (bool.hasEnvironment('LOCAL_SERVER_PORT'))
+    'LOCAL_SERVER_PORT': String.fromEnvironment('LOCAL_SERVER_PORT'),
   if (bool.hasEnvironment('LOGGING_ASYNC_ENABLED'))
     'LOGGING_ASYNC_ENABLED': String.fromEnvironment('LOGGING_ASYNC_ENABLED'),
   if (bool.hasEnvironment('LOGGING_ASYNC_MAXFLUSHTIME'))
@@ -244,6 +246,206 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('MANAGEMENT_INFO_OS_ENABLED'))
     'MANAGEMENT_INFO_OS_ENABLED': String.fromEnvironment(
       'MANAGEMENT_INFO_OS_ENABLED',
+    ),
+  if (bool.hasEnvironment('SERVER_ADDRESS'))
+    'SERVER_ADDRESS': String.fromEnvironment('SERVER_ADDRESS'),
+  if (bool.hasEnvironment('SERVER_COMPRESSION_ENABLED'))
+    'SERVER_COMPRESSION_ENABLED': String.fromEnvironment(
+      'SERVER_COMPRESSION_ENABLED',
+    ),
+  if (bool.hasEnvironment('SERVER_COMPRESSION_MIMETYPES'))
+    'SERVER_COMPRESSION_MIMETYPES': String.fromEnvironment(
+      'SERVER_COMPRESSION_MIMETYPES',
+    ),
+  if (bool.hasEnvironment('SERVER_COMPRESSION_MINRESPONSESIZE'))
+    'SERVER_COMPRESSION_MINRESPONSESIZE': String.fromEnvironment(
+      'SERVER_COMPRESSION_MINRESPONSESIZE',
+    ),
+  if (bool.hasEnvironment('SERVER_CONNECTIONTIMEOUT'))
+    'SERVER_CONNECTIONTIMEOUT': String.fromEnvironment(
+      'SERVER_CONNECTIONTIMEOUT',
+    ),
+  if (bool.hasEnvironment('SERVER_CONTEXTPATH'))
+    'SERVER_CONTEXTPATH': String.fromEnvironment('SERVER_CONTEXTPATH'),
+  if (bool.hasEnvironment('SERVER_ISOLATES_COOLDOWN'))
+    'SERVER_ISOLATES_COOLDOWN': String.fromEnvironment(
+      'SERVER_ISOLATES_COOLDOWN',
+    ),
+  if (bool.hasEnvironment('SERVER_ISOLATES_COUNT'))
+    'SERVER_ISOLATES_COUNT': String.fromEnvironment('SERVER_ISOLATES_COUNT'),
+  if (bool.hasEnvironment('SERVER_ISOLATES_DRAINTIMEOUT'))
+    'SERVER_ISOLATES_DRAINTIMEOUT': String.fromEnvironment(
+      'SERVER_ISOLATES_DRAINTIMEOUT',
+    ),
+  if (bool.hasEnvironment('SERVER_ISOLATES_MAX'))
+    'SERVER_ISOLATES_MAX': String.fromEnvironment('SERVER_ISOLATES_MAX'),
+  if (bool.hasEnvironment('SERVER_ISOLATES_MIN'))
+    'SERVER_ISOLATES_MIN': String.fromEnvironment('SERVER_ISOLATES_MIN'),
+  if (bool.hasEnvironment('SERVER_ISOLATES_SCALEDOWNAFTER'))
+    'SERVER_ISOLATES_SCALEDOWNAFTER': String.fromEnvironment(
+      'SERVER_ISOLATES_SCALEDOWNAFTER',
+    ),
+  if (bool.hasEnvironment('SERVER_ISOLATES_SCALEUPAFTER'))
+    'SERVER_ISOLATES_SCALEUPAFTER': String.fromEnvironment(
+      'SERVER_ISOLATES_SCALEUPAFTER',
+    ),
+  if (bool.hasEnvironment('SERVER_ISOLATES_SCALEUPLAG'))
+    'SERVER_ISOLATES_SCALEUPLAG': String.fromEnvironment(
+      'SERVER_ISOLATES_SCALEUPLAG',
+    ),
+  if (bool.hasEnvironment('SERVER_ISOLATES_SCALING'))
+    'SERVER_ISOLATES_SCALING': String.fromEnvironment(
+      'SERVER_ISOLATES_SCALING',
+    ),
+  if (bool.hasEnvironment('SERVER_MAXCONCURRENTREQUESTS'))
+    'SERVER_MAXCONCURRENTREQUESTS': String.fromEnvironment(
+      'SERVER_MAXCONCURRENTREQUESTS',
+    ),
+  if (bool.hasEnvironment('SERVER_MAXCONNECTIONS'))
+    'SERVER_MAXCONNECTIONS': String.fromEnvironment('SERVER_MAXCONNECTIONS'),
+  if (bool.hasEnvironment('SERVER_MAXHTTPREQUESTBODYSIZE'))
+    'SERVER_MAXHTTPREQUESTBODYSIZE': String.fromEnvironment(
+      'SERVER_MAXHTTPREQUESTBODYSIZE',
+    ),
+  if (bool.hasEnvironment('SERVER_PORT'))
+    'SERVER_PORT': String.fromEnvironment('SERVER_PORT'),
+  if (bool.hasEnvironment('SERVER_REQUESTTIMEOUT'))
+    'SERVER_REQUESTTIMEOUT': String.fromEnvironment('SERVER_REQUESTTIMEOUT'),
+  if (bool.hasEnvironment('SERVER_REQUEST_HEADER_FORWARDED_NAMING'))
+    'SERVER_REQUEST_HEADER_FORWARDED_NAMING': String.fromEnvironment(
+      'SERVER_REQUEST_HEADER_FORWARDED_NAMING',
+    ),
+  if (bool.hasEnvironment('SERVER_REQUEST_HEADER_FORWARDED_STRATEGY'))
+    'SERVER_REQUEST_HEADER_FORWARDED_STRATEGY': String.fromEnvironment(
+      'SERVER_REQUEST_HEADER_FORWARDED_STRATEGY',
+    ),
+  if (bool.hasEnvironment('SERVER_REQUEST_HEADER_FORWARDED_TRUSTEDPROXIES'))
+    'SERVER_REQUEST_HEADER_FORWARDED_TRUSTEDPROXIES': String.fromEnvironment(
+      'SERVER_REQUEST_HEADER_FORWARDED_TRUSTEDPROXIES',
+    ),
+  if (bool.hasEnvironment('SERVER_REQUEST_HEADER_FORWARDED_USEPREFIX'))
+    'SERVER_REQUEST_HEADER_FORWARDED_USEPREFIX': String.fromEnvironment(
+      'SERVER_REQUEST_HEADER_FORWARDED_USEPREFIX',
+    ),
+  if (bool.hasEnvironment('SERVER_RETRYAFTER'))
+    'SERVER_RETRYAFTER': String.fromEnvironment('SERVER_RETRYAFTER'),
+  if (bool.hasEnvironment('SERVER_SESSION_COOKIE_DOMAIN'))
+    'SERVER_SESSION_COOKIE_DOMAIN': String.fromEnvironment(
+      'SERVER_SESSION_COOKIE_DOMAIN',
+    ),
+  if (bool.hasEnvironment('SERVER_SESSION_COOKIE_HTTPONLY'))
+    'SERVER_SESSION_COOKIE_HTTPONLY': String.fromEnvironment(
+      'SERVER_SESSION_COOKIE_HTTPONLY',
+    ),
+  if (bool.hasEnvironment('SERVER_SESSION_COOKIE_NAME'))
+    'SERVER_SESSION_COOKIE_NAME': String.fromEnvironment(
+      'SERVER_SESSION_COOKIE_NAME',
+    ),
+  if (bool.hasEnvironment('SERVER_SESSION_COOKIE_PATH'))
+    'SERVER_SESSION_COOKIE_PATH': String.fromEnvironment(
+      'SERVER_SESSION_COOKIE_PATH',
+    ),
+  if (bool.hasEnvironment('SERVER_SESSION_COOKIE_SAMESITE'))
+    'SERVER_SESSION_COOKIE_SAMESITE': String.fromEnvironment(
+      'SERVER_SESSION_COOKIE_SAMESITE',
+    ),
+  if (bool.hasEnvironment('SERVER_SESSION_COOKIE_SECURE'))
+    'SERVER_SESSION_COOKIE_SECURE': String.fromEnvironment(
+      'SERVER_SESSION_COOKIE_SECURE',
+    ),
+  if (bool.hasEnvironment('SERVER_SESSION_MAXSESSIONS'))
+    'SERVER_SESSION_MAXSESSIONS': String.fromEnvironment(
+      'SERVER_SESSION_MAXSESSIONS',
+    ),
+  if (bool.hasEnvironment('SERVER_SESSION_TIMEOUT'))
+    'SERVER_SESSION_TIMEOUT': String.fromEnvironment('SERVER_SESSION_TIMEOUT'),
+  if (bool.hasEnvironment('SERVER_SHUTDOWN'))
+    'SERVER_SHUTDOWN': String.fromEnvironment('SERVER_SHUTDOWN'),
+  if (bool.hasEnvironment('SERVER_SSL_CERTIFICATE'))
+    'SERVER_SSL_CERTIFICATE': String.fromEnvironment('SERVER_SSL_CERTIFICATE'),
+  if (bool.hasEnvironment('SERVER_SSL_CERTIFICATEPRIVATEKEY'))
+    'SERVER_SSL_CERTIFICATEPRIVATEKEY': String.fromEnvironment(
+      'SERVER_SSL_CERTIFICATEPRIVATEKEY',
+    ),
+  if (bool.hasEnvironment('SERVER_SSL_CLIENTAUTH'))
+    'SERVER_SSL_CLIENTAUTH': String.fromEnvironment('SERVER_SSL_CLIENTAUTH'),
+  if (bool.hasEnvironment('SERVER_SSL_ENABLED'))
+    'SERVER_SSL_ENABLED': String.fromEnvironment('SERVER_SSL_ENABLED'),
+  if (bool.hasEnvironment('SERVER_SSL_KEYPASSWORD'))
+    'SERVER_SSL_KEYPASSWORD': String.fromEnvironment('SERVER_SSL_KEYPASSWORD'),
+  if (bool.hasEnvironment('SERVER_SSL_TRUSTCERTIFICATE'))
+    'SERVER_SSL_TRUSTCERTIFICATE': String.fromEnvironment(
+      'SERVER_SSL_TRUSTCERTIFICATE',
+    ),
+  if (bool.hasEnvironment('SERVER_WEBSOCKET_MAXBINARYMESSAGESIZE'))
+    'SERVER_WEBSOCKET_MAXBINARYMESSAGESIZE': String.fromEnvironment(
+      'SERVER_WEBSOCKET_MAXBINARYMESSAGESIZE',
+    ),
+  if (bool.hasEnvironment('SERVER_WEBSOCKET_MAXTEXTMESSAGESIZE'))
+    'SERVER_WEBSOCKET_MAXTEXTMESSAGESIZE': String.fromEnvironment(
+      'SERVER_WEBSOCKET_MAXTEXTMESSAGESIZE',
+    ),
+  if (bool.hasEnvironment('SERVER_WEBSOCKET_SENDBUFFERSIZELIMIT'))
+    'SERVER_WEBSOCKET_SENDBUFFERSIZELIMIT': String.fromEnvironment(
+      'SERVER_WEBSOCKET_SENDBUFFERSIZELIMIT',
+    ),
+  if (bool.hasEnvironment('SERVER_WEBSOCKET_SENDTIMELIMIT'))
+    'SERVER_WEBSOCKET_SENDTIMELIMIT': String.fromEnvironment(
+      'SERVER_WEBSOCKET_SENDTIMELIMIT',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_CATALOGID'))
+    'SPRING_AI_A2UI_CATALOGID': String.fromEnvironment(
+      'SPRING_AI_A2UI_CATALOGID',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_CATALOGS'))
+    'SPRING_AI_A2UI_CATALOGS': String.fromEnvironment(
+      'SPRING_AI_A2UI_CATALOGS',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_CATALOGURL'))
+    'SPRING_AI_A2UI_CATALOGURL': String.fromEnvironment(
+      'SPRING_AI_A2UI_CATALOGURL',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_CLIENTCATALOGS_ENABLED'))
+    'SPRING_AI_A2UI_CLIENTCATALOGS_ENABLED': String.fromEnvironment(
+      'SPRING_AI_A2UI_CLIENTCATALOGS_ENABLED',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_CLIENTCATALOGS_MAXSIZE'))
+    'SPRING_AI_A2UI_CLIENTCATALOGS_MAXSIZE': String.fromEnvironment(
+      'SPRING_AI_A2UI_CLIENTCATALOGS_MAXSIZE',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_CLIENTCATALOGS_MAXTOTALSIZE'))
+    'SPRING_AI_A2UI_CLIENTCATALOGS_MAXTOTALSIZE': String.fromEnvironment(
+      'SPRING_AI_A2UI_CLIENTCATALOGS_MAXTOTALSIZE',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_ENABLED'))
+    'SPRING_AI_A2UI_ENABLED': String.fromEnvironment('SPRING_AI_A2UI_ENABLED'),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_LINKS_ALLOWEDORIGINS'))
+    'SPRING_AI_A2UI_LINKS_ALLOWEDORIGINS': String.fromEnvironment(
+      'SPRING_AI_A2UI_LINKS_ALLOWEDORIGINS',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_MAXHISTORYTURNS'))
+    'SPRING_AI_A2UI_MAXHISTORYTURNS': String.fromEnvironment(
+      'SPRING_AI_A2UI_MAXHISTORYTURNS',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_MAXMESSAGESIZE'))
+    'SPRING_AI_A2UI_MAXMESSAGESIZE': String.fromEnvironment(
+      'SPRING_AI_A2UI_MAXMESSAGESIZE',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_MEDIA_ALLOWEDORIGINS'))
+    'SPRING_AI_A2UI_MEDIA_ALLOWEDORIGINS': String.fromEnvironment(
+      'SPRING_AI_A2UI_MEDIA_ALLOWEDORIGINS',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_REMOTEAGENT_ENABLED'))
+    'SPRING_AI_A2UI_REMOTEAGENT_ENABLED': String.fromEnvironment(
+      'SPRING_AI_A2UI_REMOTEAGENT_ENABLED',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_REMOTECATALOGS_ALLOWEDORIGINS'))
+    'SPRING_AI_A2UI_REMOTECATALOGS_ALLOWEDORIGINS': String.fromEnvironment(
+      'SPRING_AI_A2UI_REMOTECATALOGS_ALLOWEDORIGINS',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_REMOTECATALOGS_MAXSIZE'))
+    'SPRING_AI_A2UI_REMOTECATALOGS_MAXSIZE': String.fromEnvironment(
+      'SPRING_AI_A2UI_REMOTECATALOGS_MAXSIZE',
     ),
   if (bool.hasEnvironment('SPRING_AI_ANTHROPIC_APIKEY'))
     'SPRING_AI_ANTHROPIC_APIKEY': String.fromEnvironment(
@@ -2881,6 +3083,10 @@ const Map<String, String> _$dartDefines = {
     'SPRING_MAIN_STARTUPCHECKS_ENABLED': String.fromEnvironment(
       'SPRING_MAIN_STARTUPCHECKS_ENABLED',
     ),
+  if (bool.hasEnvironment('SPRING_MAIN_WEBAPPLICATIONTYPE'))
+    'SPRING_MAIN_WEBAPPLICATIONTYPE': String.fromEnvironment(
+      'SPRING_MAIN_WEBAPPLICATIONTYPE',
+    ),
   if (bool.hasEnvironment('SPRING_MESSAGES_ALWAYSUSEMESSAGEFORMAT'))
     'SPRING_MESSAGES_ALWAYSUSEMESSAGEFORMAT': String.fromEnvironment(
       'SPRING_MESSAGES_ALWAYSUSEMESSAGEFORMAT',
@@ -2912,6 +3118,54 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('SPRING_MESSAGES_USECODEASDEFAULTMESSAGE'))
     'SPRING_MESSAGES_USECODEASDEFAULTMESSAGE': String.fromEnvironment(
       'SPRING_MESSAGES_USECODEASDEFAULTMESSAGE',
+    ),
+  if (bool.hasEnvironment('SPRING_MVC_APIVERSION_DEFAULT'))
+    'SPRING_MVC_APIVERSION_DEFAULT': String.fromEnvironment(
+      'SPRING_MVC_APIVERSION_DEFAULT',
+    ),
+  if (bool.hasEnvironment('SPRING_MVC_APIVERSION_DETECTSUPPORTED'))
+    'SPRING_MVC_APIVERSION_DETECTSUPPORTED': String.fromEnvironment(
+      'SPRING_MVC_APIVERSION_DETECTSUPPORTED',
+    ),
+  if (bool.hasEnvironment('SPRING_MVC_APIVERSION_ENABLED'))
+    'SPRING_MVC_APIVERSION_ENABLED': String.fromEnvironment(
+      'SPRING_MVC_APIVERSION_ENABLED',
+    ),
+  if (bool.hasEnvironment('SPRING_MVC_APIVERSION_REQUIRED'))
+    'SPRING_MVC_APIVERSION_REQUIRED': String.fromEnvironment(
+      'SPRING_MVC_APIVERSION_REQUIRED',
+    ),
+  if (bool.hasEnvironment('SPRING_MVC_APIVERSION_SUPPORTED'))
+    'SPRING_MVC_APIVERSION_SUPPORTED': String.fromEnvironment(
+      'SPRING_MVC_APIVERSION_SUPPORTED',
+    ),
+  if (bool.hasEnvironment('SPRING_MVC_APIVERSION_USE_HEADER'))
+    'SPRING_MVC_APIVERSION_USE_HEADER': String.fromEnvironment(
+      'SPRING_MVC_APIVERSION_USE_HEADER',
+    ),
+  if (bool.hasEnvironment('SPRING_MVC_APIVERSION_USE_PATHSEGMENT'))
+    'SPRING_MVC_APIVERSION_USE_PATHSEGMENT': String.fromEnvironment(
+      'SPRING_MVC_APIVERSION_USE_PATHSEGMENT',
+    ),
+  if (bool.hasEnvironment('SPRING_MVC_APIVERSION_USE_QUERYPARAMETER'))
+    'SPRING_MVC_APIVERSION_USE_QUERYPARAMETER': String.fromEnvironment(
+      'SPRING_MVC_APIVERSION_USE_QUERYPARAMETER',
+    ),
+  if (bool.hasEnvironment('SPRING_MVC_ASYNC_REQUESTTIMEOUT'))
+    'SPRING_MVC_ASYNC_REQUESTTIMEOUT': String.fromEnvironment(
+      'SPRING_MVC_ASYNC_REQUESTTIMEOUT',
+    ),
+  if (bool.hasEnvironment('SPRING_MVC_LOGREQUESTDETAILS'))
+    'SPRING_MVC_LOGREQUESTDETAILS': String.fromEnvironment(
+      'SPRING_MVC_LOGREQUESTDETAILS',
+    ),
+  if (bool.hasEnvironment('SPRING_MVC_SSE_HEARTBEATINTERVAL'))
+    'SPRING_MVC_SSE_HEARTBEATINTERVAL': String.fromEnvironment(
+      'SPRING_MVC_SSE_HEARTBEATINTERVAL',
+    ),
+  if (bool.hasEnvironment('SPRING_MVC_STATICPATHPATTERN'))
+    'SPRING_MVC_STATICPATHPATTERN': String.fromEnvironment(
+      'SPRING_MVC_STATICPATHPATTERN',
     ),
   if (bool.hasEnvironment('SPRING_OBSERVATIONS_ANNOTATIONS_ENABLED'))
     'SPRING_OBSERVATIONS_ANNOTATIONS_ENABLED': String.fromEnvironment(
@@ -3089,6 +3343,42 @@ const Map<String, String> _$dartDefines = {
     'SPRING_TASK_SCHEDULING_LOCK_REGISTRY': String.fromEnvironment(
       'SPRING_TASK_SCHEDULING_LOCK_REGISTRY',
     ),
+  if (bool.hasEnvironment('SPRING_TEST_WEBENVIRONMENT'))
+    'SPRING_TEST_WEBENVIRONMENT': String.fromEnvironment(
+      'SPRING_TEST_WEBENVIRONMENT',
+    ),
+  if (bool.hasEnvironment('SPRING_WEB_DEBUG_QPS_ENABLED'))
+    'SPRING_WEB_DEBUG_QPS_ENABLED': String.fromEnvironment(
+      'SPRING_WEB_DEBUG_QPS_ENABLED',
+    ),
+  if (bool.hasEnvironment('SPRING_WEB_DEBUG_QPS_LOGINTERVAL'))
+    'SPRING_WEB_DEBUG_QPS_LOGINTERVAL': String.fromEnvironment(
+      'SPRING_WEB_DEBUG_QPS_LOGINTERVAL',
+    ),
+  if (bool.hasEnvironment('SPRING_WEB_MULTIPART_ENABLED'))
+    'SPRING_WEB_MULTIPART_ENABLED': String.fromEnvironment(
+      'SPRING_WEB_MULTIPART_ENABLED',
+    ),
+  if (bool.hasEnvironment('SPRING_WEB_MULTIPART_FILESIZETHRESHOLD'))
+    'SPRING_WEB_MULTIPART_FILESIZETHRESHOLD': String.fromEnvironment(
+      'SPRING_WEB_MULTIPART_FILESIZETHRESHOLD',
+    ),
+  if (bool.hasEnvironment('SPRING_WEB_MULTIPART_LOCATION'))
+    'SPRING_WEB_MULTIPART_LOCATION': String.fromEnvironment(
+      'SPRING_WEB_MULTIPART_LOCATION',
+    ),
+  if (bool.hasEnvironment('SPRING_WEB_MULTIPART_MAXFILESIZE'))
+    'SPRING_WEB_MULTIPART_MAXFILESIZE': String.fromEnvironment(
+      'SPRING_WEB_MULTIPART_MAXFILESIZE',
+    ),
+  if (bool.hasEnvironment('SPRING_WEB_MULTIPART_MAXPARTCOUNT'))
+    'SPRING_WEB_MULTIPART_MAXPARTCOUNT': String.fromEnvironment(
+      'SPRING_WEB_MULTIPART_MAXPARTCOUNT',
+    ),
+  if (bool.hasEnvironment('SPRING_WEB_MULTIPART_MAXREQUESTSIZE'))
+    'SPRING_WEB_MULTIPART_MAXREQUESTSIZE': String.fromEnvironment(
+      'SPRING_WEB_MULTIPART_MAXREQUESTSIZE',
+    ),
   if (bool.hasEnvironment('SPRING_WEB_RATELIMIT_CLIENTADDRESSHEADER'))
     'SPRING_WEB_RATELIMIT_CLIENTADDRESSHEADER': String.fromEnvironment(
       'SPRING_WEB_RATELIMIT_CLIENTADDRESSHEADER',
@@ -3137,8 +3427,103 @@ const Map<String, String> _$dartDefines = {
     'SPRING_WEB_RATELIMIT_VERIFYSTORE': String.fromEnvironment(
       'SPRING_WEB_RATELIMIT_VERIFYSTORE',
     ),
+  if (bool.hasEnvironment('SPRING_WEB_RESOURCES_ADDMAPPINGS'))
+    'SPRING_WEB_RESOURCES_ADDMAPPINGS': String.fromEnvironment(
+      'SPRING_WEB_RESOURCES_ADDMAPPINGS',
+    ),
+  if (bool.hasEnvironment(
+    'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_CACHEPRIVATE',
+  ))
+    'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_CACHEPRIVATE':
+        String.fromEnvironment(
+          'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_CACHEPRIVATE',
+        ),
+  if (bool.hasEnvironment(
+    'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_CACHEPUBLIC',
+  ))
+    'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_CACHEPUBLIC':
+        String.fromEnvironment(
+          'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_CACHEPUBLIC',
+        ),
+  if (bool.hasEnvironment('SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_MAXAGE'))
+    'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_MAXAGE': String.fromEnvironment(
+      'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_MAXAGE',
+    ),
+  if (bool.hasEnvironment(
+    'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_MUSTREVALIDATE',
+  ))
+    'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_MUSTREVALIDATE':
+        String.fromEnvironment(
+          'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_MUSTREVALIDATE',
+        ),
+  if (bool.hasEnvironment('SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_NOCACHE'))
+    'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_NOCACHE': String.fromEnvironment(
+      'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_NOCACHE',
+    ),
+  if (bool.hasEnvironment('SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_NOSTORE'))
+    'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_NOSTORE': String.fromEnvironment(
+      'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_NOSTORE',
+    ),
+  if (bool.hasEnvironment(
+    'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_NOTRANSFORM',
+  ))
+    'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_NOTRANSFORM':
+        String.fromEnvironment(
+          'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_NOTRANSFORM',
+        ),
+  if (bool.hasEnvironment(
+    'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_PROXYREVALIDATE',
+  ))
+    'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_PROXYREVALIDATE':
+        String.fromEnvironment(
+          'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_PROXYREVALIDATE',
+        ),
+  if (bool.hasEnvironment('SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_SMAXAGE'))
+    'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_SMAXAGE': String.fromEnvironment(
+      'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_SMAXAGE',
+    ),
+  if (bool.hasEnvironment(
+    'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_STALEIFERROR',
+  ))
+    'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_STALEIFERROR':
+        String.fromEnvironment(
+          'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_STALEIFERROR',
+        ),
+  if (bool.hasEnvironment(
+    'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_STALEWHILEREVALIDATE',
+  ))
+    'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_STALEWHILEREVALIDATE':
+        String.fromEnvironment(
+          'SPRING_WEB_RESOURCES_CACHE_CACHECONTROL_STALEWHILEREVALIDATE',
+        ),
+  if (bool.hasEnvironment('SPRING_WEB_RESOURCES_CACHE_PERIOD'))
+    'SPRING_WEB_RESOURCES_CACHE_PERIOD': String.fromEnvironment(
+      'SPRING_WEB_RESOURCES_CACHE_PERIOD',
+    ),
+  if (bool.hasEnvironment('SPRING_WEB_RESOURCES_CACHE_USELASTMODIFIED'))
+    'SPRING_WEB_RESOURCES_CACHE_USELASTMODIFIED': String.fromEnvironment(
+      'SPRING_WEB_RESOURCES_CACHE_USELASTMODIFIED',
+    ),
+  if (bool.hasEnvironment('SPRING_WEB_RESOURCES_CHAIN_COMPRESSED'))
+    'SPRING_WEB_RESOURCES_CHAIN_COMPRESSED': String.fromEnvironment(
+      'SPRING_WEB_RESOURCES_CHAIN_COMPRESSED',
+    ),
+  if (bool.hasEnvironment('SPRING_WEB_RESOURCES_DIRECTORYINDEX'))
+    'SPRING_WEB_RESOURCES_DIRECTORYINDEX': String.fromEnvironment(
+      'SPRING_WEB_RESOURCES_DIRECTORYINDEX',
+    ),
+  if (bool.hasEnvironment('SPRING_WEB_RESOURCES_SPAFALLBACK'))
+    'SPRING_WEB_RESOURCES_SPAFALLBACK': String.fromEnvironment(
+      'SPRING_WEB_RESOURCES_SPAFALLBACK',
+    ),
+  if (bool.hasEnvironment('SPRING_WEB_RESOURCES_STATICLOCATIONS'))
+    'SPRING_WEB_RESOURCES_STATICLOCATIONS': String.fromEnvironment(
+      'SPRING_WEB_RESOURCES_STATICLOCATIONS',
+    ),
   if (bool.hasEnvironment('TRACE')) 'TRACE': String.fromEnvironment('TRACE'),
   if (bool.hasEnvironment('debug')) 'debug': String.fromEnvironment('debug'),
+  if (bool.hasEnvironment('local.server.port'))
+    'local.server.port': String.fromEnvironment('local.server.port'),
   if (bool.hasEnvironment('logging.async.enabled'))
     'logging.async.enabled': String.fromEnvironment('logging.async.enabled'),
   if (bool.hasEnvironment('logging.async.max-flush-time'))
@@ -3372,6 +3757,208 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('management.info.os.enabled'))
     'management.info.os.enabled': String.fromEnvironment(
       'management.info.os.enabled',
+    ),
+  if (bool.hasEnvironment('server.address'))
+    'server.address': String.fromEnvironment('server.address'),
+  if (bool.hasEnvironment('server.compression.enabled'))
+    'server.compression.enabled': String.fromEnvironment(
+      'server.compression.enabled',
+    ),
+  if (bool.hasEnvironment('server.compression.mime-types'))
+    'server.compression.mime-types': String.fromEnvironment(
+      'server.compression.mime-types',
+    ),
+  if (bool.hasEnvironment('server.compression.min-response-size'))
+    'server.compression.min-response-size': String.fromEnvironment(
+      'server.compression.min-response-size',
+    ),
+  if (bool.hasEnvironment('server.connection-timeout'))
+    'server.connection-timeout': String.fromEnvironment(
+      'server.connection-timeout',
+    ),
+  if (bool.hasEnvironment('server.context-path'))
+    'server.context-path': String.fromEnvironment('server.context-path'),
+  if (bool.hasEnvironment('server.isolates.cooldown'))
+    'server.isolates.cooldown': String.fromEnvironment(
+      'server.isolates.cooldown',
+    ),
+  if (bool.hasEnvironment('server.isolates.count'))
+    'server.isolates.count': String.fromEnvironment('server.isolates.count'),
+  if (bool.hasEnvironment('server.isolates.drain-timeout'))
+    'server.isolates.drain-timeout': String.fromEnvironment(
+      'server.isolates.drain-timeout',
+    ),
+  if (bool.hasEnvironment('server.isolates.max'))
+    'server.isolates.max': String.fromEnvironment('server.isolates.max'),
+  if (bool.hasEnvironment('server.isolates.min'))
+    'server.isolates.min': String.fromEnvironment('server.isolates.min'),
+  if (bool.hasEnvironment('server.isolates.scale-down-after'))
+    'server.isolates.scale-down-after': String.fromEnvironment(
+      'server.isolates.scale-down-after',
+    ),
+  if (bool.hasEnvironment('server.isolates.scale-up-after'))
+    'server.isolates.scale-up-after': String.fromEnvironment(
+      'server.isolates.scale-up-after',
+    ),
+  if (bool.hasEnvironment('server.isolates.scale-up-lag'))
+    'server.isolates.scale-up-lag': String.fromEnvironment(
+      'server.isolates.scale-up-lag',
+    ),
+  if (bool.hasEnvironment('server.isolates.scaling'))
+    'server.isolates.scaling': String.fromEnvironment(
+      'server.isolates.scaling',
+    ),
+  if (bool.hasEnvironment('server.max-concurrent-requests'))
+    'server.max-concurrent-requests': String.fromEnvironment(
+      'server.max-concurrent-requests',
+    ),
+  if (bool.hasEnvironment('server.max-connections'))
+    'server.max-connections': String.fromEnvironment('server.max-connections'),
+  if (bool.hasEnvironment('server.max-http-request-body-size'))
+    'server.max-http-request-body-size': String.fromEnvironment(
+      'server.max-http-request-body-size',
+    ),
+  if (bool.hasEnvironment('server.port'))
+    'server.port': String.fromEnvironment('server.port'),
+  if (bool.hasEnvironment('server.request-timeout'))
+    'server.request-timeout': String.fromEnvironment('server.request-timeout'),
+  if (bool.hasEnvironment('server.request.header.forwarded.naming'))
+    'server.request.header.forwarded.naming': String.fromEnvironment(
+      'server.request.header.forwarded.naming',
+    ),
+  if (bool.hasEnvironment('server.request.header.forwarded.strategy'))
+    'server.request.header.forwarded.strategy': String.fromEnvironment(
+      'server.request.header.forwarded.strategy',
+    ),
+  if (bool.hasEnvironment('server.request.header.forwarded.trusted-proxies'))
+    'server.request.header.forwarded.trusted-proxies': String.fromEnvironment(
+      'server.request.header.forwarded.trusted-proxies',
+    ),
+  if (bool.hasEnvironment('server.request.header.forwarded.use-prefix'))
+    'server.request.header.forwarded.use-prefix': String.fromEnvironment(
+      'server.request.header.forwarded.use-prefix',
+    ),
+  if (bool.hasEnvironment('server.retry-after'))
+    'server.retry-after': String.fromEnvironment('server.retry-after'),
+  if (bool.hasEnvironment('server.session.cookie.domain'))
+    'server.session.cookie.domain': String.fromEnvironment(
+      'server.session.cookie.domain',
+    ),
+  if (bool.hasEnvironment('server.session.cookie.http-only'))
+    'server.session.cookie.http-only': String.fromEnvironment(
+      'server.session.cookie.http-only',
+    ),
+  if (bool.hasEnvironment('server.session.cookie.name'))
+    'server.session.cookie.name': String.fromEnvironment(
+      'server.session.cookie.name',
+    ),
+  if (bool.hasEnvironment('server.session.cookie.path'))
+    'server.session.cookie.path': String.fromEnvironment(
+      'server.session.cookie.path',
+    ),
+  if (bool.hasEnvironment('server.session.cookie.same-site'))
+    'server.session.cookie.same-site': String.fromEnvironment(
+      'server.session.cookie.same-site',
+    ),
+  if (bool.hasEnvironment('server.session.cookie.secure'))
+    'server.session.cookie.secure': String.fromEnvironment(
+      'server.session.cookie.secure',
+    ),
+  if (bool.hasEnvironment('server.session.max-sessions'))
+    'server.session.max-sessions': String.fromEnvironment(
+      'server.session.max-sessions',
+    ),
+  if (bool.hasEnvironment('server.session.timeout'))
+    'server.session.timeout': String.fromEnvironment('server.session.timeout'),
+  if (bool.hasEnvironment('server.shutdown'))
+    'server.shutdown': String.fromEnvironment('server.shutdown'),
+  if (bool.hasEnvironment('server.ssl.certificate'))
+    'server.ssl.certificate': String.fromEnvironment('server.ssl.certificate'),
+  if (bool.hasEnvironment('server.ssl.certificate-private-key'))
+    'server.ssl.certificate-private-key': String.fromEnvironment(
+      'server.ssl.certificate-private-key',
+    ),
+  if (bool.hasEnvironment('server.ssl.client-auth'))
+    'server.ssl.client-auth': String.fromEnvironment('server.ssl.client-auth'),
+  if (bool.hasEnvironment('server.ssl.enabled'))
+    'server.ssl.enabled': String.fromEnvironment('server.ssl.enabled'),
+  if (bool.hasEnvironment('server.ssl.key-password'))
+    'server.ssl.key-password': String.fromEnvironment(
+      'server.ssl.key-password',
+    ),
+  if (bool.hasEnvironment('server.ssl.trust-certificate'))
+    'server.ssl.trust-certificate': String.fromEnvironment(
+      'server.ssl.trust-certificate',
+    ),
+  if (bool.hasEnvironment('server.websocket.max-binary-message-size'))
+    'server.websocket.max-binary-message-size': String.fromEnvironment(
+      'server.websocket.max-binary-message-size',
+    ),
+  if (bool.hasEnvironment('server.websocket.max-text-message-size'))
+    'server.websocket.max-text-message-size': String.fromEnvironment(
+      'server.websocket.max-text-message-size',
+    ),
+  if (bool.hasEnvironment('server.websocket.send-buffer-size-limit'))
+    'server.websocket.send-buffer-size-limit': String.fromEnvironment(
+      'server.websocket.send-buffer-size-limit',
+    ),
+  if (bool.hasEnvironment('server.websocket.send-time-limit'))
+    'server.websocket.send-time-limit': String.fromEnvironment(
+      'server.websocket.send-time-limit',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.catalog-id'))
+    'spring.ai.a2ui.catalog-id': String.fromEnvironment(
+      'spring.ai.a2ui.catalog-id',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.catalog-url'))
+    'spring.ai.a2ui.catalog-url': String.fromEnvironment(
+      'spring.ai.a2ui.catalog-url',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.catalogs'))
+    'spring.ai.a2ui.catalogs': String.fromEnvironment(
+      'spring.ai.a2ui.catalogs',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.client-catalogs.enabled'))
+    'spring.ai.a2ui.client-catalogs.enabled': String.fromEnvironment(
+      'spring.ai.a2ui.client-catalogs.enabled',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.client-catalogs.max-size'))
+    'spring.ai.a2ui.client-catalogs.max-size': String.fromEnvironment(
+      'spring.ai.a2ui.client-catalogs.max-size',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.client-catalogs.max-total-size'))
+    'spring.ai.a2ui.client-catalogs.max-total-size': String.fromEnvironment(
+      'spring.ai.a2ui.client-catalogs.max-total-size',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.enabled'))
+    'spring.ai.a2ui.enabled': String.fromEnvironment('spring.ai.a2ui.enabled'),
+  if (bool.hasEnvironment('spring.ai.a2ui.links.allowed-origins'))
+    'spring.ai.a2ui.links.allowed-origins': String.fromEnvironment(
+      'spring.ai.a2ui.links.allowed-origins',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.max-history-turns'))
+    'spring.ai.a2ui.max-history-turns': String.fromEnvironment(
+      'spring.ai.a2ui.max-history-turns',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.max-message-size'))
+    'spring.ai.a2ui.max-message-size': String.fromEnvironment(
+      'spring.ai.a2ui.max-message-size',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.media.allowed-origins'))
+    'spring.ai.a2ui.media.allowed-origins': String.fromEnvironment(
+      'spring.ai.a2ui.media.allowed-origins',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.remote-agent.enabled'))
+    'spring.ai.a2ui.remote-agent.enabled': String.fromEnvironment(
+      'spring.ai.a2ui.remote-agent.enabled',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.remote-catalogs.allowed-origins'))
+    'spring.ai.a2ui.remote-catalogs.allowed-origins': String.fromEnvironment(
+      'spring.ai.a2ui.remote-catalogs.allowed-origins',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.remote-catalogs.max-size'))
+    'spring.ai.a2ui.remote-catalogs.max-size': String.fromEnvironment(
+      'spring.ai.a2ui.remote-catalogs.max-size',
     ),
   if (bool.hasEnvironment('spring.ai.anthropic.api-key'))
     'spring.ai.anthropic.api-key': String.fromEnvironment(
@@ -6048,6 +6635,10 @@ const Map<String, String> _$dartDefines = {
     'spring.main.startup-checks.enabled': String.fromEnvironment(
       'spring.main.startup-checks.enabled',
     ),
+  if (bool.hasEnvironment('spring.main.web-application-type'))
+    'spring.main.web-application-type': String.fromEnvironment(
+      'spring.main.web-application-type',
+    ),
   if (bool.hasEnvironment('spring.messages.always-use-message-format'))
     'spring.messages.always-use-message-format': String.fromEnvironment(
       'spring.messages.always-use-message-format',
@@ -6079,6 +6670,54 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.messages.use-code-as-default-message'))
     'spring.messages.use-code-as-default-message': String.fromEnvironment(
       'spring.messages.use-code-as-default-message',
+    ),
+  if (bool.hasEnvironment('spring.mvc.apiversion.default'))
+    'spring.mvc.apiversion.default': String.fromEnvironment(
+      'spring.mvc.apiversion.default',
+    ),
+  if (bool.hasEnvironment('spring.mvc.apiversion.detect-supported'))
+    'spring.mvc.apiversion.detect-supported': String.fromEnvironment(
+      'spring.mvc.apiversion.detect-supported',
+    ),
+  if (bool.hasEnvironment('spring.mvc.apiversion.enabled'))
+    'spring.mvc.apiversion.enabled': String.fromEnvironment(
+      'spring.mvc.apiversion.enabled',
+    ),
+  if (bool.hasEnvironment('spring.mvc.apiversion.required'))
+    'spring.mvc.apiversion.required': String.fromEnvironment(
+      'spring.mvc.apiversion.required',
+    ),
+  if (bool.hasEnvironment('spring.mvc.apiversion.supported'))
+    'spring.mvc.apiversion.supported': String.fromEnvironment(
+      'spring.mvc.apiversion.supported',
+    ),
+  if (bool.hasEnvironment('spring.mvc.apiversion.use.header'))
+    'spring.mvc.apiversion.use.header': String.fromEnvironment(
+      'spring.mvc.apiversion.use.header',
+    ),
+  if (bool.hasEnvironment('spring.mvc.apiversion.use.path-segment'))
+    'spring.mvc.apiversion.use.path-segment': String.fromEnvironment(
+      'spring.mvc.apiversion.use.path-segment',
+    ),
+  if (bool.hasEnvironment('spring.mvc.apiversion.use.query-parameter'))
+    'spring.mvc.apiversion.use.query-parameter': String.fromEnvironment(
+      'spring.mvc.apiversion.use.query-parameter',
+    ),
+  if (bool.hasEnvironment('spring.mvc.async.request-timeout'))
+    'spring.mvc.async.request-timeout': String.fromEnvironment(
+      'spring.mvc.async.request-timeout',
+    ),
+  if (bool.hasEnvironment('spring.mvc.log-request-details'))
+    'spring.mvc.log-request-details': String.fromEnvironment(
+      'spring.mvc.log-request-details',
+    ),
+  if (bool.hasEnvironment('spring.mvc.sse.heartbeat-interval'))
+    'spring.mvc.sse.heartbeat-interval': String.fromEnvironment(
+      'spring.mvc.sse.heartbeat-interval',
+    ),
+  if (bool.hasEnvironment('spring.mvc.static-path-pattern'))
+    'spring.mvc.static-path-pattern': String.fromEnvironment(
+      'spring.mvc.static-path-pattern',
     ),
   if (bool.hasEnvironment('spring.observations.annotations.enabled'))
     'spring.observations.annotations.enabled': String.fromEnvironment(
@@ -6256,6 +6895,42 @@ const Map<String, String> _$dartDefines = {
     'spring.task.scheduling.lock.registry': String.fromEnvironment(
       'spring.task.scheduling.lock.registry',
     ),
+  if (bool.hasEnvironment('spring.test.web-environment'))
+    'spring.test.web-environment': String.fromEnvironment(
+      'spring.test.web-environment',
+    ),
+  if (bool.hasEnvironment('spring.web.debug.qps.enabled'))
+    'spring.web.debug.qps.enabled': String.fromEnvironment(
+      'spring.web.debug.qps.enabled',
+    ),
+  if (bool.hasEnvironment('spring.web.debug.qps.log-interval'))
+    'spring.web.debug.qps.log-interval': String.fromEnvironment(
+      'spring.web.debug.qps.log-interval',
+    ),
+  if (bool.hasEnvironment('spring.web.multipart.enabled'))
+    'spring.web.multipart.enabled': String.fromEnvironment(
+      'spring.web.multipart.enabled',
+    ),
+  if (bool.hasEnvironment('spring.web.multipart.file-size-threshold'))
+    'spring.web.multipart.file-size-threshold': String.fromEnvironment(
+      'spring.web.multipart.file-size-threshold',
+    ),
+  if (bool.hasEnvironment('spring.web.multipart.location'))
+    'spring.web.multipart.location': String.fromEnvironment(
+      'spring.web.multipart.location',
+    ),
+  if (bool.hasEnvironment('spring.web.multipart.max-file-size'))
+    'spring.web.multipart.max-file-size': String.fromEnvironment(
+      'spring.web.multipart.max-file-size',
+    ),
+  if (bool.hasEnvironment('spring.web.multipart.max-part-count'))
+    'spring.web.multipart.max-part-count': String.fromEnvironment(
+      'spring.web.multipart.max-part-count',
+    ),
+  if (bool.hasEnvironment('spring.web.multipart.max-request-size'))
+    'spring.web.multipart.max-request-size': String.fromEnvironment(
+      'spring.web.multipart.max-request-size',
+    ),
   if (bool.hasEnvironment('spring.web.rate-limit.client-address-header'))
     'spring.web.rate-limit.client-address-header': String.fromEnvironment(
       'spring.web.rate-limit.client-address-header',
@@ -6303,6 +6978,99 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.web.rate-limit.verify-store'))
     'spring.web.rate-limit.verify-store': String.fromEnvironment(
       'spring.web.rate-limit.verify-store',
+    ),
+  if (bool.hasEnvironment('spring.web.resources.add-mappings'))
+    'spring.web.resources.add-mappings': String.fromEnvironment(
+      'spring.web.resources.add-mappings',
+    ),
+  if (bool.hasEnvironment(
+    'spring.web.resources.cache.cachecontrol.cache-private',
+  ))
+    'spring.web.resources.cache.cachecontrol.cache-private':
+        String.fromEnvironment(
+          'spring.web.resources.cache.cachecontrol.cache-private',
+        ),
+  if (bool.hasEnvironment(
+    'spring.web.resources.cache.cachecontrol.cache-public',
+  ))
+    'spring.web.resources.cache.cachecontrol.cache-public':
+        String.fromEnvironment(
+          'spring.web.resources.cache.cachecontrol.cache-public',
+        ),
+  if (bool.hasEnvironment('spring.web.resources.cache.cachecontrol.max-age'))
+    'spring.web.resources.cache.cachecontrol.max-age': String.fromEnvironment(
+      'spring.web.resources.cache.cachecontrol.max-age',
+    ),
+  if (bool.hasEnvironment(
+    'spring.web.resources.cache.cachecontrol.must-revalidate',
+  ))
+    'spring.web.resources.cache.cachecontrol.must-revalidate':
+        String.fromEnvironment(
+          'spring.web.resources.cache.cachecontrol.must-revalidate',
+        ),
+  if (bool.hasEnvironment('spring.web.resources.cache.cachecontrol.no-cache'))
+    'spring.web.resources.cache.cachecontrol.no-cache': String.fromEnvironment(
+      'spring.web.resources.cache.cachecontrol.no-cache',
+    ),
+  if (bool.hasEnvironment('spring.web.resources.cache.cachecontrol.no-store'))
+    'spring.web.resources.cache.cachecontrol.no-store': String.fromEnvironment(
+      'spring.web.resources.cache.cachecontrol.no-store',
+    ),
+  if (bool.hasEnvironment(
+    'spring.web.resources.cache.cachecontrol.no-transform',
+  ))
+    'spring.web.resources.cache.cachecontrol.no-transform':
+        String.fromEnvironment(
+          'spring.web.resources.cache.cachecontrol.no-transform',
+        ),
+  if (bool.hasEnvironment(
+    'spring.web.resources.cache.cachecontrol.proxy-revalidate',
+  ))
+    'spring.web.resources.cache.cachecontrol.proxy-revalidate':
+        String.fromEnvironment(
+          'spring.web.resources.cache.cachecontrol.proxy-revalidate',
+        ),
+  if (bool.hasEnvironment('spring.web.resources.cache.cachecontrol.s-max-age'))
+    'spring.web.resources.cache.cachecontrol.s-max-age': String.fromEnvironment(
+      'spring.web.resources.cache.cachecontrol.s-max-age',
+    ),
+  if (bool.hasEnvironment(
+    'spring.web.resources.cache.cachecontrol.stale-if-error',
+  ))
+    'spring.web.resources.cache.cachecontrol.stale-if-error':
+        String.fromEnvironment(
+          'spring.web.resources.cache.cachecontrol.stale-if-error',
+        ),
+  if (bool.hasEnvironment(
+    'spring.web.resources.cache.cachecontrol.stale-while-revalidate',
+  ))
+    'spring.web.resources.cache.cachecontrol.stale-while-revalidate':
+        String.fromEnvironment(
+          'spring.web.resources.cache.cachecontrol.stale-while-revalidate',
+        ),
+  if (bool.hasEnvironment('spring.web.resources.cache.period'))
+    'spring.web.resources.cache.period': String.fromEnvironment(
+      'spring.web.resources.cache.period',
+    ),
+  if (bool.hasEnvironment('spring.web.resources.cache.use-last-modified'))
+    'spring.web.resources.cache.use-last-modified': String.fromEnvironment(
+      'spring.web.resources.cache.use-last-modified',
+    ),
+  if (bool.hasEnvironment('spring.web.resources.chain.compressed'))
+    'spring.web.resources.chain.compressed': String.fromEnvironment(
+      'spring.web.resources.chain.compressed',
+    ),
+  if (bool.hasEnvironment('spring.web.resources.directory-index'))
+    'spring.web.resources.directory-index': String.fromEnvironment(
+      'spring.web.resources.directory-index',
+    ),
+  if (bool.hasEnvironment('spring.web.resources.spa-fallback'))
+    'spring.web.resources.spa-fallback': String.fromEnvironment(
+      'spring.web.resources.spa-fallback',
+    ),
+  if (bool.hasEnvironment('spring.web.resources.static-locations'))
+    'spring.web.resources.static-locations': String.fromEnvironment(
+      'spring.web.resources.static-locations',
     ),
   if (bool.hasEnvironment('trace')) 'trace': String.fromEnvironment('trace'),
 };

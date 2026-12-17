@@ -401,18 +401,23 @@ _i3.BrokenDay _$create137(
 Object? _$get138(_i4.A2uiAgentEvent object) => object.kind;
 Object? _$get139(_i4.A2uiAgentEvent object) => object.text;
 Object? _$get140(_i4.A2uiAgentEvent object) => object.message;
-_i4.A2uiAgentEvent _$create141(
+Object? _$get141(_i4.A2uiAgentEvent object) => object.conversationId;
+Object? _$get142(_i4.A2uiAgentEvent object) => object.errorId;
+_i4.A2uiAgentEvent _$create143(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i4.A2uiAgentEvent(
   kind: (named[#kind] as _i4.A2uiAgentEventKind),
   text: named.argumentOr(#text, null),
   message: named.argumentOr(#message, null),
+  conversationId: named.argumentOr(#conversationId, null),
+  errorId: named.argumentOr(#errorId, null),
 );
-_i4.A2uiClientMessage _$create142(
+_i4.A2uiClientMessage _$create144(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i4.A2uiClientMessage(
+  conversationId: named.argumentOr(#conversationId, null),
   text: named.argumentOr(#text, null),
   messages: named.argumentOr(#messages, const <Map<String, Object?>>[]),
   dataModel: named.argumentOr(#dataModel, null),
@@ -2123,6 +2128,18 @@ List<_i5.Introspection<Object>> get $applicationIntrospections => [
         ),
         get: _$get140,
       ),
+      _i5.IntrospectedProperty<_i4.A2uiAgentEvent>(
+        r'conversationId',
+        nullable: true,
+        typeInfo: _i5.ClassType<String>(nullable: true),
+        get: _$get141,
+      ),
+      _i5.IntrospectedProperty<_i4.A2uiAgentEvent>(
+        r'errorId',
+        nullable: true,
+        typeInfo: _i5.ClassType<String>(nullable: true),
+        get: _$get142,
+      ),
     ],
     annotations: [_i5.JsonInclude(_i5.JsonInclusion.nonNull)],
     library:
@@ -2152,13 +2169,28 @@ List<_i5.Introspection<Object>> get $applicationIntrospections => [
           ),
           symbol: #message,
         ),
+        _i5.IntrospectedParameter(
+          r'conversationId',
+          type: _i5.ClassType<String>(nullable: true),
+          symbol: #conversationId,
+        ),
+        _i5.IntrospectedParameter(
+          r'errorId',
+          type: _i5.ClassType<String>(nullable: true),
+          symbol: #errorId,
+        ),
       ],
-      create: _$create141,
+      create: _$create143,
     ),
   ),
   const _i5.Introspection<_i4.A2uiClientMessage>(
     className: r'A2uiClientMessage',
     properties: [
+      _i5.IntrospectedProperty<_i4.A2uiClientMessage>(
+        r'conversationId',
+        nullable: true,
+        typeInfo: _i5.ClassType<String>(nullable: true),
+      ),
       _i5.IntrospectedProperty<_i4.A2uiClientMessage>(
         r'text',
         nullable: true,
@@ -2202,6 +2234,11 @@ List<_i5.Introspection<Object>> get $applicationIntrospections => [
     constructor: _i5.IntrospectedConstructor<_i4.A2uiClientMessage>(
       parameters: [
         _i5.IntrospectedParameter(
+          r'conversationId',
+          type: _i5.ClassType<String>(nullable: true),
+          symbol: #conversationId,
+        ),
+        _i5.IntrospectedParameter(
           r'text',
           type: _i5.ClassType<String>(nullable: true),
           symbol: #text,
@@ -2237,7 +2274,7 @@ List<_i5.Introspection<Object>> get $applicationIntrospections => [
           symbol: #capabilities,
         ),
       ],
-      create: _$create142,
+      create: _$create144,
     ),
   ),
 ];

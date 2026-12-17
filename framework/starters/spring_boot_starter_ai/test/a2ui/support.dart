@@ -3,8 +3,8 @@
 // A2UI's JSON, the events of an agent's reply.
 import 'dart:convert';
 
+import 'package:spring_boot_starter_ai/a2ui.dart';
 import 'package:spring_boot_starter_ai/spring_auto_configuration.dart';
-import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
 import 'package:test/test.dart';
 
@@ -102,8 +102,23 @@ Future<List<String>> describe(Stream<A2uiAgentEvent> events) async => [
   await for (final event in events)
     switch (event.kind) {
       A2uiAgentEventKind.message => 'message: ${_messageKind(event.message!)}',
+      A2uiAgentEventKind.conversation =>
+        'conversation: ${event.conversationId}',
       final kind => '${kind.name}: ${event.text}',
     },
+];
+
+/// The id of the conversation the agent issued in [events] (as
+/// [describe] gives them).
+String conversationIn(List<String> events) => events
+    .firstWhere((event) => event.startsWith('conversation: '))
+    .substring('conversation: '.length);
+
+/// [events] (as [describe] gives them) without the event that issued the
+/// conversation's id.
+List<String> withoutConversation(List<String> events) => [
+  for (final event in events)
+    if (!event.startsWith('conversation: ')) event,
 ];
 
 String _messageKind(Map<String, Object?> message) => [

@@ -481,6 +481,13 @@ catalog of such a message, `TelegramMessageCatalog`, with the id
 
 The catalog's limits are the Bot API's.
 
+Its URLs are marked for the agent's origin checks. A photo's or a
+document's URL must be of an origin of
+`spring.ai.a2ui.media.allowed-origins`; a `UrlButton`'s or a
+`text_link`'s, of `spring.ai.a2ui.links.allowed-origins`. Both lists are
+empty by default, so the agent holds back a message with a URL until its
+origin is allowed. A Telegram `file_id` is no URL and passes.
+
 Declarative: name the catalog's resource in the AI starter's
 `spring.ai.a2ui.catalogs`. That also puts the resource in the build;
 without it, nothing of the catalog ships.
@@ -492,6 +499,10 @@ spring:
       enabled: true
       catalogs:
         - resources:a2ui/telegram_message_catalog.json
+      media:
+        allowed-origins: [https://cdn.example.org]
+      links:
+        allowed-origins: [https://example.org]
 ```
 
 Programmatic: `TelegramMessageCatalog.document` is the document's JSON,

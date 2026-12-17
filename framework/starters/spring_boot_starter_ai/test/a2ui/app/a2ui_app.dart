@@ -3,6 +3,7 @@
 // describes them in ../../spring_gen/a2ui/app/a2ui_app.spring.dart, from `dart run
 // build_runner build`), the starter makes them its catalog, and a
 // controller of its own streams the agent's reply as server-sent events.
+import 'package:spring_boot_starter_ai/a2ui.dart';
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
 
 import '../../spring_gen/a2ui/app/a2ui_app.spring.dart';
@@ -170,8 +171,11 @@ class WeatherComponents {
   );
 }
 
-/// The application's endpoint of the agent: its path, its security and the
-/// conversation's id are the application's.
+/// The application's endpoint of the agent: its path and its security are
+/// the application's; the agent issues the conversations' ids. An
+/// application with users passes the authenticated user's name as the
+/// owner (`owner: authentication.name`), so a conversation is continued
+/// by its user alone.
 @RestController()
 @RequestMapping('/assistant')
 class AssistantController {
@@ -180,13 +184,11 @@ class AssistantController {
 
   final A2uiAgent _agent;
 
-  /// The agent's reply to [message] in the conversation [conversationId],
-  /// as server-sent events.
-  @PostMapping('/{conversationId}')
+  /// The agent's reply to [message], as server-sent events.
+  @PostMapping()
   EventStream<A2uiAgentEvent> reply(
-    @PathVariable() String conversationId,
     @RequestBody() A2uiClientMessage message,
-  ) => _agent.reply(conversationId, message);
+  ) => _agent.reply(message);
 }
 
 @SpringBootApplication()

@@ -22,6 +22,13 @@
 ///         - resources:a2ui/telegram_message_catalog.json
 /// ```
 ///
+/// Its URLs are marked (`"x-a2ui-url"`) for the agent's origin checks: a
+/// photo's or a document's URL must be of an origin of
+/// `spring.ai.a2ui.media.allowed-origins`, a link button's or a text_link's
+/// of `spring.ai.a2ui.links.allowed-origins`; both lists are empty by
+/// default, so a URL is refused until its origin is allowed. A Telegram
+/// `file_id` is no URL and passes.
+///
 /// A client that draws Telegram messages names [id] among its
 /// `supportedCatalogIds`.
 abstract final class TelegramMessageCatalog {
@@ -102,7 +109,8 @@ abstract final class TelegramMessageCatalog {
               "url": {
                 "type": "string",
                 "pattern": "^https://",
-                "description": "The https link of a text_link."
+                "x-a2ui-url": "link",
+                "description": "The https link of a text_link, of an origin the agent allows for links."
               }
             },
             "required": [
@@ -124,7 +132,8 @@ abstract final class TelegramMessageCatalog {
       "properties": {
         "photo": {
           "$ref": "common_types.json#/$defs/DynamicString",
-          "description": "The https URL of the photo, or the file_id of a photo Telegram has."
+          "x-a2ui-url": "media",
+          "description": "The https URL of the photo, of an origin the agent allows for media, or the file_id of a photo Telegram has."
         },
         "caption": {
           "$ref": "common_types.json#/$defs/DynamicString",
@@ -141,7 +150,8 @@ abstract final class TelegramMessageCatalog {
       "properties": {
         "document": {
           "$ref": "common_types.json#/$defs/DynamicString",
-          "description": "The https URL of the file, or the file_id of a file Telegram has."
+          "x-a2ui-url": "media",
+          "description": "The https URL of the file, of an origin the agent allows for media, or the file_id of a file Telegram has."
         },
         "caption": {
           "$ref": "common_types.json#/$defs/DynamicString",
@@ -207,7 +217,8 @@ abstract final class TelegramMessageCatalog {
         "url": {
           "type": "string",
           "pattern": "^https://",
-          "description": "The https link a tap opens."
+          "x-a2ui-url": "link",
+          "description": "The https link a tap opens, of an origin the agent allows for links."
         }
       },
       "required": [
