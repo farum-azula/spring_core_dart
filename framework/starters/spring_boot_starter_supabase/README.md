@@ -40,8 +40,12 @@ dart run build_runner build
 
 One import is enough:
 `package:spring_boot_starter_supabase/spring_boot_starter_supabase.dart`
-re-exports the data, cache, RestClient, WebSocket and logging starters,
-`spring_security_core` and `spring_web_dart`. The starter does not depend
+re-exports the data, cache, RestClient, scheduling, WebSocket and logging
+starters, `spring_security_core` and `spring_web_dart`. It does not
+re-export the AI starter, an optional dependency: Spring AI's stores are
+in `package:spring_boot_starter_supabase/ai.dart`
+([Spring AI on the project](#spring-ai-on-the-project-sessions-and-a-vector-store)).
+The starter does not depend
 on the security starters: a server that accepts the project's tokens adds
 `spring_boot_starter_security`, a Flutter app that opens a provider's
 login window adds `spring_boot_starter_flutter_security`.
@@ -152,9 +156,9 @@ spring:
 | `spring.supabase.lock-registry.table` | string | `spring_lock` | The table of `SupabaseLockRegistry` ([Locks across servers](#locks-across-servers-supabaselockregistry)) |
 | `spring.supabase.scheduling.mode` | `timers`, `pg-cron` | `timers` | Who runs the `@Scheduled` methods: the scheduling starter's timers, or pg_cron calling the application ([Scheduling on Supabase](#scheduling-on-supabase)). A build switch: `pg-cron` is in the build only when set without a profile |
 | `spring.supabase.scheduling.secret` | string | none | What pg_cron signs its calls with, at least 32 characters; required with `pg-cron`. From the environment, never in a file |
-| `spring.supabase.scheduling.path` | string | `/_spring/scheduled` | Where pg_cron's calls come: `POST <path>/<task>` |
+| `spring.supabase.scheduling.path` | string | `/_spring/scheduled` | Where pg_cron's calls come: `POST <path>/<task>`. Letters, digits and `/ _ . -` only (the migration writes it into SQL); another character fails the start and the command |
 | `spring.supabase.scheduling.window` | duration | `5m` | How old the slot of a call may be; an older call (or one sent again later) is answered 404 |
-| `spring.supabase.scheduling.clock-skew` | duration | `30s` | How far ahead of the application's clock the slot of a call may be |
+| `spring.supabase.scheduling.clock-skew` | duration | `30s` | How far ahead of the application's clock the slot of a call may be, and how far apart the clocks of its instances may be: a slot's lock lasts the window and the skew |
 
 Two more places take settings of the starter's parts:
 
@@ -1239,15 +1243,19 @@ create index if not exists rate_limit_expires_at
   on public.rate_limit (expires_at);
 
 -- Closed to the roles of the REST API's users: row-level security with no
--- policy, and no privilege. Nobody reads or resets a counter but through
--- the function, and that is the service role's.
+-- policy, and no privilege. The service role, which passes row-level
+-- security, has the privileges the function needs: the function runs as
+-- its caller, so only the service role counts, and nobody else reads or
+-- resets a counter.
 alter table public.rate_limit enable row level security;
 revoke all on table public.rate_limit from public, anon, authenticated;
+grant select, insert, update, delete on table public.rate_limit to service_role;
 
 -- Takes p_permits from the bucket of p_key (capacity p_capacity, filled
 -- with p_refill_per_second) when they are there, in one statement: the
 -- row is locked from the read to the write, so two calls never both get
--- the last permit. The clock is the database's.
+-- the last permit. The clock is the database's. It runs as its caller
+-- (security invoker) on an empty search path.
 create or replace function public.rate_limit_acquire(
   p_key text,
   p_capacity double precision,
@@ -1257,7 +1265,7 @@ create or replace function public.rate_limit_acquire(
 returns table (allowed boolean, remaining double precision, retry_after_ms bigint)
 language plpgsql
 volatile
-security definer
+security invoker
 set search_path = ''
 as $$
 #variable_conflict use_column
@@ -1318,8 +1326,14 @@ grant execute on function public.rate_limit_acquire(text, double precision, doub
 The table is `unlogged` and closed to `anon` and `authenticated` (row-level
 security without a policy, no privilege), and so is the function: a client
 with the anon key or a user's token can neither call it, nor read a
-counter, nor reset one. To use other names, rename them in the migration
-and set `spring.supabase.rate-limit.function`.
+counter, nor reset one. The function runs as its caller (`security
+invoker`, an empty `search_path`), and the service role alone has the
+table's privileges. To use other names, rename them in the migration and
+set `spring.supabase.rate-limit.function`.
+
+A project that applied an earlier copy of this file, whose function was
+`security definer`, applies it again (as a new migration): it replaces
+the function and grants the table to the service role.
 
 ## Locks across servers: `SupabaseLockRegistry`
 
@@ -1375,7 +1389,10 @@ class Locks {
 The starter keeps two of Spring AI's stores (`spring_boot_starter_ai`) in
 the project, over the REST API as the service role, each behind its own
 switch and build switch (off, none of its code is in the application).
-Their classes are in `package:spring_boot_starter_supabase/ai.dart`.
+Their classes are in `package:spring_boot_starter_supabase/ai.dart`;
+Spring AI's own types (`Document`, `SearchRequest`, `EmbeddingModel`,
+...) in `package:spring_boot_starter_ai/spring_boot_starter_ai.dart`,
+which this starter does not re-export.
 
 The AI starter is an optional dependency of this one: an application
 that does not list it itself has none of its code (no `ChatClient`, no
@@ -2019,9 +2036,12 @@ dart run spring_boot_starter_supabase:schedules \
 - Each slot runs once, on whichever instance gets the call: the run takes
   the slot's lock in the `LockRegistry` and never gives it back, so a call
   sent again runs nothing; then the task's lock, so a run never overlaps
-  the one before (that slot is skipped, logged). The start fails without a
-  shared registry (`memory` holds in one instance only), without the
-  secret, or with a `TaskScheduler` of the application's own.
+  the one before (that slot is skipped, logged). The slot's lock lasts
+  until the slot is older than `window` on an instance whose clock is
+  behind by `clock-skew`. The start fails without a shared registry
+  (`memory`, or a `DefaultLockRegistry` bean of the application's, holds
+  in one instance only), without the secret, or with a `TaskScheduler` of
+  the application's own.
 - The gateway: the legacy anon key (a JWT) passes `verify_jwt = true`. A
   publishable key (`sb_publishable_...`) does not: give the function
   `verify_jwt = false` (`[functions.reports]` in `supabase/config.toml`);
@@ -2029,10 +2049,11 @@ dart run spring_boot_starter_supabase:schedules \
   itself.
 - After the deploy, `SUPABASE_ACCESS_TOKEN=... dart run
   spring_boot_starter_supabase:schedules --function reports --check
-  --project-ref <ref>` lists the jobs, their last runs and pg_net's last
-  answers through the Management API (read-only queries; the token is
-  never printed), and explains a 401 of the gateway or a 404 of the
-  function.
+  --project-ref <ref>` lists the jobs, their last runs and the status of
+  pg_net's last answers through the Management API (read-only queries;
+  the token is never printed; no answer's content), and explains a 401 of
+  the gateway or a 404 of the function. pg_net keeps no address with an
+  answer, so those are of every call pg_net made in the project.
 
 What pg_cron runs: a cron with second 0 (`0 */5 * * * *` is
 `*/5 * * * *`; names as numbers; `L` alone in the day of month is `$`), a

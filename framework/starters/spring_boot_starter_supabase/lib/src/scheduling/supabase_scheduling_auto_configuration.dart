@@ -33,7 +33,8 @@ const pgCronScheduledTaskEndpointName = 'pgCronScheduledTaskEndpoint';
 ///   pg_cron calls, with `spring.supabase.scheduling.*`. Its start fails,
 ///   saying what to set, without `spring.supabase.scheduling.secret` (or
 ///   with one shorter than 32 characters), without a `LockRegistry` the
-///   instances share, and with the `memory` registry (one instance only).
+///   instances share, and with the `memory` registry or a
+///   `DefaultLockRegistry` bean of the application's (one instance only).
 ///   On an Edge Function of Supabase whose anon key is a publishable key
 ///   (`sb_publishable_...`), a warning says that the function must have
 ///   `verify_jwt = false`.
@@ -140,7 +141,18 @@ LockRegistry _locks(DependencyResolver r, Environment environment) {
     );
   }
   if (r.getBeanNamesForType(LockRegistry).isNotEmpty) {
-    return r.dependency<LockRegistry>();
+    final locks = r.dependency<LockRegistry>();
+    if (locks is DefaultLockRegistry) {
+      throw StateError(
+        'The LockRegistry bean is a DefaultLockRegistry, but $_pgCronSet: '
+        "pg_cron's call reaches any instance of the application, and a "
+        'DefaultLockRegistry holds its locks in one instance only, so a call '
+        'sent again would run the task again. Remove the bean and set '
+        '$enabled: true and $registry: supabase (or jdbc), or declare a '
+        'registry the instances share',
+      );
+    }
+    return locks;
   }
   throw StateError(
     '$_pgCronSet, but there is no LockRegistry to run each slot of a task '
@@ -152,10 +164,10 @@ LockRegistry _locks(DependencyResolver r, Environment environment) {
 
 String _path(String path) {
   final value = path.trim();
-  if (!value.startsWith('/') || value.endsWith('/') || value.contains('?')) {
+  if (!PgCronScheduledTaskEndpoint.pathPattern.hasMatch(value)) {
     throw StateError(
-      'spring.supabase.scheduling.path must start with / and not end with /, '
-      "like /_spring/scheduled; it is '$path'",
+      "spring.supabase.scheduling.path is '$path': "
+      '${PgCronScheduledTaskEndpoint.pathRule}',
     );
   }
   return value;

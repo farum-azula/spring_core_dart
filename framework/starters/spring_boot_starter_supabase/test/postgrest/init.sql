@@ -117,15 +117,19 @@ create index if not exists rate_limit_expires_at
   on public.rate_limit (expires_at);
 
 -- Closed to the roles of the REST API's users: row-level security with no
--- policy, and no privilege. Nobody reads or resets a counter but through
--- the function, and that is the service role's.
+-- policy, and no privilege. The service role, which passes row-level
+-- security, has the privileges the function needs: the function runs as
+-- its caller, so only the service role counts, and nobody else reads or
+-- resets a counter.
 alter table public.rate_limit enable row level security;
 revoke all on table public.rate_limit from public, anon, authenticated;
+grant select, insert, update, delete on table public.rate_limit to service_role;
 
 -- Takes p_permits from the bucket of p_key (capacity p_capacity, filled
 -- with p_refill_per_second) when they are there, in one statement: the
 -- row is locked from the read to the write, so two calls never both get
--- the last permit. The clock is the database's.
+-- the last permit. The clock is the database's. It runs as its caller
+-- (security invoker) on an empty search path.
 create or replace function public.rate_limit_acquire(
   p_key text,
   p_capacity double precision,
@@ -135,7 +139,7 @@ create or replace function public.rate_limit_acquire(
 returns table (allowed boolean, remaining double precision, retry_after_ms bigint)
 language plpgsql
 volatile
-security definer
+security invoker
 set search_path = ''
 as $$
 #variable_conflict use_column

@@ -26,6 +26,16 @@ class Jobs {
   void report() => calls.add('report');
 }
 
+// A registry the instances share, as far as the start can tell: the memory
+// registry under another class (a shared store's is in the tests of the
+// endpoint and the registry).
+final class SharedLocks implements LockRegistry {
+  final _locks = DefaultLockRegistry();
+
+  @override
+  DistributedLock obtain(String key) => _locks.obtain(key);
+}
+
 BeanDefinition<Jobs> _jobs(Jobs jobs, List<Scheduled> scheduled) =>
     BeanDefinition<Jobs>(
       name: 'jobs',
@@ -78,7 +88,7 @@ void main() {
           if (registry)
             BeanDefinition<LockRegistry>(
               name: 'lockRegistry',
-              create: (_) => DefaultLockRegistry(),
+              create: (_) => SharedLocks(),
             ),
           ...more,
         ]),
@@ -138,6 +148,21 @@ void main() {
           );
         expect(await endpoint.getHandler(request), isNotNull);
       });
+    });
+
+    test('a path of other characters than letters, digits and / _ . - fails '
+        'the start, naming spring.supabase.scheduling.path', () async {
+      for (final path in ["/cron'; select 1; --", '/a b', r'/a$job$']) {
+        await app(
+          properties: ['spring.supabase.scheduling.path=$path'],
+        ).runAsync((context) async {
+          expect(
+            context.startupFailure,
+            failure(['spring.supabase.scheduling.path', 'letters, digits']),
+            reason: path,
+          );
+        });
+      }
     });
 
     test('a schedule made in code fails the start: timers do not live '
@@ -237,6 +262,29 @@ void main() {
         expect(
           context.startupFailure,
           failure(['memory', 'one instance', 'supabase', 'jdbc']),
+        );
+      });
+    });
+
+    test("an application's own DefaultLockRegistry bean fails the start, as "
+        'the memory registry does', () async {
+      await app(
+        registry: false,
+        more: [
+          BeanDefinition<LockRegistry>(
+            name: 'lockRegistry',
+            create: (_) => DefaultLockRegistry(),
+          ),
+        ],
+      ).runAsync((context) async {
+        expect(
+          context.startupFailure,
+          failure([
+            'DefaultLockRegistry',
+            'one instance',
+            'spring.supabase.scheduling.mode is pg-cron',
+            'supabase',
+          ]),
         );
       });
     });
@@ -364,7 +412,7 @@ void main() {
             'spring.supabase.scheduling.secret=$_secret',
           ])
           .withBean<HttpTransport>(() => transport)
-          .withBean<LockRegistry>(DefaultLockRegistry.new)
+          .withBean<LockRegistry>(SharedLocks.new)
           .runAsync((context) async {
             expect(context.startupFailure, isNull);
             final endpoint = context.getBean<PgCronScheduledTaskEndpoint>();

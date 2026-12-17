@@ -261,6 +261,74 @@ void main() {
     });
   });
 
+  group('what reaches the SQL', () {
+    test('a path of other characters than letters, digits and / _ . - fails, '
+        'naming spring.supabase.scheduling.path; nothing written', () async {
+      application(
+        [_task('report', cron: '0 */5 * * * *')],
+        yml:
+            'spring:\n  supabase:\n    scheduling:\n      mode: pg-cron\n'
+            "      path: \"/cron'; select 1; --\"\n",
+      );
+      expect(
+        await run(['--function', 'reports', '--output', output.path]),
+        1,
+      );
+      expect(written(), isEmpty);
+      expect(err.toString(), contains('spring.supabase.scheduling.path'));
+    });
+
+    test('a line break in what a comment quotes does not end the '
+        'comment', () async {
+      application([
+        {
+          ..._task('report', cron: '0 */5 * * * *'),
+          'name': 'Jobs.report\nselect evil();\r\nselect evil();',
+        },
+      ]);
+      expect(
+        await run([
+          '--function',
+          'reports',
+          '--output',
+          output.path,
+          '--profiles',
+          'a\rselect evil();',
+        ]),
+        0,
+        reason: '$err',
+      );
+      final lines = written().single.readAsLinesSync();
+      expect(lines.where((line) => line.contains('evil')), isNotEmpty);
+      for (final line in lines.where((line) => line.contains('evil'))) {
+        expect(line, startsWith('--'));
+      }
+    });
+
+    test("the job's dollar quote is a tag its body does not hold", () async {
+      application([
+        _task(r'report$job$', cron: '0 */5 * * * *'),
+      ]);
+      expect(
+        await run(['--function', 'reports', '--output', output.path]),
+        0,
+        reason: '$err',
+      );
+      final text = written().single.readAsStringSync();
+      final tag = RegExp(
+        r'^  (\$\w*\$)$',
+        multiLine: true,
+      ).firstMatch(text)![1]!;
+      expect(tag.allMatches(text), hasLength(2));
+      final body = text.substring(
+        text.indexOf(tag) + tag.length,
+        text.lastIndexOf(tag),
+      );
+      expect(body, contains(r"'jobs.report$job$' || chr(10) || call.slot"));
+      expect(body, contains('net.http_post('));
+    });
+  });
+
   group('what the file never holds', () {
     test('no secret value, no function running as its owner, nothing '
         'granted', () async {
@@ -432,6 +500,40 @@ void main() {
       expect(out.toString(), contains('reports.jobs.report'));
       expect(out.toString(), contains('202'));
       expect(written(), isEmpty);
+    });
+
+    test("reads the status of pg_net's answers, never their content, and "
+        "says they are the project's, not the function's alone", () async {
+      application(reportsTasks);
+      final code = await run(
+        ['--function', 'reports', '--check', '--project-ref', 'abcd'],
+        environment: {'SUPABASE_ACCESS_TOKEN': token},
+        post: post,
+      );
+      expect(code, 0, reason: '$out$err');
+      final queries = [
+        for (final (_, _, body) in calls)
+          (jsonDecode(body) as Map)['query'] as String,
+      ];
+      final responses = queries.singleWhere(
+        (query) => query.contains('net._http_response'),
+      );
+      expect(
+        RegExp(
+          r'^select (.*)$',
+          multiLine: true,
+        ).firstMatch(responses.trim())![1],
+        'status_code, timed_out, error_msg',
+      );
+      expect(responses, isNot(contains('content')));
+      expect(out.toString(), isNot(contains('"slot"')));
+      expect(
+        out.toString(),
+        allOf(
+          contains('of every call pg_net made in the project'),
+          contains('not only those of reports'),
+        ),
+      );
     });
 
     test('a 401 of the gateway is explained: verify_jwt and the key', () async {

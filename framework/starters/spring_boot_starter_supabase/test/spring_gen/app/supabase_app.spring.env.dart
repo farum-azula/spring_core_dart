@@ -389,6 +389,60 @@ const Map<String, String> _$dartDefines = {
     'SERVER_WEBSOCKET_SENDTIMELIMIT': String.fromEnvironment(
       'SERVER_WEBSOCKET_SENDTIMELIMIT',
     ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_CATALOGID'))
+    'SPRING_AI_A2UI_CATALOGID': String.fromEnvironment(
+      'SPRING_AI_A2UI_CATALOGID',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_CATALOGS'))
+    'SPRING_AI_A2UI_CATALOGS': String.fromEnvironment(
+      'SPRING_AI_A2UI_CATALOGS',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_CATALOGURL'))
+    'SPRING_AI_A2UI_CATALOGURL': String.fromEnvironment(
+      'SPRING_AI_A2UI_CATALOGURL',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_CLIENTCATALOGS_ENABLED'))
+    'SPRING_AI_A2UI_CLIENTCATALOGS_ENABLED': String.fromEnvironment(
+      'SPRING_AI_A2UI_CLIENTCATALOGS_ENABLED',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_CLIENTCATALOGS_MAXSIZE'))
+    'SPRING_AI_A2UI_CLIENTCATALOGS_MAXSIZE': String.fromEnvironment(
+      'SPRING_AI_A2UI_CLIENTCATALOGS_MAXSIZE',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_CLIENTCATALOGS_MAXTOTALSIZE'))
+    'SPRING_AI_A2UI_CLIENTCATALOGS_MAXTOTALSIZE': String.fromEnvironment(
+      'SPRING_AI_A2UI_CLIENTCATALOGS_MAXTOTALSIZE',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_ENABLED'))
+    'SPRING_AI_A2UI_ENABLED': String.fromEnvironment('SPRING_AI_A2UI_ENABLED'),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_LINKS_ALLOWEDORIGINS'))
+    'SPRING_AI_A2UI_LINKS_ALLOWEDORIGINS': String.fromEnvironment(
+      'SPRING_AI_A2UI_LINKS_ALLOWEDORIGINS',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_MAXHISTORYTURNS'))
+    'SPRING_AI_A2UI_MAXHISTORYTURNS': String.fromEnvironment(
+      'SPRING_AI_A2UI_MAXHISTORYTURNS',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_MAXMESSAGESIZE'))
+    'SPRING_AI_A2UI_MAXMESSAGESIZE': String.fromEnvironment(
+      'SPRING_AI_A2UI_MAXMESSAGESIZE',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_MEDIA_ALLOWEDORIGINS'))
+    'SPRING_AI_A2UI_MEDIA_ALLOWEDORIGINS': String.fromEnvironment(
+      'SPRING_AI_A2UI_MEDIA_ALLOWEDORIGINS',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_REMOTEAGENT_ENABLED'))
+    'SPRING_AI_A2UI_REMOTEAGENT_ENABLED': String.fromEnvironment(
+      'SPRING_AI_A2UI_REMOTEAGENT_ENABLED',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_REMOTECATALOGS_ALLOWEDORIGINS'))
+    'SPRING_AI_A2UI_REMOTECATALOGS_ALLOWEDORIGINS': String.fromEnvironment(
+      'SPRING_AI_A2UI_REMOTECATALOGS_ALLOWEDORIGINS',
+    ),
+  if (bool.hasEnvironment('SPRING_AI_A2UI_REMOTECATALOGS_MAXSIZE'))
+    'SPRING_AI_A2UI_REMOTECATALOGS_MAXSIZE': String.fromEnvironment(
+      'SPRING_AI_A2UI_REMOTECATALOGS_MAXSIZE',
+    ),
   if (bool.hasEnvironment('SPRING_AI_ANTHROPIC_APIKEY'))
     'SPRING_AI_ANTHROPIC_APIKEY': String.fromEnvironment(
       'SPRING_AI_ANTHROPIC_APIKEY',
@@ -4196,6 +4250,60 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('server.websocket.send-time-limit'))
     'server.websocket.send-time-limit': String.fromEnvironment(
       'server.websocket.send-time-limit',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.catalog-id'))
+    'spring.ai.a2ui.catalog-id': String.fromEnvironment(
+      'spring.ai.a2ui.catalog-id',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.catalog-url'))
+    'spring.ai.a2ui.catalog-url': String.fromEnvironment(
+      'spring.ai.a2ui.catalog-url',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.catalogs'))
+    'spring.ai.a2ui.catalogs': String.fromEnvironment(
+      'spring.ai.a2ui.catalogs',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.client-catalogs.enabled'))
+    'spring.ai.a2ui.client-catalogs.enabled': String.fromEnvironment(
+      'spring.ai.a2ui.client-catalogs.enabled',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.client-catalogs.max-size'))
+    'spring.ai.a2ui.client-catalogs.max-size': String.fromEnvironment(
+      'spring.ai.a2ui.client-catalogs.max-size',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.client-catalogs.max-total-size'))
+    'spring.ai.a2ui.client-catalogs.max-total-size': String.fromEnvironment(
+      'spring.ai.a2ui.client-catalogs.max-total-size',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.enabled'))
+    'spring.ai.a2ui.enabled': String.fromEnvironment('spring.ai.a2ui.enabled'),
+  if (bool.hasEnvironment('spring.ai.a2ui.links.allowed-origins'))
+    'spring.ai.a2ui.links.allowed-origins': String.fromEnvironment(
+      'spring.ai.a2ui.links.allowed-origins',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.max-history-turns'))
+    'spring.ai.a2ui.max-history-turns': String.fromEnvironment(
+      'spring.ai.a2ui.max-history-turns',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.max-message-size'))
+    'spring.ai.a2ui.max-message-size': String.fromEnvironment(
+      'spring.ai.a2ui.max-message-size',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.media.allowed-origins'))
+    'spring.ai.a2ui.media.allowed-origins': String.fromEnvironment(
+      'spring.ai.a2ui.media.allowed-origins',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.remote-agent.enabled'))
+    'spring.ai.a2ui.remote-agent.enabled': String.fromEnvironment(
+      'spring.ai.a2ui.remote-agent.enabled',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.remote-catalogs.allowed-origins'))
+    'spring.ai.a2ui.remote-catalogs.allowed-origins': String.fromEnvironment(
+      'spring.ai.a2ui.remote-catalogs.allowed-origins',
+    ),
+  if (bool.hasEnvironment('spring.ai.a2ui.remote-catalogs.max-size'))
+    'spring.ai.a2ui.remote-catalogs.max-size': String.fromEnvironment(
+      'spring.ai.a2ui.remote-catalogs.max-size',
     ),
   if (bool.hasEnvironment('spring.ai.anthropic.api-key'))
     'spring.ai.anthropic.api-key': String.fromEnvironment(

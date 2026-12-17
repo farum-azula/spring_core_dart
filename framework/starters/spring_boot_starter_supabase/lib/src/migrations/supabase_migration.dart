@@ -370,7 +370,7 @@ $cleanup''';
     final vector = '$extensions.vector($dimensions)';
     final distance =
         'd.embedding operator($extensions.<=>) '
-        "((\$1 ->> 'embedding')::$vector)";
+        "((\$1 operator(pg_catalog.->>) 'embedding')::$vector)";
     final ownSchema = extensions == 'extensions'
         ? ''
         : '''
@@ -404,15 +404,16 @@ ${_closed(table)}
 -- The search: the documents closest to the vector of the body
 -- ({"embedding": "[...]"}), their score 1 - the cosine distance, the
 -- closest first. One select in SQL, stable, run as its caller, every name
--- qualified and no settings of its own: PostgreSQL inlines it into the
--- query of the REST API, whose limit and filters reach the index scan.
+-- and operator qualified and no settings of its own: PostgreSQL inlines it
+-- into the query of the REST API, whose limit and filters reach the index
+-- scan.
 create or replace function $function(jsonb)
 returns table (id text, content text, metadata jsonb, score double precision)
 language sql
 stable
 security invoker
 as \$\$
-  select d.id, d.content, d.metadata, 1 - ($distance)
+  select d.id, d.content, d.metadata, 1 operator(pg_catalog.-) ($distance)
   from $table d
   order by $distance
 \$\$;

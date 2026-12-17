@@ -317,7 +317,15 @@ void main() {
           'authenticated',
         ),
       );
-      expect(shipped, contains('security definer'));
+      expect(shipped, contains('security invoker'));
+      expect(shipped, isNot(contains('security definer')));
+      expect(
+        shipped,
+        contains(
+          'grant select, insert, update, delete on table public.rate_limit '
+          'to service_role;',
+        ),
+      );
       expect(shipped, contains("set search_path = ''"));
       expect(shipped, contains('from public, anon, authenticated;'));
       expect(shipped, contains('to service_role;'));

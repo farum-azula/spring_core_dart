@@ -67,10 +67,11 @@ final class PgCronMigration {
   /// The text of the migration.
   String get sql {
     final text = StringBuffer()
-      ..writeln('-- Written by `$command`:')
+      ..writeln('-- Written by `${_comment(command)}`:')
       ..writeln(
         '-- the @Scheduled methods of the '
-        '${function ? 'Edge Function' : 'server'} "$name", run by pg_cron',
+        '${function ? 'Edge Function' : 'server'} "${_comment(name)}", run '
+        'by pg_cron',
       )
       ..write(_header)
       ..writeln()
@@ -198,7 +199,7 @@ create extension if not exists pgcrypto with schema extensions;
   String get _calls {
     final verb = function ? 'The function' : 'The server';
     return '''
--- Each call is a POST to <url>$path/<task> with two headers:
+-- Each call is a POST to <url>${_comment(path)}/<task> with two headers:
 -- X-Spring-Scheduled-Slot, the time the job stands for (its minute, or its
 -- second for a schedule in seconds, in UTC), and
 -- X-Spring-Scheduled-Signature, the HMAC-SHA256 of the task, a line feed
@@ -215,13 +216,6 @@ create extension if not exists pgcrypto with schema extensions;
         : 'minute';
     final address = '$path/${Uri.encodeComponent(job.id)}';
     final text = StringBuffer()
-      ..writeln(
-        '-- ${job.method}: @Scheduled(${job.annotation}), task ${job.id}.',
-      )
-      ..writeln('select cron.schedule(')
-      ..writeln('  ${_literal(jobName(job))},')
-      ..writeln('  ${_literal(job.schedule.expression)},')
-      ..writeln(r'  $job$')
       ..writeln('select net.http_post(')
       ..writeln('  url := ${_secretOf('url')}')
       ..writeln('    || ${_literal(address)},')
@@ -245,11 +239,31 @@ create extension if not exists pgcrypto with schema extensions;
       ..writeln(
         "from (select to_char(date_trunc('$unit', now() at time zone 'utc'), "
         '\'YYYY-MM-DD"T"HH24:MI:SS"Z"\') as slot) as call',
-      )
-      ..writeln(r'$job$')
-      ..writeln(');');
-    return text.toString();
+      );
+    final body = text.toString();
+    // A tag the body does not hold, so that nothing in it ends the quote.
+    var tag = r'$job$';
+    for (var n = 1; body.contains(tag); n++) {
+      tag = '\$job$n\$';
+    }
+    return (StringBuffer()
+          ..writeln(
+            '-- ${_comment(job.method)}: @Scheduled('
+            '${_comment(job.annotation)}), task ${_comment(job.id)}.',
+          )
+          ..writeln('select cron.schedule(')
+          ..writeln('  ${_literal(jobName(job))},')
+          ..writeln('  ${_literal(job.schedule.expression)},')
+          ..writeln('  $tag')
+          ..write(body)
+          ..writeln(tag)
+          ..writeln(');'))
+        .toString();
   }
+
+  // [text] on one line of a `--` comment: a line break would end it.
+  static String _comment(String text) =>
+      text.replaceAll(RegExp(r'[\r\n]+'), ' ');
 
   String _secretOf(String kind) =>
       '(select decrypted_secret from vault.decrypted_secrets where name = '
@@ -272,9 +286,11 @@ select j.jobname, j.schedule, j.active, d.status, d.return_message, d.start_time
  where starts_with(j.jobname, ${_literal('$name.')})
  order by j.jobname''';
 
-  /// The query of `--check` over pg_net's last answers.
+  /// The query of `--check` over pg_net's last answers: their status
+  /// only, never their content. pg_net keeps no address with an answer,
+  /// so they are of every call of the project.
   static const String responsesQuery = '''
-select id, status_code, timed_out, error_msg, left(content, 200) as content, created
+select status_code, timed_out, error_msg
   from net._http_response
  order by created desc
  limit 10''';

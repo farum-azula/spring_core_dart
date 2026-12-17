@@ -189,17 +189,18 @@ grant select, insert, update, delete on table app.articles to service_role;
 -- The search: the documents closest to the vector of the body
 -- ({"embedding": "[...]"}), their score 1 - the cosine distance, the
 -- closest first. One select in SQL, stable, run as its caller, every name
--- qualified and no settings of its own: PostgreSQL inlines it into the
--- query of the REST API, whose limit and filters reach the index scan.
+-- and operator qualified and no settings of its own: PostgreSQL inlines it
+-- into the query of the REST API, whose limit and filters reach the index
+-- scan.
 create or replace function app.match_articles(jsonb)
 returns table (id text, content text, metadata jsonb, score double precision)
 language sql
 stable
 security invoker
 as $$
-  select d.id, d.content, d.metadata, 1 - (d.embedding operator(vectors.<=>) (($1 ->> 'embedding')::vectors.vector(768)))
+  select d.id, d.content, d.metadata, 1 operator(pg_catalog.-) (d.embedding operator(vectors.<=>) (($1 operator(pg_catalog.->>) 'embedding')::vectors.vector(768)))
   from app.articles d
-  order by d.embedding operator(vectors.<=>) (($1 ->> 'embedding')::vectors.vector(768))
+  order by d.embedding operator(vectors.<=>) (($1 operator(pg_catalog.->>) 'embedding')::vectors.vector(768))
 $$;
 
 revoke all on function app.match_articles(jsonb) from public, anon, authenticated;

@@ -2742,7 +2742,7 @@
         "springBootStarterSupabaseSchedulingAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_supabase/src/scheduling/supabase_scheduling_auto_configuration.dart",
-      "line": 41,
+      "line": 42,
       "injects": [],
       "members": [
         {

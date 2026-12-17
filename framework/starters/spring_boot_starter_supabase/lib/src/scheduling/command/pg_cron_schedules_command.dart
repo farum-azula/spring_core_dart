@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_supabase/src/scheduling/command/pg_cron_migration.dart';
 import 'package:spring_boot_starter_supabase/src/scheduling/pg_cron_schedule.dart';
+import 'package:spring_boot_starter_supabase/src/scheduling/pg_cron_scheduled_task_endpoint.dart';
 
 /// Posts [body] to [uri] of the Management API with [headers]; the
 /// command's own `HttpClient` unless a test gives another.
@@ -193,7 +194,13 @@ Management API (SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF).
         .toLowerCase();
     final path =
         environment.getProperty('spring.supabase.scheduling.path')?.trim() ??
-        '/_spring/scheduled';
+        PgCronScheduledTaskEndpoint.defaultPath;
+    if (!PgCronScheduledTaskEndpoint.pathPattern.hasMatch(path)) {
+      throw _Failure(
+        'spring.supabase.scheduling.path is "$path": '
+        '${PgCronScheduledTaskEndpoint.pathRule}',
+      );
+    }
     final jobs = <PgCronJob>[];
     final problems = <String>[];
     if (enabled != 'false') {
@@ -499,7 +506,9 @@ Management API (SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF).
     _out
       ..writeln()
       ..writeln(
-        "pg_net's last answers (of every call pg_net made in the project):",
+        "pg_net's last answers, of every call pg_net made in the project "
+        '(pg_net keeps no address with an answer, so they are not only '
+        'those of ${migration.name}):',
       );
     if (responses.isEmpty) {
       _out.writeln('  none');
@@ -508,9 +517,9 @@ Management API (SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF).
       final status = response['status_code'];
       final error = response['error_msg'];
       _out.writeln(
-        '  ${response['created']}  '
+        '  '
         '${response['timed_out'] == true ? 'timed out' : status ?? 'no answer'}'
-        '${error == null ? '' : '  $error'}  ${response['content'] ?? ''}',
+        '${error == null ? '' : '  $error'}',
       );
       switch (status) {
         case 200 || 201 || 202 || 204:

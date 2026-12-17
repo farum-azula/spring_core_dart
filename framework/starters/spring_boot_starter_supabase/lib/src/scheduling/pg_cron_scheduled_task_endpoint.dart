@@ -28,8 +28,9 @@ const _log = SpringLog('spring.supabase.scheduling');
 /// takes the lock of its slot in [locks], and never gives it back: a call
 /// sent again, to this instance or another, finds it taken and runs
 /// nothing. The lock keys of a task's slots are a few, used in turn (the
-/// slot's number modulo how many slots fit in the window and the skew,
-/// plus two), each held until its slot is out of the window. Then the run
+/// slot's number modulo how many slots fit in the window and twice the
+/// skew, plus two), each held until its slot is out of the window of an
+/// instance whose clock is behind by the skew. Then the run
 /// takes the lock of the task itself, so it never overlaps the run before:
 /// while that one goes on, the slot is skipped and logged. That lock
 /// lasts at most [maxHold], is renewed at half of it during the run, and
@@ -55,12 +56,8 @@ final class PgCronScheduledTaskEndpoint implements HandlerMapping, Ordered {
     DateTime Function()? now,
   }) : _signature = ScheduledTaskSignature(secret),
        _now = now ?? DateTime.now {
-    if (!path.startsWith('/') || path.endsWith('/')) {
-      throw ArgumentError.value(
-        path,
-        'path',
-        'must start with / and not end with /',
-      );
+    if (!pathPattern.hasMatch(path)) {
+      throw ArgumentError.value(path, 'path', pathRule);
     }
     for (final (value, name) in [
       (window, 'window'),
@@ -77,6 +74,15 @@ final class PgCronScheduledTaskEndpoint implements HandlerMapping, Ordered {
 
   /// The path of `spring.supabase.scheduling.path` by default.
   static const String defaultPath = '/_spring/scheduled';
+
+  /// What a [path] may be: segments of letters, digits, `_`, `.` and `-`,
+  /// each after a `/`. The deploy's migration writes it into SQL.
+  static final RegExp pathPattern = RegExp(r'^(/[A-Za-z0-9_.-]+)+$');
+
+  /// [pathPattern] in words, for the errors.
+  static const String pathRule =
+      'it must start with /, not end with /, and hold only letters, digits '
+      'and / _ . -, like $defaultPath';
 
   /// The header with the slot, `2026-12-16T10:05:00Z`.
   static const String slotHeader = 'X-Spring-Scheduled-Slot';
@@ -161,10 +167,14 @@ final class PgCronScheduledTaskEndpoint implements HandlerMapping, Ordered {
   }
 
   // The lock key of the slot [time] of [task]: one of a few, used in turn,
-  // so that the store keeps a bounded number of rows per task.
+  // so that the store keeps a bounded number of rows per task. A slot's
+  // lock lasts until the window and the skew have passed on the clock of
+  // an instance behind by the skew; the next slot of the same key may be
+  // taken by an instance ahead by the skew: the keys cover the window and
+  // twice the skew, and two slots more.
   String _slotKey(PgCronTask task, DateTime time) {
     final slotSeconds = task.schedule.slot.inSeconds;
-    final keys = ((window + clockSkew).inSeconds / slotSeconds).ceil() + 2;
+    final keys = ((window + clockSkew * 2).inSeconds / slotSeconds).ceil() + 2;
     final number = time.millisecondsSinceEpoch ~/ 1000 ~/ slotSeconds;
     return '${task.id}@${number % keys}';
   }
@@ -172,10 +182,12 @@ final class PgCronScheduledTaskEndpoint implements HandlerMapping, Ordered {
   Future<void> _runSlot(PgCronTask task, String slot, DateTime time) async {
     final DistributedLock taskLock;
     try {
-      // Held until the slot is out of the window: a call sent again finds
-      // it taken, and later calls of the slot are refused anyway.
+      // Held until the slot is out of the window of every instance, whose
+      // clock may be behind this one's by the clock skew: a call sent
+      // again finds it taken, and later calls of the slot are refused
+      // anyway.
       final slotLock = locks.obtain(_slotKey(task, time));
-      var lease = time.add(window).difference(_now()) + _slack;
+      var lease = time.add(window + clockSkew).difference(_now()) + _slack;
       if (lease < _slack) {
         lease = _slack;
       }

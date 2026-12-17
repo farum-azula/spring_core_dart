@@ -92,15 +92,20 @@ void main() {
     return tasks;
   }
 
+  // An instance whose clock is [ahead] of the registry's (behind when
+  // negative).
   PgCronScheduledTaskEndpoint endpoint(
     PgCronTaskScheduler tasks, {
     LockRegistry? locks,
+    Duration ahead = Duration.zero,
+    Duration clockSkew = const Duration(seconds: 30),
   }) => PgCronScheduledTaskEndpoint(
     tasks: tasks,
     secret: _secret,
     locks: locks ?? registry,
     work: kept,
-    now: () => now,
+    clockSkew: clockSkew,
+    now: () => now.add(ahead),
   );
 
   String sign(String task, String slot, [String secret = _secret]) =>
@@ -314,6 +319,49 @@ void main() {
       await call(other);
       await kept.settle();
       expect(first + second, 1);
+    });
+
+    test('nor on an instance whose clock is behind that of the instance '
+        'that ran it, within the clock skew', () async {
+      var first = 0;
+      var second = 0;
+      final ahead = endpoint(
+        scheduler(() => first++),
+        ahead: const Duration(seconds: 20),
+      );
+      final behind = endpoint(scheduler(() => second++));
+      now = DateTime.utc(2026, 12, 16, 10, 9, 35);
+      expect((await call(ahead)).statusCode, 202);
+      await kept.settle();
+      now = DateTime.utc(2026, 12, 16, 10, 9, 50);
+      expect((await call(behind)).statusCode, 202);
+      await kept.settle();
+      expect((first, second), (1, 0));
+    });
+
+    test('a slot whose lock key an earlier slot used is not skipped while '
+        "that slot's lock lasts, with clocks the skew apart", () async {
+      var runs = 0;
+      CronTrigger everyMinute() =>
+          CronTrigger(CronExpression.parse('0 * * * * *'), utc: true);
+      const skew = Duration(seconds: 50);
+      final behind = endpoint(
+        scheduler(() => runs++, trigger: everyMinute()),
+        ahead: -skew,
+        clockSkew: skew,
+      );
+      final ahead = endpoint(
+        scheduler(() => runs++, trigger: everyMinute()),
+        ahead: skew,
+        clockSkew: skew,
+      );
+      now = DateTime.utc(2026, 12, 16, 10, 5, 49);
+      await call(behind, slot: '2026-12-16T10:00:00Z');
+      await kept.settle();
+      now = DateTime.utc(2026, 12, 16, 10, 6, 20);
+      await call(ahead, slot: '2026-12-16T10:08:00Z');
+      await kept.settle();
+      expect(runs, 2);
     });
 
     test('the next slot runs', () async {
