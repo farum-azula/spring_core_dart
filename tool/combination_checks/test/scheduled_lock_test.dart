@@ -84,6 +84,9 @@ void main() {
     _Runs runs,
     Map<String, Scheduled> methods,
   ) => const ApplicationContextRunner()
+      // spring_boot_dart's module, which every application has, binds the
+      // lock properties.
+      .withAutoConfiguration(springBootAutoConfiguration)
       .withAutoConfiguration(springBootStarterDataAutoConfiguration)
       .withAutoConfiguration(
         springBootStarterDataLockRegistryAutoConfiguration,

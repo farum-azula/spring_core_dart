@@ -5,6 +5,8 @@ dependency_overrides:
     path: ../../../framework/core/spring_boot_actuator
   spring_boot_dart:
     path: ../../../framework/core/spring_boot_dart
+  spring_boot_starter_ai:
+    path: ../../../framework/starters/spring_boot_starter_ai
   spring_boot_starter_cache:
     path: ../../../framework/starters/spring_boot_starter_cache
   spring_boot_starter_data:

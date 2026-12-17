@@ -579,8 +579,9 @@ the web starter and `spring_boot_actuator` (which exports
 exports the web starter, `spring_security_core` and the OAuth2 client
 (for `oauth2Login()`, so a server lists the security starter alone);
 the OAuth2 client exports the RestClient starter and `spring_security_core`;
-the Supabase starter exports the cache, data, RestClient and WebSocket
-starters, `spring_security_core` and `spring_web_dart`;
+the Supabase starter exports the cache, data, RestClient, scheduling and
+WebSocket starters, `spring_security_core` and `spring_web_dart` (not
+the AI starter, an optional dependency of its `ai.dart`);
 `spring_boot_starter_flutter_material` and
 `spring_boot_starter_flutter_cupertino` export the Flutter starter (not
 `material_ui` or `cupertino_ui`: an app lists the design library whose
