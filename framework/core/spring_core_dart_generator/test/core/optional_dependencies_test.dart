@@ -10,7 +10,8 @@ library;
 // the application, or another dependency that does not mark it optional,
 // depends on it. The starter's own modules whose code uses it are left out
 // without it, and switched on in the configuration they fail the build,
-// naming the dependency to add.
+// naming the dependency to add; one without a build switch, which is in
+// every build, always fails it.
 import 'dart:isolate';
 
 import 'package:build/build.dart';
@@ -32,10 +33,10 @@ import 'spring_gen/main.spring.dart';
 void main(List<String> args) => runApplication(args);
 ''';
 
-// A store starter whose AI-backed modules use `neon_ai`, which it marks
-// optional: one behind a build switch, one without. The pubspecs name only
-// the packages of the test (the build reads them from memory), so the
-// application reaches nothing else.
+// A store starter whose AI-backed module uses `neon_ai`, which it marks
+// optional, behind a build switch. The pubspecs name only the packages of
+// the test (the build reads them from memory), so the application reaches
+// nothing else.
 const _store = {
   'pubspec.yaml': '''
 name: neon_store
@@ -62,12 +63,6 @@ final BeanModule neonStoreAiAutoConfiguration = BeanModule(
   'neonStoreAi',
   aiStoreBeans,
 );
-
-@AutoConfigurationModule()
-final BeanModule neonStoreToolsAutoConfiguration = BeanModule(
-  'neonStoreTools',
-  aiToolBeans,
-);
 ''',
   'lib/src/ai_store.dart': '''
 import 'package:neon_ai/neon_ai.dart';
@@ -76,6 +71,33 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 final aiStoreBeans = <BeanDefinition<Object>>[
   BeanDefinition<Embedder>(name: 'storeEmbedder', create: (_) => Embedder()),
 ];
+''',
+};
+
+// A kit starter that marks `neon_ai` optional too, and uses it in a module
+// without a build switch: a module in every build.
+const _kit = {
+  'pubspec.yaml': '''
+name: neon_kit
+dependencies:
+  neon_ai: any
+spring:
+  optional_dependencies:
+    - neon_ai
+''',
+  'lib/spring_auto_configuration.dart': '''
+import 'package:neon_kit/src/ai_tools.dart';
+import 'package:spring_boot_dart/spring_boot_dart.dart';
+
+@AutoConfigurationModule()
+final BeanModule neonKitToolsAutoConfiguration = BeanModule(
+  'neonKitTools',
+  aiToolBeans,
+);
+''',
+  'lib/src/ai_tools.dart': '''
+import 'package:neon_ai/neon_ai.dart';
+import 'package:spring_boot_dart/spring_boot_dart.dart';
 
 final aiToolBeans = <BeanDefinition<Object>>[
   BeanDefinition<Embedder>(name: 'toolEmbedder', create: (_) => Embedder()),
@@ -106,6 +128,7 @@ dependencies:
 
 const Map<String, Map<String, String>> _packages = {
   'neon_store': _store,
+  'neon_kit': _kit,
   'neon_ai': _ai,
   'neon_chat': _chat,
 };
@@ -188,13 +211,27 @@ void main() {
       expect(code, isNot(contains('package:neon_ai/')));
     });
 
-    test("the starter's modules that use it are left out, with or without "
-        'a build switch', () async {
+    test("the starter's module behind a build switch that uses it is left "
+        'out', () async {
       final code = await _application(
         _pubspec(['neon_store']),
       );
       expect(code, isNot(contains('neonStoreAiAutoConfiguration')));
-      expect(code, isNot(contains('neonStoreToolsAutoConfiguration')));
+    });
+
+    test('a module without a build switch that uses it fails the build, '
+        'naming the module and the dependency to add', () async {
+      final result = await _build(_pubspec(['neon_kit']));
+      expect(result.succeeded, isFalse);
+      expect(
+        result.errors.join('\n'),
+        allOf([
+          contains('neon_kit.neonKitToolsAutoConfiguration'),
+          contains('no build switch'),
+          contains('optional dependency of neon_kit'),
+          contains('dart pub add neon_ai'),
+        ]),
+      );
     });
 
     test('a module that uses it, switched on in the configuration, fails the '
@@ -226,23 +263,23 @@ void main() {
   });
 
   group('a direct dependency on it', () {
-    test('brings its modules and those of the starter that use it', () async {
+    test('brings its modules and those of the starters that use it', () async {
       final code = await _application(
-        _pubspec(['neon_ai', 'neon_store']),
+        _pubspec(['neon_ai', 'neon_kit', 'neon_store']),
         config: 'neon.store.ai.enabled=true\n',
       );
       expect(code, contains('.neonAiAutoConfiguration'));
       expect(code, contains('.neonStoreAiAutoConfiguration'));
-      expect(code, contains('.neonStoreToolsAutoConfiguration'));
+      expect(code, contains('.neonKitToolsAutoConfiguration'));
     });
 
     test('a package that depends on it without marking it optional brings '
         'it too', () async {
       final code = await _application(
-        _pubspec(['neon_chat', 'neon_store']),
+        _pubspec(['neon_chat', 'neon_kit']),
       );
       expect(code, contains('.neonAiAutoConfiguration'));
-      expect(code, contains('.neonStoreToolsAutoConfiguration'));
+      expect(code, contains('.neonKitToolsAutoConfiguration'));
     });
 
     test("a package's own optional dependencies are its dependencies: its "
@@ -336,17 +373,18 @@ void main() {}
         final modules = await built(['neon_store']);
         expect(modules, contains('neonStoreAutoConfiguration'));
         expect(modules, isNot(contains('neonAiAutoConfiguration')));
-        expect(modules, isNot(contains('neonStoreToolsAutoConfiguration')));
+        expect(modules, isNot(contains('neonStoreAiAutoConfiguration')));
       },
     );
 
     test('lists them when it depends on it', () async {
       final modules = await built([
         'neon_ai',
+        'neon_kit',
         'neon_store',
       ]);
       expect(modules, contains('neonAiAutoConfiguration'));
-      expect(modules, contains('neonStoreToolsAutoConfiguration'));
+      expect(modules, contains('neonKitToolsAutoConfiguration'));
     });
   });
 }

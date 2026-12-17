@@ -814,7 +814,9 @@ Good to know:
   of an application without it; when the configuration switches such a
   module on by its `build` switch, the build fails, naming the module, the
   property and the dependency to add (`dart pub add
-  spring_boot_starter_ai`). The starter's own examples and tests have it,
+  spring_boot_starter_ai`). A module without a build switch is in every
+  build, so one whose code uses the package fails the build of every
+  application without it. The starter's own examples and tests have it,
   as a direct dependency. Keep what uses the optional package in modules
   of their own, behind a build switch, and out of the starter's main
   library (a separate library, as the Supabase starter's

@@ -1893,7 +1893,7 @@ class SpringBuilder implements Builder {
   /// the application does not depend on (`missing`) is in none, as Spring
   /// Boot skips an auto-configuration whose `@ConditionalOnClass` is not
   /// on the class path; [missingDependencyProblem] says what is wrong when
-  /// the configuration switches it on.
+  /// the configuration switches it on, or when it has no build switch.
   static BuildInclusion moduleInclusion(
     AutoConfigurationModuleVariable module,
     BuildKeys keys,
@@ -1905,27 +1905,24 @@ class SpringBuilder implements Builder {
           '${module.package}.${module.variable.name}',
         );
 
-  /// What fails the build of an application whose configuration switches
-  /// [module] on ([keys]: its build switch set, not by its default) while
-  /// the module's code uses optional dependencies of its starter that the
+  /// What fails the build of an application that has [module] while the
+  /// module's code uses optional dependencies of its starter that the
   /// application does not depend on (`missing`): a message naming the
-  /// module, the property and the dependencies to add. `null` when the
-  /// module has all it uses, or the configuration does not ask for it (it
-  /// is then left out without a word).
+  /// module and the dependencies to add. The application has it when the
+  /// configuration switches it on ([keys]: its build switch set, not by
+  /// its default; the message names the property), or when it has no
+  /// build switch, as such a module is in every build and leaving it out
+  /// would drop beans the application counts on without a word. `null`
+  /// when the module has all it uses, or the configuration does not ask
+  /// for it (it is then left out without a word).
   static String? missingDependencyProblem(
     AutoConfigurationModuleVariable module,
     BuildKeys keys,
   ) {
-    final build = module.annotation.peek('build');
-    if (module.missing.isEmpty || build == null || build.isNull) {
+    if (module.missing.isEmpty) {
       return null;
     }
     final subject = '${module.package}.${module.variable.name}';
-    final buildSwitch = BuildSwitch.fromAnnotation(build);
-    if (keys.decideSwitch(buildSwitch.configured, subject: subject) ==
-        BuildInclusion.never) {
-      return null;
-    }
     final names = module.missing.toList()..sort();
     final listed = names.length == 1
         ? names.single
@@ -1933,11 +1930,23 @@ class SpringBuilder implements Builder {
     final (them, it) = names.length == 1
         ? ('it', 'an optional dependency')
         : ('them', 'optional dependencies');
-    return '$subject: ${buildSwitch.property} switches the module on, and '
+    final uses =
         'its code uses $listed, $it of ${module.package} that the '
         'application does not depend on. Add $them to the dependencies of '
-        "the application's pubspec.yaml (dart pub add ${names.join(' ')}), "
-        'or switch ${buildSwitch.property} off.';
+        "the application's pubspec.yaml (dart pub add ${names.join(' ')})";
+    final build = module.annotation.peek('build');
+    if (build == null || build.isNull) {
+      return '$subject is in every build, as it has no build switch, and '
+          '$uses; or give the module an AutoConfigurationBuild in '
+          '${module.package}, so that it is left out without them.';
+    }
+    final buildSwitch = BuildSwitch.fromAnnotation(build);
+    if (keys.decideSwitch(buildSwitch.configured, subject: subject) ==
+        BuildInclusion.never) {
+      return null;
+    }
+    return '$subject: ${buildSwitch.property} switches the module on, and '
+        '$uses, or switch ${buildSwitch.property} off.';
   }
 
   // Auto-configuration modules of every dependency (direct or transitive,
