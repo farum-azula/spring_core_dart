@@ -207,7 +207,9 @@ compares the class with the reader.
   `Class.method`; the texts are as written (`${...}` unresolved), the
   durations in their largest exact unit (`30s`, `1500ms`), `null` when
   not given. The Supabase starter's `schedules` command reads it to write
-  the pg_cron migration.
+  the pg_cron migration: the application's file and those of the
+  dependencies, an entry of a dependency only when its bean's `modules`
+  are among the application's `autoConfigurations`.
 - `theme`: only in `spring_boot_starter_flutter`'s file (from
   `tool/theme_metadata.json`: `types`, the type schema incl. the color
   object, and `properties`). `properties` lists every key below

@@ -60,10 +60,57 @@ void main() {
 
   tearDown(() => package.deleteSync(recursive: true));
 
+  final libraries = <String>[];
+  setUp(libraries.clear);
+
+  // pub's package configuration: the application and its [libraries].
+  void packageConfig() {
+    Directory('${package.path}/.dart_tool').createSync(recursive: true);
+    File('${package.path}/.dart_tool/package_config.json').writeAsStringSync(
+      jsonEncode({
+        'configVersion': 2,
+        'packages': [
+          {'name': 'app', 'rootUri': '../', 'packageUri': 'lib/'},
+          for (final name in libraries)
+            {
+              'name': name,
+              'rootUri': '../packages/$name',
+              'packageUri': 'lib/',
+            },
+        ],
+      }),
+    );
+  }
+
+  // A dependency [name] with the @Scheduled methods [scheduled], whose
+  // beans the auto-configuration modules [modules] bring.
+  void library(
+    String name,
+    List<Map<String, Object?>> scheduled, {
+    required List<String> modules,
+  }) {
+    final directory = Directory('${package.path}/packages/$name/lib/spring_gen')
+      ..createSync(recursive: true);
+    File('${directory.path}/spring_metadata.json').writeAsStringSync(
+      jsonEncode({
+        'version': 1,
+        'package': name,
+        'beans': [
+          for (final task in scheduled)
+            {'name': task['bean'], 'modules': modules},
+        ],
+        'scheduled': scheduled,
+      }),
+    );
+    libraries.add(name);
+    packageConfig();
+  }
+
   void application(
     List<Map<String, Object?>> scheduled, {
     String yml = 'spring:\n  supabase:\n    scheduling:\n      mode: pg-cron\n',
     Map<String, String> more = const {},
+    List<String>? autoConfigurations = const [],
   }) {
     Directory('${package.path}/lib/spring_gen').createSync(recursive: true);
     Directory('${package.path}/lib/resources').createSync(recursive: true);
@@ -73,8 +120,10 @@ void main() {
             'version': 1,
             'package': 'app',
             'scheduled': scheduled,
+            'autoConfigurations': ?autoConfigurations,
           }),
         );
+    packageConfig();
     File('${package.path}/lib/resources/application.yml')
         .writeAsStringSync(yml);
     for (final MapEntry(key: name, value: text) in more.entries) {
@@ -258,6 +307,75 @@ void main() {
       final text = written().single.readAsStringSync();
       expect(text, contains("|| '/_spring/scheduled/jobs.twice%232'"));
       expect(text, contains("'jobs.twice#2' || chr(10) || call.slot"));
+    });
+  });
+
+  group("the dependencies' methods", () {
+    test(
+      'a library whose module the build keeps gets jobs for its '
+      '@Scheduled methods, one whose module it leaves out gets none',
+      () async {
+        library(
+          'jobs_kit',
+          [_task('sweep', cron: '0 0 * * * *', bean: 'kitJobs')],
+          modules: ['jobsKitAutoConfiguration'],
+        );
+        library(
+          'other_kit',
+          [_task('poll', fixedRate: '30s', bean: 'otherJobs')],
+          modules: ['otherKitAutoConfiguration'],
+        );
+        application(
+          reportsTasks,
+          autoConfigurations: ['jobsKitAutoConfiguration'],
+        );
+        final code = await run([
+          '--function',
+          'reports',
+          '--output',
+          output.path,
+        ]);
+        expect(err.toString(), isEmpty);
+        expect(code, 0);
+        final text = written().single.readAsStringSync();
+        expect(text, contains("'reports.jobs.report',"));
+        expect(text, contains("'reports.kitJobs.sweep',"));
+        expect(text, isNot(contains('otherJobs')));
+      },
+    );
+
+    test('an application metadata without autoConfigurations stops the '
+        'command: the methods of its dependencies cannot be told', () async {
+      application(reportsTasks, autoConfigurations: null);
+      final code = await run([
+        '--function',
+        'reports',
+        '--output',
+        output.path,
+      ]);
+      expect(code, 1);
+      expect(
+        err.toString(),
+        allOf(contains('autoConfigurations'), contains('build_runner')),
+      );
+      expect(written(), isEmpty);
+    });
+
+    test('no package_config.json: dart pub get has not run', () async {
+      application(reportsTasks);
+      Directory('${package.path}/.dart_tool').deleteSync(recursive: true);
+      final code = await run([
+        '--function',
+        'reports',
+        '--output',
+        output.path,
+      ]);
+      expect(code, 1);
+      expect(
+        err.toString(),
+        allOf(contains('package_config.json'), contains('dart pub get')),
+      );
+      expect(written(), isEmpty);
     });
   });
 

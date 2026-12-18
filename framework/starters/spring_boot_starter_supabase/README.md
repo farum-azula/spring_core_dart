@@ -2012,6 +2012,8 @@ dart run spring_boot_starter_supabase:schedules \
 ```
 
 - The command reads the methods from `lib/spring_gen/spring_metadata.json`
+  of the application and of the dependencies whose auto-configuration
+  modules its build keeps, so a library's `@Scheduled` gets its job too,
   and resolves their `${...}` with `lib/resources` and the profiles given,
   as the function would. It writes
   `<time>_spring_schedules_reports.sql` only when the schedules changed

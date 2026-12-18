@@ -32,7 +32,10 @@ final class ManagementApiResponse {
 /// how the jobs ran.
 ///
 /// It reads the methods from `lib/spring_gen/spring_metadata.json` (the
-/// build writes it) and resolves their `${...}` with the configuration of
+/// build writes it) of the application and of the dependencies whose
+/// auto-configuration modules its build keeps (`autoConfigurations`, found
+/// through `.dart_tool/package_config.json`), so a library's `@Scheduled`
+/// gets its job too, and resolves their `${...}` with the configuration of
 /// `lib/resources` and the profiles given, and with the environment, as
 /// the application would. A new file
 /// (`<yyyyMMddHHmmss>_spring_schedules_<name>.sql`) is written only when
@@ -160,20 +163,7 @@ Management API (SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF).
         'command reads its @Scheduled methods from there',
       );
     }
-    final List<Object?> scheduled;
-    try {
-      final json = jsonDecode(metadata.readAsStringSync());
-      scheduled = switch (json) {
-        {'scheduled': final List<Object?> list} => list,
-        Map<String, Object?>() => const [],
-        _ => throw const FormatException('not an object'),
-      };
-    } on FormatException catch (error) {
-      throw _Failure(
-        "${metadata.path} is not the build's metadata (${error.message}): "
-        'run `dart run build_runner build` again',
-      );
-    }
+    final own = _read(metadata);
     final environment = _environment(options.profiles);
     final mode = environment.getProperty('spring.supabase.scheduling.mode');
     if (_canonical(mode ?? '') != 'pgcron') {
@@ -204,7 +194,11 @@ Management API (SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF).
     final jobs = <PgCronJob>[];
     final problems = <String>[];
     if (enabled != 'false') {
-      for (final entry in scheduled.whereType<Map<String, Object?>>()) {
+      final scheduled = [
+        ..._scheduledOf(own),
+        ..._dependencyScheduled(metadata, own),
+      ];
+      for (final entry in scheduled) {
         try {
           if (_job(entry, environment) case final job?) {
             jobs.add(job);
@@ -232,6 +226,127 @@ Management API (SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF).
         ],
       ].join(' '),
     );
+  }
+
+  // The JSON object of [file]: a metadata file the build wrote, unless
+  // [what] and [fix] say another.
+  static Map<String, Object?> _read(
+    File file, {
+    String what = "the build's metadata",
+    String fix = 'run `dart run build_runner build` again',
+  }) {
+    try {
+      return switch (jsonDecode(file.readAsStringSync())) {
+        final Map<String, Object?> json => json,
+        _ => throw const FormatException('not an object'),
+      };
+    } on FormatException catch (error) {
+      throw _Failure('${file.path} is not $what (${error.message}): $fix');
+    }
+  }
+
+  static List<Map<String, Object?>> _scheduledOf(
+    Map<String, Object?> metadata,
+  ) => switch (metadata['scheduled']) {
+    final List<Object?> list => list.whereType<Map<String, Object?>>().toList(),
+    _ => const [],
+  };
+
+  // The @Scheduled methods of the dependencies whose auto-configuration
+  // modules the application's build keeps (its `autoConfigurations`), as
+  // the language server and the Edge build read their beans: a library's
+  // bean is in the application only through such a module, and one the
+  // build leaves out gets no job.
+  List<Map<String, Object?>> _dependencyScheduled(
+    File application,
+    Map<String, Object?> metadata,
+  ) {
+    final kept = switch (metadata['autoConfigurations']) {
+      final List<Object?> modules => modules.whereType<String>().toSet(),
+      _ => throw _Failure(
+        '${application.path} has no autoConfigurations, so the @Scheduled '
+        "methods of the application's dependencies cannot be told: it is "
+        "no application's (no @SpringBootApplication main in lib/ or "
+        'bin/), or its build failed; run `dart run build_runner build` in '
+        'the application',
+      ),
+    };
+    final files = _dependencyMetadata(application);
+    if (files == null) {
+      throw _Failure(
+        'No .dart_tool/package_config.json at or above '
+        '${packageDirectory.path}: run `dart pub get`; the command finds '
+        "the dependencies' @Scheduled methods through it",
+      );
+    }
+    return [
+      for (final file in files)
+        for (final dependency in [_read(file)])
+          for (final entry in _scheduledOf(dependency))
+            if (_modulesOf(dependency, entry['bean']).any(kept.contains)) entry,
+    ];
+  }
+
+  // The modules that bring the bean named [bean] (`beans[].modules`).
+  static List<String> _modulesOf(
+    Map<String, Object?> metadata,
+    Object? bean,
+  ) => [
+    if (metadata['beans'] case final List<Object?> beans)
+      for (final entry in beans)
+        if (entry
+            case {
+              'name': final String name,
+              'modules': final List<Object?> modules,
+            }
+            when name == bean)
+          ...modules.whereType<String>(),
+  ];
+
+  // The metadata files of the packages of the nearest
+  // .dart_tool/package_config.json at or above the application (its own
+  // left out); `null` without that file.
+  List<File>? _dependencyMetadata(File own) {
+    var directory = packageDirectory.absolute;
+    while (true) {
+      final config = File('${directory.path}/.dart_tool/package_config.json');
+      if (config.existsSync()) {
+        final json = _read(
+          config,
+          what: "pub's package configuration",
+          fix: 'run `dart pub get` again',
+        );
+        final packages = switch (json['packages']) {
+          final List<Object?> list => list,
+          _ => const <Object?>[],
+        };
+        final base = config.absolute.uri;
+        final ownPath = own.absolute.uri.normalizePath().path;
+        return [
+          for (final package in packages)
+            if (package case {
+              'rootUri': final String root,
+              'packageUri': final String lib,
+            })
+              if (_metadataOf(base, root, lib) case final file?
+                  when file.uri.normalizePath().path != ownPath)
+                file,
+        ];
+      }
+      final parent = directory.parent;
+      if (parent.path == directory.path) {
+        return null;
+      }
+      directory = parent;
+    }
+  }
+
+  static File? _metadataOf(Uri base, String root, String lib) {
+    final rootUri = base.resolve(root.endsWith('/') ? root : '$root/');
+    final file = File.fromUri(
+      rootUri.resolve(lib).resolve('spring_gen/spring_metadata.json'),
+    );
+    return file.existsSync() ? file : null;
   }
 
   StandardEnvironment _environment(List<String> profiles) {

@@ -1,3 +1,8 @@
+## Unreleased
+
+- **Fixed:** `dart run spring_boot_starter_supabase:schedules` writes the pg_cron jobs of a library's `@Scheduled` methods too. It read only the application's `spring_metadata.json`, so a method of a dependency's bean got no job and never ran with `spring.supabase.scheduling.mode: pg-cron`. It now also reads the metadata of the dependencies (through `.dart_tool/package_config.json`) and takes the methods of the beans whose auto-configuration modules the application's build keeps (`autoConfigurations`), as the Edge build's checks read their beans. Without `autoConfigurations` in the application's metadata, or without the package configuration, the command stops and says what to run.
+- Tests: a library whose module the build keeps and one it leaves out, an application metadata without `autoConfigurations`, no `package_config.json`.
+
 ## 0.12.2
 
 - `SupabaseLockRegistry` (Spring Integration's `JdbcLockRegistry`, over the REST API): the `LockRegistry` of `spring.task.scheduling.lock.registry: supabase`, shared by every server and Edge Function instance of the project. A lock is a row of `spring_lock` (`spring.supabase.lock-registry.table`); taking and renewing it are one call each of a database function, atomic on the database's clock, and giving it up deletes only the holder's row, so a holder that lost its lease gets a `LockLostException`. Every call is made as the service role; the start fails naming `spring.supabase.service-role-key` without it. In the build only when the locks are on and the registry named, without a profile or in any profile, is `supabase`.

@@ -77,7 +77,13 @@ void main() {
       Directory('${package.path}/lib/resources').createSync(recursive: true);
       File(
         '${package.path}/lib/spring_gen/spring_metadata.json',
-      ).writeAsStringSync(jsonEncode({'scheduled': scheduled}));
+      ).writeAsStringSync(
+        jsonEncode({'scheduled': scheduled, 'autoConfigurations': <String>[]}),
+      );
+      Directory('${package.path}/.dart_tool').createSync();
+      File('${package.path}/.dart_tool/package_config.json').writeAsStringSync(
+        jsonEncode({'configVersion': 2, 'packages': <Object?>[]}),
+      );
       File('${package.path}/lib/resources/application.yml').writeAsStringSync(
         'spring:\n  supabase:\n    scheduling:\n      mode: pg-cron\n',
       );
