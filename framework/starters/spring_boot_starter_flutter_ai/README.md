@@ -2564,7 +2564,7 @@ app's four components, the basic catalog left out). The AI starter
 counts the tokens of every model call into the application's
 `AiMeterRegistry` bean, when there is one
 (see the AI starter's
-[How many tokens were spent](../spring_boot_starter_ai/README.md#how-many-tokens-were-spent)).
+[Observations](https://farum-azula.org/components/spring-boot-starter-ai/observations)).
 Make that bean a state bean of the Flutter starter, and a Spring widget
 shows the counts as they grow.
 
@@ -3212,7 +3212,7 @@ it: the catalog's **document**, which the agent reads, and the catalog's
 ### A conversation with an agent on a server
 
 The server has the `a2uiAgent` bean behind a controller of its own (the
-AI starter's [An agent on a server](../spring_boot_starter_ai/README.md#an-agent-on-a-server)),
+AI starter's [A2UI](../spring_boot_starter_ai/README.md#a2ui)),
 and the same components, as `A2uiComponentSchema` beans without widgets
 or as the app's. The app turns on the AI starter's client of the agent,
 `A2uiAgentClient`, an HTTP service of the group `a2ui`:
