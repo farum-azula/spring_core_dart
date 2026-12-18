@@ -86,7 +86,7 @@ void main() {
     );
     expect(smoother.spec.speed, 0.5);
 
-    // A trackpad passes as it came, at once.
+    // A trackpad's step is not eased: the next frame moves it.
     received.clear();
     dispatcher.onPointerDataPacket!(
       const PointerDataPacket(
@@ -99,65 +99,161 @@ void main() {
         ],
       ),
     );
-    expect(received.single.scrollDeltaY, 30);
+    expect(received, isEmpty);
     await tester.pump(const Duration(milliseconds: 16));
-    expect(received, hasLength(1));
-    // The frames after it, which make up for missing steps, end.
-    for (var i = 0; i < 4; i++) {
+    expect(received.single.scrollDeltaY, greaterThan(25));
+    for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
+    expect(
+      received.fold<double>(0, (sum, d) => sum + d.scrollDeltaY),
+      closeTo(30, 0.001),
+    );
   });
 
-  testWidgets('a frame the trackpad sends nothing in gets its last step', (
+  testWidgets('bunched trackpad steps move the page evenly, frame by frame', (
     tester,
   ) async {
-    final dispatcher = tester.binding.platformDispatcher;
-    final original = dispatcher.onPointerDataPacket;
-    addTearDown(() => dispatcher.onPointerDataPacket = original);
-    final received = <double>[];
-    dispatcher.onPointerDataPacket = (packet) => received.addAll([
-      for (final data in packet.data) data.scrollDeltaY,
-    ]);
-    WheelScrollSmoother.of(dispatcher).spec = WheelScrollSpec.none;
-    void pad(double dy, int ms) => dispatcher.onPointerDataPacket!(
-      PointerDataPacket(
-        data: [
-          PointerData(
-            kind: PointerDeviceKind.trackpad,
-            signalKind: PointerSignalKind.scroll,
-            timeStamp: Duration(milliseconds: ms),
-            scrollDeltaY: dy,
-          ),
-        ],
-      ),
-    );
-
-    // A step a frame.
-    pad(10, 0);
-    await tester.pump(const Duration(milliseconds: 16));
-    pad(10, 16);
-    await tester.pump(const Duration(milliseconds: 16));
-    expect(received, [10, 10]);
-    // A frame without one: the last step again.
-    await tester.pump(const Duration(milliseconds: 16));
-    expect(received.last, closeTo(10, 0.5));
-    // The next that comes is shorter by as much.
-    pad(14, 48);
-    expect(received.last, closeTo(4, 0.5));
-    await tester.pump(const Duration(milliseconds: 16));
-
-    // The fingers stop: two frames made up, less and less, then nothing.
-    received.clear();
-    for (var i = 0; i < 6; i++) {
-      await tester.pump(const Duration(milliseconds: 16));
+    final pad = _Trackpad(tester, WheelScrollSpec.none);
+    // Ninety steps a second of 6 points on a screen of sixty frames: the
+    // frames get 12 points, 6, 12, 6 as they come.
+    var at = 0;
+    var sent = 0.0;
+    final raw = <double>[];
+    for (var frame = 1; frame <= 60; frame++) {
+      var bunch = 0.0;
+      while (at <= frame * 16667) {
+        pad.send(6, at);
+        at += 11111;
+        sent += 6;
+        bunch += 6;
+      }
+      raw.add(bunch);
+      await tester.pump(const Duration(microseconds: 16667));
     }
-    expect(received, hasLength(2));
-    expect(received[1], lessThan(received[0]));
-    // A new scroll later is not shortened by them.
-    pad(10, 2000);
-    expect(received.last, 10);
-    for (var i = 0; i < 4; i++) {
-      await tester.pump(const Duration(milliseconds: 16));
+    expect(raw.toSet(), {6, 12});
+    final steady = pad.steps.sublist(15);
+    for (final step in steady) {
+      expect(step, closeTo(9, 0.9));
+    }
+    // The fingers stop: the rest arrives, nothing more, the frames end.
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(microseconds: 16667));
+    }
+    expect(pad.moved, closeTo(sent, 0.001));
+    expect(tester.binding.transientCallbackCount, 0);
+  });
+
+  testWidgets('a frame whose trackpad step comes late still moves', (
+    tester,
+  ) async {
+    for (final merged in [false, true]) {
+      final pad = _Trackpad(tester, WheelScrollSpec.none);
+      final start = merged ? 10000000 : 0;
+      for (var frame = 0; frame < 40; frame++) {
+        // Frame 30's step comes in frame 31: on its own, or one step of
+        // both, as a browser may hand them on.
+        if (frame == 31 && !merged) {
+          pad.send(10, start + 30 * 16667);
+        }
+        if (frame != 30) {
+          pad.send(frame == 31 && merged ? 20 : 10, start + frame * 16667);
+        }
+        await tester.pump(const Duration(microseconds: 16667));
+      }
+      for (final step in pad.steps.sublist(20)) {
+        expect(step, closeTo(10, 1), reason: 'merged: $merged');
+      }
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(microseconds: 16667));
+      }
+      expect(pad.moved, closeTo(400, 0.001));
     }
   });
+
+  testWidgets('the system\'s glide after the fingers slows down evenly', (
+    tester,
+  ) async {
+    final pad = _Trackpad(tester, WheelScrollSpec.none);
+    var step = 20.0;
+    var at = 0;
+    for (var frame = 1; frame <= 60; frame++) {
+      while (at <= frame * 16667) {
+        pad.send(step, at);
+        at += 8333;
+        step *= 0.96;
+      }
+      await tester.pump(const Duration(microseconds: 16667));
+    }
+    final steps = pad.steps.where((s) => s > 0.5).toList();
+    for (var i = 8; i < steps.length - 1; i++) {
+      expect(steps[i + 1], lessThan(steps[i] * 1.06), reason: 'frame $i');
+    }
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(microseconds: 16667));
+    }
+    expect(tester.binding.transientCallbackCount, 0);
+  });
+
+  testWidgets('with inertia.trackpad the page glides on from the last step', (
+    tester,
+  ) async {
+    final pad = _Trackpad(
+      tester,
+      const WheelScrollSpec(inertia: ScrollInertia(trackpad: 0.8)),
+    );
+    for (var frame = 0; frame < 10; frame++) {
+      pad.send(10, frame * 16667);
+      await tester.pump(const Duration(microseconds: 16667));
+    }
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(microseconds: 16667));
+    }
+    expect(pad.moved, greaterThan(100 + 20));
+    final tail = pad.steps.sublist(pad.steps.length - 4);
+    expect(tail[1], closeTo(tail[0] * 0.8, 0.01));
+    expect(tester.binding.transientCallbackCount, 0);
+
+    // A new scroll after a pause starts afresh: its first frame moves
+    // nearly all of its step.
+    pad.steps.clear();
+    pad.send(10, 5000000);
+    await tester.pump(const Duration(microseconds: 16667));
+    expect(pad.steps.single, greaterThan(8));
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(microseconds: 16667));
+    }
+  });
+}
+
+// A trackpad on the smoother of the test's dispatcher: [send] a step at
+// a time of the trackpad's own clock, [steps] what reached the app.
+final class _Trackpad {
+  _Trackpad(WidgetTester tester, WheelScrollSpec spec)
+    : _dispatcher = tester.binding.platformDispatcher {
+    final original = _dispatcher.onPointerDataPacket;
+    addTearDown(() => _dispatcher.onPointerDataPacket = original);
+    _dispatcher.onPointerDataPacket = (packet) => steps.addAll([
+      for (final data in packet.data) data.scrollDeltaY,
+    ]);
+    WheelScrollSmoother.of(_dispatcher).spec = spec;
+  }
+
+  final PlatformDispatcher _dispatcher;
+  final steps = <double>[];
+
+  double get moved => steps.fold(0, (sum, step) => sum + step);
+
+  void send(double dy, int microseconds) => _dispatcher.onPointerDataPacket!(
+    PointerDataPacket(
+      data: [
+        PointerData(
+          kind: PointerDeviceKind.trackpad,
+          signalKind: PointerSignalKind.scroll,
+          timeStamp: Duration(microseconds: microseconds),
+          scrollDeltaY: dy,
+        ),
+      ],
+    ),
+  );
 }

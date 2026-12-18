@@ -117,12 +117,16 @@ final class WheelScrollSpec {
 /// platform and Flutter's gesture binding, so no scrollable needs a
 /// controller of its own. `SpringApp` sets [spec] from the active theme.
 ///
-/// A trackpad's scroll passes as it comes: it is smooth already, and
-/// easing it again would lag behind the fingers. Only a frame it sends
-/// nothing in, while the fingers move, gets the step of the frames before
-/// (a browser sends a step a frame and now and then none: the page would
-/// stop for that frame and jump twice as far in the next); the next step
-/// that comes is that much shorter. A browser scrolls its own pages so.
+/// A trackpad's scroll is not eased but moved in step with the frames:
+/// its steps come as the system sends them, ninety or a hundred and
+/// twenty a second, and a browser hands them on in bunches, so a frame
+/// would get two steps, the next one or none, and the page would move
+/// twelve points, six, twelve, a stutter however fast the frames are. Each
+/// frame moves the page by the trackpad's speed over its last steps for
+/// the frame's time instead, keeping about two frames of it behind the
+/// fingers, so a frame whose step comes late still moves; nothing is lost
+/// (the page goes exactly as far as the steps say) and the rest arrives
+/// when the fingers, or the system's glide after them, stop.
 final class WheelScrollSmoother {
   WheelScrollSmoother._(this._dispatcher);
 
@@ -155,23 +159,27 @@ final class WheelScrollSmoother {
   static const _quick = Duration(milliseconds: 140);
   bool _scheduled = false;
   Duration? _lastFrame;
-  // The trackpad: its last step, how long before the one before it came,
-  // whether one came since the last frame, the frames filled in a row and
-  // what they moved ahead of it.
-  PointerData? _pad;
-  Duration? _padAt;
-  Duration _padEvery = _frame;
-  bool _padCame = false;
-  bool _padWatched = false;
-  int _filled = 0;
-  double _aheadX = 0;
-  double _aheadY = 0;
+  // The trackpad: its last steps, what they moved that the page has not
+  // yet, the step the last frame made, the frame before, the frames since
+  // a step came, and those the page has glided since the fingers stopped.
+  final _pad = <PointerData>[];
+  double _owedX = 0;
+  double _owedY = 0;
+  double _madeX = 0;
+  double _madeY = 0;
   Duration? _padFrame;
-
-  // The frames in a row a missing trackpad step is made up for.
-  static const _fill = 2;
-  // The frames the trackpad's page has glided since the fingers stopped.
+  bool _padWatched = false;
+  int _quiet = 0;
   int _gliding = 0;
+
+  // The trackpad's last steps its speed is taken over.
+  static const _padSteps = 6;
+  // A pause between two steps this long starts a new scroll.
+  static const _padPause = Duration(milliseconds: 50);
+  // How many frames of the trackpad's speed the page keeps behind it.
+  static const _padReserve = 2.0;
+  // The share of the difference from that reserve a frame makes up.
+  static const _padCatchUp = 0.1;
 
   // The time of a frame when there is no frame before.
   static const _frame = Duration(microseconds: 16667);
@@ -201,7 +209,7 @@ final class WheelScrollSmoother {
     for (final data in packet.data) {
       if (data.signalKind == PointerSignalKind.scroll &&
           data.kind == PointerDeviceKind.trackpad) {
-        pass.add(_padStep(data));
+        _padCame(data);
       } else if (_eases(data)) {
         final boost = _boost(data.timeStamp);
         // A step against the run stops it: the page turns at once.
@@ -280,43 +288,28 @@ final class WheelScrollSmoother {
     SchedulerBinding.instance.scheduleFrameCallback(_step);
   }
 
-  // A trackpad step as it came, less what the frames before it made up.
-  PointerData _padStep(PointerData data) {
-    final at = data.timeStamp;
-    final before = _padAt;
-    if (before != null && at > before) {
-      final every = at - before;
-      // A pause of the fingers is not a step's time.
-      if (every < const Duration(milliseconds: 50)) {
-        _padEvery = every;
+  // A trackpad step: it is owed to the page, which the frames move.
+  void _padCame(PointerData data) {
+    final steps = _pad;
+    if (steps.isNotEmpty) {
+      final since = data.timeStamp - steps.last.timeStamp;
+      if (since > _padPause || since.isNegative) {
+        steps.clear();
       }
     }
-    _padAt = at;
-    var dx = data.scrollDeltaX;
-    var dy = data.scrollDeltaY;
-    // What was made up comes off this step, never past it.
-    dx = _less(dx, _aheadX);
-    dy = _less(dy, _aheadY);
-    _aheadX = 0;
-    _aheadY = 0;
-    _filled = 0;
-    _pad = data;
-    _padCame = true;
+    if (steps.length == _padSteps) {
+      steps.removeAt(0);
+    }
+    steps.add(data);
+    _owedX += data.scrollDeltaX;
+    _owedY += data.scrollDeltaY;
+    _quiet = 0;
+    _gliding = 0;
     if (!_padWatched) {
       _padWatched = true;
       _padFrame = null;
-      SchedulerBinding.instance.scheduleFrameCallback(_padCheck);
+      SchedulerBinding.instance.scheduleFrameCallback(_padTick);
     }
-    return dx == data.scrollDeltaX && dy == data.scrollDeltaY
-        ? data
-        : _scroll(data, dx, dy);
-  }
-
-  static double _less(double step, double ahead) {
-    if (ahead == 0 || step == 0 || step.sign != ahead.sign) {
-      return step;
-    }
-    return step.abs() > ahead.abs() ? step - ahead : 0;
   }
 
   static PointerData _scroll(PointerData from, double dx, double dy) =>
@@ -333,50 +326,76 @@ final class WheelScrollSmoother {
         scrollDeltaY: dy,
       );
 
-  // Each frame while the trackpad scrolls: one without its step gets the
-  // last step again, for the frame's time; a few such frames in a row and
-  // the fingers have stopped.
-  void _padCheck(Duration frame) {
-    final pad = _pad;
+  // Each frame while the trackpad scrolls: the trackpad's speed for the
+  // frame's time, nudged towards keeping its reserve behind the fingers,
+  // never past what the steps moved; once they stop, the rest, then the
+  // glide of `inertia.trackpad`.
+  void _padTick(Duration frame) {
     final forward = _forward;
+    final steps = _pad;
+    if (forward == null || steps.isEmpty) {
+      _padWatched = false;
+      return;
+    }
     final before = _padFrame;
     _padFrame = frame;
-    if (pad == null || forward == null) {
+    final dt =
+        (before == null || frame <= before || frame - before > _padPause
+                ? _frame
+                : frame - before)
+            .inMicroseconds;
+    final last = steps.last;
+    final span = (last.timeStamp - steps.first.timeStamp).inMicroseconds;
+    var every = _frame.inMicroseconds;
+    var vx = last.scrollDeltaX / every;
+    var vy = last.scrollDeltaY / every;
+    if (steps.length > 1 && span > 0) {
+      every = span ~/ (steps.length - 1);
+      vx = 0;
+      vy = 0;
+      for (final step in steps.skip(1)) {
+        vx += step.scrollDeltaX;
+        vy += step.scrollDeltaY;
+      }
+      vx /= span;
+      vy /= span;
+    }
+    // The reserve, less what the frames since the last step have moved
+    // of it: a frame whose step is late is not a reason to slow down.
+    final reserve = math.max(
+      0,
+      math.max(every, dt) * _padReserve - dt * _quiet,
+    );
+    final stopped = _quiet > 2 * math.max(1, (every / dt).ceil());
+    _quiet++;
+    var dx = stopped ? _owedX : vx * dt + _padCatchUp * (_owedX - vx * reserve);
+    var dy = stopped ? _owedY : vy * dt + _padCatchUp * (_owedY - vy * reserve);
+    dx = _within(dx, _owedX);
+    dy = _within(dy, _owedY);
+    _owedX -= dx;
+    _owedY -= dy;
+    if (dx != 0 || dy != 0) {
+      if (!stopped) {
+        _madeX = dx;
+        _madeY = dy;
+      }
+      forward(PointerDataPacket(data: [_scroll(last, dx, dy)]));
+    } else if (stopped && !_glide(last, forward)) {
+      steps.clear();
       _padWatched = false;
+      _gliding = 0;
       return;
     }
-    if (_padCame) {
-      _padCame = false;
-      _gliding = 0;
-    } else if (before != null && _filled < _fill) {
-      _filled++;
-      final dt = (frame - before).inMicroseconds;
-      final share =
-          dt / math.max(_padEvery.inMicroseconds, _frame.inMicroseconds ~/ 2);
-      // Less each frame: by half, or as the trackpad's glide keeps it, so
-      // the glide goes on from there.
-      final keep = _spec.inertia.trackpad.clamp(0.0, 0.97);
-      final scale =
-          share.clamp(0.0, 2.0) *
-          (keep > 0 ? math.pow(keep, _filled - 1).toDouble() : 1 / _filled);
-      final dx = pad.scrollDeltaX * scale;
-      final dy = pad.scrollDeltaY * scale;
-      _aheadX += dx;
-      _aheadY += dy;
-      forward(PointerDataPacket(data: [_scroll(pad, dx, dy)]));
-    } else if (before != null && _glide(pad, forward)) {
-      // The fingers stopped and the page glides on (trackpad inertia).
-    } else if (before != null) {
-      // The fingers stopped: the next scroll is a new one, nothing comes
-      // off it.
-      _pad = null;
-      _padWatched = false;
-      _aheadX = 0;
-      _aheadY = 0;
-      _gliding = 0;
-      return;
+    SchedulerBinding.instance.scheduleFrameCallback(_padTick);
+  }
+
+  // [step] within what is owed: the same way, never further; a crumb
+  // under a hundredth goes whole.
+  static double _within(double step, double owed) {
+    if (owed.abs() < 0.01) {
+      return owed;
     }
-    SchedulerBinding.instance.scheduleFrameCallback(_padCheck);
+    return owed > 0 ? step.clamp(0.0, owed) : step.clamp(owed, 0.0);
   }
 
   // How much more this step moves for the quick ones before it.
@@ -393,17 +412,18 @@ final class WheelScrollSmoother {
     return 1 + inertia * _run;
   }
 
-  // One frame of the trackpad's glide: the last step, smaller each frame
-  // by the inertia (0.9 keeps nine tenths); `false` once it is too small.
+  // One frame of the trackpad's glide once its steps stop: the last
+  // frame's step, smaller each frame by the inertia (0.9 keeps nine
+  // tenths); `false` once it is too small, or without inertia.
   bool _glide(PointerData pad, PointerDataPacketCallback forward) {
     final keep = _spec.inertia.trackpad.clamp(0.0, 0.97);
     if (keep == 0) {
       return false;
     }
     _gliding++;
-    final scale = math.pow(keep, _gliding + _fill - 1).toDouble();
-    final dx = pad.scrollDeltaX * scale;
-    final dy = pad.scrollDeltaY * scale;
+    final scale = math.pow(keep, _gliding).toDouble();
+    final dx = _madeX * scale;
+    final dy = _madeY * scale;
     if (dx.abs() < 0.5 && dy.abs() < 0.5) {
       return false;
     }
