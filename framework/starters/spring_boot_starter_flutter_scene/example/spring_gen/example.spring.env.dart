@@ -406,6 +406,18 @@ const Map<String, String> _$dartDefines = {
     'SPRING_FLUTTER_LIFECYCLE_PAUSEINBACKGROUND': String.fromEnvironment(
       'SPRING_FLUTTER_LIFECYCLE_PAUSEINBACKGROUND',
     ),
+  if (bool.hasEnvironment('SPRING_FLUTTER_MAGNIFIER_ENABLED'))
+    'SPRING_FLUTTER_MAGNIFIER_ENABLED': String.fromEnvironment(
+      'SPRING_FLUTTER_MAGNIFIER_ENABLED',
+    ),
+  if (bool.hasEnvironment('SPRING_FLUTTER_MAGNIFIER_MAXSCALE'))
+    'SPRING_FLUTTER_MAGNIFIER_MAXSCALE': String.fromEnvironment(
+      'SPRING_FLUTTER_MAGNIFIER_MAXSCALE',
+    ),
+  if (bool.hasEnvironment('SPRING_FLUTTER_MAGNIFIER_RESETONPAGECHANGE'))
+    'SPRING_FLUTTER_MAGNIFIER_RESETONPAGECHANGE': String.fromEnvironment(
+      'SPRING_FLUTTER_MAGNIFIER_RESETONPAGECHANGE',
+    ),
   if (bool.hasEnvironment('SPRING_FLUTTER_MARKDOWN_PLACEHOLDERS'))
     'SPRING_FLUTTER_MARKDOWN_PLACEHOLDERS': String.fromEnvironment(
       'SPRING_FLUTTER_MARKDOWN_PLACEHOLDERS',
@@ -1463,6 +1475,18 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.flutter.lifecycle.pause-in-background'))
     'spring.flutter.lifecycle.pause-in-background': String.fromEnvironment(
       'spring.flutter.lifecycle.pause-in-background',
+    ),
+  if (bool.hasEnvironment('spring.flutter.magnifier.enabled'))
+    'spring.flutter.magnifier.enabled': String.fromEnvironment(
+      'spring.flutter.magnifier.enabled',
+    ),
+  if (bool.hasEnvironment('spring.flutter.magnifier.max-scale'))
+    'spring.flutter.magnifier.max-scale': String.fromEnvironment(
+      'spring.flutter.magnifier.max-scale',
+    ),
+  if (bool.hasEnvironment('spring.flutter.magnifier.reset-on-page-change'))
+    'spring.flutter.magnifier.reset-on-page-change': String.fromEnvironment(
+      'spring.flutter.magnifier.reset-on-page-change',
     ),
   if (bool.hasEnvironment('spring.flutter.markdown.placeholders'))
     'spring.flutter.markdown.placeholders': String.fromEnvironment(

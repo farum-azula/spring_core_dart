@@ -9,7 +9,7 @@
       "default": "support",
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1185,
+      "line": 1224,
       "class": "FlutterSqliteProperties"
     },
     {
@@ -19,7 +19,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1169,
+      "line": 1208,
       "class": "FlutterDataSourceProperties"
     },
     {
@@ -29,7 +29,7 @@
       "default": "support",
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1185,
+      "line": 1224,
       "class": "FlutterSqliteProperties"
     },
     {
@@ -39,7 +39,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1169,
+      "line": 1208,
       "class": "FlutterDataSourceProperties"
     },
     {
@@ -49,7 +49,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1150,
+      "line": 1189,
       "class": "FlutterRestartProperties"
     },
     {
@@ -788,7 +788,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 808,
+      "line": 847,
       "class": "DesktopWindowProperties"
     },
     {
@@ -798,7 +798,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 814,
+      "line": 853,
       "class": "DesktopWindowProperties"
     },
     {
@@ -808,7 +808,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 811,
+      "line": 850,
       "class": "DesktopWindowProperties"
     },
     {
@@ -818,7 +818,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 798,
+      "line": 837,
       "class": "DesktopWindowProperties"
     },
     {
@@ -828,7 +828,7 @@
       "default": "default",
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 804,
+      "line": 843,
       "class": "DesktopWindowProperties"
     },
     {
@@ -838,7 +838,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 754,
+      "line": 793,
       "class": "FlutterFontsProperties"
     },
     {
@@ -848,7 +848,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 757,
+      "line": 796,
       "class": "FlutterFontsProperties"
     },
     {
@@ -858,7 +858,7 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 773,
+      "line": 812,
       "class": "FontFamilyProperties"
     },
     {
@@ -868,7 +868,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 778,
+      "line": 817,
       "class": "FontFamilyProperties"
     },
     {
@@ -908,8 +908,38 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 740,
+      "line": 779,
       "class": "FlutterLifecycleProperties"
+    },
+    {
+      "name": "spring.flutter.magnifier.enabled",
+      "type": "bool",
+      "description": "Whether the app has the magnifier. Off by default: `true` in the configuration without a profile puts its code into the build and turns it on; not set or `false`, the build leaves it out.",
+      "default": false,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
+      "line": 719,
+      "class": "FlutterMagnifierProperties"
+    },
+    {
+      "name": "spring.flutter.magnifier.max-scale",
+      "type": "double",
+      "description": "How many times the magnifier enlarges the app at most; above 1.",
+      "default": 4,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
+      "line": 722,
+      "class": "FlutterMagnifierProperties"
+    },
+    {
+      "name": "spring.flutter.magnifier.reset-on-page-change",
+      "type": "bool",
+      "description": "Whether another page starts at its own size, as a browser shows a new page (`PageChanges`): a page of the router with another path, or a page route pushed or popped; a dialog or a menu keeps the enlargement. `false` keeps it until the pinch ends it.",
+      "default": true,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
+      "line": 728,
+      "class": "FlutterMagnifierProperties"
     },
     {
       "name": "spring.flutter.markdown.placeholders",
@@ -928,7 +958,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1217,
+      "line": 1256,
       "class": "FlutterResourcesCacheProperties"
     },
     {
@@ -938,7 +968,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1257,
+      "line": 1296,
       "class": "ResourceCacheLocation"
     },
     {
@@ -948,7 +978,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1254,
+      "line": 1293,
       "class": "ResourceCacheLocation"
     },
     {
@@ -958,7 +988,7 @@
       "default": "",
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1251,
+      "line": 1290,
       "class": "ResourceCacheLocation"
     },
     {
@@ -968,7 +998,7 @@
       "default": "7d",
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1222,
+      "line": 1261,
       "class": "FlutterResourcesCacheProperties"
     },
     {
@@ -978,7 +1008,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1226,
+      "line": 1265,
       "class": "FlutterResourcesCacheProperties"
     },
     {
@@ -988,7 +1018,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1233,
+      "line": 1272,
       "class": "FlutterResourcesCacheProperties"
     },
     {
@@ -998,7 +1028,7 @@
       "default": "200ms",
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1270,
+      "line": 1309,
       "class": "FlutterResourcesViewProperties"
     },
     {
@@ -1160,7 +1190,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 865,
+      "line": 904,
       "class": "FlutterWebProperties"
     },
     {
@@ -1170,7 +1200,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 877,
+      "line": 916,
       "class": "FlutterWebProperties"
     },
     {
@@ -1180,7 +1210,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 888,
+      "line": 927,
       "class": "FlutterWebProperties"
     },
     {
@@ -1190,7 +1220,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 884,
+      "line": 923,
       "class": "FlutterWebProperties"
     },
     {
@@ -1200,7 +1230,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 873,
+      "line": 912,
       "class": "FlutterWebProperties"
     },
     {
@@ -1210,7 +1240,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 847,
+      "line": 886,
       "class": "FlutterWebProperties"
     },
     {
@@ -1220,7 +1250,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 903,
+      "line": 942,
       "class": "FlutterWebHttps"
     },
     {
@@ -1230,7 +1260,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 900,
+      "line": 939,
       "class": "FlutterWebHttps"
     },
     {
@@ -1240,7 +1270,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 862,
+      "line": 901,
       "class": "FlutterWebProperties"
     },
     {
@@ -1250,7 +1280,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 918,
+      "line": 957,
       "class": "FlutterWebProxyRule"
     },
     {
@@ -1260,7 +1290,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 922,
+      "line": 961,
       "class": "FlutterWebProxyRule"
     },
     {
@@ -1270,7 +1300,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 926,
+      "line": 965,
       "class": "FlutterWebProxyRule"
     },
     {
@@ -1280,7 +1310,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 930,
+      "line": 969,
       "class": "FlutterWebProxyRule"
     },
     {
@@ -1310,7 +1340,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 714,
+      "line": 753,
       "class": "FlutterWebPageProperties"
     },
     {
@@ -1320,7 +1350,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 707,
+      "line": 746,
       "class": "FlutterWebPageProperties"
     },
     {
@@ -1330,7 +1360,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 720,
+      "line": 759,
       "class": "FlutterWebPageProperties"
     },
     {
@@ -1340,7 +1370,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 730,
+      "line": 769,
       "class": "FlutterWebPageProperties"
     },
     {
@@ -1350,7 +1380,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1111,
+      "line": 1150,
       "class": "FlutterWebSeoContent"
     },
     {
@@ -1360,7 +1390,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1104,
+      "line": 1143,
       "class": "FlutterWebSeoContent"
     },
     {
@@ -1370,7 +1400,7 @@
       "default": "/",
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1108,
+      "line": 1147,
       "class": "FlutterWebSeoContent"
     },
     {
@@ -1380,7 +1410,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 994,
+      "line": 1033,
       "class": "FlutterWebSeoProperties"
     },
     {
@@ -1390,7 +1420,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 973,
+      "line": 1012,
       "class": "FlutterWebSeoProperties"
     },
     {
@@ -1400,7 +1430,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 988,
+      "line": 1027,
       "class": "FlutterWebSeoProperties"
     },
     {
@@ -1410,7 +1440,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 982,
+      "line": 1021,
       "class": "FlutterWebSeoProperties"
     },
     {
@@ -1420,7 +1450,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 999,
+      "line": 1038,
       "class": "FlutterWebSeoProperties"
     },
     {
@@ -1430,7 +1460,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1023,
+      "line": 1062,
       "class": "FlutterWebSeoProperties"
     },
     {
@@ -1440,7 +1470,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1014,
+      "line": 1053,
       "class": "FlutterWebSeoProperties"
     },
     {
@@ -1450,7 +1480,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1017,
+      "line": 1056,
       "class": "FlutterWebSeoProperties"
     },
     {
@@ -1460,7 +1490,7 @@
       "default": "directory",
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1029,
+      "line": 1068,
       "class": "FlutterWebSeoProperties"
     },
     {
@@ -1470,7 +1500,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1132,
+      "line": 1171,
       "class": "FlutterWebSeoPage"
     },
     {
@@ -1480,7 +1510,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1135,
+      "line": 1174,
       "class": "FlutterWebSeoPage"
     },
     {
@@ -1490,7 +1520,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1139,
+      "line": 1178,
       "class": "FlutterWebSeoPage"
     },
     {
@@ -1500,7 +1530,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1126,
+      "line": 1165,
       "class": "FlutterWebSeoPage"
     },
     {
@@ -1510,7 +1540,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1129,
+      "line": 1168,
       "class": "FlutterWebSeoPage"
     },
     {
@@ -1520,7 +1550,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1002,
+      "line": 1041,
       "class": "FlutterWebSeoProperties"
     },
     {
@@ -1530,7 +1560,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 978,
+      "line": 1017,
       "class": "FlutterWebSeoProperties"
     },
     {
@@ -1540,7 +1570,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1011,
+      "line": 1050,
       "class": "FlutterWebSeoProperties"
     },
     {
@@ -1550,7 +1580,7 @@
       "default": "{title}",
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 991,
+      "line": 1030,
       "class": "FlutterWebSeoProperties"
     },
     {
@@ -1560,7 +1590,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1080,
+      "line": 1119,
       "class": "FlutterWebCacheControlProperties"
     },
     {
@@ -1570,7 +1600,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1077,
+      "line": 1116,
       "class": "FlutterWebCacheControlProperties"
     },
     {
@@ -1580,7 +1610,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1062,
+      "line": 1101,
       "class": "FlutterWebCacheControlProperties"
     },
     {
@@ -1590,7 +1620,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1071,
+      "line": 1110,
       "class": "FlutterWebCacheControlProperties"
     },
     {
@@ -1600,7 +1630,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1065,
+      "line": 1104,
       "class": "FlutterWebCacheControlProperties"
     },
     {
@@ -1610,7 +1640,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1068,
+      "line": 1107,
       "class": "FlutterWebCacheControlProperties"
     },
     {
@@ -1620,7 +1650,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1074,
+      "line": 1113,
       "class": "FlutterWebCacheControlProperties"
     },
     {
@@ -1630,7 +1660,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1083,
+      "line": 1122,
       "class": "FlutterWebCacheControlProperties"
     },
     {
@@ -1640,7 +1670,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1095,
+      "line": 1134,
       "class": "FlutterWebCacheControlProperties"
     },
     {
@@ -1650,7 +1680,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1091,
+      "line": 1130,
       "class": "FlutterWebCacheControlProperties"
     },
     {
@@ -1660,7 +1690,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1087,
+      "line": 1126,
       "class": "FlutterWebCacheControlProperties"
     }
   ],
@@ -2017,7 +2047,7 @@
         "springBootStarterFlutterDebugConsoleAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 558,
+      "line": 614,
       "injects": [],
       "members": [
         {
@@ -2058,7 +2088,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 157,
+      "line": 160,
       "injects": [],
       "members": [
         {
@@ -2097,7 +2127,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 177,
+      "line": 180,
       "injects": [],
       "members": [
         {
@@ -2142,7 +2172,7 @@
         "springBootStarterFlutterDebugConsoleBeansGraphPaneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1376,
+      "line": 1432,
       "injects": [],
       "members": [
         {
@@ -2335,7 +2365,7 @@
         "springBootStarterFlutterDebugLogsExportAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1748,
+      "line": 1804,
       "injects": [],
       "members": [
         {
@@ -2388,7 +2418,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 360,
+      "line": 363,
       "injects": [],
       "members": [
         {
@@ -2425,7 +2455,7 @@
         "springBootStarterFlutterDebugConsoleCommandsAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1060,
+      "line": 1116,
       "injects": [],
       "members": [
         {
@@ -2538,7 +2568,7 @@
         "springBootStarterFlutterDebugConsoleBeansGraphPaneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1353,
+      "line": 1409,
       "injects": [],
       "members": [
         {
@@ -2675,7 +2705,7 @@
         "springBootStarterFlutterDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 496,
+      "line": 552,
       "injects": [],
       "members": [
         {
@@ -2733,7 +2763,7 @@
         "springBootStarterFlutterDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 487,
+      "line": 543,
       "injects": [],
       "members": [
         {
@@ -2797,7 +2827,7 @@
         "springBootStarterFlutterDebugConsoleAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 732,
+      "line": 788,
       "injects": [],
       "members": [
         {
@@ -3048,7 +3078,7 @@
         "springBootStarterFlutterDebugConsoleFramesLostAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 795,
+      "line": 851,
       "injects": [],
       "members": [
         {
@@ -3131,7 +3161,7 @@
         "springBootStarterFlutterDebugConsoleSectionAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1154,
+      "line": 1210,
       "injects": [],
       "members": [
         {
@@ -3185,7 +3215,7 @@
         "springBootStarterFlutterDebugFrameMeterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 653,
+      "line": 709,
       "injects": [],
       "members": [
         {
@@ -3239,7 +3269,7 @@
         "springBootStarterFlutterDebugLogsExportAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1762,
+      "line": 1818,
       "injects": [],
       "members": [
         {
@@ -3283,7 +3313,7 @@
         "springBootStarterFlutterDebugFlutterToolsAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1457,
+      "line": 1513,
       "injects": [],
       "members": [
         {
@@ -3388,7 +3418,7 @@
         "springBootStarterFlutterDebugFlutterToolsAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1465,
+      "line": 1521,
       "injects": [],
       "members": [
         {
@@ -3431,7 +3461,7 @@
         "springBootStarterFlutterDebugFlutterToolsAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1477,
+      "line": 1533,
       "injects": [],
       "members": [
         {
@@ -3489,7 +3519,7 @@
         "springBootStarterFlutterDebugFrameMeterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 630,
+      "line": 686,
       "injects": [],
       "members": [
         {
@@ -3613,7 +3643,7 @@
         "springBootStarterFlutterDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 462,
+      "line": 518,
       "injects": [],
       "members": [
         {
@@ -3670,7 +3700,7 @@
         "springBootStarterFlutterDebugWidgetsGraphAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1867,
+      "line": 1923,
       "injects": [],
       "members": [
         {
@@ -3746,7 +3776,7 @@
         "springBootStarterFlutterDebugConsoleWidgetsGraphPaneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1846,
+      "line": 1902,
       "injects": [],
       "members": [
         {
@@ -3837,7 +3867,7 @@
         "springBootStarterFlutterDebugWidgetsGraphAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1890,
+      "line": 1946,
       "injects": [],
       "members": [
         {
@@ -3958,7 +3988,7 @@
         "springBootStarterFlutterDebugWidgetsGraphAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1821,
+      "line": 1877,
       "injects": [],
       "members": [
         {
@@ -4011,7 +4041,7 @@
         "springBootStarterFlutterDebugIsolatesAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1420,
+      "line": 1476,
       "injects": [],
       "members": [
         {
@@ -4050,7 +4080,7 @@
         "springBootStarterFlutterDebugIsolatesAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1430,
+      "line": 1486,
       "injects": [],
       "members": [
         {
@@ -4100,7 +4130,7 @@
         "springBootStarterFlutterDebugLogsExportAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1769,
+      "line": 1825,
       "injects": [],
       "members": [
         {
@@ -4186,7 +4216,7 @@
         "springBootStarterFlutterDebugConsoleLogsAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 690,
+      "line": 746,
       "injects": [],
       "members": [
         {
@@ -4262,7 +4292,7 @@
         "springBootStarterFlutterDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 449,
+      "line": 505,
       "injects": [],
       "members": [
         {
@@ -4329,7 +4359,7 @@
         "springBootStarterFlutterDebugMotionAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1176,
+      "line": 1232,
       "injects": [],
       "members": [
         {
@@ -4406,7 +4436,7 @@
         "springBootStarterFlutterDebugMotionAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1189,
+      "line": 1245,
       "injects": [],
       "members": [
         {
@@ -4444,7 +4474,7 @@
         "springBootStarterFlutterDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 480,
+      "line": 536,
       "injects": [],
       "members": [
         {
@@ -4498,7 +4528,7 @@
         "springBootStarterFlutterDebugNetworkAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1619,
+      "line": 1675,
       "injects": [],
       "members": [
         {
@@ -4674,7 +4704,7 @@
         "springBootStarterFlutterDebugNetworkAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1647,
+      "line": 1703,
       "injects": [],
       "members": [
         {
@@ -4730,7 +4760,7 @@
         "springBootStarterFlutterDebugNetworkAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1514,
+      "line": 1570,
       "injects": [],
       "members": [
         {
@@ -4786,7 +4816,7 @@
         "springBootStarterFlutterDebugDragAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1212,
+      "line": 1268,
       "injects": [],
       "members": [
         {
@@ -4885,7 +4915,7 @@
         "springBootStarterFlutterDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 470,
+      "line": 526,
       "injects": [],
       "members": [
         {
@@ -4944,7 +4974,7 @@
         "springBootStarterFlutterDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 436,
+      "line": 492,
       "injects": [],
       "members": [
         {
@@ -5041,7 +5071,7 @@
         "springBootStarterFlutterDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 521,
+      "line": 577,
       "injects": [],
       "members": [
         {
@@ -5089,7 +5119,7 @@
         "springBootStarterFlutterDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 514,
+      "line": 570,
       "injects": [],
       "members": [
         {
@@ -5142,7 +5172,7 @@
         "springBootStarterFlutterDebugConsoleAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 596,
+      "line": 652,
       "injects": [],
       "members": [
         {
@@ -5185,7 +5215,7 @@
         "springBootStarterFlutterDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 503,
+      "line": 559,
       "injects": [],
       "members": [
         {
@@ -5249,7 +5279,7 @@
         "springBootStarterFlutterDebugConsoleAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 570,
+      "line": 626,
       "injects": [],
       "members": [
         {
@@ -5325,7 +5355,7 @@
         "springBootStarterFlutterDebugTimelineAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1259,
+      "line": 1315,
       "injects": [],
       "members": [
         {
@@ -5369,7 +5399,7 @@
         "springBootStarterFlutterDebugTimelineAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1271,
+      "line": 1327,
       "injects": [],
       "members": [
         {
@@ -5422,7 +5452,7 @@
         "springBootStarterFlutterDebugConsoleAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 546,
+      "line": 602,
       "injects": [],
       "members": [
         {
@@ -5460,7 +5490,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 784,
+      "line": 823,
       "injects": [],
       "members": [
         {
@@ -5508,7 +5538,7 @@
         "springBootStarterFlutterDebugLogsExportAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1755,
+      "line": 1811,
       "injects": [],
       "members": [
         {
@@ -5559,7 +5589,7 @@
         "springBootStarterFlutterDebugConsoleExportCommandAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1121,
+      "line": 1177,
       "injects": [],
       "members": [
         {
@@ -5614,7 +5644,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 329,
+      "line": 332,
       "injects": [],
       "members": [
         {
@@ -5677,7 +5707,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 370,
+      "line": 373,
       "injects": [],
       "members": [
         {
@@ -5812,7 +5842,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 296,
+      "line": 299,
       "injects": [],
       "members": [
         {
@@ -5847,7 +5877,7 @@
         "springBootStarterFlutterDebugConsoleFilterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 885,
+      "line": 941,
       "injects": [],
       "members": [
         {
@@ -5936,7 +5966,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1157,
+      "line": 1196,
       "injects": [],
       "members": [
         {
@@ -5966,7 +5996,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1190,
+      "line": 1229,
       "injects": [],
       "members": [
         {
@@ -6082,7 +6112,7 @@
         "springBootStarterFlutterDebugIsolatesAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1412,
+      "line": 1468,
       "injects": [],
       "members": [
         {
@@ -6134,7 +6164,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 745,
+      "line": 784,
       "injects": [],
       "members": [
         {
@@ -6204,11 +6234,46 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 735,
+      "line": 774,
       "injects": [],
       "members": [
         {
           "name": "pauseInBackground",
+          "kind": "field",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "flutterMagnifierProperties",
+      "type": "FlutterMagnifierProperties",
+      "types": [
+        "FlutterMagnifierProperties"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springBootStarterFlutterAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
+      "line": 708,
+      "injects": [],
+      "members": [
+        {
+          "name": "enabled",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "maxScale",
+          "kind": "field",
+          "type": "double"
+        },
+        {
+          "name": "resetOnPageChange",
           "kind": "field",
           "type": "bool"
         }
@@ -6284,7 +6349,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1206,
+      "line": 1245,
       "injects": [],
       "members": [
         {
@@ -6329,7 +6394,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1262,
+      "line": 1301,
       "injects": [],
       "members": [
         {
@@ -6354,7 +6419,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1144,
+      "line": 1183,
       "injects": [],
       "members": [
         {
@@ -6379,7 +6444,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 1044,
+      "line": 1083,
       "injects": [],
       "members": [
         {
@@ -6454,7 +6519,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 695,
+      "line": 734,
       "injects": [],
       "members": [
         {
@@ -6494,7 +6559,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 831,
+      "line": 870,
       "injects": [],
       "members": [
         {
@@ -6559,7 +6624,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/src/properties/flutter_properties.dart",
-      "line": 952,
+      "line": 991,
       "injects": [],
       "members": [
         {
@@ -6655,7 +6720,7 @@
         "springBootStarterFlutterDebugConsoleFpsAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 828,
+      "line": 884,
       "injects": [],
       "members": [
         {
@@ -6700,7 +6765,7 @@
         "springBootStarterFlutterDebugConsoleFramesLostAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 857,
+      "line": 913,
       "injects": [],
       "members": [
         {
@@ -6745,7 +6810,7 @@
         "springBootStarterFlutterDebugConsoleCommandsAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1083,
+      "line": 1139,
       "injects": [],
       "members": [
         {
@@ -6789,7 +6854,7 @@
         "springBootStarterFlutterDebugConsoleIsolatesAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 917,
+      "line": 973,
       "injects": [],
       "members": [
         {
@@ -6836,7 +6901,7 @@
         "springBootStarterFlutterDebugLogsExportAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1741,
+      "line": 1797,
       "injects": [],
       "members": [
         {
@@ -6883,7 +6948,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 187,
+      "line": 190,
       "injects": [],
       "members": [
         {
@@ -6988,7 +7053,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 198,
+      "line": 201,
       "injects": [],
       "members": [
         {
@@ -7024,7 +7089,7 @@
         "springBootStarterFlutterDebugConsoleLogsAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1018,
+      "line": 1074,
       "injects": [],
       "members": [
         {
@@ -7175,7 +7240,7 @@
         "springBootStarterFlutterDebugConsoleMemoryAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 951,
+      "line": 1007,
       "injects": [],
       "members": [
         {
@@ -7222,7 +7287,7 @@
         "springBootStarterFlutterDebugConsoleNetworkPaneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1553,
+      "line": 1609,
       "injects": [],
       "members": [
         {
@@ -7299,7 +7364,7 @@
         "springBootStarterFlutterDebugConsoleNetworkSegmentAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1595,
+      "line": 1651,
       "injects": [],
       "members": [
         {
@@ -7346,7 +7411,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 167,
+      "line": 170,
       "injects": [],
       "members": [
         {
@@ -7373,6 +7438,177 @@
       ]
     },
     {
+      "name": "pageChanges",
+      "type": "PageChanges",
+      "types": [
+        "PageChanges",
+        "NavigatorObserver",
+        "ChangeNotifier",
+        "Listenable"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnProperty('spring.flutter.magnifier.enabled', havingValue: 'true')",
+        "@ConditionalOnProperty('spring.flutter.magnifier.reset-on-page-change', havingValue: 'true', matchIfMissing: true)"
+      ],
+      "modules": [
+        "springBootStarterFlutterMagnifierAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
+      "line": 449,
+      "injects": [],
+      "members": [
+        {
+          "name": "addListener",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "void Function() listener"
+          ]
+        },
+        {
+          "name": "didChangeTop",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "Route<dynamic> topRoute",
+            "Route<dynamic>? previousTopRoute"
+          ]
+        },
+        {
+          "name": "didPop",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "Route<dynamic> route",
+            "Route<dynamic>? previousRoute"
+          ]
+        },
+        {
+          "name": "didPush",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "Route<dynamic> route",
+            "Route<dynamic>? previousRoute"
+          ]
+        },
+        {
+          "name": "didRemove",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "Route<dynamic> route",
+            "Route<dynamic>? previousRoute"
+          ]
+        },
+        {
+          "name": "didReplace",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "{Route<dynamic>? newRoute}",
+            "{Route<dynamic>? oldRoute}"
+          ]
+        },
+        {
+          "name": "didStartUserGesture",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "Route<dynamic> route",
+            "Route<dynamic>? previousRoute"
+          ]
+        },
+        {
+          "name": "didStopUserGesture",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "dispose",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "hasListeners",
+          "kind": "getter",
+          "type": "bool"
+        },
+        {
+          "name": "navigator",
+          "kind": "getter",
+          "type": "NavigatorState?"
+        },
+        {
+          "name": "notifyListeners",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "removeListener",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "void Function() listener"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pageMagnifierCustomizer",
+      "type": "PageMagnifierCustomizer",
+      "types": [
+        "PageMagnifierCustomizer",
+        "FlutterAppCustomizer",
+        "Ordered"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnProperty('spring.flutter.magnifier.enabled', havingValue: 'true')"
+      ],
+      "modules": [
+        "springBootStarterFlutterMagnifierAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
+      "line": 434,
+      "injects": [],
+      "members": [
+        {
+          "name": "customize",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "FlutterAppSettings app"
+          ]
+        },
+        {
+          "name": "order",
+          "kind": "getter",
+          "type": "int"
+        },
+        {
+          "name": "properties",
+          "kind": "field",
+          "type": "FlutterMagnifierProperties"
+        },
+        {
+          "name": "resetOn",
+          "kind": "field",
+          "type": "Listenable?"
+        }
+      ]
+    },
+    {
       "name": "plainDebugLogFormat",
       "type": "PlainDebugLogFormat",
       "types": [
@@ -7390,7 +7626,7 @@
         "springBootStarterFlutterDebugLogsExportAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1729,
+      "line": 1785,
       "injects": [],
       "members": [
         {
@@ -7440,7 +7676,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 318,
+      "line": 321,
       "injects": [],
       "members": [
         {
@@ -7535,7 +7771,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 340,
+      "line": 343,
       "injects": [],
       "members": [
         {
@@ -7617,7 +7853,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 212,
+      "line": 215,
       "injects": [],
       "members": [
         {
@@ -7711,7 +7947,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 224,
+      "line": 227,
       "injects": [],
       "members": [
         {
@@ -7813,7 +8049,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 272,
+      "line": 275,
       "injects": [],
       "members": [
         {
@@ -7957,7 +8193,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 206,
+      "line": 209,
       "injects": [],
       "members": [
         {
@@ -8001,7 +8237,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 237,
+      "line": 240,
       "injects": [],
       "members": [
         {
@@ -8127,7 +8363,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 308,
+      "line": 311,
       "injects": [],
       "members": [
         {
@@ -8171,7 +8407,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 396,
+      "line": 399,
       "injects": [],
       "members": [
         {
@@ -8238,7 +8474,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 287,
+      "line": 290,
       "injects": [],
       "members": [
         {
@@ -8346,7 +8582,7 @@
         "springBootStarterFlutterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 384,
+      "line": 387,
       "injects": [],
       "members": [
         {
@@ -8419,7 +8655,7 @@
         "springBootStarterFlutterDebugTimelineAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1246,
+      "line": 1302,
       "injects": [],
       "members": [
         {
@@ -8547,7 +8783,7 @@
         "springBootStarterFlutterDebugConsoleTimelineAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 981,
+      "line": 1037,
       "injects": [],
       "members": [
         {
@@ -8595,7 +8831,7 @@
         "springBootStarterFlutterDebugWidgetsGraphAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1910,
+      "line": 1966,
       "injects": [],
       "members": [
         {

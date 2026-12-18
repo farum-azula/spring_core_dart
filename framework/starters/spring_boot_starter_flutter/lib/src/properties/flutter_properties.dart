@@ -689,6 +689,45 @@ final class FlutterFrameMeterProperties {
   final int targetRate;
 }
 
+/// The page magnifier, `spring.flutter.magnifier.*`: a pinch on a
+/// trackpad, or Ctrl and the wheel, magnifies the app about the pointer,
+/// as a browser magnifies a page, and two fingers pan the magnified page
+/// before they scroll it (`PageMagnifier`). On the web a browser cannot
+/// magnify a Flutter page itself: Flutter takes the pinch, and a pinch
+/// it let through would shrink its view into a corner of the zoomed page.
+///
+/// ```yaml
+/// spring:
+///   flutter:
+///     magnifier:
+///       enabled: true
+///       max-scale: 4
+///       reset-on-page-change: true
+/// ```
+@ConfigurationProperties('spring.flutter.magnifier')
+final class FlutterMagnifierProperties {
+  /// Settings with these values.
+  const FlutterMagnifierProperties({
+    this.enabled = false,
+    this.maxScale = 4,
+    this.resetOnPageChange = true,
+  });
+
+  /// Whether the app has the magnifier. Off by default: `true` in the
+  /// configuration without a profile puts its code into the build and
+  /// turns it on; not set or `false`, the build leaves it out.
+  final bool enabled;
+
+  /// How many times the magnifier enlarges the app at most; above 1.
+  final double maxScale;
+
+  /// Whether another page starts at its own size, as a browser shows a
+  /// new page (`PageChanges`): a page of the router with another path, or
+  /// a page route pushed or popped; a dialog or a menu keeps the
+  /// enlargement. `false` keeps it until the pinch ends it.
+  final bool resetOnPageChange;
+}
+
 /// The web page around the app, `spring.flutter.web.page.*`; read by
 /// the generator, which writes it into `web/index.html`.
 @ConfigurationProperties('spring.flutter.web.page')

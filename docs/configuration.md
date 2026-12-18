@@ -2218,6 +2218,31 @@ does not open at the runner's size first. The runners show the window with
 the first frame; the starter holds that frame back until the native side has
 answered (at most five seconds), then the window appears already as set.
 
+### The page magnifier
+
+A pinch on a trackpad, or Ctrl and the wheel, magnifies the app about the
+pointer as a browser magnifies a page (`PageMagnifier`, put around the
+app by `pageMagnifierCustomizer`); while it is magnified, two fingers pan
+the magnified part before they scroll the page. Another page starts at
+its own size, as in a browser; a dialog or a menu keeps the enlargement.
+A browser cannot magnify a Flutter page by itself. `enabled` is the build
+switch: set it in the configuration without a profile.
+
+```yaml
+spring:
+  flutter:
+    magnifier:
+      enabled: true
+      max-scale: 4
+      reset-on-page-change: true
+```
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `spring.flutter.magnifier.enabled` | `true` / `false` | `false` | Puts the magnifier into the build and around the app; not set or `false`, the build leaves its code out |
+| `spring.flutter.magnifier.max-scale` | number | `4` | How many times it enlarges the app at most |
+| `spring.flutter.magnifier.reset-on-page-change` | `true` / `false` | `true` | Shows another page at its own size: a router address with another path, a page route pushed or popped; `false` keeps the enlargement until the pinch ends it |
+
 ### Themes, step by step
 
 > The full theme reference, one page per topic, is in [Flutter themes in YAML](flutter/theme/index.md).

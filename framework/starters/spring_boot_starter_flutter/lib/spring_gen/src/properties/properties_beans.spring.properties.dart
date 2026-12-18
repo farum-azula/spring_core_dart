@@ -335,11 +335,23 @@ _i1.FlutterFrameMeterProperties _$create108(
   position: named.argumentOr(#position, _i2.DebugCorner.topRight),
   targetRate: named.argumentOr(#targetRate, 60),
 );
-Object? _$get109(_i1.FlutterWebPageProperties object) => object.swipeToClose;
-Object? _$get110(_i1.FlutterWebPageProperties object) => object.maxPixelRatio;
-Object? _$get111(_i1.FlutterWebPageProperties object) => object.translate;
-Object? _$get112(_i1.FlutterWebPageProperties object) => object.wasmAllowList;
-_i1.FlutterWebPageProperties _$create113(
+Object? _$get109(_i1.FlutterMagnifierProperties object) => object.enabled;
+Object? _$get110(_i1.FlutterMagnifierProperties object) => object.maxScale;
+Object? _$get111(_i1.FlutterMagnifierProperties object) =>
+    object.resetOnPageChange;
+_i1.FlutterMagnifierProperties _$create112(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.FlutterMagnifierProperties(
+  enabled: named.argumentOr(#enabled, false),
+  maxScale: named.argumentOr(#maxScale, 4.0),
+  resetOnPageChange: named.argumentOr(#resetOnPageChange, true),
+);
+Object? _$get113(_i1.FlutterWebPageProperties object) => object.swipeToClose;
+Object? _$get114(_i1.FlutterWebPageProperties object) => object.maxPixelRatio;
+Object? _$get115(_i1.FlutterWebPageProperties object) => object.translate;
+Object? _$get116(_i1.FlutterWebPageProperties object) => object.wasmAllowList;
+_i1.FlutterWebPageProperties _$create117(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.FlutterWebPageProperties(
@@ -348,18 +360,18 @@ _i1.FlutterWebPageProperties _$create113(
   translate: named.argumentOr(#translate, true),
   wasmAllowList: named.argumentOr(#wasmAllowList, null),
 );
-Object? _$get114(_i1.FlutterLifecycleProperties object) =>
+Object? _$get118(_i1.FlutterLifecycleProperties object) =>
     object.pauseInBackground;
-_i1.FlutterLifecycleProperties _$create115(
+_i1.FlutterLifecycleProperties _$create119(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.FlutterLifecycleProperties(
   pauseInBackground: named.argumentOr(#pauseInBackground, true),
 );
-Object? _$get116(_i1.FlutterFontsProperties object) => object.autoLoad;
-Object? _$get117(_i1.FlutterFontsProperties object) => object.exclude;
-Object? _$get118(_i1.FlutterFontsProperties object) => object.families;
-_i1.FlutterFontsProperties _$create119(
+Object? _$get120(_i1.FlutterFontsProperties object) => object.autoLoad;
+Object? _$get121(_i1.FlutterFontsProperties object) => object.exclude;
+Object? _$get122(_i1.FlutterFontsProperties object) => object.families;
+_i1.FlutterFontsProperties _$create123(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.FlutterFontsProperties(
@@ -367,21 +379,21 @@ _i1.FlutterFontsProperties _$create119(
   exclude: named.argumentOr(#exclude, null),
   families: named.argumentOr(#families, null),
 );
-Object? _$get120(_i1.FontFamilyProperties object) => object.files;
-Object? _$get121(_i1.FontFamilyProperties object) => object.languages;
-_i1.FontFamilyProperties _$create122(
+Object? _$get124(_i1.FontFamilyProperties object) => object.files;
+Object? _$get125(_i1.FontFamilyProperties object) => object.languages;
+_i1.FontFamilyProperties _$create126(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.FontFamilyProperties(
   files: named.argumentOr(#files, const <String>[]),
   languages: named.argumentOr(#languages, null),
 );
-Object? _$get123(_i1.DesktopWindowProperties object) => object.title;
-Object? _$get124(_i1.DesktopWindowProperties object) => object.titleBar;
-Object? _$get125(_i1.DesktopWindowProperties object) => object.initialSize;
-Object? _$get126(_i1.DesktopWindowProperties object) => object.minSize;
-Object? _$get127(_i1.DesktopWindowProperties object) => object.maxSize;
-_i1.DesktopWindowProperties _$create128(
+Object? _$get127(_i1.DesktopWindowProperties object) => object.title;
+Object? _$get128(_i1.DesktopWindowProperties object) => object.titleBar;
+Object? _$get129(_i1.DesktopWindowProperties object) => object.initialSize;
+Object? _$get130(_i1.DesktopWindowProperties object) => object.minSize;
+Object? _$get131(_i1.DesktopWindowProperties object) => object.maxSize;
+_i1.DesktopWindowProperties _$create132(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.DesktopWindowProperties(
@@ -391,19 +403,19 @@ _i1.DesktopWindowProperties _$create128(
   minSize: named.argumentOr(#minSize, null),
   maxSize: named.argumentOr(#maxSize, null),
 );
-Object? _$get129(_i1.FlutterWebProperties object) => object.host;
-Object? _$get130(_i1.FlutterWebProperties object) => object.port;
-Object? _$get131(_i1.FlutterWebProperties object) => object.baseHref;
-Object? _$get132(_i1.FlutterWebProperties object) => object.https;
-Object? _$get133(_i1.FlutterWebProperties object) => object.headers;
-Object? _$get134(_i1.FlutterWebProperties object) =>
+Object? _$get133(_i1.FlutterWebProperties object) => object.host;
+Object? _$get134(_i1.FlutterWebProperties object) => object.port;
+Object? _$get135(_i1.FlutterWebProperties object) => object.baseHref;
+Object? _$get136(_i1.FlutterWebProperties object) => object.https;
+Object? _$get137(_i1.FlutterWebProperties object) => object.headers;
+Object? _$get138(_i1.FlutterWebProperties object) =>
     object.contentSecurityPolicy;
-Object? _$get135(_i1.FlutterWebProperties object) =>
+Object? _$get139(_i1.FlutterWebProperties object) =>
     object.contentSecurityPolicyReportOnly;
-Object? _$get136(_i1.FlutterWebProperties object) =>
+Object? _$get140(_i1.FlutterWebProperties object) =>
     object.contentSecurityPolicyConnectSrc;
-Object? _$get137(_i1.FlutterWebProperties object) => object.proxy;
-_i1.FlutterWebProperties _$create138(
+Object? _$get141(_i1.FlutterWebProperties object) => object.proxy;
+_i1.FlutterWebProperties _$create142(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.FlutterWebProperties(
@@ -423,20 +435,20 @@ _i1.FlutterWebProperties _$create138(
   ),
   proxy: named.argumentOr(#proxy, null),
 );
-Object? _$get139(_i1.FlutterWebHttps object) => object.certPath;
-Object? _$get140(_i1.FlutterWebHttps object) => object.certKeyPath;
-_i1.FlutterWebHttps _$create141(
+Object? _$get143(_i1.FlutterWebHttps object) => object.certPath;
+Object? _$get144(_i1.FlutterWebHttps object) => object.certKeyPath;
+_i1.FlutterWebHttps _$create145(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.FlutterWebHttps(
   certPath: named.argumentOr(#certPath, null),
   certKeyPath: named.argumentOr(#certKeyPath, null),
 );
-Object? _$get142(_i1.FlutterWebProxyRule object) => object.prefix;
-Object? _$get143(_i1.FlutterWebProxyRule object) => object.regex;
-Object? _$get144(_i1.FlutterWebProxyRule object) => object.replace;
-Object? _$get145(_i1.FlutterWebProxyRule object) => object.target;
-_i1.FlutterWebProxyRule _$create146(
+Object? _$get146(_i1.FlutterWebProxyRule object) => object.prefix;
+Object? _$get147(_i1.FlutterWebProxyRule object) => object.regex;
+Object? _$get148(_i1.FlutterWebProxyRule object) => object.replace;
+Object? _$get149(_i1.FlutterWebProxyRule object) => object.target;
+_i1.FlutterWebProxyRule _$create150(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.FlutterWebProxyRule(
@@ -445,22 +457,22 @@ _i1.FlutterWebProxyRule _$create146(
   replace: named.argumentOr(#replace, null),
   target: named.argumentOr(#target, null),
 );
-Object? _$get147(_i1.FlutterWebSeoProperties object) => object.enabled;
-Object? _$get148(_i1.FlutterWebSeoProperties object) => object.siteUrl;
-Object? _$get149(_i1.FlutterWebSeoProperties object) => object.fromRoutes;
-Object? _$get150(_i1.FlutterWebSeoProperties object) => object.exclude;
-Object? _$get151(_i1.FlutterWebSeoProperties object) => object.title;
-Object? _$get152(_i1.FlutterWebSeoProperties object) => object.description;
-Object? _$get153(_i1.FlutterWebSeoProperties object) => object.image;
-Object? _$get154(_i1.FlutterWebSeoProperties object) => object.siteName;
-Object? _$get155(_i1.FlutterWebSeoProperties object) => object.content;
-Object? _$get156(_i1.FlutterWebSeoProperties object) => object.pages;
-Object? _$get157(_i1.FlutterWebSeoProperties object) => object.sitemap;
-Object? _$get158(_i1.FlutterWebSeoProperties object) => object.llms;
-Object? _$get159(_i1.FlutterWebSeoProperties object) => object.markdown;
-Object? _$get160(_i1.FlutterWebSeoProperties object) => object.lastmod;
-Object? _$get161(_i1.FlutterWebSeoProperties object) => object.pageFiles;
-_i1.FlutterWebSeoProperties _$create162(
+Object? _$get151(_i1.FlutterWebSeoProperties object) => object.enabled;
+Object? _$get152(_i1.FlutterWebSeoProperties object) => object.siteUrl;
+Object? _$get153(_i1.FlutterWebSeoProperties object) => object.fromRoutes;
+Object? _$get154(_i1.FlutterWebSeoProperties object) => object.exclude;
+Object? _$get155(_i1.FlutterWebSeoProperties object) => object.title;
+Object? _$get156(_i1.FlutterWebSeoProperties object) => object.description;
+Object? _$get157(_i1.FlutterWebSeoProperties object) => object.image;
+Object? _$get158(_i1.FlutterWebSeoProperties object) => object.siteName;
+Object? _$get159(_i1.FlutterWebSeoProperties object) => object.content;
+Object? _$get160(_i1.FlutterWebSeoProperties object) => object.pages;
+Object? _$get161(_i1.FlutterWebSeoProperties object) => object.sitemap;
+Object? _$get162(_i1.FlutterWebSeoProperties object) => object.llms;
+Object? _$get163(_i1.FlutterWebSeoProperties object) => object.markdown;
+Object? _$get164(_i1.FlutterWebSeoProperties object) => object.lastmod;
+Object? _$get165(_i1.FlutterWebSeoProperties object) => object.pageFiles;
+_i1.FlutterWebSeoProperties _$create166(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.FlutterWebSeoProperties(
@@ -480,10 +492,10 @@ _i1.FlutterWebSeoProperties _$create162(
   lastmod: named.argumentOr(#lastmod, true),
   pageFiles: named.argumentOr(#pageFiles, r'directory'),
 );
-Object? _$get163(_i1.FlutterWebSeoContent object) => object.location;
-Object? _$get164(_i1.FlutterWebSeoContent object) => object.path;
-Object? _$get165(_i1.FlutterWebSeoContent object) => object.exclude;
-_i1.FlutterWebSeoContent _$create166(
+Object? _$get167(_i1.FlutterWebSeoContent object) => object.location;
+Object? _$get168(_i1.FlutterWebSeoContent object) => object.path;
+Object? _$get169(_i1.FlutterWebSeoContent object) => object.exclude;
+_i1.FlutterWebSeoContent _$create170(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.FlutterWebSeoContent(
@@ -491,12 +503,12 @@ _i1.FlutterWebSeoContent _$create166(
   path: named.argumentOr(#path, r'/'),
   exclude: named.argumentOr(#exclude, null),
 );
-Object? _$get167(_i1.FlutterWebSeoPage object) => object.path;
-Object? _$get168(_i1.FlutterWebSeoPage object) => object.title;
-Object? _$get169(_i1.FlutterWebSeoPage object) => object.description;
-Object? _$get170(_i1.FlutterWebSeoPage object) => object.image;
-Object? _$get171(_i1.FlutterWebSeoPage object) => object.index;
-_i1.FlutterWebSeoPage _$create172(
+Object? _$get171(_i1.FlutterWebSeoPage object) => object.path;
+Object? _$get172(_i1.FlutterWebSeoPage object) => object.title;
+Object? _$get173(_i1.FlutterWebSeoPage object) => object.description;
+Object? _$get174(_i1.FlutterWebSeoPage object) => object.image;
+Object? _$get175(_i1.FlutterWebSeoPage object) => object.index;
+_i1.FlutterWebSeoPage _$create176(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.FlutterWebSeoPage(
@@ -506,25 +518,25 @@ _i1.FlutterWebSeoPage _$create172(
   image: named.argumentOr(#image, null),
   index: named.argumentOr(#index, null),
 );
-Object? _$get173(_i1.FlutterWebCacheControlProperties object) => object.maxAge;
-Object? _$get174(_i1.FlutterWebCacheControlProperties object) => object.noCache;
-Object? _$get175(_i1.FlutterWebCacheControlProperties object) => object.noStore;
-Object? _$get176(_i1.FlutterWebCacheControlProperties object) =>
-    object.mustRevalidate;
-Object? _$get177(_i1.FlutterWebCacheControlProperties object) =>
-    object.noTransform;
-Object? _$get178(_i1.FlutterWebCacheControlProperties object) =>
-    object.cachePublic;
-Object? _$get179(_i1.FlutterWebCacheControlProperties object) =>
-    object.cachePrivate;
+Object? _$get177(_i1.FlutterWebCacheControlProperties object) => object.maxAge;
+Object? _$get178(_i1.FlutterWebCacheControlProperties object) => object.noCache;
+Object? _$get179(_i1.FlutterWebCacheControlProperties object) => object.noStore;
 Object? _$get180(_i1.FlutterWebCacheControlProperties object) =>
-    object.proxyRevalidate;
+    object.mustRevalidate;
 Object? _$get181(_i1.FlutterWebCacheControlProperties object) =>
-    object.staleWhileRevalidate;
+    object.noTransform;
 Object? _$get182(_i1.FlutterWebCacheControlProperties object) =>
+    object.cachePublic;
+Object? _$get183(_i1.FlutterWebCacheControlProperties object) =>
+    object.cachePrivate;
+Object? _$get184(_i1.FlutterWebCacheControlProperties object) =>
+    object.proxyRevalidate;
+Object? _$get185(_i1.FlutterWebCacheControlProperties object) =>
+    object.staleWhileRevalidate;
+Object? _$get186(_i1.FlutterWebCacheControlProperties object) =>
     object.staleIfError;
-Object? _$get183(_i1.FlutterWebCacheControlProperties object) => object.sMaxAge;
-_i1.FlutterWebCacheControlProperties _$create184(
+Object? _$get187(_i1.FlutterWebCacheControlProperties object) => object.sMaxAge;
+_i1.FlutterWebCacheControlProperties _$create188(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.FlutterWebCacheControlProperties(
@@ -540,42 +552,42 @@ _i1.FlutterWebCacheControlProperties _$create184(
   staleIfError: named.argumentOr(#staleIfError, null),
   sMaxAge: named.argumentOr(#sMaxAge, null),
 );
-Object? _$get185(_i1.FlutterRestartProperties object) => object.enabled;
-_i1.FlutterRestartProperties _$create186(
+Object? _$get189(_i1.FlutterRestartProperties object) => object.enabled;
+_i1.FlutterRestartProperties _$create190(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.FlutterRestartProperties(enabled: named.argumentOr(#enabled, true));
-Object? _$get187(_i1.FlutterDataSourceProperties object) => object.url;
-Object? _$get188(_i1.FlutterDataSourceProperties object) => object.sqlite;
-_i1.FlutterDataSourceProperties _$create189(
+Object? _$get191(_i1.FlutterDataSourceProperties object) => object.url;
+Object? _$get192(_i1.FlutterDataSourceProperties object) => object.sqlite;
+_i1.FlutterDataSourceProperties _$create193(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.FlutterDataSourceProperties(
   url: named.argumentOr(#url, null),
   sqlite: named.argumentOr(#sqlite, const _i1.FlutterSqliteProperties()),
 );
-Object? _$get190(_i1.FlutterSqliteProperties object) => object.location;
-_i1.FlutterSqliteProperties _$create191(
+Object? _$get194(_i1.FlutterSqliteProperties object) => object.location;
+_i1.FlutterSqliteProperties _$create195(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.FlutterSqliteProperties(
   location: named.argumentOr(#location, _i5.SqliteLocation.support),
 );
-Object? _$get192(_i1.FlutterDataSourcesProperties object) => object.datasources;
-_i1.FlutterDataSourcesProperties _$create193(
+Object? _$get196(_i1.FlutterDataSourcesProperties object) => object.datasources;
+_i1.FlutterDataSourcesProperties _$create197(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.FlutterDataSourcesProperties(
   datasources: named.argumentOr(#datasources, null),
 );
-Object? _$get194(_i1.FlutterResourcesCacheProperties object) => object.enabled;
-Object? _$get195(_i1.FlutterResourcesCacheProperties object) => object.maxAge;
-Object? _$get196(_i1.FlutterResourcesCacheProperties object) =>
+Object? _$get198(_i1.FlutterResourcesCacheProperties object) => object.enabled;
+Object? _$get199(_i1.FlutterResourcesCacheProperties object) => object.maxAge;
+Object? _$get200(_i1.FlutterResourcesCacheProperties object) =>
     object.maxEntrySize;
-Object? _$get197(_i1.FlutterResourcesCacheProperties object) => object.maxSize;
-Object? _$get198(_i1.FlutterResourcesCacheProperties object) =>
+Object? _$get201(_i1.FlutterResourcesCacheProperties object) => object.maxSize;
+Object? _$get202(_i1.FlutterResourcesCacheProperties object) =>
     object.locations;
-_i1.FlutterResourcesCacheProperties _$create199(
+_i1.FlutterResourcesCacheProperties _$create203(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.FlutterResourcesCacheProperties(
@@ -585,8 +597,8 @@ _i1.FlutterResourcesCacheProperties _$create199(
   maxSize: named.argumentOr(#maxSize, null),
   locations: named.argumentOr(#locations, const <_i1.ResourceCacheLocation>[]),
 );
-Object? _$get200(_i1.FlutterResourcesViewProperties object) => object.fade;
-_i1.FlutterResourcesViewProperties _$create201(
+Object? _$get204(_i1.FlutterResourcesViewProperties object) => object.fade;
+_i1.FlutterResourcesViewProperties _$create205(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.FlutterResourcesViewProperties(
@@ -1927,24 +1939,74 @@ get $flutterConfigBeansPropertiesIntrospections => [
       create: _$create108,
     ),
   ),
+  const _i3.Introspection<_i1.FlutterMagnifierProperties>(
+    className: r'FlutterMagnifierProperties',
+    properties: [
+      _i3.IntrospectedProperty<_i1.FlutterMagnifierProperties>(
+        r'enabled',
+        typeInfo: _i3.ClassType<bool>(),
+        get: _$get109,
+      ),
+      _i3.IntrospectedProperty<_i1.FlutterMagnifierProperties>(
+        r'maxScale',
+        typeInfo: _i3.ClassType<double>(),
+        get: _$get110,
+      ),
+      _i3.IntrospectedProperty<_i1.FlutterMagnifierProperties>(
+        r'resetOnPageChange',
+        typeInfo: _i3.ClassType<bool>(),
+        get: _$get111,
+      ),
+    ],
+    annotations: [_i3.ConfigurationProperties(r'spring.flutter.magnifier')],
+    library: r'package:spring_boot_starter_flutter/src/properties/flutter_properties.dart',
+    parts: {_i3.IntrospectionPart.read, _i3.IntrospectionPart.write},
+    instantiate: _i1.FlutterMagnifierProperties.new,
+    constructor: _i3.IntrospectedConstructor<_i1.FlutterMagnifierProperties>(
+      parameters: [
+        _i3.IntrospectedParameter(
+          r'enabled',
+          type: _i3.ClassType<bool>(),
+          symbol: #enabled,
+          hasDefaultValue: true,
+          defaultValue: false,
+        ),
+        _i3.IntrospectedParameter(
+          r'maxScale',
+          type: _i3.ClassType<double>(),
+          symbol: #maxScale,
+          hasDefaultValue: true,
+          defaultValue: 4.0,
+        ),
+        _i3.IntrospectedParameter(
+          r'resetOnPageChange',
+          type: _i3.ClassType<bool>(),
+          symbol: #resetOnPageChange,
+          hasDefaultValue: true,
+          defaultValue: true,
+        ),
+      ],
+      create: _$create112,
+    ),
+  ),
   const _i3.Introspection<_i1.FlutterWebPageProperties>(
     className: r'FlutterWebPageProperties',
     properties: [
       _i3.IntrospectedProperty<_i1.FlutterWebPageProperties>(
         r'swipeToClose',
         typeInfo: _i3.ClassType<bool>(),
-        get: _$get109,
+        get: _$get113,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebPageProperties>(
         r'maxPixelRatio',
         nullable: true,
         typeInfo: _i3.ClassType<double>(nullable: true),
-        get: _$get110,
+        get: _$get114,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebPageProperties>(
         r'translate',
         typeInfo: _i3.ClassType<bool>(),
-        get: _$get111,
+        get: _$get115,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebPageProperties>(
         r'wasmAllowList',
@@ -1954,7 +2016,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
           _i3.ClassType<bool>(),
           nullable: true,
         ),
-        get: _$get112,
+        get: _$get116,
       ),
     ],
     annotations: [_i3.ConfigurationProperties(r'spring.flutter.web.page')],
@@ -1992,7 +2054,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
           symbol: #wasmAllowList,
         ),
       ],
-      create: _$create113,
+      create: _$create117,
     ),
   ),
   const _i3.Introspection<_i1.FlutterLifecycleProperties>(
@@ -2001,7 +2063,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
       _i3.IntrospectedProperty<_i1.FlutterLifecycleProperties>(
         r'pauseInBackground',
         typeInfo: _i3.ClassType<bool>(),
-        get: _$get114,
+        get: _$get118,
       ),
     ],
     annotations: [_i3.ConfigurationProperties(r'spring.flutter.lifecycle')],
@@ -2018,7 +2080,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
           defaultValue: true,
         ),
       ],
-      create: _$create115,
+      create: _$create119,
     ),
   ),
   const _i3.Introspection<_i1.FlutterFontsProperties>(
@@ -2027,13 +2089,13 @@ get $flutterConfigBeansPropertiesIntrospections => [
       _i3.IntrospectedProperty<_i1.FlutterFontsProperties>(
         r'autoLoad',
         typeInfo: _i3.ClassType<bool>(),
-        get: _$get116,
+        get: _$get120,
       ),
       _i3.IntrospectedProperty<_i1.FlutterFontsProperties>(
         r'exclude',
         nullable: true,
         typeInfo: _i3.ListType<String>(_i3.ClassType<String>(), nullable: true),
-        get: _$get117,
+        get: _$get121,
       ),
       _i3.IntrospectedProperty<_i1.FlutterFontsProperties>(
         r'families',
@@ -2043,7 +2105,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
           _i3.ClassType<_i1.FontFamilyProperties>(),
           nullable: true,
         ),
-        get: _$get118,
+        get: _$get122,
       ),
     ],
     annotations: [_i3.ConfigurationProperties(r'spring.flutter.fonts')],
@@ -2074,7 +2136,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
           symbol: #families,
         ),
       ],
-      create: _$create119,
+      create: _$create123,
     ),
   ),
   const _i3.Introspection<_i1.FontFamilyProperties>(
@@ -2083,13 +2145,13 @@ get $flutterConfigBeansPropertiesIntrospections => [
       _i3.IntrospectedProperty<_i1.FontFamilyProperties>(
         r'files',
         typeInfo: _i3.ListType<String>(_i3.ClassType<String>()),
-        get: _$get120,
+        get: _$get124,
       ),
       _i3.IntrospectedProperty<_i1.FontFamilyProperties>(
         r'languages',
         nullable: true,
         typeInfo: _i3.ListType<String>(_i3.ClassType<String>(), nullable: true),
-        get: _$get121,
+        get: _$get125,
       ),
     ],
     library: r'package:spring_boot_starter_flutter/src/properties/flutter_properties.dart',
@@ -2110,7 +2172,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
           symbol: #languages,
         ),
       ],
-      create: _$create122,
+      create: _$create126,
     ),
   ),
   const _i3.Introspection<_i1.DesktopWindowProperties>(
@@ -2120,12 +2182,12 @@ get $flutterConfigBeansPropertiesIntrospections => [
         r'title',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get123,
+        get: _$get127,
       ),
       _i3.IntrospectedProperty<_i1.DesktopWindowProperties>(
         r'titleBar',
         typeInfo: _i3.ClassType<String>(),
-        get: _$get124,
+        get: _$get128,
         annotations: [
           _i3.PropertyValues([r'default', r'transparent', r'hidden']),
         ],
@@ -2134,19 +2196,19 @@ get $flutterConfigBeansPropertiesIntrospections => [
         r'initialSize',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get125,
+        get: _$get129,
       ),
       _i3.IntrospectedProperty<_i1.DesktopWindowProperties>(
         r'minSize',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get126,
+        get: _$get130,
       ),
       _i3.IntrospectedProperty<_i1.DesktopWindowProperties>(
         r'maxSize',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get127,
+        get: _$get131,
       ),
     ],
     annotations: [
@@ -2185,7 +2247,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
           symbol: #maxSize,
         ),
       ],
-      create: _$create128,
+      create: _$create132,
     ),
   ),
   const _i3.Introspection<_i1.FlutterWebProperties>(
@@ -2195,13 +2257,13 @@ get $flutterConfigBeansPropertiesIntrospections => [
         r'host',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get129,
+        get: _$get133,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebProperties>(
         r'port',
         nullable: true,
         typeInfo: _i3.ClassType<int>(nullable: true),
-        get: _$get130,
+        get: _$get134,
         annotations: [
           _i3.Range(0, 65535),
           _i3.WarnValues(
@@ -2297,13 +2359,13 @@ get $flutterConfigBeansPropertiesIntrospections => [
         r'baseHref',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get131,
+        get: _$get135,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebProperties>(
         r'https',
         nullable: true,
         typeInfo: _i3.ClassType<_i1.FlutterWebHttps>(nullable: true),
-        get: _$get132,
+        get: _$get136,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebProperties>(
         r'headers',
@@ -2313,25 +2375,25 @@ get $flutterConfigBeansPropertiesIntrospections => [
           _i3.ClassType<String>(),
           nullable: true,
         ),
-        get: _$get133,
+        get: _$get137,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebProperties>(
         r'contentSecurityPolicy',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get134,
+        get: _$get138,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebProperties>(
         r'contentSecurityPolicyReportOnly',
         nullable: true,
         typeInfo: _i3.ClassType<bool>(nullable: true),
-        get: _$get135,
+        get: _$get139,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebProperties>(
         r'contentSecurityPolicyConnectSrc',
         nullable: true,
         typeInfo: _i3.ListType<String>(_i3.ClassType<String>(), nullable: true),
-        get: _$get136,
+        get: _$get140,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebProperties>(
         r'proxy',
@@ -2340,7 +2402,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
           _i3.ClassType<_i1.FlutterWebProxyRule>(),
           nullable: true,
         ),
-        get: _$get137,
+        get: _$get141,
       ),
     ],
     annotations: [
@@ -2404,7 +2466,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
           symbol: #proxy,
         ),
       ],
-      create: _$create138,
+      create: _$create142,
     ),
   ),
   const _i3.Introspection<_i1.FlutterWebHttps>(
@@ -2414,13 +2476,13 @@ get $flutterConfigBeansPropertiesIntrospections => [
         r'certPath',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get139,
+        get: _$get143,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebHttps>(
         r'certKeyPath',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get140,
+        get: _$get144,
       ),
     ],
     library: r'package:spring_boot_starter_flutter/src/properties/flutter_properties.dart',
@@ -2439,7 +2501,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
           symbol: #certKeyPath,
         ),
       ],
-      create: _$create141,
+      create: _$create145,
     ),
   ),
   const _i3.Introspection<_i1.FlutterWebProxyRule>(
@@ -2449,25 +2511,25 @@ get $flutterConfigBeansPropertiesIntrospections => [
         r'prefix',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get142,
+        get: _$get146,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebProxyRule>(
         r'regex',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get143,
+        get: _$get147,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebProxyRule>(
         r'replace',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get144,
+        get: _$get148,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebProxyRule>(
         r'target',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get145,
+        get: _$get149,
       ),
     ],
     library: r'package:spring_boot_starter_flutter/src/properties/flutter_properties.dart',
@@ -2496,7 +2558,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
           symbol: #target,
         ),
       ],
-      create: _$create146,
+      create: _$create150,
     ),
   ),
   const _i3.Introspection<_i1.FlutterWebSeoProperties>(
@@ -2505,47 +2567,47 @@ get $flutterConfigBeansPropertiesIntrospections => [
       _i3.IntrospectedProperty<_i1.FlutterWebSeoProperties>(
         r'enabled',
         typeInfo: _i3.ClassType<bool>(),
-        get: _$get147,
+        get: _$get151,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebSeoProperties>(
         r'siteUrl',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get148,
+        get: _$get152,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebSeoProperties>(
         r'fromRoutes',
         typeInfo: _i3.ClassType<bool>(),
-        get: _$get149,
+        get: _$get153,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebSeoProperties>(
         r'exclude',
         nullable: true,
         typeInfo: _i3.ListType<String>(_i3.ClassType<String>(), nullable: true),
-        get: _$get150,
+        get: _$get154,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebSeoProperties>(
         r'title',
         typeInfo: _i3.ClassType<String>(),
-        get: _$get151,
+        get: _$get155,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebSeoProperties>(
         r'description',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get152,
+        get: _$get156,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebSeoProperties>(
         r'image',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get153,
+        get: _$get157,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebSeoProperties>(
         r'siteName',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get154,
+        get: _$get158,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebSeoProperties>(
         r'content',
@@ -2554,7 +2616,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
           _i3.ClassType<_i1.FlutterWebSeoContent>(),
           nullable: true,
         ),
-        get: _$get155,
+        get: _$get159,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebSeoProperties>(
         r'pages',
@@ -2563,32 +2625,32 @@ get $flutterConfigBeansPropertiesIntrospections => [
           _i3.ClassType<_i1.FlutterWebSeoPage>(),
           nullable: true,
         ),
-        get: _$get156,
+        get: _$get160,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebSeoProperties>(
         r'sitemap',
         typeInfo: _i3.ClassType<bool>(),
-        get: _$get157,
+        get: _$get161,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebSeoProperties>(
         r'llms',
         typeInfo: _i3.ClassType<bool>(),
-        get: _$get158,
+        get: _$get162,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebSeoProperties>(
         r'markdown',
         typeInfo: _i3.ClassType<bool>(),
-        get: _$get159,
+        get: _$get163,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebSeoProperties>(
         r'lastmod',
         typeInfo: _i3.ClassType<bool>(),
-        get: _$get160,
+        get: _$get164,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebSeoProperties>(
         r'pageFiles',
         typeInfo: _i3.ClassType<String>(),
-        get: _$get161,
+        get: _$get165,
       ),
     ],
     annotations: [_i3.ConfigurationProperties(r'spring.flutter.web.seo')],
@@ -2695,7 +2757,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
           defaultValue: r'directory',
         ),
       ],
-      create: _$create162,
+      create: _$create166,
     ),
   ),
   const _i3.Introspection<_i1.FlutterWebSeoContent>(
@@ -2705,18 +2767,18 @@ get $flutterConfigBeansPropertiesIntrospections => [
         r'location',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get163,
+        get: _$get167,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebSeoContent>(
         r'path',
         typeInfo: _i3.ClassType<String>(),
-        get: _$get164,
+        get: _$get168,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebSeoContent>(
         r'exclude',
         nullable: true,
         typeInfo: _i3.ListType<String>(_i3.ClassType<String>(), nullable: true),
-        get: _$get165,
+        get: _$get169,
       ),
     ],
     library: r'package:spring_boot_starter_flutter/src/properties/flutter_properties.dart',
@@ -2742,7 +2804,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
           symbol: #exclude,
         ),
       ],
-      create: _$create166,
+      create: _$create170,
     ),
   ),
   const _i3.Introspection<_i1.FlutterWebSeoPage>(
@@ -2752,31 +2814,31 @@ get $flutterConfigBeansPropertiesIntrospections => [
         r'path',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get167,
+        get: _$get171,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebSeoPage>(
         r'title',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get168,
+        get: _$get172,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebSeoPage>(
         r'description',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get169,
+        get: _$get173,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebSeoPage>(
         r'image',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get170,
+        get: _$get174,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebSeoPage>(
         r'index',
         nullable: true,
         typeInfo: _i3.ClassType<bool>(nullable: true),
-        get: _$get171,
+        get: _$get175,
       ),
     ],
     library: r'package:spring_boot_starter_flutter/src/properties/flutter_properties.dart',
@@ -2810,7 +2872,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
           symbol: #index,
         ),
       ],
-      create: _$create172,
+      create: _$create176,
     ),
   ),
   const _i3.Introspection<_i1.FlutterWebCacheControlProperties>(
@@ -2820,67 +2882,67 @@ get $flutterConfigBeansPropertiesIntrospections => [
         r'maxAge',
         nullable: true,
         typeInfo: _i3.ClassType<Duration>(nullable: true),
-        get: _$get173,
+        get: _$get177,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebCacheControlProperties>(
         r'noCache',
         nullable: true,
         typeInfo: _i3.ClassType<bool>(nullable: true),
-        get: _$get174,
+        get: _$get178,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebCacheControlProperties>(
         r'noStore',
         nullable: true,
         typeInfo: _i3.ClassType<bool>(nullable: true),
-        get: _$get175,
+        get: _$get179,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebCacheControlProperties>(
         r'mustRevalidate',
         nullable: true,
         typeInfo: _i3.ClassType<bool>(nullable: true),
-        get: _$get176,
+        get: _$get180,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebCacheControlProperties>(
         r'noTransform',
         nullable: true,
         typeInfo: _i3.ClassType<bool>(nullable: true),
-        get: _$get177,
+        get: _$get181,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebCacheControlProperties>(
         r'cachePublic',
         nullable: true,
         typeInfo: _i3.ClassType<bool>(nullable: true),
-        get: _$get178,
+        get: _$get182,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebCacheControlProperties>(
         r'cachePrivate',
         nullable: true,
         typeInfo: _i3.ClassType<bool>(nullable: true),
-        get: _$get179,
+        get: _$get183,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebCacheControlProperties>(
         r'proxyRevalidate',
         nullable: true,
         typeInfo: _i3.ClassType<bool>(nullable: true),
-        get: _$get180,
+        get: _$get184,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebCacheControlProperties>(
         r'staleWhileRevalidate',
         nullable: true,
         typeInfo: _i3.ClassType<Duration>(nullable: true),
-        get: _$get181,
+        get: _$get185,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebCacheControlProperties>(
         r'staleIfError',
         nullable: true,
         typeInfo: _i3.ClassType<Duration>(nullable: true),
-        get: _$get182,
+        get: _$get186,
       ),
       _i3.IntrospectedProperty<_i1.FlutterWebCacheControlProperties>(
         r'sMaxAge',
         nullable: true,
         typeInfo: _i3.ClassType<Duration>(nullable: true),
-        get: _$get183,
+        get: _$get187,
       ),
     ],
     annotations: [
@@ -2948,7 +3010,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
               symbol: #sMaxAge,
             ),
           ],
-          create: _$create184,
+          create: _$create188,
         ),
   ),
   const _i3.Introspection<_i1.FlutterRestartProperties>(
@@ -2957,7 +3019,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
       _i3.IntrospectedProperty<_i1.FlutterRestartProperties>(
         r'enabled',
         typeInfo: _i3.ClassType<bool>(),
-        get: _$get185,
+        get: _$get189,
       ),
     ],
     annotations: [_i3.ConfigurationProperties(r'spring.devtools.restart')],
@@ -2974,7 +3036,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
           defaultValue: true,
         ),
       ],
-      create: _$create186,
+      create: _$create190,
     ),
   ),
   const _i3.Introspection<_i1.FlutterDataSourceProperties>(
@@ -2984,12 +3046,12 @@ get $flutterConfigBeansPropertiesIntrospections => [
         r'url',
         nullable: true,
         typeInfo: _i3.ClassType<String>(nullable: true),
-        get: _$get187,
+        get: _$get191,
       ),
       _i3.IntrospectedProperty<_i1.FlutterDataSourceProperties>(
         r'sqlite',
         typeInfo: _i3.ClassType<_i1.FlutterSqliteProperties>(),
-        get: _$get188,
+        get: _$get192,
       ),
     ],
     annotations: [_i3.ConfigurationProperties(r'spring.datasource')],
@@ -3011,7 +3073,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
           defaultValue: _i1.FlutterSqliteProperties(),
         ),
       ],
-      create: _$create189,
+      create: _$create193,
     ),
   ),
   const _i3.Introspection<_i1.FlutterSqliteProperties>(
@@ -3020,7 +3082,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
       _i3.IntrospectedProperty<_i1.FlutterSqliteProperties>(
         r'location',
         typeInfo: _i3.EnumType<_i5.SqliteLocation>(_i5.SqliteLocation.values),
-        get: _$get190,
+        get: _$get194,
       ),
     ],
     library: r'package:spring_boot_starter_flutter/src/properties/flutter_properties.dart',
@@ -3036,7 +3098,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
           defaultValue: _i5.SqliteLocation.support,
         ),
       ],
-      create: _$create191,
+      create: _$create195,
     ),
   ),
   const _i3.Introspection<_i1.FlutterDataSourcesProperties>(
@@ -3050,7 +3112,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
           _i3.ClassType<_i1.FlutterDataSourceProperties>(),
           nullable: true,
         ),
-        get: _$get192,
+        get: _$get196,
       ),
     ],
     annotations: [_i3.ConfigurationProperties(r'spring')],
@@ -3069,7 +3131,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
           symbol: #datasources,
         ),
       ],
-      create: _$create193,
+      create: _$create197,
     ),
   ),
   const _i3.Introspection<_i1.FlutterResourcesCacheProperties>(
@@ -3078,31 +3140,31 @@ get $flutterConfigBeansPropertiesIntrospections => [
       _i3.IntrospectedProperty<_i1.FlutterResourcesCacheProperties>(
         r'enabled',
         typeInfo: _i3.ClassType<bool>(),
-        get: _$get194,
+        get: _$get198,
       ),
       _i3.IntrospectedProperty<_i1.FlutterResourcesCacheProperties>(
         r'maxAge',
         typeInfo: _i3.ClassType<Duration>(),
-        get: _$get195,
+        get: _$get199,
       ),
       _i3.IntrospectedProperty<_i1.FlutterResourcesCacheProperties>(
         r'maxEntrySize',
         nullable: true,
         typeInfo: _i3.ClassType<_i3.DataSize>(nullable: true),
-        get: _$get196,
+        get: _$get200,
       ),
       _i3.IntrospectedProperty<_i1.FlutterResourcesCacheProperties>(
         r'maxSize',
         nullable: true,
         typeInfo: _i3.ClassType<_i3.DataSize>(nullable: true),
-        get: _$get197,
+        get: _$get201,
       ),
       _i3.IntrospectedProperty<_i1.FlutterResourcesCacheProperties>(
         r'locations',
         typeInfo: _i3.ListType<_i1.ResourceCacheLocation>(
           _i3.ClassType<_i1.ResourceCacheLocation>(),
         ),
-        get: _$get198,
+        get: _$get202,
       ),
     ],
     annotations: [
@@ -3148,7 +3210,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
               defaultValue: <_i1.ResourceCacheLocation>[],
             ),
           ],
-          create: _$create199,
+          create: _$create203,
         ),
   ),
   const _i3.Introspection<_i1.FlutterResourcesViewProperties>(
@@ -3157,7 +3219,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
       _i3.IntrospectedProperty<_i1.FlutterResourcesViewProperties>(
         r'fade',
         typeInfo: _i3.ClassType<Duration>(),
-        get: _$get200,
+        get: _$get204,
       ),
     ],
     annotations: [
@@ -3177,7 +3239,7 @@ get $flutterConfigBeansPropertiesIntrospections => [
               defaultValue: Duration(milliseconds: 200),
             ),
           ],
-          create: _$create201,
+          create: _$create205,
         ),
   ),
 ];

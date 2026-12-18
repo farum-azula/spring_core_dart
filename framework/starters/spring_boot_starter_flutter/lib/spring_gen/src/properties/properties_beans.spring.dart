@@ -47,42 +47,48 @@ const _$target4 = _i1.AopTarget(
   annotationTypes: [r'ConfigurationProperties'],
 );
 const _$target5 = _i1.AopTarget(
+  r'FlutterMagnifierProperties',
+  types: [r'FlutterMagnifierProperties'],
+  annotations: [_i1.ConfigurationProperties(r'spring.flutter.magnifier')],
+  annotationTypes: [r'ConfigurationProperties'],
+);
+const _$target6 = _i1.AopTarget(
   r'FlutterWebPageProperties',
   types: [r'FlutterWebPageProperties'],
   annotations: [_i1.ConfigurationProperties(r'spring.flutter.web.page')],
   annotationTypes: [r'ConfigurationProperties'],
 );
-const _$target6 = _i1.AopTarget(
+const _$target7 = _i1.AopTarget(
   r'FlutterLifecycleProperties',
   types: [r'FlutterLifecycleProperties'],
   annotations: [_i1.ConfigurationProperties(r'spring.flutter.lifecycle')],
   annotationTypes: [r'ConfigurationProperties'],
 );
-const _$target7 = _i1.AopTarget(
+const _$target8 = _i1.AopTarget(
   r'FlutterFontsProperties',
   types: [r'FlutterFontsProperties'],
   annotations: [_i1.ConfigurationProperties(r'spring.flutter.fonts')],
   annotationTypes: [r'ConfigurationProperties'],
 );
-const _$target8 = _i1.AopTarget(
+const _$target9 = _i1.AopTarget(
   r'DesktopWindowProperties',
   types: [r'DesktopWindowProperties'],
   annotations: [_i1.ConfigurationProperties(r'spring.flutter.desktop.window')],
   annotationTypes: [r'ConfigurationProperties'],
 );
-const _$target9 = _i1.AopTarget(
+const _$target10 = _i1.AopTarget(
   r'FlutterWebProperties',
   types: [r'FlutterWebProperties'],
   annotations: [_i1.ConfigurationProperties(r'spring.flutter.web.dev-server')],
   annotationTypes: [r'ConfigurationProperties'],
 );
-const _$target10 = _i1.AopTarget(
+const _$target11 = _i1.AopTarget(
   r'FlutterWebSeoProperties',
   types: [r'FlutterWebSeoProperties'],
   annotations: [_i1.ConfigurationProperties(r'spring.flutter.web.seo')],
   annotationTypes: [r'ConfigurationProperties'],
 );
-const _$target11 = _i1.AopTarget(
+const _$target12 = _i1.AopTarget(
   r'FlutterWebCacheControlProperties',
   types: [r'FlutterWebCacheControlProperties'],
   annotations: [
@@ -90,31 +96,31 @@ const _$target11 = _i1.AopTarget(
   ],
   annotationTypes: [r'ConfigurationProperties'],
 );
-const _$target12 = _i1.AopTarget(
+const _$target13 = _i1.AopTarget(
   r'FlutterRestartProperties',
   types: [r'FlutterRestartProperties'],
   annotations: [_i1.ConfigurationProperties(r'spring.devtools.restart')],
   annotationTypes: [r'ConfigurationProperties'],
 );
-const _$target13 = _i1.AopTarget(
+const _$target14 = _i1.AopTarget(
   r'FlutterDataSourceProperties',
   types: [r'FlutterDataSourceProperties'],
   annotations: [_i1.ConfigurationProperties(r'spring.datasource')],
   annotationTypes: [r'ConfigurationProperties'],
 );
-const _$target14 = _i1.AopTarget(
+const _$target15 = _i1.AopTarget(
   r'FlutterDataSourcesProperties',
   types: [r'FlutterDataSourcesProperties'],
   annotations: [_i1.ConfigurationProperties(r'spring')],
   annotationTypes: [r'ConfigurationProperties'],
 );
-const _$target15 = _i1.AopTarget(
+const _$target16 = _i1.AopTarget(
   r'FlutterResourcesCacheProperties',
   types: [r'FlutterResourcesCacheProperties'],
   annotations: [_i1.ConfigurationProperties(r'spring.flutter.resources.cache')],
   annotationTypes: [r'ConfigurationProperties'],
 );
-const _$target16 = _i1.AopTarget(
+const _$target17 = _i1.AopTarget(
   r'FlutterResourcesViewProperties',
   types: [r'FlutterResourcesViewProperties'],
   annotations: [_i1.ConfigurationProperties(r'spring.flutter.resources.view')],
@@ -374,6 +380,43 @@ _i1.BeanModule get $flutterConfigBeans => _i1.BeanModule(
         reason: r'FlutterFrameMeterProperties cannot be implemented by a generated class (it has private members, or is final, base or sealed) and implements no interface. Add an interface with the advised methods and inject the bean by it, or make its members public.',
       ),
     ),
+    _i1.BeanDefinition<_i2.FlutterMagnifierProperties>(
+      name: r'flutterMagnifierProperties',
+      source: r'package:spring_boot_starter_flutter/src/properties/flutter_properties.dart#FlutterMagnifierProperties',
+      create: (r) => _i1.ConstructorBound.from<_i2.FlutterMagnifierProperties>(
+        r,
+        r'flutterMagnifierProperties',
+      ),
+      annotations: const [
+        _i1.ConfigurationProperties(r'spring.flutter.magnifier'),
+      ],
+      aopProxy: _i1.AopProxyFactory.unavailable(
+        signatures: const [
+          _i1.MethodSignature.of(
+            r'enabled',
+            _$target5,
+            declaringTypes: [],
+            kind: _i1.MemberKind.getter,
+            returnType: r'bool',
+          ),
+          _i1.MethodSignature.of(
+            r'maxScale',
+            _$target5,
+            declaringTypes: [],
+            kind: _i1.MemberKind.getter,
+            returnType: r'double',
+          ),
+          _i1.MethodSignature.of(
+            r'resetOnPageChange',
+            _$target5,
+            declaringTypes: [],
+            kind: _i1.MemberKind.getter,
+            returnType: r'bool',
+          ),
+        ],
+        reason: r'FlutterMagnifierProperties cannot be implemented by a generated class (it has private members, or is final, base or sealed) and implements no interface. Add an interface with the advised methods and inject the bean by it, or make its members public.',
+      ),
+    ),
     _i1.BeanDefinition<_i2.FlutterWebPageProperties>(
       name: r'flutterWebPageProperties',
       source: r'package:spring_boot_starter_flutter/src/properties/flutter_properties.dart#FlutterWebPageProperties',
@@ -388,28 +431,28 @@ _i1.BeanModule get $flutterConfigBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'swipeToClose',
-            _$target5,
+            _$target6,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'maxPixelRatio',
-            _$target5,
+            _$target6,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'double',
           ),
           _i1.MethodSignature.of(
             r'translate',
-            _$target5,
+            _$target6,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'wasmAllowList',
-            _$target5,
+            _$target6,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'Map',
@@ -432,7 +475,7 @@ _i1.BeanModule get $flutterConfigBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'pauseInBackground',
-            _$target6,
+            _$target7,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'bool',
@@ -453,21 +496,21 @@ _i1.BeanModule get $flutterConfigBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'autoLoad',
-            _$target7,
+            _$target8,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'exclude',
-            _$target7,
+            _$target8,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'List',
           ),
           _i1.MethodSignature.of(
             r'families',
-            _$target7,
+            _$target8,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'Map',
@@ -490,14 +533,14 @@ _i1.BeanModule get $flutterConfigBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'title',
-            _$target8,
+            _$target9,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'String',
           ),
           _i1.MethodSignature.of(
             r'titleBar',
-            _$target8,
+            _$target9,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'String',
@@ -508,21 +551,21 @@ _i1.BeanModule get $flutterConfigBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'initialSize',
-            _$target8,
+            _$target9,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'String',
           ),
           _i1.MethodSignature.of(
             r'minSize',
-            _$target8,
+            _$target9,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'String',
           ),
           _i1.MethodSignature.of(
             r'maxSize',
-            _$target8,
+            _$target9,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'String',
@@ -545,14 +588,14 @@ _i1.BeanModule get $flutterConfigBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'host',
-            _$target9,
+            _$target10,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'String',
           ),
           _i1.MethodSignature.of(
             r'port',
-            _$target9,
+            _$target10,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'int',
@@ -650,49 +693,49 @@ _i1.BeanModule get $flutterConfigBeans => _i1.BeanModule(
           ),
           _i1.MethodSignature.of(
             r'baseHref',
-            _$target9,
+            _$target10,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'String',
           ),
           _i1.MethodSignature.of(
             r'https',
-            _$target9,
+            _$target10,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'FlutterWebHttps',
           ),
           _i1.MethodSignature.of(
             r'headers',
-            _$target9,
+            _$target10,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'Map',
           ),
           _i1.MethodSignature.of(
             r'contentSecurityPolicy',
-            _$target9,
+            _$target10,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'String',
           ),
           _i1.MethodSignature.of(
             r'contentSecurityPolicyReportOnly',
-            _$target9,
+            _$target10,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'contentSecurityPolicyConnectSrc',
-            _$target9,
+            _$target10,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'List',
           ),
           _i1.MethodSignature.of(
             r'proxy',
-            _$target9,
+            _$target10,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'List',
@@ -715,105 +758,105 @@ _i1.BeanModule get $flutterConfigBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'enabled',
-            _$target10,
+            _$target11,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'siteUrl',
-            _$target10,
+            _$target11,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'String',
           ),
           _i1.MethodSignature.of(
             r'fromRoutes',
-            _$target10,
+            _$target11,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'exclude',
-            _$target10,
+            _$target11,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'List',
           ),
           _i1.MethodSignature.of(
             r'title',
-            _$target10,
+            _$target11,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'String',
           ),
           _i1.MethodSignature.of(
             r'description',
-            _$target10,
+            _$target11,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'String',
           ),
           _i1.MethodSignature.of(
             r'image',
-            _$target10,
+            _$target11,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'String',
           ),
           _i1.MethodSignature.of(
             r'siteName',
-            _$target10,
+            _$target11,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'String',
           ),
           _i1.MethodSignature.of(
             r'content',
-            _$target10,
+            _$target11,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'List',
           ),
           _i1.MethodSignature.of(
             r'pages',
-            _$target10,
+            _$target11,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'List',
           ),
           _i1.MethodSignature.of(
             r'sitemap',
-            _$target10,
+            _$target11,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'llms',
-            _$target10,
+            _$target11,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'markdown',
-            _$target10,
+            _$target11,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'lastmod',
-            _$target10,
+            _$target11,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'pageFiles',
-            _$target10,
+            _$target11,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'String',
@@ -837,77 +880,77 @@ _i1.BeanModule get $flutterConfigBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'maxAge',
-            _$target11,
+            _$target12,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'Duration',
           ),
           _i1.MethodSignature.of(
             r'noCache',
-            _$target11,
+            _$target12,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'noStore',
-            _$target11,
+            _$target12,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'mustRevalidate',
-            _$target11,
+            _$target12,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'noTransform',
-            _$target11,
+            _$target12,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'cachePublic',
-            _$target11,
+            _$target12,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'cachePrivate',
-            _$target11,
+            _$target12,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'proxyRevalidate',
-            _$target11,
+            _$target12,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'staleWhileRevalidate',
-            _$target11,
+            _$target12,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'Duration',
           ),
           _i1.MethodSignature.of(
             r'staleIfError',
-            _$target11,
+            _$target12,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'Duration',
           ),
           _i1.MethodSignature.of(
             r'sMaxAge',
-            _$target11,
+            _$target12,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'Duration',
@@ -930,7 +973,7 @@ _i1.BeanModule get $flutterConfigBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'enabled',
-            _$target12,
+            _$target13,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'bool',
@@ -951,14 +994,14 @@ _i1.BeanModule get $flutterConfigBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'url',
-            _$target13,
+            _$target14,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'String',
           ),
           _i1.MethodSignature.of(
             r'sqlite',
-            _$target13,
+            _$target14,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'FlutterSqliteProperties',
@@ -980,7 +1023,7 @@ _i1.BeanModule get $flutterConfigBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'datasources',
-            _$target14,
+            _$target15,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'Map',
@@ -1004,35 +1047,35 @@ _i1.BeanModule get $flutterConfigBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'enabled',
-            _$target15,
+            _$target16,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'bool',
           ),
           _i1.MethodSignature.of(
             r'maxAge',
-            _$target15,
+            _$target16,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'Duration',
           ),
           _i1.MethodSignature.of(
             r'maxEntrySize',
-            _$target15,
+            _$target16,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'DataSize',
           ),
           _i1.MethodSignature.of(
             r'maxSize',
-            _$target15,
+            _$target16,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'DataSize',
           ),
           _i1.MethodSignature.of(
             r'locations',
-            _$target15,
+            _$target16,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'List',
@@ -1056,7 +1099,7 @@ _i1.BeanModule get $flutterConfigBeans => _i1.BeanModule(
         signatures: const [
           _i1.MethodSignature.of(
             r'fade',
-            _$target16,
+            _$target17,
             declaringTypes: [],
             kind: _i1.MemberKind.getter,
             returnType: r'Duration',

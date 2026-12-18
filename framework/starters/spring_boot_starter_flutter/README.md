@@ -123,6 +123,7 @@ system (an app of type `widgets`) built from the library
 - [SQLite databases](#sqlite-databases)
 - [Desktop window](#desktop-window)
 - [The splash, shortcuts and the debug panel](#the-splash-shortcuts-and-the-debug-panel)
+- [The page magnifier](#the-page-magnifier)
 - [Configuration at build time](#configuration-at-build-time)
 - [The web version's port](#the-web-versions-port)
 - [Headers of the web build](#headers-of-the-web-build)
@@ -1939,6 +1940,24 @@ spring:
 
 Every key:
 [Configuration, debug themes](https://github.com/farum-azula/spring_core_dart/blob/main/docs/configuration.md#debug-themes).
+
+## The page magnifier
+
+A pinch on a trackpad, or Ctrl and the wheel, magnifies the app about the
+pointer as a browser magnifies a page; two fingers pan the magnified part
+before they scroll, and another page starts at its own size. A browser
+cannot magnify a Flutter page by itself.
+
+```yaml
+spring:
+  flutter:
+    magnifier:
+      enabled: true
+```
+
+Without the starter's app widget: `builder: (context, child) =>
+PageMagnifier(child: child)`. More:
+[The page magnifier](https://farum-azula.org/components/spring-boot-starter-flutter/magnifier).
 
 ## Configuration at build time
 

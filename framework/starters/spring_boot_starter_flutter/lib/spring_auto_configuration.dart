@@ -25,6 +25,8 @@ import 'package:spring_boot_starter_flutter/src/debug/network/network_console_se
 import 'package:spring_boot_starter_flutter/src/debug/network/network_section.dart';
 import 'package:spring_boot_starter_flutter/src/debug/network/web_socket_frame_labeler.dart';
 import 'package:spring_boot_starter_flutter/src/isolates/flutter_engine_loads.dart';
+import 'package:spring_boot_starter_flutter/src/magnifier/page_changes.dart';
+import 'package:spring_boot_starter_flutter/src/magnifier/page_magnifier_customizer.dart';
 import 'package:spring_boot_starter_flutter/src/properties/flutter_properties.dart';
 import 'package:spring_boot_starter_flutter/src/debug/debug_motion.dart';
 import 'package:spring_boot_starter_flutter/src/debug/debug_panel.dart';
@@ -75,6 +77,7 @@ import 'package:spring_boot_starter_flutter/src/properties/properties_beans.dart
 import 'package:flutter/foundation.dart'
     show ChangeNotifier, Listenable, ValueListenable, defaultTargetPlatform;
 import 'package:flutter/painting.dart' show EdgeInsets;
+import 'package:flutter/widgets.dart' show NavigatorObserver, RouterConfig;
 import 'package:spring_boot_starter_flutter/src/shortcuts/keyboard_shortcuts.dart';
 import 'package:spring_boot_starter_flutter/src/shortcuts/keyboard_shortcuts_customizer.dart';
 import 'package:spring_boot_starter_flutter/src/shortcuts/shortcut_handler.dart';
@@ -410,6 +413,59 @@ final BeanModule springBootStarterFlutterAutoConfiguration = BeanModule(
   ],
   imports: [flutterConfigBeans],
 );
+
+/// The page magnifier around the app (`PageMagnifier`, through
+/// `pageMagnifierCustomizer`): a pinch on a trackpad, or Ctrl and the
+/// wheel, magnifies the app about the pointer; `pageChanges`, a navigator
+/// observer that also follows the router's addresses, shows each new page
+/// at its own size (`spring.flutter.magnifier.reset-on-page-change`, on
+/// by default). The generator puts this
+/// module into the app by `spring.flutter.magnifier.enabled`: `true` in
+/// the configuration without a profile puts it in, not set or `false`
+/// leaves its code out.
+@AutoConfigurationModule(
+  build: AutoConfigurationBuild(
+    'spring.flutter.magnifier.enabled',
+    whenMissing: BuildInclusion.never,
+  ),
+)
+final BeanModule springBootStarterFlutterMagnifierAutoConfiguration =
+    BeanModule('springBootStarterFlutterMagnifierAutoConfiguration', [
+      BeanDefinition<PageMagnifierCustomizer>(
+        name: 'pageMagnifierCustomizer',
+        types: const [PageMagnifierCustomizer, FlutterAppCustomizer, Ordered],
+        source: _source,
+        conditions: const [
+          ConditionalOnProperty(
+            'spring.flutter.magnifier.enabled',
+            havingValue: 'true',
+          ),
+        ],
+        create: (r) => PageMagnifierCustomizer(
+          r.dependency<FlutterMagnifierProperties>(),
+          resetOn: r.optionalDependency<PageChanges>(),
+        ),
+      ),
+      BeanDefinition<PageChanges>(
+        name: 'pageChanges',
+        types: const [PageChanges, NavigatorObserver],
+        source: _source,
+        conditions: const [
+          ConditionalOnProperty(
+            'spring.flutter.magnifier.enabled',
+            havingValue: 'true',
+          ),
+          ConditionalOnProperty(
+            'spring.flutter.magnifier.reset-on-page-change',
+            havingValue: 'true',
+            matchIfMissing: true,
+          ),
+        ],
+        create: (r) => PageChanges(
+          router: r.provider<RouterConfig<Object>>().getIfAvailable,
+        ),
+      ),
+    ]);
 
 const _debugSource =
     'package:spring_boot_starter_flutter/spring_auto_configuration.dart';
