@@ -32,7 +32,7 @@ of `spring-boot-starter-logging`, with Logback's pattern syntax.
 
 ```yaml
 dependencies:
-  spring_boot_starter_logging: ^0.12.1
+  spring_boot_starter_logging: ^0.12.2
 ```
 
 ## A first log line

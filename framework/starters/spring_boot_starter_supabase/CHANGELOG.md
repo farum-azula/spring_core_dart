@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.2
 
 - `SupabaseLockRegistry` (Spring Integration's `JdbcLockRegistry`, over the REST API): the `LockRegistry` of `spring.task.scheduling.lock.registry: supabase`, shared by every server and Edge Function instance of the project. A lock is a row of `spring_lock` (`spring.supabase.lock-registry.table`); taking and renewing it are one call each of a database function, atomic on the database's clock, and giving it up deletes only the holder's row, so a holder that lost its lease gets a `LockLostException`. Every call is made as the service role; the start fails naming `spring.supabase.service-role-key` without it. In the build only when the locks are on and the registry named, without a profile or in any profile, is `supabase`.
 - Docs: the section "Vector store: `SupabaseVectorStore`" shows the store on the Edge Runtime's own embedding model (`spring.ai.model.embedding: supabase`, gte-small, 384 dimensions) and points to the AI starter's section on it.

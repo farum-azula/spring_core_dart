@@ -15,7 +15,7 @@ Function.
 
 ```yaml
 dependencies:
-  spring_boot_starter_edge: ^0.12.1   # brings and exports the web starter
+  spring_boot_starter_edge: ^0.12.2   # brings and exports the web starter
 ```
 
 ```dart

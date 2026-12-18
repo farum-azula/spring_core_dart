@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.2
 
 - `spring_metadata.json` lists the `@Scheduled` methods (`scheduled`, sorted by task id): the id the runtime gives each task (`<bean>.<method>`, `#1`, `#2`... for several), the class and the method, the attributes as written (texts and `${...}` as they are, durations in their largest exact unit) and the source and line, for a tool that schedules them elsewhere (the Supabase starter's `schedules` command). Packages without `@Scheduled` keep their files as they are.
 - With `spring.supabase.scheduling.mode: pg-cron` in the configuration without a profile, a `@Scheduled` whose literal schedule pg_cron cannot run (a second other than 0, `L-n`, `W`, `nL`, `#`, both day fields restricted, a zone other than UTC, `fixedDelay`, `initialDelay`, a rate pg_cron has no schedule for) fails the build, naming the method and what to write instead, every such method in one report; one with `${...}` is checked at the start. The table is the Supabase starter's `PgCronSchedule`, and a test of the starter holds the two to the same answers.

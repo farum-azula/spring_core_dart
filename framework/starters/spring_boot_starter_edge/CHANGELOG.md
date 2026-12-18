@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.2
 
 - Tests: the build of a function for another platform stops when the AI starter's Supabase embedding model (`spring.ai.model.embedding: supabase`) is in it, naming the bean and the property.
 - The build of a function compiles its platform in: `-Dspring.main.cloud-platform=<platform>` (`supabase`, `cloudflare`, `aws-lambda` for `--platform aws`, `deno-deploy` for `deno`, `netlify`, `vercel`), unless a definition of the same property is given, so `CloudPlatform.getActive` and `@ConditionalOnCloudPlatform` know the platform on every one; `EdgePlatform.cloudPlatform` is that platform and `EdgeBuild.compiledDefines` the definitions the compiler gets.
