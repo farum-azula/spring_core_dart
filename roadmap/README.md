@@ -81,8 +81,12 @@ The READMEs (decided): no long guides in the package; per main feature a
 micro example and a link to its page on the site, where the details
 live. The CHANGELOGs, still to decide: they move to the site and the
 package's CHANGELOG links to it (keeping the latest releases), or another
-way. A check in CI fails a package whose README or CHANGELOG nears the
-limit, before a release can.
+way. The check was planned here and not made, so 0.12.2's AI starter was
+refused again (README 276 KB, after A2UI moved in) and published by hand
+with a short README (26 KB, a micro example and a link per feature).
+Since then `tool/publish.dart` fails every push's dry run (CI) for a
+package whose README or CHANGELOG is over 240 KB. The other READMEs are
+still to be made short the same way.
 
 **The release after 0.12.0 (the owner, 11 December 2026): passkeys
 (WebAuthn).** A login without a password and without an outside

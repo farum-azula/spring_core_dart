@@ -7,7 +7,8 @@ import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
 import '../package_dirs.dart';
-import '../publish.dart' show acceptedDryRun, invalidTopics;
+import '../publish.dart'
+    show acceptedDryRun, invalidTopics, markdownBudget, oversizedMarkdown;
 import '../version.dart' as family;
 
 const _versionWarning =
@@ -66,6 +67,38 @@ void main() {
         );
         expect(
           invalidTopics(pubspec.readAsStringSync()),
+          isEmpty,
+          reason: package,
+        );
+      }
+    });
+  });
+
+  group('the markdown pub.dev refuses at the upload, not in a dry run', () {
+    void markdown(String name, int bytes) => File(
+      p.join(package.path, name),
+    ).writeAsStringSync('#' * bytes);
+
+    test('a README or a CHANGELOG over the budget is named with its size', () {
+      markdown('README.md', markdownBudget + 1);
+      markdown('CHANGELOG.md', markdownBudget + 2);
+      expect(oversizedMarkdown(package.path), [
+        'README.md (${markdownBudget + 1} bytes)',
+        'CHANGELOG.md (${markdownBudget + 2} bytes)',
+      ]);
+    });
+
+    test('files within the budget, or missing, pass', () {
+      markdown('README.md', markdownBudget);
+      expect(oversizedMarkdown(package.path), isEmpty);
+    });
+
+    test('every package of the family is within the budget', () {
+      for (final package in family.family) {
+        expect(
+          oversizedMarkdown(
+            p.join(_repository, packageDir(package, root: _repository)),
+          ),
           isEmpty,
           reason: package,
         );

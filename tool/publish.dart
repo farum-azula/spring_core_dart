@@ -22,7 +22,8 @@
 //
 // CI validates every package with --dry-run on each push, so what pub.dev
 // would refuse (a package imported from lib/ but not in `dependencies`, a
-// file too large, a missing field) fails there and not in the release.
+// file too large, a README or a CHANGELOG near pub.dev's limit, a missing
+// field) fails there and not in the release.
 import 'dart:io';
 
 import 'package_dirs.dart';
@@ -112,6 +113,17 @@ Future<void> main(List<String> args) async {
       );
       exit(1);
     }
+    final oversized = oversizedMarkdown(packageDir(package));
+    if (oversized.isNotEmpty) {
+      stderr.writeln(
+        'Publishing $package failed: pub.dev refuses a README.md or a '
+        'CHANGELOG.md over $pubDevMarkdownLimit bytes, and '
+        '${oversized.join(' and ')} is over $markdownBudget, too close to '
+        'it. Keep a micro example and a link to the site per feature, and '
+        'move the rest to the site.',
+      );
+      exit(1);
+    }
     // Flutter packages need the Flutter SDK's pub (FLUTTER_ROOT).
     final flutter = _usesFlutter(package);
     final executable = flutter ? 'flutter' : Platform.resolvedExecutable;
@@ -141,6 +153,25 @@ Future<void> main(List<String> args) async {
     }
   }
 }
+
+/// The bytes pub.dev takes of a package's `README.md` or `CHANGELOG.md`: a
+/// larger one is refused at the upload, though `pub publish --dry-run`
+/// accepts it (0.12.0's and 0.12.2's AI starter were refused so).
+const int pubDevMarkdownLimit = 262144;
+
+/// The size over which a package's `README.md` or `CHANGELOG.md` fails
+/// every push's dry run, with room left under [pubDevMarkdownLimit] for a
+/// release's entries.
+const int markdownBudget = 240 * 1024;
+
+/// The `README.md` and `CHANGELOG.md` of the package in [directory] that
+/// are over [markdownBudget], each as `<name> (<bytes> bytes)`.
+List<String> oversizedMarkdown(String directory) => [
+  for (final name in const ['README.md', 'CHANGELOG.md'])
+    if (File('$directory/$name') case final file
+        when file.existsSync() && file.lengthSync() > markdownBudget)
+      '$name (${file.lengthSync()} bytes)',
+];
 
 /// The `topics` of a `pubspec.yaml` ([pubspec], its text) that pub.dev
 /// refuses when the package is uploaded, though `pub publish --dry-run`
