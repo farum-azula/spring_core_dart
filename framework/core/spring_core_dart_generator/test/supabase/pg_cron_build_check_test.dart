@@ -3,8 +3,23 @@
 // literal schedule pg_cron cannot run fails the build, naming the method
 // and the fix, every such method in one report; an expression with
 // ${...} is left to the start and the command; without pg-cron mode
-// nothing is checked.
+// nothing is checked. An application's build checks the methods of its
+// dependencies too, as their spring_metadata.json lists them, those of
+// the auto-configuration modules it keeps.
+//
+// A build with a dependency reads every package of the workspace; a busy
+// machine takes a minute for one.
+@Timeout(Duration(minutes: 4))
+library;
+
+import 'dart:convert';
+import 'dart:isolate';
+
+import 'package:build_test/build_test.dart';
+import 'package:package_config/package_config.dart';
 import 'package:spring_core_dart_generator/src/core/beans/bean_scanner.dart';
+import 'package:spring_core_dart_generator/src/core/builder/spring_builder.dart';
+import 'package:spring_core_dart_generator/src/packages.dart';
 import 'package:spring_core_dart_generator/src/supabase/pg_cron_schedules.dart';
 import 'package:test/test.dart';
 
@@ -50,6 +65,132 @@ class Jobs {
   void twice() {}
 }
 ''';
+
+// An application with a `bin/main.dart`, depending on the starter `kit`:
+// its module kitAutoConfiguration is in every build, its module
+// otherAutoConfiguration only with kit.other.enabled: true. The kit's
+// metadata lists its beans in those modules and [scheduled].
+Future<({bool succeeded, String errors})> _buildWithKit(
+  List<Map<String, Object?>> scheduled, {
+  String? configuration = _pgCron,
+  String? appJobs,
+  String? kitMetadata,
+}) async {
+  final isolateConfig = await loadPackageConfigUri(
+    (await Isolate.packageConfig)!,
+  );
+  final readerWriter = TestReaderWriter(
+    rootPackage: 'pkg',
+    flattenOutput: true,
+  );
+  await readerWriter.testing.loadIsolateSources();
+  final result = await testBuilder(
+    SpringBuilder(generations: packageGenerations),
+    {
+      'pkg|bin/main.dart': '''
+import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'spring_gen/main.spring.dart';
+
+@SpringBootApplication()
+void main(List<String> args) => runApplication(args);
+''',
+      'pkg|lib/src/jobs.dart': ?(appJobs == null
+          ? null
+          : '$starterImports$appJobs'),
+      'pkg|lib/resources/application.yml': ?configuration,
+      'kit|lib/spring_auto_configuration.dart': '''
+import 'package:spring_boot_dart/spring_boot_dart.dart';
+
+@AutoConfigurationModule()
+final BeanModule kitAutoConfiguration = BeanModule('kit', []);
+
+@AutoConfigurationModule(
+  build: AutoConfigurationBuild(
+    'kit.other.enabled',
+    whenMissing: BuildInclusion.never,
+  ),
+)
+final BeanModule otherAutoConfiguration = BeanModule('other', []);
+''',
+      'kit|lib/spring_gen/spring_metadata.json':
+          kitMetadata ??
+          jsonEncode({
+            'version': 1,
+            'package': 'kit',
+            'beans': [
+              {
+                'name': 'kitJobs',
+                'type': 'KitJobs',
+                'source': 'package:kit/src/kit_jobs.dart',
+                'modules': ['kitAutoConfiguration'],
+              },
+              {
+                'name': 'otherJobs',
+                'type': 'OtherJobs',
+                'source': 'package:kit/src/other_jobs.dart',
+                'modules': ['otherAutoConfiguration'],
+              },
+            ],
+            'scheduled': scheduled,
+          }),
+    },
+    rootPackage: 'pkg',
+    readerWriter: readerWriter,
+    packageConfig: PackageConfig([
+      ...isolateConfig.packages,
+      Package(
+        'kit',
+        Uri.parse('file:///kit/'),
+        packageUriRoot: Uri.parse('file:///kit/lib/'),
+      ),
+    ]),
+    flattenOutput: true,
+  );
+  return (succeeded: result.succeeded, errors: result.errors.join('\n'));
+}
+
+// An entry of `scheduled` of spring_metadata.json, as the scheduling part
+// writes it: the durations in their largest exact unit (`5m`).
+Map<String, Object?> _scheduledEntry(
+  String bean,
+  String method, {
+  String? cron,
+  String? zone,
+  String? fixedRate,
+  String? fixedDelay,
+  String? fixedRateString,
+  int line = 7,
+}) {
+  final owner = '${bean[0].toUpperCase()}${bean.substring(1)}';
+  final file = bean == 'kitJobs' ? 'kit_jobs' : 'other_jobs';
+  return {
+    'id': '$bean.$method',
+    'name': '$owner.$method',
+    'bean': bean,
+    'method': method,
+    'cron': cron,
+    'zone': zone,
+    'fixedRate': fixedRate,
+    'fixedRateString': fixedRateString,
+    'fixedDelay': fixedDelay,
+    'fixedDelayString': null,
+    'initialDelay': null,
+    'initialDelayString': null,
+    'scheduler': null,
+    'source': 'package:kit/src/$file.dart',
+    'line': line,
+  };
+}
+
+final List<Map<String, Object?>> _kitScheduled = [
+  _scheduledEntry('kitJobs', 'report', cron: '0 */5 * * * *'),
+  _scheduledEntry('kitJobs', 'slow', fixedDelay: '5m', line: 12),
+  _scheduledEntry('kitJobs', 'early', cron: '30 0 * * * *', line: 15),
+  _scheduledEntry('kitJobs', 'configured', cron: r'${kit.cron}'),
+  _scheduledEntry('kitJobs', 'rated', fixedRateString: '30s'),
+  _scheduledEntry('kitJobs', 'off', cron: '-'),
+  _scheduledEntry('otherJobs', 'sweep', fixedDelay: '1m'),
+];
 
 void main() {
   test('every schedule pg_cron cannot run, in one report, each naming its '
@@ -103,6 +244,95 @@ class Jobs {
       )).errors,
       isEmpty,
     );
+  });
+
+  group("an application's build checks its dependencies' methods, as their "
+      'spring_metadata.json lists them', () {
+    test('those of the modules it keeps, with its own in one report, each '
+        'naming its method, where it is, its module and the fix; not those of '
+        r'a module it leaves out, with ${...}, a text duration or switched '
+        'off', () async {
+      final result = await _buildWithKit(
+        _kitScheduled,
+        appJobs: '''
+@Component()
+class AppJobs {
+  @Scheduled(fixedDelay: Duration(minutes: 5))
+  void sweep() {}
+}
+''',
+      );
+      expect(result.succeeded, isFalse);
+      expect(
+        result.errors,
+        allOf([
+          contains('@Scheduled AppJobs.sweep'),
+          contains(
+            '@Scheduled KitJobs.slow (package:kit/src/kit_jobs.dart:12)',
+          ),
+          contains('fixedDelay'),
+          contains(
+            '@Scheduled KitJobs.early (package:kit/src/kit_jobs.dart:15)',
+          ),
+          contains('whole minutes'),
+          contains(
+            "Use fixedRate or a cron. It comes from kit's module "
+            'kitAutoConfiguration, which the build keeps',
+          ),
+        ]),
+      );
+      for (final name in [
+        'KitJobs.report',
+        'KitJobs.configured',
+        'KitJobs.rated',
+        'KitJobs.off',
+        'OtherJobs.sweep',
+      ]) {
+        expect(result.errors, isNot(contains(name)));
+      }
+    });
+
+    test(
+      'a module the configuration switches on brings its methods in',
+      () async {
+        final result = await _buildWithKit(
+          _kitScheduled,
+          configuration: '$_pgCron\nkit:\n  other:\n    enabled: true\n',
+        );
+        expect(result.succeeded, isFalse);
+        expect(
+          result.errors,
+          contains(
+            '@Scheduled OtherJobs.sweep (package:kit/src/other_jobs.dart:7)',
+          ),
+        );
+      },
+    );
+
+    test('schedules pg_cron can run build', () async {
+      final result = await _buildWithKit([
+        _scheduledEntry('kitJobs', 'report', cron: '0 */5 * * * *'),
+        _scheduledEntry('kitJobs', 'refresh', fixedRate: '10m', zone: 'UTC'),
+        _scheduledEntry('otherJobs', 'sweep', fixedDelay: '1m'),
+      ]);
+      expect(result.errors, isEmpty);
+    });
+
+    test('without pg-cron mode nothing of theirs is checked', () async {
+      expect(
+        (await _buildWithKit(_kitScheduled, configuration: null)).errors,
+        isEmpty,
+      );
+    });
+
+    test('a metadata file that is not JSON leaves them to the start and the '
+        "starter's schedules command", () async {
+      final result = await _buildWithKit(
+        _kitScheduled,
+        kitMetadata: '{"scheduled": [',
+      );
+      expect(result.errors, isEmpty);
+    });
   });
 
   test("the table is the starter's: a cron, a rate, a problem", () {

@@ -409,10 +409,16 @@ final class ModuleBuild extends ModuleScan {
     this.resources = const {},
     this.dependencies,
     this.importablePackages,
+    this.application = false,
   });
 
   /// The step writing the module's library.
   final BuildStep buildStep;
+
+  /// Whether the module is an application's (`@SpringBootApplication`),
+  /// whose build decides which auto-configuration modules of its
+  /// dependencies it keeps; a nested `@ComponentScan` module is not.
+  final bool application;
 
   /// Where the packages are on disk (`PackageDirectories.current` in a
   /// real build).

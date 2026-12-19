@@ -1,3 +1,8 @@
+## Unreleased
+
+- **Fixed:** with `spring.supabase.scheduling.mode: pg-cron`, an application's build checks the literal schedules of its dependencies' `@Scheduled` methods too, as their `spring_metadata.json` lists them (`scheduled`): those of the beans of the auto-configuration modules the build keeps (`beans[].modules`), in the one report with the application's own. The message names the method, its source and line, and the module it comes from, which the build keeps: have the package's schedule changed, or leave the module out of the build by its switch. Before, a library's schedule pg_cron cannot run failed only the start and the `schedules` command. A schedule with `${...}`, a duration as text, a scheduler of its own, a module the build leaves out and a metadata file the build cannot read are left to the start and the command. `ModuleBuild.application` tells a part the module is the `@SpringBootApplication`'s.
+- Tests: a library whose kept module has a schedule pg_cron cannot run fails the application's build with the application's own; one the configuration switches on is checked, one it leaves out is not; `${...}`, a text duration, `cron: '-'`, no pg-cron mode and a metadata file that is not JSON check nothing.
+
 ## 0.12.3
 
 - No changes of its own; released with the family version 0.12.3.

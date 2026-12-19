@@ -1,12 +1,17 @@
 // spring_boot_starter_supabase's part of the module build: where the
 // methods of its generated interfaces go, the group its Edge Functions
 // interfaces are imported into, and the texts of `@PostgrestQuery`.
+import 'dart:convert';
+
 import 'package:analyzer/dart/constant/value.dart';
 import 'package:analyzer/dart/element/element.dart';
+import 'package:build/build.dart';
 import 'package:source_gen/source_gen.dart';
 import 'package:spring_core_dart_generator/src/core/beans/bean_model.dart';
 import 'package:spring_core_dart_generator/src/core/builder/build_inclusion.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
+import 'package:spring_core_dart_generator/src/core/builder/spring_builder.dart';
+import 'package:spring_core_dart_generator/src/core/metadata/spring_metadata_builder.dart';
 import 'package:spring_core_dart_generator/src/data/data_model.dart';
 import 'package:spring_core_dart_generator/src/data/data_scanner.dart';
 import 'package:spring_core_dart_generator/src/data/part_tree_parser.dart';
@@ -72,7 +77,10 @@ bool _isRepository(ClassElement element, ModuleModel module) =>
 /// (without a profile), a `@Scheduled` whose literal schedule pg_cron
 /// cannot run fails the build, naming the method and the fix, every such
 /// method in one report (one with `${...}` is checked at the start and by
-/// the starter's `schedules` command). It writes nothing of its own.
+/// the starter's `schedules` command); an application's build also checks
+/// those of its dependencies, as their `spring_metadata.json` lists them,
+/// the methods of the beans of the auto-configuration modules it keeps.
+/// It writes nothing of its own.
 final class SupabaseGeneration extends PackageGeneration {
   /// The part; it keeps no state of a build.
   const SupabaseGeneration();
@@ -299,7 +307,8 @@ final class SupabaseGeneration extends PackageGeneration {
 
   // The interfaces of `@ImportHttpServices` (the HTTP service part) whose
   // annotation pins their group: imported into another one, they would
-  // call that group's RestClient, not the project's.
+  // call that group's RestClient, not the project's. In pg-cron mode, an
+  // application's build also checks the schedules of its dependencies.
   @override
   Future<void> checkModule(ModuleBuild build) async {
     final model = HttpServiceModuleModel.of(build.module);
@@ -308,6 +317,165 @@ final class SupabaseGeneration extends PackageGeneration {
         build.collectErrors(() => pinned.check(element, group));
       }
     }
+    if (build.application &&
+        build.module.packageModel(SupabaseModuleModel.new).pgCron) {
+      await _checkDependencySchedules(build);
+    }
+  }
+
+  // The literal schedules of the `@Scheduled` methods of the application's
+  // dependencies, as their `spring_metadata.json` lists them (`scheduled`):
+  // those of the beans of the auto-configuration modules the build keeps
+  // (`beans[].modules`), so a library's method fails the build with the
+  // application's own. A dependency whose metadata the build cannot read,
+  // and a switch it cannot decide (the main build reports it), are left
+  // to the start and the starter's `schedules` command.
+  static Future<void> _checkDependencySchedules(ModuleBuild build) async {
+    final keys = BuildKeys(() => build.resources);
+    final kept = <String, Set<String>>{};
+    try {
+      for (final module in await SpringBuilder.autoConfigurationModules(
+        build.buildStep,
+      )) {
+        if (SpringBuilder.moduleInclusion(module, keys) !=
+            BuildInclusion.never) {
+          (kept[module.package] ??= {}).add(module.variable.name!);
+        }
+      }
+    } on InvalidGenerationSource {
+      return;
+    }
+    for (final MapEntry(key: package, value: modules) in kept.entries) {
+      final metadata = await _metadataOf(build.buildStep, package);
+      if (metadata case {'scheduled': final List<Object?> scheduled}) {
+        final beanModules = <Object?, List<Object?>>{
+          if (metadata['beans'] case final List<Object?> beans)
+            for (final bean in beans)
+              if (bean case {
+                'name': final String name,
+                'modules': final List<Object?> of,
+              })
+                name: of,
+        };
+        for (final entry in scheduled) {
+          if (entry is! Map<String, Object?>) {
+            continue;
+          }
+          final module = beanModules[entry['bean']]
+              ?.whereType<String>()
+              .where(modules.contains)
+              .firstOrNull;
+          if (module != null) {
+            _checkListedSchedule(build, package, module, entry);
+          }
+        }
+      }
+    }
+  }
+
+  // The `spring_metadata.json` of [package], or `null` when the build
+  // cannot read it as a JSON object.
+  static Future<Map<String, Object?>?> _metadataOf(
+    BuildStep buildStep,
+    String package,
+  ) async {
+    final id = AssetId(package, SpringMetadataBuilder.outputPath);
+    if (!await buildStep.canRead(id)) {
+      return null;
+    }
+    try {
+      return switch (jsonDecode(await buildStep.readAsString(id))) {
+        final Map<String, Object?> json => json,
+        _ => null,
+      };
+    } on FormatException {
+      return null;
+    }
+  }
+
+  // One `scheduled` entry of the metadata of [package], a bean of its
+  // [module]: checked as [_checkSchedules] checks a method of the
+  // application, what the start reads (`${...}`, a duration as text, a
+  // scheduler of its own) left out, as is a duration this build does not
+  // know the form of.
+  static void _checkListedSchedule(
+    ModuleBuild build,
+    String package,
+    String module,
+    Map<String, Object?> entry,
+  ) {
+    String? text(String key) => switch (entry[key]) {
+      final String value => value,
+      _ => null,
+    };
+    final cron = text('cron')?.trim();
+    if (const [
+          'cron',
+          'zone',
+          'fixedRateString',
+          'fixedDelayString',
+          'initialDelayString',
+          'scheduler',
+        ].any((key) => text(key)?.contains(r'${') ?? false) ||
+        cron == '-' ||
+        (text('scheduler')?.trim().isNotEmpty ?? false) ||
+        const [
+          'fixedRateString',
+          'fixedDelayString',
+          'initialDelayString',
+        ].any((key) => text(key) != null)) {
+      return;
+    }
+    final durations = <String, Duration?>{};
+    for (final key in const ['fixedRate', 'fixedDelay', 'initialDelay']) {
+      final value = text(key);
+      final duration = value == null ? null : _listedDuration(value);
+      if (value != null && duration == null) {
+        return;
+      }
+      durations[key] = duration;
+    }
+    final line = entry['line'];
+    final place = [?text('source'), if (line is int) '$line'].join(':');
+    final name = text('name') ?? text('id') ?? '$package.?';
+    final result = pgCronScheduleOf(
+      place.isEmpty ? name : '$name ($place)',
+      cron: cron,
+      zone: text('zone'),
+      fixedRate: durations['fixedRate'],
+      fixedDelay: durations['fixedDelay'],
+      initialDelay: durations['initialDelay'],
+    );
+    if (result.problem case final problem?) {
+      build.collectErrors(
+        () => throw InvalidGenerationSource(
+          "$problem. It comes from $package's module $module, which the "
+          "build keeps: have $package's schedule changed, or leave $module "
+          'out of the build by its switch.',
+          todo:
+              "Have $package's schedule changed, or leave $module out of "
+              'the build by its switch.',
+        ),
+      );
+    }
+  }
+
+  // A duration of the metadata, in the form the scheduling part writes it
+  // (`30s`, `5m`, `1500ms`); `null` for another form.
+  static Duration? _listedDuration(String text) {
+    final match = RegExp(r'^(\d+)(us|ms|s|m|h|d)$').firstMatch(text);
+    if (match == null) {
+      return null;
+    }
+    final amount = int.parse(match[1]!);
+    return switch (match[2]) {
+      'us' => Duration(microseconds: amount),
+      'ms' => Duration(milliseconds: amount),
+      's' => Duration(seconds: amount),
+      'm' => Duration(minutes: amount),
+      'h' => Duration(hours: amount),
+      _ => Duration(days: amount),
+    };
   }
 }
 

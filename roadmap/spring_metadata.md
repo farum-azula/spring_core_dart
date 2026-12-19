@@ -209,7 +209,10 @@ compares the class with the reader.
   not given. The Supabase starter's `schedules` command reads it to write
   the pg_cron migration: the application's file and those of the
   dependencies, an entry of a dependency only when its bean's `modules`
-  are among the application's `autoConfigurations`.
+  are among the application's `autoConfigurations`. In pg-cron mode the
+  application's build reads the dependencies' entries the same way (the
+  modules its build keeps) and checks their literal schedules with its
+  own, all in one report.
 - `theme`: only in `spring_boot_starter_flutter`'s file (from
   `tool/theme_metadata.json`: `types`, the type schema incl. the color
   object, and `properties`). `properties` lists every key below

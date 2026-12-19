@@ -601,19 +601,22 @@ class SpringBuilder implements Builder {
 
   /// What the [started] parts get of the module [scanner] fills for
   /// [output], with the module's [resources]; each prepares it
-  /// ([PackageGeneration.prepareModule]) before the scan.
+  /// ([PackageGeneration.prepareModule]) before the scan. [application]:
+  /// the module is the `@SpringBootApplication`'s.
   Future<ModuleBuild> _prepareModule(
     BuildStep buildStep,
     BeanScanner scanner,
     AssetId output,
     Map<String, ({String? text, String? base64})> resources,
-    List<PackageGeneration> started,
-  ) async {
+    List<PackageGeneration> started, {
+    bool application = false,
+  }) async {
     final build = ModuleBuild(
       scanner,
       buildStep: buildStep,
       packageDirectories: _packageDirectories,
       resources: textsOf(resources),
+      application: application,
       dependencies: await directDependencies(buildStep),
       // A starter the package only reaches (the data starter, through the
       // Supabase starter) is imported all the same. Not in the `lib/` of a
@@ -1041,6 +1044,7 @@ class SpringBuilder implements Builder {
       output,
       resources,
       started,
+      application: true,
     );
     await _scanLibraries(buildStep, scanner, assets);
     for (final generation in started) {
