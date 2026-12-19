@@ -1,3 +1,7 @@
+## 0.12.3
+
+- No changes of its own; released with the family version 0.12.3.
+
 ## 0.12.2
 
 - `JdbcLockRegistry` (Spring Integration's `JdbcLockRegistry`): a `LockRegistry` whose locks are rows of a table (`spring_lock` by default) of a `DataSource`, shared by every server on the database. Taking a lock is one `insert ... on conflict do update ... where` that writes the row when there is none, when it is the holder's or when its lease ran out, atomic and on the database's clock, on PostgreSQL and SQLite; `renew` and `unlock` change the row only where the holder is still the caller's and throw a `LockLostException` otherwise. A holder is 16 random bytes from a secure generator. `LockRegistryStatements` beans give the SQL of another database.

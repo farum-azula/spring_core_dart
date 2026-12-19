@@ -1,3 +1,7 @@
+## 0.12.3
+
+- No changes of its own; released with the family version 0.12.3.
+
 ## 0.12.2
 
 - Tests: the build of a function for another platform stops when the AI starter's Supabase embedding model (`spring.ai.model.embedding: supabase`) is in it, naming the bean and the property.

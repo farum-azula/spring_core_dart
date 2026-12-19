@@ -1,3 +1,7 @@
+## 0.12.3
+
+- No changes of its own; released with the family version 0.12.3.
+
 ## 0.12.2
 
 - The `defaultValidator` bean, the validator method validation makes when there is none and the one that checks a `@Validated` `@ConfigurationProperties` class get the context's bean factory (`BeanValidator(beanFactory:)`), so a `@ValidWhen` calls the application's and the starters' beans by name.

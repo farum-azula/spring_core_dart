@@ -1,3 +1,7 @@
+## 0.12.3
+
+- No changes of its own; released with the family version 0.12.3.
+
 ## 0.12.2
 
 - `spring_metadata.json` lists the `@Scheduled` methods (`scheduled`, sorted by task id): the id the runtime gives each task (`<bean>.<method>`, `#1`, `#2`... for several), the class and the method, the attributes as written (texts and `${...}` as they are, durations in their largest exact unit) and the source and line, for a tool that schedules them elsewhere (the Supabase starter's `schedules` command). Packages without `@Scheduled` keep their files as they are.

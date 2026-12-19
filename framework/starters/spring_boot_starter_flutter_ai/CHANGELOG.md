@@ -1,3 +1,7 @@
+## 0.12.3
+
+- No changes of its own; released with the family version 0.12.3.
+
 ## 0.12.2
 
 - A2UI without widgets moves to spring_boot_starter_ai (its library `package:spring_boot_starter_ai/a2ui.dart`), which this starter exports as before, with the AI starter's main library. The catalog's checks, the `spring.ai.a2ui.*` properties, `A2uiAction`, `A2uiBinding`, `A2uiActionHandler`, `A2uiFunction` and `@A2uiFunctionMapping` are the AI starter's; this starter keeps what draws: the widgets of the components, `A2uiConversation`, `A2uiConversationView` and the Flutter basic catalog. `spring.ai.a2ui.enabled` is on unless `false`, which leaves A2UI's beans and code out of the build.

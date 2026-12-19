@@ -1,3 +1,7 @@
+## 0.12.3
+
+- No changes of its own; released with the family version 0.12.3.
+
 ## 0.12.2
 
 - `hmacSha256(key, message)`: the HMAC-SHA256 of a message under a key (RFC 2104, checked against the vectors of RFC 4231), for a value two sides compute with a secret they share, as the Supabase starter's endpoint of pg_cron checks the signature of each call; compare it with `constantTimeEquals`. Spring (Java): `Mac.getInstance("HmacSHA256")`.

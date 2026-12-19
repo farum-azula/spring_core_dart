@@ -1,3 +1,7 @@
+## 0.12.3
+
+- No changes of its own; released with the family version 0.12.3.
+
 ## 0.12.2
 
 - `Validator.forInstanceOf<T>((target, errors) {...})` and `Validator.forType<T>(...)`, Spring 6.1's factories: a validator written as a function of the typed object. The first supports an instance of `T` or of a subtype (`target is T`), the second only an object whose type is exactly `T` (`target.runtimeType == T`); both run through `DataBinder`, `ValidationUtils.invokeValidator` and `@Valid` like any `Validator`.

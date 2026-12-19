@@ -1,3 +1,7 @@
+## 0.12.3
+
+- No changes of its own; released with the family version 0.12.3.
+
 ## 0.12.2
 
 - **Added:** `SupabaseEmbeddingModel`, the embedding model of the Supabase Edge Runtime: gte-small run by `Supabase.ai` in the function itself, with no key and no request outside it, 384 numbers a vector. `spring.ai.model.embedding: supabase` makes it the `supabaseEmbeddingModel` bean and puts its module in the build (no other build has its code); `spring.ai.supabase.embedding.model` (`gte-small`), `mean-pool` (`true`) and `normalize` (`true`) are its defaults, and a request's `SupabaseEmbeddingOptions` go over them. The model opens one `Supabase.ai.Session` when it is made and runs the texts on it one at a time, in order; `dimensions()` is 384 without a call; the usage of a response is the tokens gte-small read. `SupabaseAiSession` is the session's interface: the Edge Runtime's through `dart:js_interop`, or a bean of the application's (a test's).

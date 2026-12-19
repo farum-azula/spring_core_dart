@@ -1,3 +1,7 @@
+## 0.12.3
+
+- No changes of its own; released with the family version 0.12.3.
+
 ## 0.12.2
 
 - One run on all servers: with `spring.task.scheduling.lock.enabled: true` each `@Scheduled` run first takes a lock named after its task (`<bean name>.<method>`, then `#1`, `#2`... for a method with several `@Scheduled`) in the `LockRegistry` the servers share, and is skipped, logged at debug to `spring.scheduling.lock`, when another server holds it. The lease lasts until the task's next run is due (at least a second, at most `spring.task.scheduling.lock.max-hold`, `10m` by default), is renewed at half its length while a run goes on, so a long run is never overlapped, and is kept after the run, so a server whose timer fires later does not run the same slot again; a server that died frees its tasks when the leases run out. A run whose store fails fails with its error; it never goes on without its lock.

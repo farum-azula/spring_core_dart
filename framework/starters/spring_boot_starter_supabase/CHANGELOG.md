@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.3
 
 - **Fixed:** `dart run spring_boot_starter_supabase:schedules` writes the pg_cron jobs of a library's `@Scheduled` methods too. It read only the application's `spring_metadata.json`, so a method of a dependency's bean got no job and never ran with `spring.supabase.scheduling.mode: pg-cron`. It now also reads the metadata of the dependencies (through `.dart_tool/package_config.json`) and takes the methods of the beans whose auto-configuration modules the application's build keeps (`autoConfigurations`), as the Edge build's checks read their beans. Without `autoConfigurations` in the application's metadata, or without the package configuration, the command stops and says what to run.
 - Tests: a library whose module the build keeps and one it leaves out, an application metadata without `autoConfigurations`, no `package_config.json`.
