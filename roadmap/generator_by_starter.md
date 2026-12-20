@@ -9,7 +9,7 @@ For an application the generator already behaves per starter: each
 builder switches itself off without its starter or its settings
 (`spring_flutter_keys` and `spring_flutter_page_loader` without
 `spring_boot_starter_flutter`, `spring_search_index` without
-`spring_search_dart`, SEO, deep links, prefetch and JSON Schemas without
+`spring_search_core`, SEO, deep links, prefetch and JSON Schemas without
 their properties), and the data, web and Flutter code of the main builder
 only acts on the annotations it finds. Nothing of the generator ships in
 an application (a dev dependency); only what it writes does.

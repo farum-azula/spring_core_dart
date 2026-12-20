@@ -71,5 +71,5 @@ Security, in [parity/](parity/README.md), moved to 0.1.15).
 | spring_boot_starter_flutter_ai | A2UI | protocol v1.0 |
 
 The Flutter starters (the Flutter starter, Material, Cupertino,
-navigation, scene, signals) and spring_search_dart have no Spring
+navigation, scene, signals) and spring_search_core have no Spring
 counterpart.

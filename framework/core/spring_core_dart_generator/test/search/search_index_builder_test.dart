@@ -1,10 +1,10 @@
 // The search index of spring.search.markdown in a build: the builder hands
-// the pages and the settings to the app's spring_search_dart and writes the
+// the pages and the settings to the app's spring_search_core and writes the
 // file of each language it gets; nothing with spring.search.prebuilt=false;
 // the files of a language gone are deleted, and kept when making them
 // failed; a missing Flutter asset directory is warned about; the main
 // builder never embeds them. (What the files hold, and that the search reads
-// them: spring_search_dart's tests.)
+// them: spring_search_core's tests.)
 import 'package:build/build.dart';
 import 'package:build_test/build_test.dart';
 import 'package:spring_core_dart_generator/src/core/builder/spring_builder.dart';

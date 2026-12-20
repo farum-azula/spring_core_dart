@@ -18,14 +18,14 @@ typedef SearchIndexRunner = Future<Map<String, String>?> Function(
 
 /// Writes the search index of `spring.search.markdown`, a file per
 /// language in `lib/resources/spring_gen/search/` (`SearchIndexFiles` of
-/// `spring_search_dart`), which the `SearchService` reads instead of
+/// `spring_search_core`), which the `SearchService` reads instead of
 /// reading every page and building the index while the app runs: on the
 /// web, one download and no work on the thread that draws.
 ///
-/// The index is made by the app's own `spring_search_dart` (`dart run
-/// spring_search_dart:search_index` in the app's package), so it is cut and
+/// The index is made by the app's own `spring_search_core` (`dart run
+/// spring_search_core:search_index` in the app's package), so it is cut and
 /// analyzed by the code that searches it, and the generator does not depend
-/// on the search. A package without `spring_search_dart` gets nothing. A
+/// on the search. A package without `spring_search_core` gets nothing. A
 /// language whose analyzer is an app's own bean gets no file, nor does any
 /// when a location is not `resources:`. The build never embeds the files:
 /// a Flutter app lists the directory under `flutter: assets:`, which is
@@ -35,7 +35,7 @@ typedef SearchIndexRunner = Future<Map<String, String>?> Function(
 /// writes none and deletes those written before.
 final class SearchIndexBuilder implements Builder {
   /// The builder; [output] writes and deletes the files (on disk unless
-  /// given), [runner] makes them (`dart run spring_search_dart:search_index`
+  /// given), [runner] makes them (`dart run spring_search_core:search_index`
   /// unless given; tests pass their own).
   SearchIndexBuilder({SearchIndexOutput? output, SearchIndexRunner? runner})
     : _output = output ?? const _DiskOutput(),
@@ -148,7 +148,7 @@ final class SearchIndexBuilder implements Builder {
       property('$key[$i]')!.trim(),
   ];
 
-  // Runs the index writer of the app's spring_search_dart in the app's
+  // Runs the index writer of the app's spring_search_core in the app's
   // package; nothing for a package without it.
   static Future<Map<String, String>?> _run(
     String package,
@@ -156,7 +156,7 @@ final class SearchIndexBuilder implements Builder {
   ) async {
     final directories = PackageDirectories.current;
     final root = directories.directoryOf(package);
-    final search = directories.directoryOf('spring_search_dart');
+    final search = directories.directoryOf('spring_search_core');
     if (root == null || search == null) {
       return const {};
     }

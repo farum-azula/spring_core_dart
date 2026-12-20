@@ -240,7 +240,7 @@ targets:
         // grammar of lib/query_syntax.dart).
         'extensions/language_server',
         // Its typed properties are generated (lib/src/config/).
-        'spring_search_dart',
+        'spring_search_core',
         // Its test applications are generated: the HTTP service interfaces
         // of @ImportHttpServices, written as RestClient calls.
         'spring_boot_starter_restclient',

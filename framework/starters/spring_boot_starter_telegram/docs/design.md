@@ -7,7 +7,7 @@ facts are in the other pages of this folder.
 ## Decided (the owner, 2 December 2026)
 
 - **A package of the repository, not on pub.dev:** a git dependency,
-  as `spring_search_dart`, in the family's version.
+  as `spring_search_core`, in the family's version.
 - **Two hostings, one application:** `spring.telegram.bot.hosting` is
   `telegram` (Telegram Serverless) or `self`; `telegram` was decided as
   the default, `self` is the default until Serverless is done.
