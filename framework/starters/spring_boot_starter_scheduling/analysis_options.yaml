@@ -1,0 +1,8 @@
+include: ../../../analysis_options.yaml
+
+# pub.dev formats the published package with its own analysis_options.yaml
+# alone (the workspace's is not in the archive), so the formatter's options
+# are repeated here, the same as the workspace's: tool/publish.dart checks.
+formatter:
+  page_width: 80
+  trailing_commas: preserve

@@ -26,6 +26,8 @@
 // field) fails there and not in the release.
 import 'dart:io';
 
+import 'package:yaml/yaml.dart';
+
 import 'package_dirs.dart';
 import 'version.dart' as family;
 
@@ -126,6 +128,22 @@ Future<void> main(List<String> args) async {
       );
       exit(1);
     }
+    final formatter = unrepeatedFormatterOptions(
+      packageDir(package),
+      workspaceOptions: File('analysis_options.yaml').readAsStringSync(),
+    );
+    if (formatter.isNotEmpty) {
+      stderr.writeln(
+        'Publishing $package failed: pub.dev formats the package with its '
+        "own analysis_options.yaml alone (the workspace's is not in the "
+        "archive), and ${formatter.join(', ')} of the workspace's "
+        '`formatter:` is not repeated in it, so the files formatted here '
+        'do not match there and the package loses 10 pub points. Repeat '
+        "the workspace's `formatter:` options after its "
+        '`include: ../../../analysis_options.yaml`.',
+      );
+      exit(1);
+    }
     // Flutter packages need the Flutter SDK's pub (FLUTTER_ROOT).
     final flutter = _usesFlutter(package);
     final executable = flutter ? 'flutter' : Platform.resolvedExecutable;
@@ -174,6 +192,39 @@ List<String> oversizedMarkdown(String directory) => [
         when file.existsSync() && file.lengthSync() > markdownBudget)
       '$name (${file.lengthSync()} bytes)',
 ];
+
+/// The options of the `formatter:` of the workspace's
+/// `analysis_options.yaml` ([workspaceOptions], its text) that the
+/// package in [directory] does not repeat in its own, each as
+/// `<option>: <value>` (all of them when it has no file). pub.dev
+/// formats a package with its own options alone: a trailing comma the
+/// workspace preserves is taken away there, and every such file costs the
+/// package its formatting points (0.12.3's pure Dart packages lost them).
+List<String> unrepeatedFormatterOptions(
+  String directory, {
+  required String workspaceOptions,
+}) {
+  final workspace = _formatterOf(workspaceOptions);
+  final file = File('$directory/analysis_options.yaml');
+  if (!file.existsSync()) {
+    return [
+      for (final MapEntry(:key, :value) in workspace.entries) '$key: $value',
+    ];
+  }
+  final own = _formatterOf(file.readAsStringSync());
+  return [
+    for (final MapEntry(:key, :value) in workspace.entries)
+      if (own[key] != value) '$key: $value',
+  ];
+}
+
+/// The `formatter:` options of an `analysis_options.yaml` ([text]).
+Map<String, Object?> _formatterOf(String text) => switch (loadYaml(text)) {
+  {'formatter': final Map<Object?, Object?> formatter} => {
+    for (final MapEntry(:key, :value) in formatter.entries) '$key': value,
+  },
+  _ => const {},
+};
 
 /// The `topics` of a `pubspec.yaml` ([pubspec], its text) that pub.dev
 /// refuses when the package is uploaded, though `pub publish --dry-run`

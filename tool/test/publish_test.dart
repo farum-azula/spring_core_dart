@@ -8,7 +8,12 @@ import 'package:test/test.dart';
 
 import '../package_dirs.dart';
 import '../publish.dart'
-    show acceptedDryRun, invalidTopics, markdownBudget, oversizedMarkdown;
+    show
+        acceptedDryRun,
+        invalidTopics,
+        markdownBudget,
+        oversizedMarkdown,
+        unrepeatedFormatterOptions;
 import '../version.dart' as family;
 
 const _versionWarning =
@@ -98,6 +103,66 @@ void main() {
         expect(
           oversizedMarkdown(
             p.join(_repository, packageDir(package, root: _repository)),
+          ),
+          isEmpty,
+          reason: package,
+        );
+      }
+    });
+  });
+
+  group('the formatter pub.dev formats a package with', () {
+    const workspace =
+        'include: package:lints/recommended.yaml\n'
+        'formatter:\n'
+        '  page_width: 80\n'
+        '  trailing_commas: preserve\n';
+    void options(String text) => File(
+      p.join(package.path, 'analysis_options.yaml'),
+    ).writeAsStringSync(text);
+
+    test("a package repeating the workspace's options passes", () {
+      options(
+        'include: ../../../analysis_options.yaml\n'
+        'formatter:\n'
+        '  page_width: 80\n'
+        '  trailing_commas: preserve\n',
+      );
+      expect(
+        unrepeatedFormatterOptions(package.path, workspaceOptions: workspace),
+        isEmpty,
+      );
+    });
+
+    test('a package without its own options misses them all', () {
+      expect(
+        unrepeatedFormatterOptions(package.path, workspaceOptions: workspace),
+        ['page_width: 80', 'trailing_commas: preserve'],
+      );
+    });
+
+    test('an include alone, or another value, is named', () {
+      options('include: ../../../analysis_options.yaml\n');
+      expect(
+        unrepeatedFormatterOptions(package.path, workspaceOptions: workspace),
+        ['page_width: 80', 'trailing_commas: preserve'],
+      );
+      options('formatter:\n  page_width: 80\n  trailing_commas: automate\n');
+      expect(
+        unrepeatedFormatterOptions(package.path, workspaceOptions: workspace),
+        ['trailing_commas: preserve'],
+      );
+    });
+
+    test("every package of the family repeats the workspace's", () {
+      final workspaceOptions = File(
+        p.join(_repository, 'analysis_options.yaml'),
+      ).readAsStringSync();
+      for (final package in family.family) {
+        expect(
+          unrepeatedFormatterOptions(
+            p.join(_repository, packageDir(package, root: _repository)),
+            workspaceOptions: workspaceOptions,
           ),
           isEmpty,
           reason: package,
