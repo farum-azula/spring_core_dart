@@ -23,6 +23,7 @@ const family = [
   'spring_core_dart_generator',
   'spring_boot_dart',
   'spring_web_dart',
+  'spring_messaging_core',
   'spring_search_core',
   'spring_boot_starter_logging',
   'spring_security_core',

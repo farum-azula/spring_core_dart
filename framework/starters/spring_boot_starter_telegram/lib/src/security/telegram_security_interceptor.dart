@@ -1,9 +1,8 @@
 import 'package:spring_boot_starter_telegram/spring_gen/telegram_bot_api/telegram_bot_api.dart';
 import 'package:spring_boot_starter_telegram/src/bot/bot_context.dart';
 import 'package:spring_boot_starter_telegram/src/bot/update_interceptor.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/handler_contracts.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/message.dart';
 import 'package:spring_boot_starter_telegram/src/security/telegram_authentication_converter.dart';
+import 'package:spring_messaging_core/spring_messaging_core.dart';
 import 'package:spring_security_core/spring_security_core.dart';
 
 const _log = SpringLog('spring.telegram.bot.security');

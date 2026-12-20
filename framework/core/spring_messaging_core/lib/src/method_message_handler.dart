@@ -1,12 +1,16 @@
 import 'dart:async';
 import 'dart:collection';
 
-import 'package:spring_boot_dart/spring_boot_dart.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/annotations.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/argument_resolvers.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/destination_route_compiler.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/handler_contracts.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/message.dart';
+import 'package:spring_core_dart/spring_core_dart.dart';
+import 'package:spring_messaging_core/src/annotations.dart';
+import 'package:spring_messaging_core/src/argument_resolvers.dart';
+import 'package:spring_messaging_core/src/destination_route_compiler.dart';
+import 'package:spring_messaging_core/src/handler_contracts.dart';
+import 'package:spring_messaging_core/src/message.dart';
+import 'package:spring_messaging_core/src/message_channel.dart';
+import 'package:spring_messaging_core/src/message_converter.dart';
+import 'package:spring_messaging_core/src/messaging_template.dart';
+import 'package:spring_messaging_core/src/send_to_return_value_handler.dart';
 import 'package:spring_web_dart/spring_web_dart.dart' show ControllerAdvice;
 
 const _log = SpringLog('spring.messaging');
@@ -20,6 +24,7 @@ final class MappedMessageHandler {
     this.endpoint,
     this._call,
     this._returns,
+    this._returnType,
     this._index,
   );
 
@@ -34,6 +39,7 @@ final class MappedMessageHandler {
 
   final FutureOr<Object?> Function(GenericMessage<Object?> message) _call;
   final MessageReturnValueHandler? _returns;
+  final MessageReturnType? _returnType;
   final int _index;
 
   /// Where the handler was found among the others: the annotated methods
@@ -61,30 +67,54 @@ final class MappedMessageHandler {
 /// return value handler for every result type, and stops the start with
 /// the whole list of problems. Then [handleMessage] gives a message to the
 /// first route that takes it, among those of its routing key
-/// ([routingKeyOf]).
+/// ([routingKeyOf]). It is a [MessageHandler]: subscribed to a channel,
+/// it routes the channel's messages.
+///
+/// Several protocols in one application each have their own handler,
+/// which takes only the mappings it [accepts]; a plain `@MessageMapping`
+/// is every handler's that accepts it, as in Spring. A handler reads the
+/// `@MessageExceptionHandler`s of the controllers it maps, and of the
+/// advice beans that apply to its handlers: a plain `@ControllerAdvice`
+/// is every handler's, a protocol's own kind ([ProtocolAdvice]) only that
+/// of the handlers naming it in [adviceKinds].
 ///
 /// Spring (Java): `AbstractMethodMessageHandler` and
 /// `SimpAnnotationMethodMessageHandler`.
-final class MethodMessageHandler implements InitializingBean {
+final class MethodMessageHandler implements InitializingBean, MessageHandler {
   /// The handler of the controllers of [beanFactory] and of
   /// [registrations].
   ///
   /// The application's [routeCompilers], [argumentResolvers] and
-  /// [returnValueHandlers] come before the built-in ones; [interceptors]
-  /// run around every call, in order. [routingKeyOf] tells the routing key
-  /// of a message (`null`: every route is asked).
+  /// return value handlers come before the built-in ones (an explicit
+  /// `@SendTo` before all: [SendToReturnValueHandler], sending through
+  /// [messagingTemplate]); [interceptors] run around every call, in
+  /// order. [routingKeyOf] tells the routing key of a message (`null`:
+  /// every route is asked); [accepts] the mappings this handler takes
+  /// (`null`: all); [adviceKinds] the kinds of a protocol's own advice
+  /// it takes besides the plain `@ControllerAdvice` beans;
+  /// [messageConverter] reads `@Payload()` arguments first (`null`: the
+  /// [conversionService] alone converts them).
   MethodMessageHandler({
     required this.beanFactory,
     List<MessageHandlerRegistration> registrations = const [],
     List<MessageRouteCompiler> routeCompilers = const [],
     List<MessageArgumentResolver> argumentResolvers = const [],
-    this.returnValueHandlers = const [],
+    List<MessageReturnValueHandler> returnValueHandlers = const [],
     this.interceptors = const [],
     this.routingKeyOf,
+    this.accepts,
+    List<Type> adviceKinds = const [],
+    this.messagingTemplate,
+    MessageConverter? messageConverter,
     ConversionService? conversionService,
     Validator? validator,
     String destinationSeparator = '/',
   }) : registrations = List.unmodifiable(registrations),
+       adviceKinds = List.unmodifiable(adviceKinds),
+       returnValueHandlers = List.unmodifiable([
+         SendToReturnValueHandler(messagingTemplate: messagingTemplate),
+         ...returnValueHandlers,
+       ]),
        routeCompilers = [
          ...routeCompilers,
          DestinationRouteCompiler(separator: destinationSeparator),
@@ -94,6 +124,7 @@ final class MethodMessageHandler implements InitializingBean {
          ...builtInMessageArgumentResolvers(
            conversionService: conversionService,
            validator: validator,
+           messageConverter: messageConverter,
          ),
        ];
 
@@ -109,7 +140,7 @@ final class MethodMessageHandler implements InitializingBean {
   /// Fill parameters, in order; the payload resolver last.
   final List<MessageArgumentResolver> argumentResolvers;
 
-  /// Handle results, in order.
+  /// Handle results, in order: `@SendTo`'s first.
   final List<MessageReturnValueHandler> returnValueHandlers;
 
   /// Run around every call.
@@ -118,6 +149,22 @@ final class MethodMessageHandler implements InitializingBean {
   /// The routing key of a message (a bot's: the kind of update); `null`:
   /// every route is asked about every message.
   final Object? Function(GenericMessage<Object?> message)? routingKeyOf;
+
+  /// Whether this handler takes a mapping of the controllers (another
+  /// protocol's handler takes the rest); `null`: every mapping.
+  /// Registrations are taken as they are.
+  final bool Function(MessageMapping mapping)? accepts;
+
+  /// The kinds of a protocol's own `@ControllerAdvice` ([ProtocolAdvice])
+  /// whose beans take this handler's exceptions (a bot's handler:
+  /// `BotControllerAdvice`); another kind's beans are another protocol's.
+  /// A plain `@ControllerAdvice` is every handler's.
+  final List<Type> adviceKinds;
+
+  /// Sends the results of the handlers with `@SendTo` destinations, and
+  /// converts their replies; `null`: a `@SendTo` with destinations stops
+  /// the start.
+  final GenericMessagingTemplate? messagingTemplate;
 
   final _handlers = <MappedMessageHandler>[];
   final _byKey = <Object, List<MappedMessageHandler>>{};
@@ -137,7 +184,7 @@ final class MethodMessageHandler implements InitializingBean {
   void afterPropertiesSet() {
     final problems = <String>[];
     final registry = beanFactory as BeanDefinitionRegistry;
-    final local = <String, List<_ExceptionHandler>>{};
+    final exceptionMethods = <String, List<MessageHandlerMethod>>{};
     final found = <MessageHandlerRegistration>[];
     for (final name in beanFactory.getBeanNamesForAnnotation<Controller>()) {
       if (!registry.containsBeanDefinition(name)) {
@@ -145,15 +192,17 @@ final class MethodMessageHandler implements InitializingBean {
       }
       final definition = registry.getBeanDefinition(name);
       _controllers[name] = definition;
-      final handlers = local[name] = [];
       for (final method in definition.annotatedMethods) {
         final handler = _handlerMethod(name, definition, method);
         if (method.annotations
             .whereType<MessageExceptionHandler>()
             .isNotEmpty) {
-          handlers.add(_exceptionHandler(handler, problems));
+          (exceptionMethods[name] ??= []).add(handler);
         }
-        final mappings = method.annotations.whereType<MessageMapping>();
+        final accepts = this.accepts;
+        final mappings = method.annotations.whereType<MessageMapping>().where(
+          (mapping) => accepts == null || accepts(mapping),
+        );
         if (mappings.length > 1) {
           problems.add(
             '${handler.description} has several message mappings; use one',
@@ -171,9 +220,14 @@ final class MethodMessageHandler implements InitializingBean {
         interceptor.check(mapped.endpoint, problems);
       }
     }
+    final local = <String, List<_ExceptionHandler>>{};
     for (final mapped in _handlers) {
       mapped._local = switch (mapped.endpoint.beanName) {
-        final name? => local[name] ?? const [],
+        final name? => local[name] ??= [
+          for (final method
+              in exceptionMethods[name] ?? const <MessageHandlerMethod>[])
+            _exceptionHandler(method, problems),
+        ],
         null => const [],
       };
     }
@@ -199,6 +253,7 @@ final class MethodMessageHandler implements InitializingBean {
 
   /// Gives [message] to the first route that takes it; `false` when none
   /// does. An exception no exception handler takes is thrown.
+  @override
   Future<bool> handleMessage(GenericMessage<Object?> message) async {
     final key = routingKeyOf?.call(message);
     final candidates = key == null ? _handlers : (_byKey[key] ?? _anyKey);
@@ -230,7 +285,8 @@ final class MethodMessageHandler implements InitializingBean {
     final endpoint = registration.endpoint;
     final before = problems.length;
     final route = _route(registration.mapping, endpoint, problems);
-    final returns = _returns(endpoint, problems);
+    final returnType = _returnTypeOf(endpoint);
+    final returns = _returns(returnType, problems);
     if (route != null && problems.length == before) {
       _handlers.add(
         MappedMessageHandler._(
@@ -239,6 +295,7 @@ final class MethodMessageHandler implements InitializingBean {
           endpoint,
           endpoint.bind(argumentResolvers),
           returns,
+          returnType,
           _handlers.length,
         ),
       );
@@ -298,22 +355,39 @@ final class MethodMessageHandler implements InitializingBean {
     return null;
   }
 
+  static MessageReturnType? _returnTypeOf(MessageEndpoint endpoint) =>
+      switch (endpoint.resultType) {
+        final type? => MessageReturnType(type, endpoint),
+        null => null,
+      };
+
   MessageReturnValueHandler? _returns(
-    MessageEndpoint endpoint,
+    MessageReturnType? returnType,
     List<String> problems,
   ) {
-    final type = endpoint.resultType;
-    if (type == null) {
+    if (returnType == null) {
       return null;
     }
+    final sendTo = returnType.annotation<SendTo>();
+    if (sendTo != null &&
+        sendTo.value.isNotEmpty &&
+        messagingTemplate == null) {
+      problems.add(
+        '${returnType.endpoint.description}: @SendTo(${sendTo.value}) sends '
+        'through a messaging template, and its MethodMessageHandler has '
+        "none: declare a GenericMessagingTemplate bean (a starter's "
+        "handler, such as a bot's, takes it), or pass one "
+        '(MethodMessageHandler(messagingTemplate: ...))',
+      );
+    }
     for (final returns in returnValueHandlers) {
-      if (returns.supportsReturnType(type)) {
+      if (returns.supportsReturnType(returnType)) {
         return returns;
       }
     }
     problems.add(
-      '${endpoint.description} returns $type, which no return value handler '
-      'takes',
+      '${returnType.endpoint.description} returns ${returnType.type}, which '
+      'no return value handler takes',
     );
     return null;
   }
@@ -351,16 +425,28 @@ final class MethodMessageHandler implements InitializingBean {
         'exception as a parameter',
       );
     }
+    final returnType = _returnTypeOf(handler);
     return _ExceptionHandler(
       handler,
       annotation.value,
       exception,
       binders,
-      _returns(handler, problems),
+      _returns(returnType, problems),
+      returnType,
     );
   }
 
+  // The advice beans that apply to a handler of this one: their kind is
+  // every handler's or one of [adviceKinds], and their scope takes the
+  // controller of a mapped method, or a function.
   void _readAdvice(BeanDefinitionRegistry registry, List<String> problems) {
+    final advised = {
+      for (final mapped in _handlers)
+        switch (mapped.endpoint.beanName) {
+          final name? => _controllers[name],
+          null => null,
+        },
+    };
     final found = <(int, int, _Advice)>[];
     for (final name
         in beanFactory.getBeanNamesForAnnotation<ControllerAdvice>()) {
@@ -368,7 +454,17 @@ final class MethodMessageHandler implements InitializingBean {
         continue;
       }
       final definition = registry.getBeanDefinition(name);
-      final handlers = [
+      final annotation = definition.annotations
+          .whereType<ControllerAdvice>()
+          .firstOrNull;
+      final advice = _Advice(annotation, []);
+      final anotherProtocols =
+          annotation is ProtocolAdvice &&
+          !adviceKinds.contains(annotation.runtimeType);
+      if (anotherProtocols || !advised.any(advice.appliesTo)) {
+        continue;
+      }
+      advice.handlers.addAll([
         for (final method in definition.annotatedMethods)
           if (method.annotations
               .whereType<MessageExceptionHandler>()
@@ -377,15 +473,12 @@ final class MethodMessageHandler implements InitializingBean {
               _handlerMethod(name, definition, method),
               problems,
             ),
-      ];
-      if (handlers.isNotEmpty) {
+      ]);
+      if (advice.handlers.isNotEmpty) {
         found.add((
           definition.order ?? Ordered.lowestPrecedence,
           found.length,
-          _Advice(
-            definition.annotations.whereType<ControllerAdvice>().firstOrNull,
-            handlers,
-          ),
+          advice,
         ));
       }
     }
@@ -445,7 +538,7 @@ final class MethodMessageHandler implements InitializingBean {
         if (returns != null) {
           final handled = returns.handleReturnValue(
             result,
-            endpoint.resultType!,
+            mapped._returnType!,
             message,
           );
           if (handled is Future<void>) {
@@ -512,7 +605,7 @@ final class MethodMessageHandler implements InitializingBean {
     );
     await chosen.returns?.handleReturnValue(
       result,
-      chosen.handler.resultType!,
+      chosen.returnType!,
       message,
     );
     return true;
@@ -526,6 +619,7 @@ final class _ExceptionHandler {
     this.exceptionParameter,
     this.binders,
     this.returns,
+    this.returnType,
   );
 
   final MessageHandlerMethod handler;
@@ -533,6 +627,7 @@ final class _ExceptionHandler {
   final IntrospectedParameter? exceptionParameter;
   final List<MessageArgumentResolver?> binders;
   final MessageReturnValueHandler? returns;
+  final MessageReturnType? returnType;
 
   bool handles(Object error) {
     final parameter = exceptionParameter;

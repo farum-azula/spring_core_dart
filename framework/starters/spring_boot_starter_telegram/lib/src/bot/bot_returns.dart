@@ -3,8 +3,7 @@ import 'package:spring_boot_starter_telegram/spring_gen/telegram_bot_api/telegra
 import 'package:spring_boot_starter_telegram/src/api/formatting.dart';
 import 'package:spring_boot_starter_telegram/src/bot/bot_context.dart';
 import 'package:spring_boot_starter_telegram/src/bot/bot_replies.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/handler_contracts.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/message.dart';
+import 'package:spring_messaging_core/spring_messaging_core.dart';
 
 /// The built-in return value handlers of the bot: a text, a method of the
 /// Bot API (or a list of them), a callback's answer, a reply, an edit.
@@ -145,12 +144,13 @@ final class _Returns<T> implements _Reply {
   List<TypeInfo<Object?>> get elements => [ClassType<T>(nullable: true)];
 
   @override
-  bool supportsReturnType(TypeInfo<Object?> type) => _isA<T>(type);
+  bool supportsReturnType(MessageReturnType returnType) =>
+      _isA<T>(returnType.type);
 
   @override
   Future<void> handleReturnValue(
     Object? value,
-    TypeInfo<Object?> type,
+    MessageReturnType returnType,
     GenericMessage<Object?> message,
   ) async {
     if (value != null) {
@@ -272,14 +272,14 @@ final class _Methods implements _Reply {
   ];
 
   @override
-  bool supportsReturnType(TypeInfo<Object?> type) =>
-      _isA<BotApiMethod<Object?>>(type) ||
-      _isA<List<BotApiMethod<Object?>>>(type);
+  bool supportsReturnType(MessageReturnType returnType) =>
+      _isA<BotApiMethod<Object?>>(returnType.type) ||
+      _isA<List<BotApiMethod<Object?>>>(returnType.type);
 
   @override
   Future<void> handleReturnValue(
     Object? value,
-    TypeInfo<Object?> type,
+    MessageReturnType returnType,
     GenericMessage<Object?> message,
   ) async {
     final context = BotContext.of(message);
@@ -339,15 +339,16 @@ final class _Streams implements MessageReturnValueHandler {
 
   final List<_Reply> replies;
 
-  (MessageReturnValueHandler, TypeInfo<Object?>)? _replyOf(
-    TypeInfo<Object?> type,
+  (MessageReturnValueHandler, MessageReturnType)? _replyOf(
+    MessageReturnType returnType,
   ) {
+    final type = returnType.type;
     if (type.type == Null || !_isA<Stream<Object?>>(type)) {
       return null;
     }
     if (type case GenericType<Object?>(:final arguments)
         when arguments.isNotEmpty) {
-      final element = arguments.first;
+      final element = returnType.withType(arguments.first);
       for (final reply in replies) {
         if (reply.supportsReturnType(element)) {
           return (reply, element);
@@ -360,7 +361,7 @@ final class _Streams implements MessageReturnValueHandler {
         if (type.capture(
           <S>() => element.capture(<E>() => <S>[] is List<Stream<E>?>),
         )) {
-          return (reply, element);
+          return (reply, returnType.withType(element));
         }
       }
     }
@@ -368,18 +369,19 @@ final class _Streams implements MessageReturnValueHandler {
   }
 
   @override
-  bool supportsReturnType(TypeInfo<Object?> type) => _replyOf(type) != null;
+  bool supportsReturnType(MessageReturnType returnType) =>
+      _replyOf(returnType) != null;
 
   @override
   Future<void> handleReturnValue(
     Object? value,
-    TypeInfo<Object?> type,
+    MessageReturnType returnType,
     GenericMessage<Object?> message,
   ) async {
     if (value is! Stream<Object?>) {
       return;
     }
-    final (reply, element) = _replyOf(type)!;
+    final (reply, element) = _replyOf(returnType)!;
     await for (final item in value) {
       await reply.handleReturnValue(item, element, message);
     }

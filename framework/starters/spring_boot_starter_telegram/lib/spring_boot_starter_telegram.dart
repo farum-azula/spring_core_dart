@@ -18,10 +18,12 @@ library;
 
 import 'package:spring_boot_starter_telegram/src/chats/telegram_chat_directory.dart';
 import 'package:spring_boot_starter_telegram/src/client/telegram_client.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/method_message_handler.dart';
 import 'package:spring_boot_starter_telegram/src/security/telegram_authentication.dart';
 import 'package:spring_boot_starter_telegram/src/updates/webhook/webhook_update_source.dart';
+import 'package:spring_messaging_core/spring_messaging_core.dart'
+    show MethodMessageHandler;
 
+export 'package:spring_messaging_core/spring_messaging_core.dart';
 export 'package:spring_security_core/spring_security_core.dart' hide User;
 
 export 'spring_gen/telegram_bot_api/telegram_bot_api.dart';
@@ -55,14 +57,6 @@ export 'src/dispatch/telegram_bot_runner.dart';
 export 'src/dispatch/update_dispatcher.dart';
 export 'src/health/telegram_health_indicator.dart';
 export 'src/health/telegram_health_properties.dart';
-export 'src/messaging/annotations.dart';
-export 'src/messaging/argument_resolvers.dart';
-export 'src/messaging/destination_pattern.dart';
-export 'src/messaging/destination_route_compiler.dart';
-export 'src/messaging/handler_contracts.dart';
-export 'src/messaging/message.dart';
-export 'src/messaging/messaging_exception.dart';
-export 'src/messaging/method_message_handler.dart';
 export 'src/mini_app/client/mini_app_client_configuration.dart'
     show miniAppExpiredMessageCode;
 export 'src/mini_app/client/mini_app_events.dart';

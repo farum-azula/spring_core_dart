@@ -1,15 +1,18 @@
-import 'package:spring_boot_dart/spring_boot_dart.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/annotations.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/handler_contracts.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/message.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/messaging_exception.dart';
+import 'package:spring_core_dart/spring_core_dart.dart';
+import 'package:spring_messaging_core/src/annotations.dart';
+import 'package:spring_messaging_core/src/handler_contracts.dart';
+import 'package:spring_messaging_core/src/message.dart';
+import 'package:spring_messaging_core/src/message_converter.dart';
+import 'package:spring_messaging_core/src/messaging_exception.dart';
 
 /// The built-in argument resolvers of the messaging base, in the order
 /// they are asked: the message, its headers, a header, a destination
-/// variable, and last the payload (which takes any other parameter).
+/// variable, and last the payload (which takes any other parameter), read
+/// by [messageConverter] when there is one.
 List<MessageArgumentResolver> builtInMessageArgumentResolvers({
   ConversionService? conversionService,
   Validator? validator,
+  MessageConverter? messageConverter,
 }) {
   final conversion =
       conversionService ?? DefaultConversionService.sharedInstance;
@@ -18,12 +21,28 @@ List<MessageArgumentResolver> builtInMessageArgumentResolvers({
     const HeadersParameterResolver(),
     HeaderParameterResolver(conversion),
     DestinationVariableResolver(conversion),
-    PayloadParameterResolver(conversion, validator: validator),
+    PayloadParameterResolver(
+      conversion,
+      validator: validator,
+      messageConverter: messageConverter,
+    ),
   ];
 }
 
 A? _annotation<A>(IntrospectedParameter parameter) =>
     parameter.annotations.whereType<A>().firstOrNull;
+
+const _element = 'element of the payload';
+
+bool _isStream(TypeInfo<Object?> type) =>
+    type.type != Null && type.capture(<X>() => <X>[] is List<Stream<Object?>?>);
+
+// The element type of a `Stream<E>` (any value when it is not described).
+TypeInfo<Object?> _elementOf(TypeInfo<Object?> type) => switch (type) {
+  GenericType<Object?>(:final arguments) when arguments.isNotEmpty =>
+    arguments.first,
+  _ => const DynamicType(),
+};
 
 // [value] as [parameter]'s type: as it is when it already is one, else
 // through [conversion].
@@ -174,15 +193,32 @@ final class DestinationVariableResolver implements MessageArgumentResolver {
 }
 
 /// `@Payload()`, or any parameter no other resolver took: the payload,
-/// converted to the parameter's type, checked with `@Valid()` (or
-/// `@Validated(groups)`) when the parameter asks.
+/// converted to the parameter's type (as it is when it already is one,
+/// else read by the [messageConverter], else converted by [conversion]),
+/// checked with `@Valid()` (or `@Validated(groups)`) when the parameter
+/// asks.
+///
+/// A `Stream<E>` parameter takes a stream payload element by element, each
+/// read, converted and checked as an `E` as it comes (a failure is the
+/// stream's error); any other payload is a stream of one. A `List<E>`
+/// parameter of a stream payload waits for all its elements.
 final class PayloadParameterResolver implements MessageArgumentResolver {
-  /// The resolver, converting with [conversion], checking with
-  /// [validator] (none: `@Valid()` checks nothing).
-  const PayloadParameterResolver(this.conversion, {this.validator});
+  /// The resolver, reading with [messageConverter], converting with
+  /// [conversion], checking with [validator] (none: `@Valid()` checks
+  /// nothing).
+  const PayloadParameterResolver(
+    this.conversion, {
+    this.validator,
+    this.messageConverter,
+  });
 
-  /// Converts the payload to the parameter's type.
+  /// Converts the payload to the parameter's type when the
+  /// [messageConverter] does not read it.
   final ConversionService conversion;
+
+  /// Reads the payload as the parameter's type first (JSON text as a
+  /// class: `JsonMessageConverter`); `null`: none.
+  final MessageConverter? messageConverter;
 
   /// Checks a `@Valid()` payload.
   final Validator? validator;
@@ -195,17 +231,86 @@ final class PayloadParameterResolver implements MessageArgumentResolver {
     IntrospectedParameter parameter,
     GenericMessage<Object?> message,
   ) {
-    final value = _required(
-      _converted(
-        message.payload,
-        parameter,
-        conversion,
-        message,
-        'the payload',
+    final payload = message.payload;
+    if (payload != null && _isStream(parameter.type)) {
+      return _stream(parameter, message, payload);
+    }
+    if (payload is Stream<Object?> && !parameter.type.isInstance(payload)) {
+      return _collected(parameter, message, payload);
+    }
+    return _resolve(parameter, message);
+  }
+
+  // A `Stream<E>` parameter: each element of a stream payload (or the one
+  // value of another) as an `E`, read, converted and checked as it comes.
+  Stream<Object?> _stream(
+    IntrospectedParameter parameter,
+    GenericMessage<Object?> message,
+    Object payload,
+  ) {
+    final element = _elementOf(parameter.type);
+    final each = IntrospectedParameter(
+      parameter.name,
+      type: element,
+      annotations: parameter.annotations,
+    );
+    final headers = message.headers.asMap;
+    final source = payload is Stream<Object?>
+        ? payload
+        : Stream<Object?>.value(payload);
+    return element.capture(
+      <E>() => source.map<E>(
+        (item) => _resolve(
+          each,
+          GenericMessage<Object?>(item, headers),
+          what: _element,
+        ) as E,
       ),
+    );
+  }
+
+  // A `List<E>` parameter of a stream payload: all its elements, each as
+  // an `E`, when the stream ends.
+  Future<Object?> _collected(
+    IntrospectedParameter parameter,
+    GenericMessage<Object?> message,
+    Stream<Object?> payload,
+  ) async {
+    final items = await payload.toList();
+    final headers = message.headers.asMap;
+    final type = parameter.type;
+    if (type is! ListType<Object?>) {
+      return _resolve(parameter, GenericMessage<Object?>(items, headers));
+    }
+    final each = IntrospectedParameter(parameter.name, type: type.element);
+    final list = type.create([
+      for (final item in items)
+        _resolve(
+          each,
+          GenericMessage<Object?>(item, headers),
+          what: _element,
+        ),
+    ]);
+    return _resolve(parameter, GenericMessage<Object?>(list, headers));
+  }
+
+  Object? _resolve(
+    IntrospectedParameter parameter,
+    GenericMessage<Object?> message, {
+    String what = 'payload',
+  }) {
+    final value = _required(
+      _read(message, parameter) ??
+          _converted(
+            message.payload,
+            parameter,
+            conversion,
+            message,
+            'the $what',
+          ),
       parameter,
       message,
-      'payload',
+      what,
     );
     final validates =
         _annotation<Valid>(parameter) != null ||
@@ -224,5 +329,30 @@ final class PayloadParameterResolver implements MessageArgumentResolver {
       }
     }
     return value;
+  }
+
+  // The payload as the [messageConverter] reads it, when it is not of the
+  // parameter's type already; `null` when there is no converter or it
+  // does not read it.
+  Object? _read(
+    GenericMessage<Object?> message,
+    IntrospectedParameter parameter,
+  ) {
+    final converter = messageConverter;
+    if (converter == null ||
+        message.payload == null ||
+        parameter.type.isInstance(message.payload)) {
+      return null;
+    }
+    try {
+      return converter.fromMessage(message, parameter.type);
+    } on Object catch (error) {
+      throw MessageConversionException(
+        'Cannot read the payload as ${parameter.type} for parameter '
+        '${parameter.name}',
+        failedMessage: message,
+        cause: error,
+      );
+    }
   }
 }

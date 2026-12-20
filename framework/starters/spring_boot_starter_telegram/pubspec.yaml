@@ -22,6 +22,9 @@ dependencies:
   spring_boot_dart: ^0.12.3
   spring_boot_starter_logging: ^0.12.3
   spring_boot_starter_restclient: ^0.12.3
+  # The messaging base the bot's handlers are built on (@MessageMapping,
+  # MethodMessageHandler), re-exported.
+  spring_messaging_core: ^0.12.3
   spring_security_core: ^0.12.3
   spring_web_dart: ^0.12.3
 

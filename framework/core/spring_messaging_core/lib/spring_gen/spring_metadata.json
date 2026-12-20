@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "package": "spring_messaging_core",
+  "properties": [],
+  "hints": [],
+  "beans": [],
+  "profiles": []
+}

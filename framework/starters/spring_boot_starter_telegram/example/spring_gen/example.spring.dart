@@ -26,13 +26,12 @@ import 'package:spring_boot_starter_telegram/src/bot/bot_messages.dart' as _i10;
 import 'package:spring_boot_starter_telegram/src/bot/bot_replies.dart' as _i16;
 import 'package:spring_boot_starter_telegram/src/bot/bot_router.dart' as _i4;
 import 'package:spring_boot_starter_telegram/src/bot/media_group.dart' as _i7;
-import 'package:spring_boot_starter_telegram/src/messaging/annotations.dart'
-    as _i13;
 import 'package:spring_boot_starter_telegram/src/mini_app/server/telegram_mini_app.dart'
     as _i11;
 import 'package:spring_boot_starter_telegram/src/security/telegram_user.dart'
     as _i6;
 import 'package:spring_boot_starter_web/spring_auto_configuration.dart' as _i24;
+import 'package:spring_messaging_core/src/annotations.dart' as _i13;
 import 'package:spring_security_core/spring_auto_configuration.dart' as _i25;
 import 'package:spring_security_core/src/core/principal_annotations.dart'
     as _i14;

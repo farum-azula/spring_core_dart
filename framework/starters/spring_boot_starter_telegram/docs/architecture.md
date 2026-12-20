@@ -63,12 +63,12 @@ UpdateSource ──► UpdateDispatcher ──► TelegramMessageHandler ──�
 ## Library layout
 
 One package, pure Dart. Each folder of `lib/src/` depends only on those
-above it in this list. `messaging/` is the spring-messaging base the
-bot is built on; it stays in this starter and is shaped for the bot.
+above it in this list. The spring-messaging base the bot is built on is
+the core package `spring_messaging_core`, which the starter depends on
+and re-exports.
 
 | Folder | What | Module platform |
 |---|---|---|
-| `messaging/` | the spring-messaging base: annotations, `GenericMessage`, destination patterns, the method message handler engine | any |
 | `spring_gen/telegram_bot_api/` | the Bot API model and method classes, written by the tool | any |
 | `api/` | hand-written around the model: `InputFile`, the exceptions and their classifiers, keyboards and buttons, `FormattedText` and escaping | any |
 | `client/` | `TelegramClient`, `BotApiTransport`, `HttpBotApiTransport`, the send limiter, retries, token redaction | server |
@@ -90,7 +90,7 @@ bot is built on; it stays in this starter and is shaped for the bot.
 Public libraries: `spring_boot_starter_telegram.dart` (everything an
 application writes against), `testing.dart`, `spring_auto_configuration.dart`.
 
-## `messaging/`: the spring-messaging base
+## `spring_messaging_core`: the spring-messaging base
 
 | Type | Role | Spring (Java) |
 |---|---|---|
@@ -98,9 +98,9 @@ application writes against), `testing.dart`, `spring_auto_configuration.dart`.
 | `@MessageMapping(destinations, …)` | the base mapping annotation; the bot's mappings extend it, as `@GetMapping` extends the web's `Mapping` | `@MessageMapping` |
 | `@Payload()`, `@DestinationVariable('name')`, `@Header('name')`, `@Headers()` | parameter roles | same names |
 | `@MessageExceptionHandler(types)` | an exception handler method | same name |
-| `DestinationPattern` | `{name}`, `{name:regex}`, `*` over a destination with a separator (`:` for callback data), compiled once, matched without allocation on a miss | `AntPathMatcher` / `PathPatternRouteMatcher` |
+| `DestinationPattern` | `{name}`, `{name:regex}`, `*` over a destination with a separator (`:` for callback data), read into segments once as `PathPatternParser` does, matched a segment at a time (a variable within its segment) | `AntPathMatcher` / `PathPatternRouteMatcher` |
 | `MessageArgumentResolver` | `supportsParameter(IntrospectedParameter)` once at start, `resolveArgument(parameter, message)` per message | `HandlerMethodArgumentResolver` (messaging) |
-| `MessageReturnValueHandler` | `supportsReturnType(TypeInfo)` once, `handleReturnValue(value, type, message)` | `HandlerMethodReturnValueHandler` |
+| `MessageReturnValueHandler` | `supportsReturnType(MessageReturnType)` once, `handleReturnValue(value, returnType, message)` | `HandlerMethodReturnValueHandler` |
 | `MessageEndpoint` | what a route calls: a bean's method (`MessageHandlerMethod`) or a router's function; `bind(resolvers)` once at start gives the call of each message | `HandlerMethod` |
 | `MessageHandlerRegistration` | a mapping and its endpoint: what an annotated method becomes and what a router registers | `RouterFunction`'s routes |
 | `MethodMessageHandler` | in `afterPropertiesSet()`, turns the `annotatedMethods` of the `@Controller` beans into registrations, adds the routers', asks the route compilers for each mapping, binds every endpoint, binds every result type to a handler, indexes the routes by their routing keys (a bot's: the kinds of update), stops the start with the whole list of problems; per message it asks only the routes of its key, and awaits only the steps that answer later | `AbstractMethodMessageHandler` |
@@ -115,7 +115,7 @@ The bot's mapping annotations extend `MessageMapping`: `CommandMapping`,
 `CallbackMapping`, `TextMapping`, `InlineQueryMapping`,
 `WidgetQueryMapping` and `UpdateMapping` (routes by type and the
 fallback). `@BotController` extends `Controller`;
-`@BotControllerAdvice` extends `ControllerAdvice`.
+`@BotControllerAdvice` extends `ControllerAdvice` and implements `ProtocolAdvice` (the bot's handler names it in `adviceKinds`, so no other handler reads it).
 
 How a mapping becomes a route is not in the message handler: a
 **`MessageRouteCompiler`** chain (the application's beans first) turns

@@ -5,7 +5,7 @@ import 'package:spring_boot_starter_telegram/spring_gen/telegram_bot_api/telegra
 import 'package:spring_boot_starter_telegram/src/bot/media_group.dart';
 import 'package:spring_boot_starter_telegram/src/bot/webhook_reply.dart';
 import 'package:spring_boot_starter_telegram/src/client/telegram_client.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/message.dart';
+import 'package:spring_messaging_core/spring_messaging_core.dart';
 
 /// A command of a message: `/note milk` is [name] `/note` and [payload]
 /// `milk`.

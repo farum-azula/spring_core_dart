@@ -3,7 +3,7 @@ import 'package:spring_boot_starter_telegram/src/api/telegram_api_exception.dart
 import 'package:spring_boot_starter_telegram/src/bot/bot_context.dart';
 import 'package:spring_boot_starter_telegram/src/bot/update_interceptor.dart';
 import 'package:spring_boot_starter_telegram/src/client/bot_api_interceptor.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/message.dart';
+import 'package:spring_messaging_core/spring_messaging_core.dart';
 
 /// Observes the handling of each update, its routing and security
 /// included: `telegram.bot.updates`, tagged with the update's `kind` (its

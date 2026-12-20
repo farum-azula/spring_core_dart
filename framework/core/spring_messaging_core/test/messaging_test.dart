@@ -2,8 +2,8 @@
 // message handler over hand-written bean definitions (what the generator
 // records): routes, arguments, results, exception handlers, interceptors,
 // and the problems that stop the start.
-import 'package:spring_boot_starter_telegram/spring_boot_starter_telegram.dart';
-import 'package:spring_web_dart/spring_web_dart.dart' show ControllerAdvice;
+import 'package:spring_core_dart/spring_core_dart.dart';
+import 'package:spring_messaging_core/spring_messaging_core.dart';
 import 'package:test/test.dart';
 
 final class _Notes {
@@ -18,12 +18,13 @@ final class _Recorded implements MessageReturnValueHandler {
   final values = <Object?>[];
 
   @override
-  bool supportsReturnType(TypeInfo<Object?> type) => type.type == String;
+  bool supportsReturnType(MessageReturnType returnType) =>
+      returnType.type.type == String;
 
   @override
   void handleReturnValue(
     Object? value,
-    TypeInfo<Object?> type,
+    MessageReturnType returnType,
     GenericMessage<Object?> message,
   ) => values.add(value);
 }
@@ -113,6 +114,41 @@ void main() {
       expect(pattern.match('delete:42'), {'id': '42'});
       expect(pattern.match('delete:4:2'), isNull);
       expect(pattern.literalLength, 7);
+    });
+
+    test('a variable expression stays within its segment', () {
+      final pattern = DestinationPattern.parse('files/{path:.+}');
+      expect(pattern.match('files/a'), {'path': 'a'});
+      expect(pattern.match('files/a/b'), isNull);
+    });
+
+    test('text and variables share a segment', () {
+      final pattern = DestinationPattern.parse(r'note-{id:\d+}.json');
+      expect(pattern.match('note-12.json'), {'id': '12'});
+      expect(pattern.match('note-12xjson'), isNull);
+      expect(pattern.match('note-x.json'), isNull);
+    });
+
+    test('a variable takes a segment of one character or more', () {
+      final pattern = DestinationPattern.parse('notes/{id}');
+      expect(pattern.match('notes/'), isNull);
+      expect(pattern.match('notes/7'), {'id': '7'});
+    });
+
+    test('the rest follows what its segment starts with', () {
+      final named = DestinationPattern.parse('files/{name}*');
+      expect(named.match('files/a.txt'), {'name': 'a.txt'});
+      expect(named.match('files/a/b'), {'name': 'a'});
+      final rest = DestinationPattern.parse('notes/*');
+      expect(rest.match('notes'), isNull);
+      expect(rest.match('notes/'), isEmpty);
+    });
+
+    test('an empty separator is refused', () {
+      expect(
+        () => DestinationPattern.parse('notes', separator: ''),
+        throwsArgumentError,
+      );
     });
 
     test('malformed patterns', () {
@@ -482,4 +518,113 @@ void main() {
       expect(notes.calls, isEmpty);
     });
   });
+
+  group('the exception handlers a handler reads', () {
+    IntrospectedMethod<_Errors> answer() => IntrospectedMethod<_Errors>(
+      'answer',
+      invoke: (errors, arguments) => 0,
+      parameters: const [
+        IntrospectedParameter('error', type: ClassType<NoteNotFound>()),
+      ],
+      returnTypeInfo: const ClassType<int>(),
+      annotations: const [MessageExceptionHandler()],
+    );
+
+    DefaultListableBeanFactory beans({Object? advice}) {
+      final factory = DefaultListableBeanFactory()
+        ..registerBeanDefinition(
+          BeanDefinition<_Notes>(
+            name: 'notes',
+            create: (_) => _Notes(),
+            annotations: const [Controller()],
+            annotatedMethods: [
+              _method('find', [const MessageMapping('find')]),
+            ],
+          ),
+        )
+        ..registerBeanDefinition(
+          BeanDefinition<_Errors>(
+            name: 'chat',
+            create: (_) => _Errors(),
+            annotations: const [Controller()],
+            annotatedMethods: [
+              IntrospectedMethod<_Errors>(
+                'say',
+                invoke: (errors, arguments) => null,
+                isVoid: true,
+                annotations: const [_ChatMapping('say')],
+              ),
+              answer(),
+            ],
+          ),
+        );
+      if (advice != null) {
+        factory.registerBeanDefinition(
+          BeanDefinition<_Errors>(
+            name: 'advice',
+            create: (_) => _Errors(),
+            annotations: [advice],
+            annotatedMethods: [answer()],
+          ),
+        );
+      }
+      return factory;
+    }
+
+    MethodMessageHandler plain(
+      DefaultListableBeanFactory factory, {
+      List<Type> adviceKinds = const [],
+    }) => MethodMessageHandler(
+      beanFactory: factory,
+      accepts: (mapping) => mapping.runtimeType == MessageMapping,
+      adviceKinds: adviceKinds,
+    );
+
+    final unhandledInt = throwsA(
+      isA<StateError>().having(
+        (error) => error.message,
+        'message',
+        contains('returns int, which no return value handler takes'),
+      ),
+    );
+
+    test('not those of a controller it maps nothing of', () {
+      expect(plain(beans()).afterPropertiesSet, returnsNormally);
+    });
+
+    test("a protocol's advice only when it names the advice's kind", () {
+      expect(
+        plain(beans(advice: const _ChatAdvice())).afterPropertiesSet,
+        returnsNormally,
+      );
+      expect(
+        plain(
+          beans(advice: const _ChatAdvice()),
+          adviceKinds: const [_ChatAdvice],
+        ).afterPropertiesSet,
+        unhandledInt,
+      );
+    });
+
+    test('an advice whose scope takes none of its controllers: not', () {
+      expect(
+        plain(
+          beans(advice: const ControllerAdvice.of(assignableTypes: [_Errors])),
+        ).afterPropertiesSet,
+        returnsNormally,
+      );
+      expect(
+        plain(beans(advice: const ControllerAdvice())).afterPropertiesSet,
+        unhandledInt,
+      );
+    });
+  });
+}
+
+final class _ChatMapping extends MessageMapping {
+  const _ChatMapping(super.destination);
+}
+
+final class _ChatAdvice extends ControllerAdvice implements ProtocolAdvice {
+  const _ChatAdvice();
 }

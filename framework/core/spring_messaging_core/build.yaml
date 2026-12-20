@@ -1,0 +1,12 @@
+# The generator writes the example's application
+# (example/spring_gen/example.spring.dart) and the bootstrap of the
+# @SpringBootTest classes of test/declarative/
+# (test/spring_gen/declarative/*.test.spring.dart); the rest of the package
+# is written by hand.
+targets:
+  $default:
+    builders:
+      spring_core_dart_generator:spring_core_dart:
+        generate_for: [example/**]
+      spring_core_dart_generator:spring_test:
+        generate_for: [test/declarative/**]

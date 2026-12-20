@@ -6,8 +6,7 @@ import 'package:spring_boot_starter_telegram/src/bot/media_group.dart';
 import 'package:spring_boot_starter_telegram/src/chats/known_chat.dart';
 import 'package:spring_boot_starter_telegram/src/chats/telegram_chat_directory.dart';
 import 'package:spring_boot_starter_telegram/src/client/telegram_client.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/handler_contracts.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/message.dart';
+import 'package:spring_messaging_core/spring_messaging_core.dart';
 
 /// The built-in argument resolvers of the bot, asked before the
 /// messaging base's: the update, its context, the client, its chat and

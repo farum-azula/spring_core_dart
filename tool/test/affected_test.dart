@@ -261,6 +261,9 @@ targets:
         // Its client module (the Bot API's HTTP service client, its typed
         // properties) is generated.
         'spring_boot_starter_telegram',
+        // Its example's application (example/) and the bootstrap of its
+        // @SpringBootTest class (test/declarative/) are generated.
+        'spring_messaging_core',
       });
     });
 

@@ -16,8 +16,6 @@ import 'package:spring_boot_starter_telegram/src/chats/telegram_chat_directory.d
     as _i9;
 import 'package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart'
     as _i5;
-import 'package:spring_boot_starter_telegram/src/messaging/handler_contracts.dart'
-    as _i12;
 import 'package:spring_boot_starter_telegram/src/security/security_arguments.dart'
     as _i7;
 import 'package:spring_boot_starter_telegram/src/security/sender_conditions.dart'
@@ -30,6 +28,7 @@ import 'package:spring_boot_starter_telegram/src/security/telegram_security_inte
     as _i3;
 import 'package:spring_boot_starter_telegram/src/security/telegram_user.dart'
     as _i10;
+import 'package:spring_messaging_core/src/handler_contracts.dart' as _i12;
 import 'package:spring_security_core/src/security_core_auto_configuration.dart'
     as _i6;
 

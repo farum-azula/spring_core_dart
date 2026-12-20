@@ -10,6 +10,7 @@ import 'package:spring_core_dart_generator/src/flutter/debug_widget_fields_gener
 import 'package:spring_core_dart_generator/src/flutter/flutter_generation.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_part.dart';
 import 'package:spring_core_dart_generator/src/mapping/mapping_generation.dart';
+import 'package:spring_core_dart_generator/src/messaging/messaging_generation.dart';
 import 'package:spring_core_dart_generator/src/navigation/navigation_generation.dart';
 import 'package:spring_core_dart_generator/src/restclient/http_service_generation.dart';
 import 'package:spring_core_dart_generator/src/scheduling/scheduling_generation.dart';
@@ -50,6 +51,11 @@ import 'package:spring_core_dart_generator/src/websocket/websocket_generation.da
 /// checks a proxy. The actuator's adds `build-info.properties` to an
 /// application's resources.
 ///
+/// The messaging part (`spring_messaging_core`) comes after the Telegram
+/// starter's, whose placements of the same annotations (`@MessageMapping`,
+/// `@MessageExceptionHandler`, `@Payload`) are asked first, with the bot's
+/// words, in a bot's build; it checks the plain `@MessageMapping`s.
+///
 /// The builder factories of `lib/builder.dart` pass this list to the
 /// builders; a new package's part is one more entry here.
 const List<PackageGeneration> packageGenerations = [
@@ -63,6 +69,7 @@ const List<PackageGeneration> packageGenerations = [
   WebGeneration(),
   WebSocketGeneration(),
   TelegramGeneration(),
+  MessagingGeneration(),
   SchedulingGeneration(),
   SecurityGeneration(),
   CacheGeneration(),

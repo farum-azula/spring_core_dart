@@ -37,6 +37,8 @@ dependency_overrides:
     path: ../../framework/core/spring_core_dart
   spring_core_dart_generator:
     path: ../../framework/core/spring_core_dart_generator
+  spring_messaging_core:
+    path: ../../framework/core/spring_messaging_core
   spring_security_core:
     path: ../../framework/core/spring_security_core
   spring_web_dart:

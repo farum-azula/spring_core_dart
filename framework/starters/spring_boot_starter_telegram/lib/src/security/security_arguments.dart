@@ -1,6 +1,5 @@
-import 'package:spring_boot_starter_telegram/src/messaging/handler_contracts.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/message.dart';
 import 'package:spring_boot_starter_telegram/src/security/telegram_authentication.dart';
+import 'package:spring_messaging_core/spring_messaging_core.dart';
 import 'package:spring_security_core/spring_security_core.dart';
 
 /// Fills the security parameters of bot handlers, from the update's

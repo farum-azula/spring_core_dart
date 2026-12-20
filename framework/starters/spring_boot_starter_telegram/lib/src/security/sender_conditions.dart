@@ -5,9 +5,8 @@ import 'package:spring_boot_starter_telegram/src/bot/bot_annotations.dart';
 import 'package:spring_boot_starter_telegram/src/bot/bot_context.dart';
 import 'package:spring_boot_starter_telegram/src/bot/bot_routes.dart';
 import 'package:spring_boot_starter_telegram/src/chats/telegram_chat_directory.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/handler_contracts.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/message.dart';
 import 'package:spring_boot_starter_telegram/src/security/telegram_user.dart';
+import 'package:spring_messaging_core/spring_messaging_core.dart';
 import 'package:spring_security_core/spring_security_core.dart';
 
 const _log = SpringLog('spring.telegram.bot.security');

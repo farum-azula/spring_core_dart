@@ -11,13 +11,13 @@ import 'package:source_gen/source_gen.dart';
 import 'package:spring_core_dart_generator/src/core/beans/module_emitter.dart';
 import 'package:spring_core_dart_generator/src/core/builder/build_inclusion.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
+import 'package:spring_core_dart_generator/src/messaging/messaging_generation.dart';
 import 'package:spring_core_dart_generator/src/telegram/telegram_flutter_glue.dart';
 import 'package:spring_core_dart_generator/src/telegram/telegram_security_glue.dart';
 
 // The bot's annotations, matched by URL (the generator does not depend on
-// the starter).
-const _messaging =
-    'package:spring_boot_starter_telegram/src/messaging/annotations.dart';
+// the starter); its messaging base is spring_messaging_core's.
+const _messaging = 'package:spring_messaging_core/src/annotations.dart';
 const _bot =
     'package:spring_boot_starter_telegram/src/bot/bot_annotations.dart';
 const _messageMapping = TypeChecker.fromUrl('$_messaging#MessageMapping');
@@ -84,7 +84,6 @@ const _validated = TypeChecker.typeNamedLiterally(
 );
 
 final RegExp _commandSyntax = RegExp(r'^/[a-z0-9_]{1,32}$');
-final RegExp _variableName = RegExp(r'^[A-Za-z_]\w*$');
 
 /// What the build of a module knows of the bot's configuration and
 /// routes.
@@ -475,10 +474,11 @@ final class TelegramGeneration extends PackageGeneration {
   }
 
   // The variables of the route's pattern: a callback's (after its class's
-  // prefix) and a plain `@MessageMapping`'s; none for the others. A
-  // command breaking Telegram's syntax, a malformed pattern and one that
-  // cannot fit in `callback_data` go into [problems].
-  static Set<String> _variablesOf(
+  // prefix), a query's; none for the others; `null` for a plain
+  // `@MessageMapping`, whose pattern and variables spring_messaging_core's
+  // part checks. A command breaking Telegram's syntax, a malformed pattern
+  // and one that cannot fit in `callback_data` go into [problems].
+  static Set<String>? _variablesOf(
     DartType type,
     String? destination,
     ConstantReader? controller,
@@ -500,14 +500,23 @@ final class TelegramGeneration extends PackageGeneration {
         _widgetQueryMapping.isExactlyType(type)) {
       return destination == null
           ? const {}
-          : _parse(destination, handler, problems)?.variables ?? const {};
+          : MessagingGeneration.parseDestination(
+                  destination,
+                  handler,
+                  problems,
+                ) ??
+                const {};
     }
     if (_callbackMapping.isExactlyType(type)) {
       final pattern = [
         ?controller?.peek('callbackPrefix')?.stringValue,
         destination ?? '',
       ].join(':');
-      final parsed = _parse(pattern, handler, problems);
+      final parsed = MessagingGeneration.parseDestinationPattern(
+        pattern,
+        handler,
+        problems,
+      );
       if (parsed != null && parsed.literalLength > 64) {
         problems.add(
           '$handler: "$pattern" cannot fit in callback_data, which holds '
@@ -516,10 +525,7 @@ final class TelegramGeneration extends PackageGeneration {
       }
       return parsed?.variables ?? const {};
     }
-    if (!isBot && destination != null) {
-      return _parse(destination, handler, problems)?.variables ?? const {};
-    }
-    return const {};
+    return isBot ? const {} : null;
   }
 
   // The payload of a route that only takes updates without a chat: an
@@ -571,16 +577,21 @@ final class TelegramGeneration extends PackageGeneration {
     }
   }
 
+  // [variables] `null`: the route's variables are spring_messaging_core's
+  // part's to check.
   static void _checkParameter(
     FormalParameterElement parameter,
-    Set<String> variables,
+    Set<String>? variables,
     bool onlyInComments,
     TelegramModuleModel model,
     String handler,
     List<String> problems,
   ) {
     final name = parameter.displayName;
-    if (_destinationVariable.firstAnnotationOf(parameter) case final found?) {
+    if ((variables, _destinationVariable.firstAnnotationOf(parameter)) case (
+      final variables?,
+      final found?,
+    )) {
       final variable = ConstantReader(found).peek('name')?.stringValue ?? name;
       if (!variables.contains(variable)) {
         problems.add(
@@ -705,63 +716,6 @@ final class TelegramGeneration extends PackageGeneration {
     for (final value in list?.listValue ?? const <DartObject>[])
       ?value.toStringValue(),
   ];
-
-  // The variables and the length of the literal text of [pattern]
-  // (`{name}`, `{name:regex}`, a `*` at the end), as the starter reads it;
-  // a malformed one goes into [problems].
-  static ({Set<String> variables, int literalLength})? _parse(
-    String pattern,
-    String handler,
-    List<String> problems,
-  ) {
-    final variables = <String>{};
-    var literal = 0;
-    var i = 0;
-    while (i < pattern.length) {
-      final char = pattern[i];
-      if (char == '{') {
-        final end = _closing(pattern, i);
-        if (end == null) {
-          problems.add('$handler: an unclosed { in "$pattern"');
-          return null;
-        }
-        final body = pattern.substring(i + 1, end);
-        final colon = body.indexOf(':');
-        final name = colon < 0 ? body : body.substring(0, colon);
-        if (!_variableName.hasMatch(name)) {
-          problems.add('$handler: "$name" is no variable name in "$pattern"');
-          return null;
-        }
-        if (!variables.add(name)) {
-          problems.add('$handler: the variable {$name} twice in "$pattern"');
-          return null;
-        }
-        i = end + 1;
-      } else if (char == '*' && i != pattern.length - 1) {
-        problems.add('$handler: * is only allowed at the end of "$pattern"');
-        return null;
-      } else {
-        if (char != '*') literal++;
-        i++;
-      }
-    }
-    return (variables: variables, literalLength: literal);
-  }
-
-  // The `}` closing the `{` at [start] (a regular expression's own braces
-  // inside counted), or `null`.
-  static int? _closing(String pattern, int start) {
-    var depth = 0;
-    for (var i = start; i < pattern.length; i++) {
-      switch (pattern[i]) {
-        case '{':
-          depth++;
-        case '}' when --depth == 0:
-          return i;
-      }
-    }
-    return null;
-  }
 }
 
 // A handler of the bot: a method of a controller; on an interface whose

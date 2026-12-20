@@ -807,7 +807,7 @@
         "springBootStarterTelegramAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_telegram/src/dispatch/telegram_bot_configuration.dart",
-      "line": 62,
+      "line": 64,
       "injects": [
         {
           "parameter": "messages",
@@ -2035,7 +2035,8 @@
             "List<MessageHandlerInterceptor> interceptors",
             "List<UpdateInterceptor> updateInterceptors",
             "ConversionService? conversionService",
-            "Validator? validator"
+            "Validator? validator",
+            "GenericMessagingTemplate? messagingTemplate"
           ]
         },
         {
@@ -5531,6 +5532,11 @@
           "parameter": "validator",
           "type": "Validator",
           "qualifier": null
+        },
+        {
+          "parameter": "messagingTemplate",
+          "type": "GenericMessagingTemplate",
+          "qualifier": null
         }
       ],
       "members": [
@@ -6880,7 +6886,7 @@
         "springBootStarterTelegramAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_telegram/src/dispatch/telegram_bot_configuration.dart",
-      "line": 67,
+      "line": 69,
       "injects": [
         {
           "parameter": "handler",

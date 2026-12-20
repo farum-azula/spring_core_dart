@@ -1,9 +1,8 @@
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_telegram/spring_gen/telegram_bot_api/telegram_bot_api.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/annotations.dart';
+import 'package:spring_messaging_core/spring_messaging_core.dart';
 import 'package:spring_security_core/spring_security_core.dart'
     show MethodSecurityExpressionRoot;
-import 'package:spring_web_dart/spring_web_dart.dart' show ControllerAdvice;
 
 /// Where a bot's handler runs.
 enum ChatType {
@@ -68,8 +67,12 @@ class BotController extends Controller {
 }
 
 /// Marks a class whose `@MessageExceptionHandler`s handle the exceptions
-/// of every bot controller.
-class BotControllerAdvice extends ControllerAdvice {
+/// of every bot controller and of the `BotRouter`s' functions.
+///
+/// It is the bot's own kind of advice ([ProtocolAdvice]): the
+/// application's handler of plain `@MessageMapping`s, or another
+/// protocol's, does not read it.
+class BotControllerAdvice extends ControllerAdvice implements ProtocolAdvice {
   /// A bot controller advice; [name] is the bean's name.
   const BotControllerAdvice([super.name]);
 }

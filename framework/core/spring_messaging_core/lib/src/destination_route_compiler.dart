@@ -1,7 +1,7 @@
-import 'package:spring_boot_starter_telegram/src/messaging/annotations.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/destination_pattern.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/handler_contracts.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/message.dart';
+import 'package:spring_messaging_core/src/annotations.dart';
+import 'package:spring_messaging_core/src/destination_pattern.dart';
+import 'package:spring_messaging_core/src/handler_contracts.dart';
+import 'package:spring_messaging_core/src/message.dart';
 
 /// Compiles a plain `@MessageMapping('notes/{id}')`: the messages whose
 /// `destination` header matches the pattern, segments split by

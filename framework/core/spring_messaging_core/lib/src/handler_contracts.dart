@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:spring_boot_dart/spring_boot_dart.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/annotations.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/message.dart';
+import 'package:spring_core_dart/spring_core_dart.dart';
+import 'package:spring_messaging_core/src/annotations.dart';
+import 'package:spring_messaging_core/src/message.dart';
 
 /// What a route calls with a message: a method of a bean (an annotated
 /// handler, [MessageHandlerMethod]) or a function a router registered.
@@ -257,22 +257,53 @@ abstract interface class MessageArgumentResolver {
   );
 }
 
+/// The result of an endpoint as a return value handler sees it: its
+/// declared [type] (a `Future`'s value) and the [endpoint], whose
+/// annotations a handler may read (`@SendTo`).
+///
+/// Spring (Java): the return type's `MethodParameter`.
+final class MessageReturnType {
+  /// The result of [endpoint], declared as [type].
+  const MessageReturnType(this.type, this.endpoint);
+
+  /// The declared type of the result (the value of a `Future`).
+  final TypeInfo<Object?> type;
+
+  /// The endpoint that returns it.
+  final MessageEndpoint endpoint;
+
+  /// The first annotation [A] of the endpoint, else of its class: a
+  /// method's own wins over its controller's.
+  A? annotation<A>() =>
+      endpoint.annotations.whereType<A>().firstOrNull ??
+      endpoint.classAnnotations.whereType<A>().firstOrNull;
+
+  /// The same endpoint's result as [type]: a stream's elements, each
+  /// handled as it comes.
+  MessageReturnType withType(TypeInfo<Object?> type) =>
+      MessageReturnType(type, endpoint);
+
+  @override
+  String toString() => '$type of ${endpoint.description}';
+}
+
 /// Does what a handler's result means (sends it, answers with it).
 ///
 /// The application's handlers are asked before the built-in ones; the
-/// first that supports a method's result type handles its results,
-/// decided once at start.
+/// first that supports a method's result handles its results, decided
+/// once at start.
 ///
 /// Spring (Java): `HandlerMethodReturnValueHandler` of spring-messaging.
 abstract interface class MessageReturnValueHandler {
-  /// Whether this handler takes results declared as [type] (the value of
-  /// a `Future`); asked once, at start.
-  bool supportsReturnType(TypeInfo<Object?> type);
+  /// Whether this handler takes the results of [returnType] (its declared
+  /// type, its endpoint's annotations); asked once, at start.
+  bool supportsReturnType(MessageReturnType returnType);
 
-  /// Handles [value], the result of a handler of [message].
+  /// Handles [value], the result of [returnType]'s endpoint for
+  /// [message].
   FutureOr<void> handleReturnValue(
     Object? value,
-    TypeInfo<Object?> type,
+    MessageReturnType returnType,
     GenericMessage<Object?> message,
   );
 }

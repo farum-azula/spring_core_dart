@@ -1,4 +1,4 @@
-import 'package:spring_boot_dart/spring_boot_dart.dart'
+import 'package:spring_core_dart/spring_core_dart.dart'
     show BeanMethodAnnotation;
 
 /// Maps a method of a `@Controller` bean to the messages whose
@@ -86,3 +86,45 @@ class MessageExceptionHandler {
   /// match subtypes. Empty: the parameter's type decides.
   final List<Type> value;
 }
+
+/// Sends the result of a message handler on: to the message's reply
+/// channel when it has one (a request's, `sendAndReceive`), else to each
+/// destination of [value] through the messaging template. On a
+/// `@Controller` class, it is that of every handler of the class without
+/// one of its own. A `null` result sends nothing; a message, as it is;
+/// anything else is converted by the template's message converter.
+///
+/// ```dart
+/// @MessageMapping('notes/add')
+/// @SendTo(['notes/added'])
+/// Note add(@Payload() NewNote note) => store.add(note);
+/// ```
+///
+/// Spring (Java): `@SendTo("notes/added")`.
+class SendTo {
+  /// The result goes to [value] (and to a request's reply channel first).
+  const SendTo([this.value = const []]);
+
+  /// The destinations' names; empty: only a reply channel, and a message
+  /// without one fails with a `DestinationResolutionException`.
+  final List<String> value;
+}
+
+/// A protocol's own kind of `@ControllerAdvice`, as a bot's
+/// `@BotControllerAdvice` is: its beans take the exceptions of the
+/// handlers of a `MethodMessageHandler` that names the kind in its
+/// `adviceKinds` (the protocol's), and of no other. So the application's
+/// handler of plain `@MessageMapping`s, or another protocol's, does not
+/// read them, nor check their results at start. A plain
+/// `@ControllerAdvice` is every handler's.
+///
+/// ```dart
+/// class BotControllerAdvice extends ControllerAdvice
+///     implements ProtocolAdvice {
+///   const BotControllerAdvice([super.name]);
+/// }
+/// ```
+///
+/// Spring (Java): none; every handler of Spring's protocols takes every
+/// `@ControllerAdvice`, and an unhandled result fails only when it comes.
+abstract interface class ProtocolAdvice {}

@@ -17,6 +17,7 @@ workspace:
   - framework/starters/spring_boot_starter_cache
   - framework/starters/spring_boot_starter_data
   - framework/core/spring_web_dart
+  - framework/core/spring_messaging_core
   - framework/core/spring_search_core
   - framework/starters/spring_boot_starter_telegram
   - framework/starters/spring_boot_starter_restclient

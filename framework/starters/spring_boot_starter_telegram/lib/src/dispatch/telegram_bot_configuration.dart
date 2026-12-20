@@ -8,8 +8,8 @@ import 'package:spring_boot_starter_telegram/src/chats/telegram_chat_directory.d
 import 'package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart';
 import 'package:spring_boot_starter_telegram/src/client/telegram_client.dart';
 import 'package:spring_boot_starter_telegram/src/dispatch/update_dispatcher.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/handler_contracts.dart';
 import 'package:spring_boot_starter_telegram/src/security/telegram_security_interceptor.dart';
+import 'package:spring_messaging_core/spring_messaging_core.dart';
 import 'package:spring_security_core/spring_security_core.dart'
     show MethodSecurityExpressionHandler;
 
@@ -40,6 +40,7 @@ class TelegramBotConfiguration {
     List<UpdateInterceptor> updateInterceptors,
     ConversionService? conversionService,
     Validator? validator,
+    GenericMessagingTemplate? messagingTemplate,
   ) => TelegramMessageHandler(
     beanFactory: beanFactory,
     client: client,
@@ -55,6 +56,7 @@ class TelegramBotConfiguration {
     updateInterceptors: updateInterceptors,
     conversionService: conversionService,
     validator: validator,
+    messagingTemplate: messagingTemplate,
   );
 
   /// The application's messages in the language of the update's sender.

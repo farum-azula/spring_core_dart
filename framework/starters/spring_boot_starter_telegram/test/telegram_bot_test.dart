@@ -2,6 +2,8 @@
 // generator records) and a transport that records the calls: commands,
 // presses, texts, updates by type, channel posts, the filters of a class
 // and a method, the replies, and the problems that stop the start.
+import 'dart:async';
+
 import 'package:spring_boot_starter_telegram/spring_boot_starter_telegram.dart';
 import 'package:test/test.dart';
 
@@ -55,6 +57,15 @@ final class _Recorder implements BotApiTransport {
 
 final class _Bot {
   final calls = <String>[];
+}
+
+/// The messages of the application's channel: destination and payload.
+final class _Feed implements MessageHandler {
+  final received = <String>[];
+
+  @override
+  void handleMessage(GenericMessage<Object?> message) =>
+      received.add('${message.headers.destinationValue} ${message.payload}');
 }
 
 const Map<String, Object?> _ada = {
@@ -119,6 +130,7 @@ IntrospectedMethod<_Bot> _method(
   List<IntrospectedParameter> parameters = const [],
   TypeInfo<Object?>? returns,
   Object? Function(_Bot bot, List<Object?> arguments)? invoke,
+  List<Object> annotations = const [],
 }) => IntrospectedMethod<_Bot>(
   name,
   invoke:
@@ -130,7 +142,7 @@ IntrospectedMethod<_Bot> _method(
   parameters: parameters,
   returnTypeInfo: returns,
   isVoid: returns == null,
-  annotations: [mapping],
+  annotations: [mapping, ...annotations],
 );
 
 IntrospectedParameter _parameter<T>(
@@ -149,7 +161,9 @@ void main() {
   TelegramMessageHandler handlers(
     List<IntrospectedMethod<_Bot>> methods, {
     BotController controller = const BotController(),
+    List<Object> classAnnotations = const [],
     List<UpdateInterceptor> updateInterceptors = const [],
+    GenericMessagingTemplate? messagingTemplate,
   }) {
     bot = _Bot();
     recorder = _Recorder();
@@ -158,7 +172,7 @@ void main() {
         BeanDefinition<_Bot>(
           name: 'bot',
           create: (_) => bot,
-          annotations: [controller],
+          annotations: [controller, ...classAnnotations],
           annotatedMethods: methods,
         ),
       );
@@ -170,6 +184,7 @@ void main() {
       ),
       botUsername: 'notes_bot',
       updateInterceptors: updateInterceptors,
+      messagingTemplate: messagingTemplate,
     )..afterPropertiesSet();
   }
 
@@ -245,6 +260,167 @@ void main() {
         _method('note', const CommandMapping('/note')),
       ]);
       expect(await telegram.handleUpdate(_message('/note milk')), isFalse);
+    });
+  });
+
+  group('@SendTo', () {
+    late _Feed feed;
+
+    GenericMessagingTemplate template() {
+      feed = _Feed();
+      return GenericMessagingTemplate.toChannel(
+        ExecutorSubscribableChannel()..subscribe(feed),
+      );
+    }
+
+    IntrospectedMethod<_Bot> note({List<Object> annotations = const []}) =>
+        _method(
+          'note',
+          const CommandMapping('/note'),
+          parameters: [
+            _parameter<String>('text', annotations: [const Payload()]),
+          ],
+          returns: const ClassType<String>(),
+          invoke: (bot, arguments) => 'Saved: ${arguments.single}',
+          annotations: annotations,
+        );
+
+    test(
+      "a command's result goes to its destinations, not to the chat",
+      () async {
+        final telegram = handlers(
+          [
+            note(
+              annotations: [
+                const SendTo(['notes/added']),
+              ],
+            ),
+          ],
+          messagingTemplate: template(),
+        );
+        final handled = await telegram.handleUpdate(
+          _message('/note milk', command: true),
+        );
+        expect(handled, isTrue);
+        expect(feed.received, ['notes/added Saved: milk']);
+        expect(sent(), isEmpty);
+      },
+    );
+
+    test("the bot controller's, for its commands without one", () async {
+      final telegram = handlers(
+        [note()],
+        classAnnotations: [
+          const SendTo(['notes/added']),
+        ],
+        messagingTemplate: template(),
+      );
+      await telegram.handleUpdate(_message('/note tea', command: true));
+      expect(feed.received, ['notes/added Saved: tea']);
+      expect(sent(), isEmpty);
+    });
+
+    test(
+      "an async* command's elements go to its destinations one by one, as "
+      'they come',
+      () async {
+        final gate = Completer<void>();
+        final telegram = handlers(
+          [
+            _method(
+              'notes',
+              const CommandMapping('/notes'),
+              returns: const GenericType<Stream<String>>([
+                ClassType<String>(),
+              ]),
+              invoke: (bot, arguments) async* {
+                yield 'milk';
+                await gate.future;
+                yield 'bread';
+              },
+              annotations: [
+                const SendTo(['notes/added']),
+              ],
+            ),
+          ],
+          messagingTemplate: template(),
+        );
+        final handling = telegram.handleUpdate(
+          _message('/notes', command: true),
+        );
+        await pumpEventQueue();
+        expect(feed.received, ['notes/added milk']);
+        gate.complete();
+        final handled = await handling;
+        expect(handled, isTrue);
+        expect(feed.received, ['notes/added milk', 'notes/added bread']);
+        expect(sent(), isEmpty);
+      },
+    );
+
+    test(
+      "the application's handler of plain mappings beside the bot reads "
+      "neither the bot's exception handlers nor its advice",
+      () {
+        IntrospectedMethod<_Bot> sorry(String name) => IntrospectedMethod<_Bot>(
+          name,
+          invoke: (bot, arguments) => 'Sorry',
+          parameters: [_parameter<StateError>('error')],
+          returnTypeInfo: const ClassType<String>(),
+          annotations: const [MessageExceptionHandler()],
+        );
+        final factory = DefaultListableBeanFactory()
+          ..registerBeanDefinition(
+            BeanDefinition<_Bot>(
+              name: 'bot',
+              create: (_) => _Bot(),
+              annotations: const [BotController()],
+              annotatedMethods: [note(), sorry('failed')],
+            ),
+          )
+          ..registerBeanDefinition(
+            BeanDefinition<_Bot>(
+              name: 'botAdvice',
+              create: (_) => _Bot(),
+              annotations: const [BotControllerAdvice()],
+              annotatedMethods: [sorry('anyFailure')],
+            ),
+          )
+          ..registerBeanDefinition(
+            BeanDefinition<_Bot>(
+              name: 'notes',
+              create: (_) => _Bot(),
+              annotations: const [Controller()],
+              annotatedMethods: [
+                _method('added', const MessageMapping('notes/added')),
+              ],
+            ),
+          );
+        final plain = MethodMessageHandler(
+          beanFactory: factory,
+          accepts: (mapping) => mapping.runtimeType == MessageMapping,
+        );
+        expect(plain.afterPropertiesSet, returnsNormally);
+      },
+    );
+
+    test('without a template, its destinations stop the start', () {
+      expect(
+        () => handlers([
+          note(
+            annotations: [
+              const SendTo(['notes/added']),
+            ],
+          ),
+        ]),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            contains('declare a GenericMessagingTemplate bean'),
+          ),
+        ),
+      );
     });
   });
 

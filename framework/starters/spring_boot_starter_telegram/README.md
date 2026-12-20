@@ -20,14 +20,24 @@ Serverless comes in the next phase.
 
 ## Install
 
-Not on pub.dev yet; take it from the repository:
+Not on pub.dev yet; take it from the repository, with the messaging base
+its handlers are built on,
+[`spring_messaging_core`](https://github.com/farum-azula/spring_core_dart/tree/main/framework/core/spring_messaging_core),
+which is not on pub.dev either (the starter asks for it by version, so
+the override gives the repository's):
 
 ```yaml
 dependencies:
   spring_boot_starter_telegram:
     git:
       url: https://github.com/farum-azula/spring_core_dart.git
-      path: spring_boot_starter_telegram
+      path: framework/starters/spring_boot_starter_telegram
+
+dependency_overrides:
+  spring_messaging_core:
+    git:
+      url: https://github.com/farum-azula/spring_core_dart.git
+      path: framework/core/spring_messaging_core
 ```
 
 The bot's token, from BotFather, comes from the environment, never from
@@ -189,6 +199,19 @@ Bot API method value (`SendPhoto`, `SendInvoice`, ...) or a list of
 them; `void` sends nothing. A press nobody answered is answered empty.
 `@MessageExceptionHandler` methods (in the controller, then in
 `@BotControllerAdvice` beans) answer a handler's exception the same way.
+
+**Sending a result on:** with `@SendTo` (on a handler or the
+`@BotController`), the result goes to its destinations instead of the
+chat, through the application's `GenericMessagingTemplate` bean: to a
+plain `@MessageMapping` of the application, or another protocol's
+handler ([`spring_messaging_core`](https://github.com/farum-azula/spring_core_dart/tree/main/framework/core/spring_messaging_core)).
+An `async*` handler's elements go one by one, as they come.
+
+```dart
+@CommandMapping('/note')
+@SendTo(['notes/added'])
+String note(@Payload() String text) => text;
+```
 
 Each step is a chain of beans: `MessageArgumentResolver`,
 `MessageReturnValueHandler`, `MessageHandlerInterceptor` (around a call),

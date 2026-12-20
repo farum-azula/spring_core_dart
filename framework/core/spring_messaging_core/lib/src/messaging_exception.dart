@@ -1,5 +1,5 @@
-import 'package:spring_boot_dart/spring_boot_dart.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/message.dart';
+import 'package:spring_core_dart/spring_core_dart.dart';
+import 'package:spring_messaging_core/src/message.dart';
 
 /// A failure while a message was handled.
 ///
@@ -19,6 +19,31 @@ class MessagingException implements Exception {
 
   @override
   String toString() => 'MessagingException: $message';
+}
+
+/// A message could not be delivered: its channel's subscriber failed, or
+/// the channel did not take it.
+///
+/// Spring (Java): `org.springframework.messaging.MessageDeliveryException`.
+class MessageDeliveryException extends MessagingException {
+  /// The failure [message].
+  MessageDeliveryException(super.message, {super.failedMessage, super.cause});
+
+  @override
+  String toString() => 'MessageDeliveryException: $message';
+}
+
+/// A destination's name names no channel (no bean of that name, or one
+/// that is no channel), or a reply has nowhere to go.
+///
+/// Spring (Java):
+/// `org.springframework.messaging.core.DestinationResolutionException`.
+class DestinationResolutionException extends MessagingException {
+  /// The failure [message].
+  DestinationResolutionException(super.message, {super.cause});
+
+  @override
+  String toString() => 'DestinationResolutionException: $message';
 }
 
 /// An argument of a handler could not be made from the message: a header

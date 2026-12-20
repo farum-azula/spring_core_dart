@@ -5,10 +5,7 @@ import 'package:spring_boot_starter_telegram/src/bot/bot_annotations.dart';
 import 'package:spring_boot_starter_telegram/src/bot/bot_context.dart';
 import 'package:spring_boot_starter_telegram/src/bot/media_group.dart';
 import 'package:spring_boot_starter_telegram/src/chats/telegram_chat_directory.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/annotations.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/destination_pattern.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/handler_contracts.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/message.dart';
+import 'package:spring_messaging_core/spring_messaging_core.dart';
 
 /// The filters of a route: its class's (`@BotController`) and its
 /// method's, combined: the method narrows the class.

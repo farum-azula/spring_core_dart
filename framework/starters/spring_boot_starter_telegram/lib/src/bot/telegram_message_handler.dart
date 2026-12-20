@@ -10,11 +10,9 @@ import 'package:spring_boot_starter_telegram/src/bot/media_group.dart';
 import 'package:spring_boot_starter_telegram/src/bot/update_interceptor.dart';
 import 'package:spring_boot_starter_telegram/src/chats/telegram_chat_directory.dart';
 import 'package:spring_boot_starter_telegram/src/client/telegram_client.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/handler_contracts.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/message.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/method_message_handler.dart';
 import 'package:spring_boot_starter_telegram/src/ratelimit/bot_rate_limit_interceptor.dart';
 import 'package:spring_boot_starter_telegram/src/security/sender_conditions.dart';
+import 'package:spring_messaging_core/spring_messaging_core.dart';
 import 'package:spring_security_core/spring_security_core.dart'
     show MethodSecurityExpressionHandler;
 
@@ -43,7 +41,10 @@ final class TelegramMessageHandler implements InitializingBean {
   /// [expressions] reads their `from:` (`null` without the bot's
   /// security: a `from:` stops the start), [placeholders] resolves the
   /// `${...}` of their `channels:`, and [updateInterceptors] run around
-  /// each update, the first outermost.
+  /// each update, the first outermost. [messagingTemplate] sends the
+  /// results of the handlers with `@SendTo` destinations (the
+  /// application's `GenericMessagingTemplate` bean; without one, such a
+  /// handler stops the start).
   TelegramMessageHandler({
     required ListableBeanFactory beanFactory,
     required TelegramClient client,
@@ -60,6 +61,7 @@ final class TelegramMessageHandler implements InitializingBean {
     List<UpdateInterceptor> updateInterceptors = const [],
     ConversionService? conversionService,
     Validator? validator,
+    GenericMessagingTemplate? messagingTemplate,
   }) : this._(
          beanFactory: beanFactory,
          client: client,
@@ -76,6 +78,7 @@ final class TelegramMessageHandler implements InitializingBean {
          updateInterceptors: updateInterceptors,
          conversionService: conversionService,
          validator: validator,
+         messagingTemplate: messagingTemplate,
        );
 
   TelegramMessageHandler._({
@@ -94,6 +97,7 @@ final class TelegramMessageHandler implements InitializingBean {
     required List<UpdateInterceptor> updateInterceptors,
     required ConversionService? conversionService,
     required Validator? validator,
+    required GenericMessagingTemplate? messagingTemplate,
   }) : updateInterceptors = List.unmodifiable(updateInterceptors),
        messageHandler = MethodMessageHandler(
          beanFactory: beanFactory,
@@ -101,6 +105,8 @@ final class TelegramMessageHandler implements InitializingBean {
            for (final router in routers) ...router.registrations,
          ],
          routingKeyOf: _kindOf,
+         accepts: _isBots,
+         adviceKinds: const [BotControllerAdvice],
          routeCompilers: [
            ...routeCompilers,
            ..._compilers([
@@ -136,6 +142,7 @@ final class TelegramMessageHandler implements InitializingBean {
          ],
          conversionService: conversionService,
          validator: validator,
+         messagingTemplate: messagingTemplate,
        );
 
   /// The kinds of update whose albums a route takes (`MediaGroup`): only
@@ -153,6 +160,11 @@ final class TelegramMessageHandler implements InitializingBean {
     final context = BotContext.of(message);
     return context.mediaGroup == null ? context.kind : MediaGroup;
   }
+
+  // The bot's mappings and the plain `@MessageMapping`s: another
+  // protocol's kinds of mapping are its own handler's.
+  static bool _isBots(MessageMapping mapping) =>
+      mapping is BotMapping || mapping.runtimeType == MessageMapping;
 
   static List<MessageRouteCompiler> _compilers(
     List<RouteConditionFactory> factories,

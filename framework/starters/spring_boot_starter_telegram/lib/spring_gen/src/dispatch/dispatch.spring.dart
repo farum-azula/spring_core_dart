@@ -10,7 +10,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i2;
-import 'package:spring_boot_starter_telegram/src/bot/bot_messages.dart' as _i12;
+import 'package:spring_boot_starter_telegram/src/bot/bot_messages.dart' as _i13;
 import 'package:spring_boot_starter_telegram/src/bot/bot_router.dart' as _i8;
 import 'package:spring_boot_starter_telegram/src/bot/bot_routes.dart' as _i10;
 import 'package:spring_boot_starter_telegram/src/bot/telegram_message_handler.dart'
@@ -20,17 +20,17 @@ import 'package:spring_boot_starter_telegram/src/bot/update_interceptor.dart'
 import 'package:spring_boot_starter_telegram/src/chats/telegram_chat_directory.dart'
     as _i5;
 import 'package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart'
-    as _i14;
+    as _i15;
 import 'package:spring_boot_starter_telegram/src/client/telegram_client.dart'
     as _i4;
 import 'package:spring_boot_starter_telegram/src/dispatch/telegram_bot_configuration.dart'
     as _i1;
 import 'package:spring_boot_starter_telegram/src/dispatch/update_dispatcher.dart'
-    as _i13;
-import 'package:spring_boot_starter_telegram/src/messaging/handler_contracts.dart'
-    as _i9;
+    as _i14;
 import 'package:spring_boot_starter_telegram/src/security/telegram_security_interceptor.dart'
     as _i7;
+import 'package:spring_messaging_core/src/handler_contracts.dart' as _i9;
+import 'package:spring_messaging_core/src/messaging_template.dart' as _i12;
 import 'package:spring_security_core/src/method/expression_handler.dart' as _i6;
 
 /// `TelegramBotConfiguration` whose `@Bean` methods return the beans of the
@@ -60,6 +60,7 @@ class _$TelegramBotConfigurationConfiguration
     List<_i11.UpdateInterceptor> updateInterceptors,
     _i2.ConversionService? conversionService,
     _i2.Validator? validator,
+    _i12.GenericMessagingTemplate? messagingTemplate,
   ) {
     final _$args = <Object?>[
       beanFactory,
@@ -77,6 +78,7 @@ class _$TelegramBotConfigurationConfiguration
       updateInterceptors,
       conversionService,
       validator,
+      messagingTemplate,
     ];
     if (!_$args.contains(null)) {
       this._$arguments[r'telegramMessageHandler'] = _$args;
@@ -110,6 +112,7 @@ class _$TelegramBotConfigurationConfiguration
         (_$args[12] as List<_i11.UpdateInterceptor>),
         (_$args[13] as _i2.ConversionService?),
         (_$args[14] as _i2.Validator?),
+        (_$args[15] as _i12.GenericMessagingTemplate?),
       );
     }
     return super.telegramMessageHandler(
@@ -134,24 +137,27 @@ class _$TelegramBotConfigurationConfiguration
           <_i11.UpdateInterceptor>[],
       r.optionalDependency<_i2.ConversionService>(name: r'conversionService'),
       r.optionalDependency<_i2.Validator>(name: r'validator'),
+      r.optionalDependency<_i12.GenericMessagingTemplate>(
+        name: r'messagingTemplate',
+      ),
     );
   }
 
   @override
-  _i12.BotMessages botMessages(_i2.MessageSource? messages) {
+  _i13.BotMessages botMessages(_i2.MessageSource? messages) {
     final _$args = <Object?>[messages];
     if (!_$args.contains(null)) {
       this._$arguments[r'botMessages'] = _$args;
     }
     try {
       return (this._$beanFactory.getBeanByName(r'botMessages')
-          as _i12.BotMessages);
+          as _i13.BotMessages);
     } finally {
       this._$arguments.remove(r'botMessages');
     }
   }
 
-  _i12.BotMessages _$botMessages(_i2.DependencyResolver r) {
+  _i13.BotMessages _$botMessages(_i2.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'botMessages');
     if (_$args != null) {
       return super.botMessages((_$args[0] as _i2.MessageSource?));
@@ -162,33 +168,33 @@ class _$TelegramBotConfigurationConfiguration
   }
 
   @override
-  _i13.UpdateDispatcher updateDispatcher(
+  _i14.UpdateDispatcher updateDispatcher(
     _i3.TelegramMessageHandler handler,
-    _i14.TelegramBotProperties properties,
+    _i15.TelegramBotProperties properties,
     _i2.ApplicationEventPublisher publisher,
   ) {
     final _$args = <Object?>[handler, properties, publisher];
     this._$arguments[r'updateDispatcher'] = _$args;
     try {
       return (this._$beanFactory.getBeanByName(r'updateDispatcher')
-          as _i13.UpdateDispatcher);
+          as _i14.UpdateDispatcher);
     } finally {
       this._$arguments.remove(r'updateDispatcher');
     }
   }
 
-  _i13.UpdateDispatcher _$updateDispatcher(_i2.DependencyResolver r) {
+  _i14.UpdateDispatcher _$updateDispatcher(_i2.DependencyResolver r) {
     final _$args = this._$arguments.remove(r'updateDispatcher');
     if (_$args != null) {
       return super.updateDispatcher(
         (_$args[0] as _i3.TelegramMessageHandler),
-        (_$args[1] as _i14.TelegramBotProperties),
+        (_$args[1] as _i15.TelegramBotProperties),
         (_$args[2] as _i2.ApplicationEventPublisher),
       );
     }
     return super.updateDispatcher(
       r.dependency<_i3.TelegramMessageHandler>(name: r'handler'),
-      r.dependency<_i14.TelegramBotProperties>(name: r'properties'),
+      r.dependency<_i15.TelegramBotProperties>(name: r'properties'),
       r.dependency<_i2.ApplicationEventPublisher>(name: r'publisher'),
     );
   }
@@ -247,6 +253,11 @@ get $telegramDispatchBeans => _i2.BeanModule(r'telegramDispatchBeans', [
         name: r'conversionService',
       ),
       _i2.Dependency(_i2.Validator, optional: true, name: r'validator'),
+      _i2.Dependency(
+        _i12.GenericMessagingTemplate,
+        optional: true,
+        name: r'messagingTemplate',
+      ),
     ],
     create: (r) => (r.dependency<_i1.TelegramBotConfiguration>(
       qualifier: r'telegramBotConfiguration',
@@ -263,7 +274,7 @@ get $telegramDispatchBeans => _i2.BeanModule(r'telegramDispatchBeans', [
       ],
     ),
   ),
-  _i2.BeanDefinition<_i12.BotMessages>(
+  _i2.BeanDefinition<_i13.BotMessages>(
     name: r'botMessages',
     source: r'package:spring_boot_starter_telegram/src/dispatch/telegram_bot_configuration.dart#TelegramBotConfiguration.botMessages',
     factoryBeanName: r'telegramBotConfiguration',
@@ -308,7 +319,7 @@ get $telegramDispatchBeans => _i2.BeanModule(r'telegramDispatchBeans', [
       reason: r'BotMessages cannot be implemented by a generated class (it has private members, or is final, base or sealed) and implements no interface. Add an interface with the advised methods and inject the bean by it, or make its members public.',
     ),
   ),
-  _i2.BeanDefinition<_i13.UpdateDispatcher>(
+  _i2.BeanDefinition<_i14.UpdateDispatcher>(
     name: r'updateDispatcher',
     source: r'package:spring_boot_starter_telegram/src/dispatch/telegram_bot_configuration.dart#TelegramBotConfiguration.updateDispatcher',
     factoryBeanName: r'telegramBotConfiguration',
@@ -319,7 +330,7 @@ get $telegramDispatchBeans => _i2.BeanModule(r'telegramDispatchBeans', [
         qualifier: r'telegramBotConfiguration',
       ),
       _i2.Dependency(_i3.TelegramMessageHandler, name: r'handler'),
-      _i2.Dependency(_i14.TelegramBotProperties, name: r'properties'),
+      _i2.Dependency(_i15.TelegramBotProperties, name: r'properties'),
       _i2.Dependency(_i2.ApplicationEventPublisher, name: r'publisher'),
     ],
     create: (r) => (r.dependency<_i1.TelegramBotConfiguration>(

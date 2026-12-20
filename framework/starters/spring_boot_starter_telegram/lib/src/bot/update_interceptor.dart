@@ -1,4 +1,4 @@
-import 'package:spring_boot_starter_telegram/src/messaging/message.dart';
+import 'package:spring_messaging_core/spring_messaging_core.dart';
 
 /// Runs around the handling of each update, its routing included: the
 /// bot's security puts the sender into the `SecurityContext` there, so

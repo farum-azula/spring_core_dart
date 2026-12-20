@@ -14,8 +14,6 @@ import 'package:spring_boot_dart/src/ratelimit/rate_limit.dart' as _i4;
 import 'package:spring_boot_starter_telegram/src/bot/bot_messages.dart' as _i6;
 import 'package:spring_boot_starter_telegram/src/client/telegram_bot_properties.dart'
     as _i7;
-import 'package:spring_boot_starter_telegram/src/messaging/handler_contracts.dart'
-    as _i10;
 import 'package:spring_boot_starter_telegram/src/ratelimit/bot_rate_limit_interceptor.dart'
     as _i3;
 import 'package:spring_boot_starter_telegram/src/ratelimit/bot_rate_limit_key.dart'
@@ -24,6 +22,7 @@ import 'package:spring_boot_starter_telegram/src/ratelimit/rate_limit_configurat
     as _i1;
 import 'package:spring_boot_starter_telegram/src/security/telegram_security_interceptor.dart'
     as _i9;
+import 'package:spring_messaging_core/src/handler_contracts.dart' as _i10;
 import 'package:spring_security_core/src/method/expression_handler.dart' as _i8;
 
 /// `TelegramRateLimitConfiguration` whose `@Bean` methods return the beans of

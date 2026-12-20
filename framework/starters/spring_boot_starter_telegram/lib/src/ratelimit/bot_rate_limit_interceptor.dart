@@ -5,9 +5,8 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_telegram/spring_gen/telegram_bot_api/telegram_bot_api.dart';
 import 'package:spring_boot_starter_telegram/src/bot/bot_context.dart';
 import 'package:spring_boot_starter_telegram/src/bot/bot_messages.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/handler_contracts.dart';
-import 'package:spring_boot_starter_telegram/src/messaging/message.dart';
 import 'package:spring_boot_starter_telegram/src/ratelimit/bot_rate_limit_key.dart';
+import 'package:spring_messaging_core/spring_messaging_core.dart';
 
 const _log = SpringLog('spring.telegram.bot.ratelimit');
 
