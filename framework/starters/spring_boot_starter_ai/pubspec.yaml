@@ -18,8 +18,8 @@ resolution: workspace
 dependencies:
   # A2UI (spring.ai.a2ui.*): the catalog of the application's components,
   # the agent's prompt and its replies parsed and checked.
-  a2ui_agent: ^0.6.0
-  a2ui_core: ^0.10.0
+  a2ui_agent: ^0.7.0
+  a2ui_core: ^0.11.0
   json_schema_builder: ^0.1.7
   spring_boot_dart: ^0.12.3
   # The JDBC SessionRepository (spring.ai.session.repository.jdbc.*): its

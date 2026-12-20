@@ -28,7 +28,7 @@ dependencies:
 dev_dependencies:
   # The tests of the A2UI catalog of a Telegram message: A2UI's reading
   # and checks of it, as an agent's.
-  a2ui_core: ^0.10.0
+  a2ui_core: ^0.11.0
   build_runner: ^2.17.0
   dart_style: ^3.1.0
   html: ^0.15.7

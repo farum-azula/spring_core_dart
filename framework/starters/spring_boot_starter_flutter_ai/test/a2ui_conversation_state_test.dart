@@ -163,15 +163,18 @@ Map<String, Object?> _rating(String catalogId) => createSurface(
 );
 
 /// A surface of the basic catalog [basicId] whose text is an A2UI
-/// expression that fails: `@index` outside a template. A2UI sends its
-/// surface EXPRESSION_ERROR each time it resolves it.
+/// expression that fails: a regular expression that does not compile. A2UI
+/// sends its surface EXPRESSION_ERROR each time it resolves it.
 Map<String, Object?> _indexText(String basicId) => createSurface(
   basicId,
   [
     {
       'id': 'root',
       'component': 'Text',
-      'text': {'@call': '@index'},
+      'text': {
+        '@call': 'regex',
+        'args': {'value': 'a', 'pattern': '('},
+      },
     },
   ],
   surfaceId: 'index',
