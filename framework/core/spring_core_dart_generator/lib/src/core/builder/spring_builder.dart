@@ -1001,8 +1001,7 @@ class SpringBuilder implements Builder {
     }
     final input = buildStep.inputId;
     final directory = p.url.dirname(input.path);
-    final example =
-        directory == 'example' || p.url.isWithin('example', directory);
+    final example = isExample(input);
     final roots = example
         ? {'example'}
         : ({'lib', directory}..removeWhere(
@@ -1828,6 +1827,14 @@ class SpringBuilder implements Builder {
           literalString(ConstantReader(name).stringValue, raw: true),
       ],
     );
+  }
+
+  /// Whether [input] is the entry point of an example (`example/`), whose
+  /// application takes its package's own auto-configuration modules as a
+  /// dependency's.
+  static bool isExample(AssetId input) {
+    final directory = p.url.dirname(input.path);
+    return directory == 'example' || p.url.isWithin('example', directory);
   }
 
   /// The auto-configuration modules of every package the application of

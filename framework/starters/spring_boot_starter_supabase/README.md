@@ -2064,7 +2064,8 @@ that divide a day, all in UTC. pg_cron has no `L-n`, `W`, `nL`, `#`, no
 `fixedDelay` or `initialDelay`, and takes a day matching either day field
 where Spring wants both; such a `@Scheduled` fails the build (a literal
 one, the application's and those of the dependencies whose
-auto-configuration modules the build keeps) or the start and the command
+auto-configuration modules the build keeps, a starter's own for its
+`example/`) or the start and the command
 (one with `${...}`), naming the method and what to write instead. A `fixedRate` runs at the clock's multiples
 (`*/10 * * * *`), not counted from the start. A run still has the
 function's wall-clock limit.

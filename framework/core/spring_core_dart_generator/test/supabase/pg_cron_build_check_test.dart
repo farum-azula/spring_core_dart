@@ -69,35 +69,46 @@ class Jobs {
 // An application with a `bin/main.dart`, depending on the starter `kit`:
 // its module kitAutoConfiguration is in every build, its module
 // otherAutoConfiguration only with kit.other.enabled: true. The kit's
-// metadata lists its beans in those modules and [scheduled].
+// metadata lists its beans in those modules and [scheduled]. With
+// [example], the application is the kit's own `example/example.dart`.
 Future<({bool succeeded, String errors})> _buildWithKit(
   List<Map<String, Object?>> scheduled, {
   String? configuration = _pgCron,
   String? appJobs,
   String? kitMetadata,
+  bool example = false,
 }) async {
   final isolateConfig = await loadPackageConfigUri(
     (await Isolate.packageConfig)!,
   );
-  final readerWriter = TestReaderWriter(
-    rootPackage: 'pkg',
-    flattenOutput: true,
-  );
+  final root = example ? 'kit' : 'pkg';
+  final readerWriter = TestReaderWriter(rootPackage: root, flattenOutput: true);
   await readerWriter.testing.loadIsolateSources();
   final result = await testBuilder(
     SpringBuilder(generations: packageGenerations),
     {
-      'pkg|bin/main.dart': '''
+      if (example) ...{
+        'kit|example/example.dart': '''
+import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'spring_gen/example.spring.dart';
+
+@SpringBootApplication()
+void main(List<String> args) => runApplication(args);
+''',
+        'kit|example/lib/resources/application.yml': ?configuration,
+      } else ...{
+        'pkg|bin/main.dart': '''
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'spring_gen/main.spring.dart';
 
 @SpringBootApplication()
 void main(List<String> args) => runApplication(args);
 ''',
-      'pkg|lib/src/jobs.dart': ?(appJobs == null
-          ? null
-          : '$starterImports$appJobs'),
-      'pkg|lib/resources/application.yml': ?configuration,
+        'pkg|lib/src/jobs.dart': ?(appJobs == null
+            ? null
+            : '$starterImports$appJobs'),
+        'pkg|lib/resources/application.yml': ?configuration,
+      },
       'kit|lib/spring_auto_configuration.dart': '''
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 
@@ -134,7 +145,7 @@ final BeanModule otherAutoConfiguration = BeanModule('other', []);
             'scheduled': scheduled,
           }),
     },
-    rootPackage: 'pkg',
+    rootPackage: root,
     readerWriter: readerWriter,
     packageConfig: PackageConfig([
       ...isolateConfig.packages,
@@ -323,6 +334,25 @@ class AppJobs {
         (await _buildWithKit(_kitScheduled, configuration: null)).errors,
         isEmpty,
       );
+    });
+
+    test("an example's build checks its own package's methods, as it takes "
+        'its modules', () async {
+      final result = await _buildWithKit(_kitScheduled, example: true);
+      expect(result.succeeded, isFalse);
+      expect(
+        result.errors,
+        allOf([
+          contains(
+            '@Scheduled KitJobs.slow (package:kit/src/kit_jobs.dart:12)',
+          ),
+          contains(
+            "Use fixedRate or a cron. It comes from kit's module "
+            'kitAutoConfiguration, which the build keeps',
+          ),
+        ]),
+      );
+      expect(result.errors, isNot(contains('OtherJobs.sweep')));
     });
 
     test('a metadata file that is not JSON leaves them to the start and the '

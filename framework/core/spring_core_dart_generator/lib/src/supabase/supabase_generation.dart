@@ -327,15 +327,18 @@ final class SupabaseGeneration extends PackageGeneration {
   // dependencies, as their `spring_metadata.json` lists them (`scheduled`):
   // those of the beans of the auto-configuration modules the build keeps
   // (`beans[].modules`), so a library's method fails the build with the
-  // application's own. A dependency whose metadata the build cannot read,
-  // and a switch it cannot decide (the main build reports it), are left
-  // to the start and the starter's `schedules` command.
+  // application's own. An example's build checks its package's own
+  // modules the same way, as it takes them. A dependency whose metadata
+  // the build cannot read, and a switch it cannot decide (the main build
+  // reports it), are left to the start and the starter's `schedules`
+  // command.
   static Future<void> _checkDependencySchedules(ModuleBuild build) async {
     final keys = BuildKeys(() => build.resources);
     final kept = <String, Set<String>>{};
     try {
       for (final module in await SpringBuilder.autoConfigurationModules(
         build.buildStep,
+        includeOwn: SpringBuilder.isExample(build.buildStep.inputId),
       )) {
         if (SpringBuilder.moduleInclusion(module, keys) !=
             BuildInclusion.never) {
