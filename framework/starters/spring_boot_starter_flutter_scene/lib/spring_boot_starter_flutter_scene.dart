@@ -41,7 +41,6 @@ export 'src/materials/scene_material_handle.dart';
 export 'src/materials/scene_material_loader.dart';
 export 'src/materials/scene_material_precision.dart';
 export 'src/materials/scene_materials.dart';
-export 'src/models/remote_model_resource.dart';
 export 'src/models/scene_model_handle.dart';
 export 'src/models/scene_model_importer.dart';
 export 'src/models/scene_models.dart';

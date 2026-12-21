@@ -1,10 +1,10 @@
 ---
 title: "Theme properties — Spring for Dart"
-description: "Every root property of spring.flutter.theme and of a theme: active, extends, brightness, seed-color, scheme-variant, contrast, splash, source."
+description: "Every root property of spring.flutter.theme and of a theme: active, extends, brightness, seed-color, scheme-variant, contrast, splash, location."
 slug: /docs/flutter/theme/properties
 section: Flutter / Theme
 order: 2
-keywords: [flutter, theme, yaml, properties, seed-color, scheme-variant, contrast, visual-density, splash, extends, theme source]
+keywords: [flutter, theme, yaml, properties, seed-color, scheme-variant, contrast, visual-density, splash, extends, theme location]
 ---
 
 # Theme properties
@@ -66,9 +66,9 @@ from, not how it looks.
 | Property | Type | Values | Default | What it does |
 |---|---|---|---|---|
 | `extends` | theme name | `light`, `dark` or another theme | the root | Start from that theme instead of the root. The theme gets everything the parent has, then its own keys on top. A cycle or an unknown parent stops the start |
-| `source` | text | an `https` URL or `github:owner/repo/path@ref` | none | Download the theme from this address. See [a theme from a URL](#a-theme-from-a-url) |
-| `source-sha256` | text | 64 hexadecimal digits | none | Refuse a download that does not have this digest |
-| `refresh` | duration | `30m`, `1h`, `1.5d` | none | Look at the address again in the background when the cache is older than this |
+| `location` | text | an `https` URL, `github:owner/repo/path@ref`, the prefix of a `ProtocolResolver` bean | none | Read the theme from this location. See [a theme from a URL](#a-theme-from-a-url) |
+| `sha256` | text | 64 hexadecimal digits | none | Refuse a file that does not have this digest |
+| `refresh` | duration | `30m`, `1h`, `1.5d` | none | Read the location again in the background when the cache is older than this |
 
 ## What a theme sets
 
@@ -152,7 +152,7 @@ A theme is the sum of layers, each over the one before:
 
 1. `brightness` (`dark` for the `dark` theme, otherwise `light`),
 2. the root properties, or the resolved theme it `extends`,
-3. its own properties (without `extends`, `source`, `source-sha256` and
+3. its own properties (without `extends`, `location`, `sha256` and
    `refresh`, which are about where it comes from).
 
 A list in a later layer replaces the whole list of an earlier layer. In
@@ -161,14 +161,14 @@ another shape; maps of states merge state by state.
 
 ## A theme from a URL
 
-A custom theme can be downloaded under a name your app chooses. The file's
-own name for its theme does not matter.
+A custom theme can be read from a location under a name your app chooses.
+The file's own name for its theme does not matter.
 
-`source` on `spring.flutter.theme` itself (with its `source-sha256` and
-`refresh`) downloads values that **every** theme shares, under what your
+`location` on `spring.flutter.theme` itself (with its `sha256` and
+`refresh`) reads values that **every** theme shares, under what your
 own files set: the languages of code blocks
 ([`syntax`](styles-and-states.md#the-languages-of-code-syntax)), a palette
-of tokens. A `themes.<name>.source` is one theme, over its files.
+of tokens. A `themes.<name>.location` is one theme, over its files.
 
 ```yaml
 spring:
@@ -177,37 +177,37 @@ spring:
       active: brand
       themes:
         brand:
-          source: https://themes.example.com/ocean.yml
-          source-sha256: 3f9a1c5e7b2d4a6f8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f1a3c5e7b9d1f3a
+          location: https://themes.example.com/ocean.yml
+          sha256: 3f9a1c5e7b2d4a6f8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f1a3c5e7b9d1f3a
           refresh: 1h
         brand-dark:
           extends: brand
           brightness: dark
         release:
-          source: github:neon/themes/ocean.yml@v3
+          location: github:neon/themes/ocean.yml@v3
 ```
 
 | Property | What it does |
 |---|---|
-| `source` | An `https` URL, or `github:owner/repo/path/to/theme.yml@ref`, which means `https://raw.githubusercontent.com/owner/repo/ref/path`. `ref` is a branch, a tag or a commit; without it `HEAD` is used. `http` and any other scheme stop the start and name the property |
-| `source-sha256` | The file must have exactly this SHA-256 digest (lowercase hexadecimal, 64 digits). Another content is refused: not shown and not cached. It is part of the cache's identity |
+| `location` | Read through the `ResourceLocations` bean, as every location of the configuration: an `https` URL, `github:owner/repo/path/to/theme.yml@ref` (`https://raw.githubusercontent.com/owner/repo/ref/path`; `ref` is a branch, a tag or a commit, `HEAD` without it), `file:`, `resources:` or the prefix of a `ProtocolResolver` bean. `http` (see [insecure connections](#insecure-connections)) and a prefix nothing reads stop the start and name the property |
+| `sha256` | The file must have exactly this SHA-256 digest (lowercase hexadecimal, 64 digits). Another content is refused: not shown and not cached. It is part of the cache's identity |
 | `refresh` | How old the cache may get before the file is read again in the background: `30m`, `1h`, `1.5d` (a number with ms, s, m, h or d). Without it the first download is kept for ever |
 
-`source-sha256` and `refresh` need a `source` in the same theme.
+`sha256` and `refresh` need a `location` in the same theme.
 
 How it works:
 
 - **The file** is written like the theme part of `application.yml`: under
   `spring.flutter.theme`, or with the theme keys at the top, or as one
   `themes.<any name>` block. Only the look is taken, and it becomes your
-  `<name>`. `active`, `extends`, `system-light`, `system-dark`, `source`,
-  `source-sha256`, `refresh` and every other `spring.*` setting in the file
+  `<name>`. `active`, `extends`, `system-light`, `system-dark`, `location`,
+  `sha256`, `refresh` and every other `spring.*` setting in the file
   are ignored with a warning: a downloaded file never changes your other
   settings, picks the theme shown or points to more downloads.
 - **The cache** is in the app's `support` files place, in
-  `spring/themes/<sha256 of source and digest>/` (`theme.yml` and
-  `meta.json`). It survives restarts. Another `source` or `source-sha256`
-  downloads again, and the cache folders of sources you no longer
+  `spring/themes/<sha256 of location and digest>/` (`theme.yml` and
+  `meta.json`). It survives restarts. Another `location` or `sha256`
+  downloads again, and the cache folders of locations you no longer
   configure are removed at start.
 - **Start.** With a cache, the theme is applied at once, before the first
   frame. With `refresh` and an old cache the file is read again in the
@@ -220,28 +220,31 @@ How it works:
   describe for that name; the next start tries again. A failed refresh keeps
   the theme in use and is tried again after the refresh time, but not later
   than five minutes.
-- **Redirects** are followed only to `https`. The request has no custom
-  headers.
+- **The request** goes through the application's `UrlFetcher`: with the
+  RestClient starter, the headers (a token) and timeouts of the HTTP
+  service group whose `base-url` the address starts with. A redirect is the
+  fetcher's to follow; an answer it did not follow (a `3xx`) is no theme.
 - **Typed keys.** The generated `context.theme` comes from the build. The
   downloaded file changes values; it does not add keys.
 
-## Kinds of addresses
+## Kinds of locations
 
-An address is read by a chain of resolvers: the application's own first,
-then `github:owner/repo/path@ref` and `https://` / `http://`. Add a kind
-(a company's `cdn:`) with a `RemoteAddressResolver`, given to
-`SpringApplication(addressResolvers: [...])`, and every place that takes
-an address (theme sources, images) accepts it. The build reads a page
-loader's `web:` with the built-in kinds only.
+A location is read by the application context's resource loader: its own
+prefixes (`https://`, `http://`, `github:owner/repo/path@ref`, `file:`,
+`resources:`, `asset:`), then every `ProtocolResolver` bean. Add a kind (a
+company's `cdn:`) with a `ProtocolResolver` bean, and every place that
+takes a location (theme files, images, a model of a scene) accepts it. The
+build reads a page loader's `web:` with the built-in kinds only.
 
 ## Insecure connections
 
-Every address the configuration downloads from (a theme's `source`, the
-shared `source`, an image, a page loader's `web:`) is read the same way
-(`https://`, `github:owner/repo/path@ref`) and checked at the start: an
-`http://` address stops the application with "the connection is not
-secure", naming the address and its property. For a server without
-https (a theme server of the local network, say):
+Every location of the themes (a theme's `location`, the shared
+`location`, an image) is checked at the start by the `ResourceLocations`
+bean, all at once: an `http://` address stops the application with "the
+connection is not secure", naming the address and its property, and so
+does a prefix nothing reads. The build checks a page loader's `web:` the
+same way. For a server without https (a theme server of the local
+network, say):
 
 ```yaml
 spring:

@@ -4,7 +4,7 @@ import 'package:spring_core_dart_generator/src/flutter/theme_references.dart';
 
 /// The keys of a `loaders.<name>` that every kind has (canonical): they are
 /// read by the starter, not part of a kind's props.
-const loaderOwnKeys = {'kind', 'phases', 'tracks', 'web', 'websha256'};
+const loaderOwnKeys = {'kind', 'phases', 'tracks', 'web', 'sha256'};
 
 /// The loader kinds a theme may name besides the built-in ones, by canonical
 /// name: those of `@ThemeLoaderKind` classes in the package itself (their

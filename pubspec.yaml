@@ -19,6 +19,7 @@ workspace:
   - framework/core/spring_web_dart
   - framework/core/spring_messaging_core
   - framework/core/spring_search_core
+  - framework/core/spring_ffi_core
   - framework/starters/spring_boot_starter_telegram
   - framework/starters/spring_boot_starter_restclient
   - framework/starters/spring_boot_starter_ai
@@ -36,6 +37,7 @@ workspace:
   - example/supabase/function
   - tool/load_bench
   - tool/edge_checks
+  - tool/ffi_checks
   - tool/telegram_security_checks
   - tool/combination_checks
   - tool/spel_attribute_checks

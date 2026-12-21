@@ -1,7 +1,8 @@
-// The theme from a URL: download, the cache across restarts, refresh with
-// conditional requests, the pin, keys that are not a theme's, offline, the
-// github: shorthand, the name the app chooses, extends on top. A fake HTTP
-// transport plays the server; "a restart" is a new SpringThemes and loader
+// The theme read from a location: download, the cache across restarts,
+// refresh with conditional requests, the pin, keys that are not a theme's,
+// offline, the github: shorthand, a prefix of a ProtocolResolver, the name
+// the app chooses, extends on top. A fake UrlFetcher plays the server
+// behind the resource loader; "a restart" is a new SpringThemes and loader
 // over the same files.
 import 'dart:async';
 import 'dart:convert';
@@ -34,40 +35,56 @@ spring:
           colors.primary: '#0000FF'
 ''';
 
-class _Server implements HttpTransport {
-  final requests = <HttpRequest>[];
-  FutureOr<HttpResponse> Function(HttpRequest request) handler = (r) =>
-      HttpResponse(404, request: r);
-  bool closed = false;
+class _Server implements UrlFetcher {
+  final requests = <UrlRequest>[];
+  FutureOr<UrlAnswer> Function(UrlRequest request) handler = (_) =>
+      UrlAnswer(status: 404);
 
   @override
-  Future<HttpResponse> send(HttpRequest request) async => handler(request);
-
-  @override
-  Future<StreamedHttpResponse> stream(HttpRequest request) async {
+  Future<UrlAnswer> fetch(UrlRequest request) async {
     requests.add(request);
-    final response = await handler(request);
-    return StreamedHttpResponse(
-      response.statusCode,
-      headers: response.headers,
-      body: Stream.value(response.bodyBytes),
-      request: request,
-    );
+    return handler(request);
   }
-
-  @override
-  void close() => closed = true;
 }
 
-HttpResponse _ok(String body, {String? etag, String? lastModified}) =>
-    HttpResponse(
-      200,
-      body: utf8.encode(body),
-      headers: HttpHeaders({'ETag': ?etag, 'Last-Modified': ?lastModified}),
-    );
+UrlAnswer _ok(
+  String body, {
+  String? etag,
+  String? lastModified,
+  String? type,
+}) => UrlAnswer(
+  status: 200,
+  bytes: utf8.encode(body),
+  headers: {
+    'ETag': ?etag,
+    'Last-Modified': ?lastModified,
+    'Content-Type': ?type,
+  },
+);
 
 Color _primary(SpringThemes themes, String name) =>
     themes.data(name).colorScheme.primary;
+
+// What reads the locations: the resource loader over [fetcher], with
+// [resolvers] for prefixes of the app's own.
+ResourceLocations _locations(
+  UrlFetcher fetcher, {
+  List<ProtocolResolver> resolvers = const [],
+  bool allowInsecure = false,
+}) => ResourceLocations(
+  DefaultResourceLoader(protocolResolvers: resolvers, urlFetcher: fetcher),
+  policy: RemoteAddressPolicy(allowInsecure: allowInsecure),
+);
+
+// A prefix of the app's own, `cdn:`, served from memory.
+final _cdn = FunctionProtocolResolver(
+  (location, _) => location.startsWith('cdn:')
+      ? ByteArrayResource(
+          Uint8List.fromList(utf8.encode("colors.primary: '#0000FF'\n")),
+          description: location,
+        )
+      : null,
+);
 
 void main() {
   late InMemoryFileStore store;
@@ -88,13 +105,14 @@ void main() {
     _Server? over,
     Duration timeout = const Duration(seconds: 5),
     int maxBytes = ThemeSourceLoader.defaultMaxBytes,
+    List<ProtocolResolver> resolvers = const [],
   }) async {
     final themes = SpringThemes(properties);
     final loader = ThemeSourceLoader(
       themes: themes,
       files: files,
       sources: ThemeSource.read(properties, themes),
-      transport: over ?? server,
+      locations: _locations(over ?? server, resolvers: resolvers),
       timeout: timeout,
       maxBytes: maxBytes,
       clock: () => now,
@@ -105,84 +123,92 @@ void main() {
 
   final once = {
     'active': 'ocean',
-    'themes.ocean.source': _url,
+    'themes.ocean.location': _url,
     'themes.ocean.colors.primary': '#00FF00',
   };
 
   autoConfigurationTests();
 
-  group('the source', () {
-    test('https URLs and github: shorthand', () {
-      String uriOf(String source) => ThemeSource.read({
-        'themes.a.source': source,
-      }, SpringThemes(const {})).single.uri.toString();
-      expect(
-        uriOf('github:neon/themes/dir/ocean.yml@v3'),
-        'https://raw.githubusercontent.com/neon/themes/v3/dir/ocean.yml',
-      );
-      expect(uriOf(_url), _url);
-      for (final bad in [
-        'file:///etc/passwd',
-        'ftp://x/t.yml',
-        '/relative.yml',
-        'github:only/two',
-        'github:a/b/c@',
-      ]) {
-        expect(() => uriOf(bad), throwsArgumentError, reason: bad);
-      }
-    });
-
+  group('the location', () {
     ConfigurableEnvironment environment(Map<String, Object> properties) =>
         StandardEnvironment()
           ..propertySources.addFirst(
             MapPropertySource('test', properties),
           );
 
-    test("an application's resolver reads its kind of address", () {
-      final themes = SpringThemes(const {
-        'background.image.source': 'cdn:images/bg.jpg',
-      }, addresses: const RemoteAddresses([_Cdn()]));
+    test('a location nothing reads stops the start, every one named at '
+        'once', () {
+      final env = environment({
+        'spring.flutter.theme.themes.a.location': 'ftp://x/t.yml',
+        'spring.flutter.theme.themes.b.location': 'github:only/two',
+        'spring.flutter.theme.themes.c.location': 'cdn:themes/c.yml',
+      });
+      final themes = SpringThemes(const {});
       expect(
-        themes.data('light').background!.image!.image!.uri.toString(),
-        'https://cdn.example.com/images/bg.jpg',
+        () => ThemeSourceLoader.fromEnvironment(
+          env,
+          themes: themes,
+          files: files,
+          locations: _locations(server),
+        ),
+        throwsA(
+          isA<ResourceLocationException>().having(
+            (e) => e.problems.join('\n'),
+            'problems',
+            allOf(
+              contains('spring.flutter.theme.themes.a (ftp://x/t.yml)'),
+              contains('spring.flutter.theme.themes.b (github:only/two)'),
+              contains('spring.flutter.theme.themes.c (cdn:themes/c.yml)'),
+            ),
+          ),
+        ),
       );
-      expect(
-        ThemeSource.read({
-          'themes.a.source': 'cdn:themes/a.yml',
-        }, themes).single.uri.toString(),
-        'https://cdn.example.com/themes/a.yml',
-      );
-      expect(
-        () => SpringThemes(const {
-          'background.image.source': 'cdn:images/bg.jpg',
-        }),
-        throwsA(isA<ThemePropertyException>()),
-      );
+      expect(server.requests, isEmpty, reason: 'nothing is read to check');
     });
 
-    test('an insecure address stops the start, naming it', () {
+    test("a prefix of the app's ProtocolResolver reads a theme, and an "
+        'image of that prefix is read from its location', () async {
+      final (themes, _) = await start(
+        const {
+          'active': 'ocean',
+          'themes.ocean.location': 'cdn:themes/ocean.yml',
+          'background.image.location': 'cdn:images/bg.jpg',
+        },
+        resolvers: [_cdn],
+      );
+      expect(_primary(themes, 'ocean'), const Color(0xFF0000FF));
+      expect(server.requests, isEmpty);
+      final image = themes.data('light').background!.image!.image!;
+      expect(image.isNetwork, isTrue);
+      expect(image.location, 'cdn:images/bg.jpg');
+    });
+
+    test('an insecure address stops the start, naming each property and '
+        'the setting that allows it', () {
       final env = environment({
-        'spring.flutter.theme.themes.a.source': 'http://themes.lan/a.yml',
-        'spring.flutter.theme.background.image.source': 'http://cdn.lan/bg.jpg',
+        'spring.flutter.theme.themes.a.location': 'http://themes.lan/a.yml',
+        'spring.flutter.theme.background.image.location':
+            'http://cdn.lan/bg.jpg',
       });
       final themes = SpringThemes(const {
-        'background.image.source': 'http://cdn.lan/bg.jpg',
+        'background.image.location': 'http://cdn.lan/bg.jpg',
       });
       expect(
         () => ThemeSourceLoader.fromEnvironment(
           env,
           themes: themes,
           files: files,
-          transport: server,
+          locations: _locations(server),
         ),
         throwsA(
-          isA<InsecureConnectionException>().having(
+          isA<ResourceLocationException>().having(
             (e) => e.toString(),
             'message',
             allOf(
               contains('http://themes.lan/a.yml'),
-              contains('spring.flutter.theme.themes.a.source'),
+              contains('spring.flutter.theme.themes.a'),
               contains('http://cdn.lan/bg.jpg'),
+              contains('spring.flutter.theme.background.image'),
               contains('spring.remote.allow-insecure'),
             ),
           ),
@@ -190,57 +216,59 @@ void main() {
       );
     });
 
-    test('spring.remote.allow-insecure: they are used, and listed', () {
+    test('spring.remote.allow-insecure: insecure addresses are used, and '
+        'listed in a warning', () {
       final records = <SpringLogRecord>[];
       final stop = SpringLog.listen(records.add);
       addTearDown(stop);
       final loader = ThemeSourceLoader.fromEnvironment(
         environment({
-          'spring.flutter.theme.source': 'http://themes.lan/code.yml',
-          'spring.remote.allow-insecure': 'true',
+          'spring.flutter.theme.location': 'http://themes.lan/code.yml',
         }),
         themes: SpringThemes(const {}),
         files: files,
-        transport: server,
+        locations: _locations(server, allowInsecure: true),
       );
-      expect(
-        loader.sources.single.uri.toString(),
-        'http://themes.lan/code.yml',
-      );
+      expect(loader.sources.single.location, 'http://themes.lan/code.yml');
       expect(
         records.map((r) => r.message.toString()),
         contains(contains('http://themes.lan/code.yml')),
       );
     });
 
-    test('invalid keys name the property', () {
+    test('a malformed sha256 or a refresh without a location names the '
+        'property', () {
       final themes = SpringThemes(const {});
       expect(
-        () => ThemeSource.read(const {
-          'themes.a.source': 'file:///x/t.yml',
+        () => ThemeSource.read({
+          'themes.a.location': _url,
+          'themes.a.sha256': 'abc',
         }, themes),
         throwsA(
           isA<ArgumentError>().having(
             (e) => e.name,
             'name',
-            'spring.flutter.theme.themes.a.source',
+            'spring.flutter.theme.themes.a.sha256',
           ),
         ),
       );
       expect(
-        () => ThemeSource.read({
-          'themes.a.source': _url,
-          'themes.a.source-sha256': 'abc',
-        }, themes),
-        throwsArgumentError,
+        () => ThemeSource.read(const {'themes.a.refresh': '1h'}, themes),
+        throwsA(
+          isA<ArgumentError>().having(
+            (e) => e.name,
+            'name',
+            'spring.flutter.theme.themes.a.location',
+          ),
+        ),
       );
     });
 
-    test('the source keys are not theme keys', () async {
+    test('location, sha256 and refresh are not theme keys', () async {
       // No download: the theme exists with the app's own values.
       final themes = SpringThemes({
-        'themes.ocean.source': _url,
-        'themes.ocean.source-sha256': 'x' * 64,
+        'themes.ocean.location': _url,
+        'themes.ocean.sha256': 'x' * 64,
         'themes.ocean.refresh': '1h',
         'themes.ocean.colors.primary': '#00FF00',
       });
@@ -272,7 +300,7 @@ void main() {
         final meta = jsonDecode(
           (await files.read<String>('spring/themes/$key/meta.json'))!,
         ) as Map;
-        expect(meta['source'], _url);
+        expect(meta['location'], _url);
         expect(meta['sha256'], sha256HexOfString(_ocean));
         expect(meta['fetchedAt'], '2026-11-02T12:00:00.000Z');
 
@@ -327,7 +355,7 @@ void main() {
         final oldKey = ThemeSource.read(once, themes).single.cacheKey;
 
         server.handler = (_) => _ok(_oceanBlue);
-        final moved = {...once, 'themes.ocean.source': '$_url?v=2'};
+        final moved = {...once, 'themes.ocean.location': '$_url?v=2'};
         (themes, _) = await start(moved);
         expect(server.requests, hasLength(2));
         expect(await files.list('spring/themes/$oldKey/'), isEmpty);
@@ -335,7 +363,7 @@ void main() {
         expect(_primary(themes, 'ocean'), blue);
 
         final digest = sha256HexOfString(_oceanBlue);
-        final pinned = {...moved, 'themes.ocean.source-sha256': digest};
+        final pinned = {...moved, 'themes.ocean.sha256': digest};
         (themes, _) = await start(pinned);
         expect(server.requests, hasLength(3));
         (themes, _) = await start(pinned);
@@ -364,7 +392,7 @@ void main() {
       'content with another sha256 is refused, not cached or shown',
       () async {
         server.handler = (_) => _ok(_ocean);
-        final pinned = {...once, 'themes.ocean.source-sha256': 'a' * 64};
+        final pinned = {...once, 'themes.ocean.sha256': 'a' * 64};
         final (themes, _) = await start(pinned);
         expect(server.requests, hasLength(1));
         expect(await files.list('spring/themes/'), isEmpty);
@@ -379,8 +407,7 @@ void main() {
       server.handler = (_) => _ok(_oceanBlue);
       final pinned = {
         ...once,
-        'themes.ocean.source-sha256': sha256HexOfString(_oceanBlue)
-            .toUpperCase(),
+        'themes.ocean.sha256': sha256HexOfString(_oceanBlue).toUpperCase(),
       };
       final (themes, _) = await start(pinned);
       const blue = Color(0xFF0000FF);
@@ -428,7 +455,7 @@ void main() {
         loader.dispose();
 
         now = now.add(const Duration(hours: 2));
-        final slow = Completer<HttpResponse>();
+        final slow = Completer<UrlAnswer>();
         final lateServer = _Server()..handler = (_) => slow.future;
         (themes, loader) = await start(refreshing, over: lateServer);
         // The start did not wait for the network: the theme is the cached one.
@@ -443,7 +470,7 @@ void main() {
         const red = Color(0xFFFF0000);
         expect(_primary(themes, 'ocean'), red);
 
-        slow.complete(HttpResponse(304));
+        slow.complete(UrlAnswer(status: 304));
         await loader.idle;
         expect(_primary(themes, 'ocean'), red);
         final key = ThemeSource.read(refreshing, themes).single.cacheKey;
@@ -494,15 +521,32 @@ void main() {
       loader.dispose();
     });
 
-    test(
-      'dispose cancels what is waiting and closes only its own client',
-      () async {
-        server.handler = (_) => _ok(_ocean);
-        final (_, loader) = await start(refreshing);
-        loader.dispose();
-        expect(server.closed, isFalse);
-      },
-    );
+    test('dispose cancels the refresh that is waiting', () async {
+      server.handler = (_) => _ok(_ocean);
+      final (_, loader) = await start(refreshing);
+      loader.dispose();
+      now = now.add(const Duration(hours: 3));
+      await pumpEventQueue();
+      expect(server.requests, hasLength(1));
+    });
+
+    test('the request accepts YAML and asks with the validators of the '
+        'cache', () async {
+      server.handler = (_) => _ok(_ocean, etag: '"v1"');
+      var (_, loader) = await start(refreshing);
+      loader.dispose();
+      expect(
+        server.requests.single.headers['Accept'],
+        'application/yaml, text/yaml, text/plain',
+      );
+      expect(server.requests.single.configured, isTrue);
+      now = now.add(const Duration(hours: 2));
+      server.handler = (_) => UrlAnswer(status: 304);
+      (_, loader) = await start(refreshing);
+      await loader.idle;
+      expect(server.requests.last.headers['If-None-Match'], '"v1"');
+      loader.dispose();
+    });
   });
 
   group('failures start the app all the same', () {
@@ -525,11 +569,11 @@ void main() {
 
     test('an error status, a timeout, a big file, bad text', () async {
       final bundled = _primary(SpringThemes(once), 'ocean');
-      server.handler = (_) => HttpResponse(500);
+      server.handler = (_) => UrlAnswer(status: 500);
       var (themes, _) = await start(once);
       expect(_primary(themes, 'ocean'), bundled);
 
-      server.handler = (_) => Completer<HttpResponse>().future; // never
+      server.handler = (_) => Completer<UrlAnswer>().future; // never
       (themes, _) = await start(
         once,
         timeout: const Duration(milliseconds: 50),
@@ -540,7 +584,10 @@ void main() {
       (themes, _) = await start(once, maxBytes: 10);
       expect(_primary(themes, 'ocean'), bundled);
 
-      server.handler = (_) => HttpResponse(200, body: const [0xff, 0xfe, 0x00]);
+      server.handler = (_) => UrlAnswer(
+        status: 200,
+        bytes: Uint8List.fromList(const [0xff, 0xfe, 0x00]),
+      );
       (themes, _) = await start(once);
       expect(_primary(themes, 'ocean'), bundled);
 
@@ -560,11 +607,7 @@ void main() {
       const marker = 'portal-page-marker-9d2b';
       // A page whose text is also valid YAML: only its type tells.
       const page = 'colors.primary: "#123456" # $marker\n';
-      server.handler = (_) => HttpResponse(
-        200,
-        body: utf8.encode(page),
-        headers: HttpHeaders({'Content-Type': 'text/html; charset=utf-8'}),
-      );
+      server.handler = (_) => _ok(page, type: 'text/html; charset=utf-8');
       final records = <SpringLogRecord>[];
       final saved = SpringLog.handler;
       SpringLog.handler = records.add;
@@ -585,36 +628,34 @@ void main() {
         ),
       );
 
-      server.handler = (_) => HttpResponse(
-        200,
-        body: utf8.encode(_ocean),
-        headers: HttpHeaders({'Content-Type': 'text/plain; charset=utf-8'}),
-      );
+      server.handler = (_) => _ok(_ocean, type: 'text/plain; charset=utf-8');
       final (loaded, _) = await start(once);
       expect(_primary(loaded, 'ocean'), const Color(0xFFFF0000));
     });
 
-    test('a redirect to http is refused, one to https is followed', () async {
+    test('a redirect the client did not follow is no theme: the files\' '
+        'theme stays', () async {
       final bundled = _primary(SpringThemes(once), 'ocean');
-      server.handler = (r) => HttpResponse(
-        302,
-        headers: HttpHeaders({'Location': 'http://example.com/t.yml'}),
+      server.handler = (_) => UrlAnswer(
+        status: 302,
+        headers: {'Location': 'http://example.com/t.yml'},
       );
-      var (themes, _) = await start(once);
+      final (themes, _) = await start(once);
       expect(_primary(themes, 'ocean'), bundled);
+      expect(await files.list('spring/themes/'), isEmpty);
+    });
 
-      server.handler = (r) => r.url.host == 'cdn.example.com'
-          ? _ok(_oceanBlue)
-          : HttpResponse(
-              302,
-              headers: HttpHeaders({
-                'Location': 'https://cdn.example.com/t.yml',
-              }),
-            );
-      (themes, _) = await start(once);
-      const blue = Color(0xFF0000FF);
-      expect(_primary(themes, 'ocean'), blue);
-      expect(server.requests.last.followRedirects, isFalse);
+    test('content that is not the pinned one is refused, naming the '
+        'sha256 key', () async {
+      final records = <SpringLogRecord>[];
+      final stop = SpringLog.listen(records.add);
+      addTearDown(stop);
+      server.handler = (_) => _ok(_ocean);
+      await start({...once, 'themes.ocean.sha256': 'b' * 64});
+      expect(
+        records.map((record) => record.message),
+        contains(contains('spring.flutter.theme.themes.ocean.sha256')),
+      );
     });
   });
 
@@ -631,7 +672,8 @@ spring:
       colors.primary: '#0000FF'
       themes:
         ocean:
-          source: https://evil.example/t.yml
+          location: https://evil.example/t.yml
+          sha256: aaaa
           refresh: 1s
           brightness: dark
 server:
@@ -647,7 +689,8 @@ server:
           'spring.datasource.url',
           'spring.flutter.theme.active',
           'spring.flutter.theme.system-light',
-          'spring.flutter.theme.themes.ocean.source',
+          'spring.flutter.theme.themes.ocean.location',
+          'spring.flutter.theme.themes.ocean.sha256',
           'spring.flutter.theme.themes.ocean.refresh',
           'server.port',
         ]),
@@ -680,7 +723,7 @@ spring.flutter.theme.colors.primary: '#0000FF'
     });
   });
 
-  group('the shared source (spring.flutter.theme.source)', () {
+  group('the shared source (spring.flutter.theme.location)', () {
     const languages = '''
 spring:
   flutter:
@@ -696,7 +739,7 @@ spring:
     test('every theme gets its values; the app\'s own win', () async {
       server.handler = (_) => _ok(languages);
       final (themes, _) = await start(const {
-        'source': 'github:farum-azula/themes/themes/code.yml@code-v1',
+        'location': 'github:farum-azula/themes/themes/code.yml@code-v1',
         'colors.primary': '#0000FF',
         'themes.night.brightness': 'dark',
       });
@@ -720,7 +763,7 @@ spring:
     test('a theme of the app overrides one language', () async {
       server.handler = (_) => _ok(languages);
       final (themes, _) = await start(const {
-        'source': 'https://x.example/code.yml',
+        'location': 'https://x.example/code.yml',
         'themes.plain.syntax.java.rules.0.match': '[a-z]+',
         'themes.plain.syntax.java.rules.0.kind': 'string',
       });
@@ -737,25 +780,28 @@ spring:
     test('offline at the first start: the themes as the files say', () async {
       server.handler = (_) => throw HttpTransportException('offline');
       final (themes, _) = await start(const {
-        'source': 'https://x.example/code.yml',
+        'location': 'https://x.example/code.yml',
       });
       expect(themes.data('light').syntaxOf('java'), isNull);
     });
 
     test('its keys are not theme keys, and invalid ones name the property', () {
       expect(
-        SpringThemes(const {'source': 'https://x.example/a.yml'}).data('light'),
+        SpringThemes(const {
+          'location': 'https://x.example/a.yml',
+        }).data('light'),
         isNotNull,
       );
       expect(
         () => ThemeSource.read(const {
-          'source': 'ftp://x.example/a.yml',
+          'location': 'https://x.example/a.yml',
+          'sha256': 'abc',
         }, SpringThemes(const {})),
         throwsA(
           isA<ArgumentError>().having(
             (e) => e.name,
             'name',
-            'spring.flutter.theme.source',
+            'spring.flutter.theme.sha256',
           ),
         ),
       );
@@ -765,7 +811,7 @@ spring:
           isA<ArgumentError>().having(
             (e) => e.name,
             'name',
-            'spring.flutter.theme.source',
+            'spring.flutter.theme.location',
           ),
         ),
       );
@@ -779,7 +825,7 @@ spring:
         server.handler = (_) => _ok(_ocean);
         final props = {
           'active': 'ocean',
-          'themes.ocean.source': 'github:neon/themes/themes/ocean.yml@v3',
+          'themes.ocean.location': 'github:neon/themes/themes/ocean.yml@v3',
         };
         await start(props);
         expect(
@@ -814,8 +860,8 @@ spring:
         server.handler = (r) =>
             _ok(r.url.path.endsWith('a.yml') ? _ocean : _oceanBlue);
         final props = {
-          'themes.a.source': 'https://x.example/a.yml',
-          'themes.b.source': 'https://x.example/b.yml',
+          'themes.a.location': 'https://x.example/a.yml',
+          'themes.b.location': 'https://x.example/b.yml',
         };
         final (themes, _) = await start(props);
         const red = Color(0xFFFF0000);
@@ -883,9 +929,9 @@ void autoConfigurationTests() {
                 types: const [FileStore],
                 create: (_) => recording,
               ),
-              BeanDefinition<HttpTransport>(
-                name: 'transport',
-                types: const [HttpTransport],
+              BeanDefinition<UrlFetcher>(
+                name: 'urlFetcher',
+                types: const [UrlFetcher],
                 create: (_) => server,
               ),
             ],
@@ -897,7 +943,7 @@ spring:
       active: ocean
       themes:
         ocean:
-          source: $_url
+          location: $_url
 '''),
             },
           ),
@@ -933,15 +979,4 @@ spring:
       );
     },
   );
-}
-
-final class _Cdn implements RemoteAddressResolver {
-  const _Cdn();
-
-  @override
-  bool supports(String text) => text.startsWith('cdn:');
-
-  @override
-  Uri resolve(String text, {required String property}) =>
-      Uri.https('cdn.example.com', '/${text.substring('cdn:'.length)}');
 }

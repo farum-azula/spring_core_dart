@@ -200,6 +200,7 @@ final class SpringMetadataBuilder implements Builder {
         hints: properties.hints.values.toList(),
         beans: beans,
         profiles: profiles,
+        locations: properties.locations,
         autoConfigurations: await MetadataModules.inBuild(buildStep, mains),
         starters: starters,
       ),

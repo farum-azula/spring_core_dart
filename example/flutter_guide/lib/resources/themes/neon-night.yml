@@ -18,7 +18,7 @@ spring:
               type: '#64FFDA'
           # A color under every screen with a tint of the accent at the bottom. An
           # image would go next to them, from an asset or from the network:
-          #   image: { source: https://cdn.example.com/neon/night.jpg, refresh: 1d }
+          #   image: { location: https://cdn.example.com/neon/night.jpg, refresh: 1d }
           background:
             color: '#1A1024'
             overlay:

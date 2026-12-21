@@ -148,7 +148,12 @@ final class ThemeSplashData {
       background: ThemeBackgroundData.parseAt(p, 'splash.background'),
       logo: p.children(logoPath).isEmpty
           ? null
-          : ThemeImage.parse(p, logoPath, extra: const ['size']),
+          : ThemeImage.parse(
+              p,
+              logoPath,
+              extra: const ['size'],
+              locationKey: 'source',
+            ),
       logoSize: p.read(
         '$logoPath.size',
         ThemeValues.number,

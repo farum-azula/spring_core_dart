@@ -1,0 +1,16 @@
+[package]
+name = "spring_ffi_test_module"
+description = "The module spring_ffi_core's tests call: every kind of argument, result, error, stream and trap of the ABI."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+spring_ffi = { path = "../spring_ffi" }

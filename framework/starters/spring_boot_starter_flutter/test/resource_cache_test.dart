@@ -2,7 +2,6 @@
 // from the app's files once kept, across starts too, asked again in the
 // background past their age; their limit over their own folder
 // (spring.flutter.resources.cache.max-size); ResourceImage and ResourceView.
-import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -10,7 +9,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spring_boot_starter_flutter/spring_auto_configuration.dart';
 import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart';
-import 'package:spring_boot_starter_flutter/src/files/remote_cache.dart';
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart'
     show ApplicationContextRunner;
 
@@ -22,40 +20,27 @@ final _png = Uint8List.fromList(
 );
 
 // A server of one file, its ETag the version of its content.
-class _Server implements HttpTransport {
+class _Server implements UrlFetcher {
   _Server(this.body);
 
   List<int> body;
   String type = 'image/png';
   var version = 1;
-  final requests = <HttpRequest>[];
+  final requests = <UrlRequest>[];
 
   @override
-  Future<HttpResponse> send(HttpRequest request) =>
-      throw UnimplementedError('only stream is used');
-
-  @override
-  Future<StreamedHttpResponse> stream(HttpRequest request) async {
+  Future<UrlAnswer> fetch(UrlRequest request) async {
     requests.add(request);
     final etag = '"v$version"';
     if (request.headers['If-None-Match'] == etag) {
-      return StreamedHttpResponse(
-        304,
-        headers: HttpHeaders({'ETag': etag}),
-        body: const Stream.empty(),
-        request: request,
-      );
+      return UrlAnswer(status: 304, headers: {'ETag': etag});
     }
-    return StreamedHttpResponse(
-      200,
-      headers: HttpHeaders({'ETag': etag, 'Content-Type': type}),
-      body: Stream.value(Uint8List.fromList(body)),
-      request: request,
+    return UrlAnswer(
+      status: 200,
+      headers: {'ETag': etag, 'Content-Type': type},
+      bytes: Uint8List.fromList(body),
     );
   }
-
-  @override
-  void close() {}
 }
 
 void main() {
@@ -71,11 +56,7 @@ void main() {
     store: store,
     properties: properties,
     clock: () => now,
-    fetcher: RemoteFetcher(
-      transport: server,
-      timeout: const Duration(seconds: 5),
-      maxBytes: 1 << 20,
-    ),
+    fetcher: server,
   );
 
   setUp(() {
@@ -214,6 +195,18 @@ void main() {
       // An InMemoryCacheStore has no files: the address stays.
       expect(await clip.filePath(), isNull);
     });
+
+    test('a file over max-entry-size is given, not kept', () async {
+      final small = cache(
+        properties: FlutterResourcesCacheProperties(
+          maxEntrySize: DataSize.ofBytes(_png.length - 1),
+        ),
+      );
+      expect(await small.resource(uri).readAsBytes(), _png);
+      expect(await store.list(ResourceCache.root), isEmpty);
+      await small.resource(uri).readAsBytes();
+      expect(server.requests, hasLength(2), reason: 'read every time');
+    });
   });
 
   group('LimitedCacheStore', () {
@@ -292,6 +285,32 @@ void main() {
         );
         expect(ResourceImage.application, same(context.context));
       });
+    });
+
+    test('a kept resource is downloaded by the application\'s UrlFetcher, '
+        'and one read as a location of the configuration says so', () async {
+      await runner
+          .withBean<UrlFetcher>(() => server)
+          .withBean<CacheStore>(() => store)
+          .runAsync((context) async {
+            expect(context.startupFailure, isNull);
+            final resource = context.context.getResource(
+              'https://cdn.test/a.png',
+            );
+            final bytes = await resource.readAsBytes();
+            expect(bytes, _png);
+            expect(server.requests.single.configured, isFalse);
+
+            final located = ResourceLocations(context.context).resource(
+              const ResourceLocation(location: 'https://cdn.test/b.png'),
+              property: 'app.cover',
+            );
+            expect(located, isA<CachedResource>());
+            final again = await located.readAsBytes();
+            expect(again, _png);
+            expect(server.requests.last.url.path, '/b.png');
+            expect(server.requests.last.configured, isTrue);
+          });
     });
 
     test('the limit is the resources\' own, the store stays the place; off, '

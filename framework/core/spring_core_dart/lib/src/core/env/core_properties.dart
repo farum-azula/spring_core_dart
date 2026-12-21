@@ -89,13 +89,13 @@ class CloudPlatformProperties {
   CloudPlatform? cloudPlatform;
 }
 
-/// The addresses the configuration downloads from (`RemoteAddressPolicy`).
+/// The locations the configuration reads (`RemoteAddressPolicy`).
 @ConfigurationProperties('spring.remote')
 class RemoteProperties {
-  /// Allows insecure connections for the configuration's downloads (themes,
-  /// images, page loaders): `http://`, and `https://` with a certificate
-  /// that is expired, self-signed or for another host (not in a browser).
-  /// A warning at the start lists them. Without it an insecure address
-  /// stops the start.
+  /// Allows insecure connections for the locations of the configuration
+  /// (themes, images, WebAssembly modules, page loaders, A2UI catalogs):
+  /// `http://`, and `https://` with a certificate that is expired,
+  /// self-signed or for another host (not in a browser). A warning at the
+  /// start lists them. Without it an insecure location stops the start.
   bool allowInsecure = false;
 }

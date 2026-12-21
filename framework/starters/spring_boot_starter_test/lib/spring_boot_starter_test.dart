@@ -43,4 +43,5 @@ export 'package:spring_boot_starter_test/src/matchers.dart';
 export 'package:spring_boot_starter_test/src/mock_mvc.dart';
 export 'package:spring_boot_starter_test/src/spring_boot_test.dart';
 export 'package:spring_boot_starter_test/src/test_annotations.dart';
+export 'package:spring_boot_starter_test/src/test_platform.dart';
 export 'package:spring_web_dart/testing.dart';

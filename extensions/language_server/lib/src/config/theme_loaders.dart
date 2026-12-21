@@ -20,7 +20,7 @@ const _builtInLoaderKeys = {
 };
 
 /// The keys every loader has, as the generator's `loaderOwnKeys`.
-const loaderCommonKeys = ['kind', 'phases', 'tracks', 'web', 'web-sha256'];
+const loaderCommonKeys = ['kind', 'phases', 'tracks', 'web', 'sha256'];
 
 /// What the editor knows of the loaders and the splash of the themes: the
 /// keys a kind takes, the names `splash.loader` and `splash.animation`

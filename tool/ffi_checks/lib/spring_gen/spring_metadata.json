@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "package": "ffi_checks",
+  "properties": [],
+  "hints": [],
+  "beans": [
+    {
+      "name": "greeter",
+      "type": "Greeter",
+      "types": [
+        "Greeter"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "bin/module_controller.dart",
+      "line": 19,
+      "injects": [],
+      "members": [
+        {
+          "name": "add",
+          "kind": "method",
+          "type": "Future<int>",
+          "parameters": [
+            "int a",
+            "int b"
+          ]
+        },
+        {
+          "name": "calls",
+          "kind": "method",
+          "type": "Future<int>",
+          "parameters": []
+        },
+        {
+          "name": "countTo",
+          "kind": "method",
+          "type": "Stream<int>",
+          "parameters": [
+            "int limit"
+          ]
+        },
+        {
+          "name": "crash",
+          "kind": "method",
+          "type": "Future<String>",
+          "parameters": [
+            "String message"
+          ]
+        },
+        {
+          "name": "divide",
+          "kind": "method",
+          "type": "Future<int>",
+          "parameters": [
+            "int a",
+            "int b"
+          ]
+        },
+        {
+          "name": "greet",
+          "kind": "method",
+          "type": "Future<Greeting>",
+          "parameters": [
+            "Person person"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "moduleController",
+      "type": "ModuleController",
+      "types": [
+        "ModuleController"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "source": "bin/module_controller.dart",
+      "line": 35,
+      "injects": [
+        {
+          "parameter": "_greeter",
+          "type": "Greeter",
+          "qualifier": null
+        }
+      ],
+      "members": [
+        {
+          "name": "add",
+          "kind": "method",
+          "type": "Future<Map<String, Object?>>",
+          "parameters": [
+            "int a",
+            "int b"
+          ]
+        },
+        {
+          "name": "count",
+          "kind": "method",
+          "type": "Future<List<int>>",
+          "parameters": [
+            "int limit"
+          ]
+        },
+        {
+          "name": "crash",
+          "kind": "method",
+          "type": "Future<Map<String, Object?>>",
+          "parameters": []
+        },
+        {
+          "name": "divide",
+          "kind": "method",
+          "type": "Future<Map<String, Object?>>",
+          "parameters": [
+            "int a",
+            "int b"
+          ]
+        },
+        {
+          "name": "greet",
+          "kind": "method",
+          "type": "Future<Greeting>",
+          "parameters": [
+            "String name",
+            "int age"
+          ]
+        }
+      ]
+    }
+  ],
+  "profiles": [],
+  "autoConfigurations": [
+    "springBootAutoConfiguration",
+    "springBootStarterCacheAutoConfiguration",
+    "springBootStarterCacheStartupChecksAutoConfiguration",
+    "springBootStarterCacheTransactionAwareAutoConfiguration",
+    "springBootStarterDataAutoConfiguration",
+    "springBootStarterDataSqlLoggingAutoConfiguration",
+    "springBootStarterDataStartupChecksAutoConfiguration",
+    "springBootStarterEdgeAutoConfiguration",
+    "springBootStarterEdgeStartupChecksAutoConfiguration",
+    "springBootStarterLoggingAutoConfiguration",
+    "springBootStarterRestclientAutoConfiguration",
+    "springBootStarterSchedulingAutoConfiguration",
+    "springBootStarterSupabaseAdminAutoConfiguration",
+    "springBootStarterSupabaseAutoConfiguration",
+    "springBootStarterSupabaseDataAutoConfiguration",
+    "springBootStarterSupabaseServerAutoConfiguration",
+    "springBootStarterSupabaseStorageLocationsAutoConfiguration",
+    "springBootStarterWebAutoConfiguration",
+    "springBootStarterWebRateLimitAutoConfiguration",
+    "springBootStarterWebsocketAutoConfiguration",
+    "springBootStarterWebsocketServerAutoConfiguration",
+    "springFfiCoreAutoConfiguration",
+    "springSecurityCoreAutoConfiguration"
+  ]
+}

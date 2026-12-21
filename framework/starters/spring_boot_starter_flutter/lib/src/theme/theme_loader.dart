@@ -406,7 +406,7 @@ final class ThemeLoaderSpec {
     'skeleton': ['base', 'highlight', 'radius', 'shimmer'],
   };
 
-  static const _common = ['kind', 'web', 'web-sha256', 'tracks'];
+  static const _common = ['kind', 'web', 'sha256', 'tracks'];
   static const _phaseKeys = ['progress', 'min-duration'];
 
   /// Reads `loaders.<name>` of [p]. Throws a [ThemePropertyException] for

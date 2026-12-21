@@ -39,7 +39,7 @@ Limits of isolates, which the docs must say plainly: no shared memory (a
 bean with its HTTP client, sockets or database connection cannot be sent
 to another isolate — only computations over data), and arguments and
 results are copied. For native-speed work there is
-[flutter_spring_rust](flutter_spring_rust.md).
+[spring_ffi_core](spring_ffi_core.md).
 
 ## `@Async` on the pool
 

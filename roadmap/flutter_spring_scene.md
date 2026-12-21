@@ -22,11 +22,11 @@ stay outside (they are a look: a theme's or an app's).
 
 | Part | What is there |
 |---|---|
-| Properties | `spring.flutter.scene.*`: `enabled`, `render` (`animated`, `still`, `off`), `max-frame-rate`, `pixel-ratio`, `pause-off-screen`, `preload`, `engine-log`, `models.<name>` (`source`, `preload`), `app.*` (`enabled`, `placement`, `camera`), `debug.enabled` |
+| Properties | `spring.flutter.scene.*`: `enabled`, `render` (`animated`, `still`, `off`), `max-frame-rate`, `pixel-ratio`, `pause-off-screen`, `preload`, `engine-log`, `models.<name>` (`location`, `sha256`, `preload`), `app.*` (`enabled`, `placement`, `camera`), `debug.enabled` |
 | The engine | `SceneEngine`: one start for the app, with the splash or when the first scene shows, a failure kept and not thrown; `SceneBackend` and `SceneModelImporter` are beans an app or a test replaces |
 | Whether scenes draw | `SceneAvailability`; with `enabled: false` no scene bean exists and the build leaves the module out (decision 9) |
 | Widgets | `SpringSceneView` (declarative, or the application's scene), `SceneBackdrop` (a scene behind a widget, `SceneSurface`), `SpringSceneModel`; placeholders where scenes do not draw; the frame ceiling, the still frame, the pause off the screen; a scene is shown only whole (its loads done, its programs compiled) |
-| Models | `SceneModels`, `SceneModelHandle`: an asset or an address (`RemoteModelResource`: the framework's `UrlResource` does not read in a browser), loaded once, eager with the splash or lazy, a clone per use, kept when they leave the screen |
+| Models | `SceneModels`, `SceneModelHandle`: a `ResourceLocation` read through the `ResourceLocations` bean (an asset, an address through the app's `UrlFetcher`, in a browser too, `github:`, a `ProtocolResolver`'s prefix; checked at the start, pinned by `sha256`), loaded once, eager with the splash or lazy, a clone per use, kept when they leave the screen |
 | The application's scene | `ApplicationScene`, `SceneCustomizer` beans, under every screen (`ApplicationSceneBackground`) or in `SpringSceneView()` |
 | The start | `SceneEvent`s with message codes, `SceneStatus` (the current step in words), `SceneStart` (a `SplashTask`: the splash waits and its loader moves) |
 | The debug tab | `SceneDebugSection`: the engine, every scene and model by name; a module of its own, out of release builds |
@@ -172,11 +172,11 @@ spring:
       shaders: [StandardFragment]   # engine shaders beyond what the starter's widgets use
       models:
         hero:
-          source: resources:models/hero.glb
+          location: resources:models/hero.glb
           preload: eager       # eager | lazy
           warm-up: true        # compile its pipelines before it is shown
         shop:
-          source: https://cdn.example.com/models/shop.glb
+          location: https://cdn.example.com/models/shop.glb
 ```
 
 Per platform as everywhere: a value for phones goes into the platform

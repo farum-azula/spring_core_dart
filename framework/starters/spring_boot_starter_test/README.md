@@ -629,6 +629,26 @@ The testing guide has [the whole of it](../../../docs/testing.md#20-containers-i
 the wait strategies, the client, the reaper, reuse, and how it differs from
 Testcontainers.
 
+## On node
+
+`dart test -p node` runs the tests compiled to JavaScript in a sandbox
+whose `self` node's `crypto` refuses, so `Random.secure()` fails there.
+`springBootTest`, `runSpringTests` and `ApplicationContextRunner` prepare
+node before the first context; a test that starts no context calls
+`prepareTestPlatform` itself:
+
+```dart
+void main() {
+  setUpAll(prepareTestPlatform);
+
+  test('a token is random', () {
+    expect(newToken(), isNot(newToken()));
+  });
+}
+```
+
+It does nothing on the Dart VM, in a browser, Deno or Workers.
+
 ## Differences from Spring
 
 - **Functions first.** `springBootTest` is a function for the tests of a

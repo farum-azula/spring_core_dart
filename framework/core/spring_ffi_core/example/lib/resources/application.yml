@@ -1,0 +1,9 @@
+# The example's module: built from framework/rust/spring_ffi_test_module
+# (cargo build --release --target wasm32-wasip1), inside the build, so no
+# sha256 is needed; one from outside (https:, a storage) names its sha256.
+spring:
+  ffi:
+    modules:
+      greeter:
+        location: resources:modules/greeter.wasm
+        memory: 16MB

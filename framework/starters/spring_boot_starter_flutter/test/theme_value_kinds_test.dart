@@ -178,48 +178,50 @@ void main() {
   });
 
   group('image tokens', () {
-    const base = {'source': 'assets/a.png'};
+    const base = {'location': 'assets/a.png'};
 
     Set<String> images(Map<String, String> tokens) => {
       for (final image in theme({
         for (final MapEntry(:key, :value) in tokens.entries)
           'tokens.$key': value,
       }).images)
-        image.source,
+        image.location,
     };
 
-    test('tokens.<group>.<key> with source and only image keys', () {
-      expect(images({'brand.logo.source': 'assets/a.png'}), {'assets/a.png'});
+    test('tokens.<group>.<key> with location and only image keys', () {
+      expect(images({'brand.logo.location': 'assets/a.png'}), {
+        'assets/a.png',
+      });
       expect(
         images({
-          'brand.logo.source': 'assets/a.png',
+          'brand.logo.location': 'assets/a.png',
           'brand.logo.fallback': 'assets/b.png',
-          'brand.logo.headers.x-key': 'k',
           'brand.logo.refresh': '1h',
-          'brand.logo.timeout': '5s',
-          'brand.logo.source-sha256': 'a' * 64,
+          'brand.logo.sha256': 'a' * 64,
         }),
         {'assets/a.png'},
       );
     });
 
     test('another child makes it a group of tokens, not an image', () {
-      expect(
-        images({
-          'brand.logo.source': 'assets/a.png',
-          'brand.logo.width': '24',
-        }),
-        isEmpty,
-      );
+      for (final other in ['width', 'headers.x-key', 'timeout']) {
+        expect(
+          images({
+            'brand.logo.location': 'assets/a.png',
+            'brand.logo.$other': '24',
+          }),
+          isEmpty,
+        );
+      }
     });
 
-    test('too shallow (tokens.<key>.source) is not an image', () {
-      expect(images({'logo.source': base['source']!}), isEmpty);
+    test('too shallow (tokens.<key>.location) is not an image', () {
+      expect(images({'logo.location': base['location']!}), isEmpty);
     });
 
     test('a deeper node is an image too', () {
       expect(
-        images({'brand.hero.light.source': 'assets/a.png'}),
+        images({'brand.hero.light.location': 'assets/a.png'}),
         {'assets/a.png'},
       );
     });

@@ -3,6 +3,7 @@ import 'package:spring_core_dart/src/core/io/file_access_stub.dart'
 import 'package:spring_core_dart/src/core/io/file_system_resource.dart';
 import 'package:spring_core_dart/src/core/io/resource.dart';
 import 'package:spring_core_dart/src/core/io/resources.dart';
+import 'package:spring_core_dart/src/core/io/url_fetcher.dart';
 import 'package:spring_core_dart/src/core/io/url_resource.dart';
 
 /// Turns a location string such as `resources:mail.txt`,
@@ -211,12 +212,19 @@ final class InMemoryProtocolResolver implements ProtocolResolver {
 ///    [Resources]).
 /// 3. `file:`: a [FileSystemResource], percent-decoded (see
 ///    [FileSystemResource.fromFileUrl]).
-/// 4. `http:` and `https:`: a [UrlResource].
-/// 5. `package:`: the package's file, through the package config of the
+/// 4. `http:` and `https:`: a [UrlResource], read through [urlFetcher].
+/// 5. `github:owner/repo/path/to/file@ref`: the file as
+///    `raw.githubusercontent.com` serves it (`ref` a branch, a tag or a
+///    commit; `HEAD` without one), a [UrlResource] too.
+/// 6. `package:`: the package's file, through the package config of the
 ///    running program; not on the web or in AOT executables.
-/// 6. Any other `scheme:`: a resource that does not exist.
-/// 7. A plain path (`app.properties`, `/config/x.txt`): a classpath
+/// 7. Any other `scheme:`: a resource that does not exist.
+/// 8. A plain path (`app.properties`, `/config/x.txt`): a classpath
 ///    resource, like Spring's `getResourceByPath`.
+///
+/// In an application context the `ProtocolResolver` beans are asked
+/// after the resolvers added here, and the `UrlFetcher` bean reads the
+/// URLs.
 ///
 /// Platforms with their own asset system plug in with a
 /// [ProtocolResolver], which comes first: a Flutter app can resolve
@@ -245,9 +253,32 @@ class DefaultResourceLoader implements ResourceLoader {
   /// its built-in rules.
   DefaultResourceLoader({
     Iterable<ProtocolResolver> protocolResolvers = const [],
+    this._urlFetcher = const PlatformUrlFetcher(),
   }) : _resolvers = [...protocolResolvers];
 
   final List<ProtocolResolver> _resolvers;
+  UrlFetcher _urlFetcher;
+  Iterable<ProtocolResolver> Function()? _beanResolvers;
+  UrlFetcher? Function()? _beanFetcher;
+
+  /// What reads `http:`, `https:` and `github:` locations: the platform's
+  /// client unless set, or the application's `UrlFetcher` bean in a
+  /// context.
+  UrlFetcher get urlFetcher => _beanFetcher?.call() ?? _urlFetcher;
+
+  set urlFetcher(UrlFetcher fetcher) => _urlFetcher = fetcher;
+
+  /// Asks [resolvers] after the resolvers added by [addProtocolResolver],
+  /// and reads URLs with what [fetcher] gives when it gives one. The
+  /// application context hands its `ProtocolResolver` and `UrlFetcher`
+  /// beans this way, looked up when a location is first resolved.
+  void useBeans({
+    required Iterable<ProtocolResolver> Function() resolvers,
+    required UrlFetcher? Function() fetcher,
+  }) {
+    _beanResolvers = resolvers;
+    _beanFetcher = fetcher;
+  }
 
   /// The resolvers asked before the built-in rules, in order, as a
   /// read-only copy.
@@ -259,7 +290,7 @@ class DefaultResourceLoader implements ResourceLoader {
 
   @override
   Resource getResource(String location) {
-    for (final resolver in _resolvers) {
+    for (final resolver in [..._resolvers, ...?_beanResolvers?.call()]) {
       final resource = resolver.resolve(location, this);
       if (resource != null) {
         return resource;
@@ -272,7 +303,16 @@ class DefaultResourceLoader implements ResourceLoader {
       return FileSystemResource.fromFileUrl(location);
     }
     if (location.startsWith('http:') || location.startsWith('https:')) {
-      return UrlResource(Uri.parse(location));
+      return UrlResource(Uri.parse(location), fetcher: urlFetcher);
+    }
+    if (location.startsWith(githubPrefix)) {
+      final url = gitHubUrl(location);
+      return url == null
+          ? DescriptiveResource(
+              'resource [$location] (github: locations look like '
+              'github:owner/repo/path/to/file@ref)',
+            )
+          : UrlResource(url, fetcher: urlFetcher);
     }
     if (location.startsWith(packagePrefix)) {
       final path = FileAccess.resolvePackageUri(location);
@@ -293,4 +333,29 @@ class DefaultResourceLoader implements ResourceLoader {
   /// The prefix of a Dart package URI, `package:`, as in
   /// `package:my_app/config/app.yml`.
   static const packagePrefix = 'package:';
+
+  /// The prefix of a file of a GitHub repository, `github:`, as in
+  /// `github:owner/repo/themes/ocean.yml@v3`.
+  static const githubPrefix = 'github:';
+
+  /// The address `raw.githubusercontent.com` serves a `github:` [location]
+  /// at, or `null` when it is not `github:owner/repo/path/to/file@ref`
+  /// (`HEAD` without a ref).
+  static Uri? gitHubUrl(String location) {
+    if (!location.startsWith(githubPrefix)) {
+      return null;
+    }
+    final reference = location.substring(githubPrefix.length);
+    final at = reference.lastIndexOf('@');
+    final path = at < 0 ? reference : reference.substring(0, at);
+    final ref = at < 0 ? 'HEAD' : reference.substring(at + 1);
+    final parts = path.split('/');
+    if (parts.length < 3 || parts.any((part) => part.isEmpty) || ref.isEmpty) {
+      return null;
+    }
+    return Uri.https(
+      'raw.githubusercontent.com',
+      '/${parts[0]}/${parts[1]}/$ref/${parts.skip(2).join('/')}',
+    );
+  }
 }

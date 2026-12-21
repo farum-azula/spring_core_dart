@@ -383,15 +383,50 @@ and each eager bean (`spring.beans.instantiate`, tagged with its
 Spring's `ApplicationStartup`; nothing is recorded by default
 (`ApplicationStartup.none`).
 
-**Downloaded configuration.** Themes, images and page loaders may come
-from an address (`https://...`, `github:owner/repo/path@ref`). Each is
-read by the `RemoteAddresses` chain (the `remoteAddresses` bean):
-`SpringApplication(addressResolvers: [...])` adds the application's
-`RemoteAddressResolver` instances, asked before the built-in ones, for a new kind
-of address such as `cdn:`. An insecure address (`http://`) stops the
-start with `InsecureConnectionException`, naming it and its property,
-unless `spring.remote.allow-insecure=true`, which logs a warning listing
-them.
+**Resource locations.** A property that names a file to read is a
+`ResourceLocation`: a `location` and an optional `sha256` (a plain value is
+a location without a pin). Every feature reads one through the
+`resourceLocations` bean (`ResourceLocations`): the context's prefixes
+(`resources:`, `file:`, `https://`, `github:owner/repo/path@ref`, a
+`ProtocolResolver` bean's), the context's `UrlFetcher` (with the RestClient
+starter, the headers of the HTTP service group whose base URL the address
+starts with), the pin, and `spring.remote.allow-insecure` (an `http://`
+address stops the start unless it is `true`). `check` reports every
+location that cannot be read at once.
+
+```yaml
+app:
+  reports:
+    template: resources:reports/template.html
+    logo:
+      location: https://cdn.example.com/private/logo.png
+      sha256: 9f2c1a...
+```
+
+```dart
+@ConfigurationProperties('app.reports')
+class ReportsProperties {
+  ResourceLocation template = const ResourceLocation(location: '');
+  ResourceLocation logo = const ResourceLocation(location: '');
+}
+
+@Service()
+class Reports {
+  Reports(this._locations, this._properties);
+
+  final ResourceLocations _locations;
+  final ReportsProperties _properties;
+
+  Future<Uint8List> logo() =>
+      _locations.readAsBytes(_properties.logo, property: 'app.reports.logo');
+}
+```
+
+The build checks these values too (a missing `resources:` file, a
+malformed pin, an `http://` address), all at once. A prefix of the
+configuration imports, read before any bean, is a resolver of
+`SpringApplication(resourceLoader: DefaultResourceLoader(protocolResolvers:
+[...]))`. More: [Resource locations](https://farum-azula.org/docs/resource-locations).
 
 ## Validation
 

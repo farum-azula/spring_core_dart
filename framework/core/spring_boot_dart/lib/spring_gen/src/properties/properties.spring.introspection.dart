@@ -11,7 +11,8 @@
 
 import 'package:spring_boot_dart/src/properties/rate_limit_properties.dart'
     as _i1;
-import 'package:spring_core_dart/spring_core_dart.dart' as _i2;
+import 'package:spring_boot_dart/src/properties/resource_location.dart' as _i2;
+import 'package:spring_core_dart/spring_core_dart.dart' as _i3;
 
 Object? _$get0(_i1.RateLimitMemoryProperties object) => object.maxEntries;
 void _$set1(_i1.RateLimitMemoryProperties object, Object? value) =>
@@ -45,18 +46,30 @@ _i1.RateLimitRuleProperties _$create17(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.RateLimitRuleProperties();
+Object? _$get18(_i2.ResourceLocation object) => object.location;
+Object? _$get19(_i2.ResourceLocation object) => object.sha256;
+Object? _$get20(_i2.ResourceLocation object) => object.hashCode;
+Object? _$invoke21(_i2.ResourceLocation object, List<Object?> arguments) =>
+    Function.apply(object.toString, arguments);
+_i2.ResourceLocation _$create22(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i2.ResourceLocation(
+  location: (named[#location] as String),
+  sha256: named.argumentOr(#sha256, null),
+);
 
 /// The descriptions of the classes the module `bootPropertiesBeans` uses: its
 /// `@Introspected` classes, and those its beans read, write or call by
 /// name. The module hands them to the context; a unit test registers them
 /// without one (`Introspector.shared.registerAll(...)`).
-List<_i2.Introspection<Object>> get $bootPropertiesBeansIntrospections => [
-  const _i2.Introspection<_i1.RateLimitMemoryProperties>(
+List<_i3.Introspection<Object>> get $bootPropertiesBeansIntrospections => [
+  const _i3.Introspection<_i1.RateLimitMemoryProperties>(
     className: r'RateLimitMemoryProperties',
     properties: [
-      _i2.IntrospectedProperty<_i1.RateLimitMemoryProperties>(
+      _i3.IntrospectedProperty<_i1.RateLimitMemoryProperties>(
         r'maxEntries',
-        typeInfo: _i2.ClassType<int>(),
+        typeInfo: _i3.ClassType<int>(),
         hasInitialValue: true,
         initialValue: 100000,
         get: _$get0,
@@ -66,60 +79,60 @@ List<_i2.Introspection<Object>> get $bootPropertiesBeansIntrospections => [
     library:
         r'package:spring_boot_dart/src/properties/rate_limit_properties.dart',
     instantiate: _i1.RateLimitMemoryProperties.new,
-    constructor: _i2.IntrospectedConstructor<_i1.RateLimitMemoryProperties>(
+    constructor: _i3.IntrospectedConstructor<_i1.RateLimitMemoryProperties>(
       parameters: [],
       create: _$create2,
     ),
   ),
-  const _i2.Introspection<_i1.RateLimitRuleProperties>(
+  const _i3.Introspection<_i1.RateLimitRuleProperties>(
     className: r'RateLimitRuleProperties',
     properties: [
-      _i2.IntrospectedProperty<_i1.RateLimitRuleProperties>(
+      _i3.IntrospectedProperty<_i1.RateLimitRuleProperties>(
         r'name',
         nullable: true,
-        typeInfo: _i2.ClassType<String>(nullable: true),
+        typeInfo: _i3.ClassType<String>(nullable: true),
         get: _$get3,
         set: _$set4,
       ),
-      _i2.IntrospectedProperty<_i1.RateLimitRuleProperties>(
+      _i3.IntrospectedProperty<_i1.RateLimitRuleProperties>(
         r'path',
-        typeInfo: _i2.ClassType<String>(),
+        typeInfo: _i3.ClassType<String>(),
         hasInitialValue: true,
         initialValue: r'/**',
         get: _$get5,
         set: _$set6,
       ),
-      _i2.IntrospectedProperty<_i1.RateLimitRuleProperties>(
+      _i3.IntrospectedProperty<_i1.RateLimitRuleProperties>(
         r'methods',
-        typeInfo: _i2.ListType<String>(_i2.ClassType<String>()),
+        typeInfo: _i3.ListType<String>(_i3.ClassType<String>()),
         get: _$get7,
         set: _$set8,
       ),
-      _i2.IntrospectedProperty<_i1.RateLimitRuleProperties>(
+      _i3.IntrospectedProperty<_i1.RateLimitRuleProperties>(
         r'key',
         nullable: true,
-        typeInfo: _i2.ClassType<String>(nullable: true),
+        typeInfo: _i3.ClassType<String>(nullable: true),
         get: _$get9,
         set: _$set10,
       ),
-      _i2.IntrospectedProperty<_i1.RateLimitRuleProperties>(
+      _i3.IntrospectedProperty<_i1.RateLimitRuleProperties>(
         r'limit',
         nullable: true,
-        typeInfo: _i2.ClassType<String>(nullable: true),
+        typeInfo: _i3.ClassType<String>(nullable: true),
         get: _$get11,
         set: _$set12,
       ),
-      _i2.IntrospectedProperty<_i1.RateLimitRuleProperties>(
+      _i3.IntrospectedProperty<_i1.RateLimitRuleProperties>(
         r'burst',
         nullable: true,
-        typeInfo: _i2.ClassType<int>(nullable: true),
+        typeInfo: _i3.ClassType<int>(nullable: true),
         get: _$get13,
         set: _$set14,
       ),
-      _i2.IntrospectedProperty<_i1.RateLimitRuleProperties>(
+      _i3.IntrospectedProperty<_i1.RateLimitRuleProperties>(
         r'onStoreFailure',
         nullable: true,
-        typeInfo: _i2.EnumType<_i1.RateLimitStoreFailure>(
+        typeInfo: _i3.EnumType<_i1.RateLimitStoreFailure>(
           _i1.RateLimitStoreFailure.values,
           nullable: true,
         ),
@@ -130,9 +143,54 @@ List<_i2.Introspection<Object>> get $bootPropertiesBeansIntrospections => [
     library:
         r'package:spring_boot_dart/src/properties/rate_limit_properties.dart',
     instantiate: _i1.RateLimitRuleProperties.new,
-    constructor: _i2.IntrospectedConstructor<_i1.RateLimitRuleProperties>(
+    constructor: _i3.IntrospectedConstructor<_i1.RateLimitRuleProperties>(
       parameters: [],
       create: _$create17,
+    ),
+  ),
+  const _i3.Introspection<_i2.ResourceLocation>(
+    className: r'ResourceLocation',
+    properties: [
+      _i3.IntrospectedProperty<_i2.ResourceLocation>(
+        r'location',
+        typeInfo: _i3.ClassType<String>(),
+        get: _$get18,
+      ),
+      _i3.IntrospectedProperty<_i2.ResourceLocation>(
+        r'sha256',
+        nullable: true,
+        typeInfo: _i3.ClassType<String>(nullable: true),
+        get: _$get19,
+      ),
+      _i3.IntrospectedProperty<_i2.ResourceLocation>(
+        r'hashCode',
+        typeInfo: _i3.ClassType<int>(),
+        get: _$get20,
+      ),
+    ],
+    methods: [
+      _i3.IntrospectedMethod<_i2.ResourceLocation>(
+        r'toString',
+        returnType: String,
+        invoke: _$invoke21,
+      ),
+    ],
+    library: r'package:spring_boot_dart/src/properties/resource_location.dart',
+    constructor: _i3.IntrospectedConstructor<_i2.ResourceLocation>(
+      parameters: [
+        _i3.IntrospectedParameter(
+          r'location',
+          type: _i3.ClassType<String>(),
+          symbol: #location,
+          isRequired: true,
+        ),
+        _i3.IntrospectedParameter(
+          r'sha256',
+          type: _i3.ClassType<String>(nullable: true),
+          symbol: #sha256,
+        ),
+      ],
+      create: _$create22,
     ),
   ),
 ];

@@ -56,7 +56,7 @@ in `shared_preferences`, beans kept in fields that
 survive a hot reload; later an Actuator screen (logs, beans, environment,
 conditions) on the endpoints of [spring_boot_actuator](spring_boot_actuator.md).
 
-Optional starters: [signals](flutter_spring_signals.md), [Flutter Scene](flutter_spring_scene.md), [Rust](flutter_spring_rust.md).
+Optional starters: [signals](flutter_spring_signals.md), [Flutter Scene](flutter_spring_scene.md), [compiled modules (Rust) over WebAssembly](spring_ffi_core.md).
 
 ## `SpringApplicationWidget`
 
@@ -449,8 +449,8 @@ spring:
       active: brand
       themes:
         brand:
-          source: https://raw.githubusercontent.com/neon/themes/main/ocean.yml
-          source-sha256: 3f9a…     # optional: refuse other content
+          location: https://raw.githubusercontent.com/neon/themes/main/ocean.yml
+          sha256: 3f9a…            # optional: refuse other content
           refresh: 1h              # optional: re-read in the background; without it, cached forever
         brand-dark:
           extends: brand
@@ -466,9 +466,11 @@ spring:
   has the network) and then read from the cache forever: no request on
   later starts. With `refresh` the cache is used at once and re-read in the
   background when it is older than that interval. The cache belongs to the
-  source: another `source` or `source-sha256` downloads again (that is how
+  location: another `location` or `sha256` downloads again (that is how
   a new version of the theme is picked up without `refresh`).
-- `https` only; offline,
+- Read through the core's `ResourceLocations` bean, as every location of
+  the configuration (any `ProtocolResolver` prefix, the app's `UrlFetcher`);
+  `https` unless `spring.remote.allow-insecure`; offline,
   a timeout or an error falls back to the cache, else to the theme in the
   app's resources: the start never fails or hangs on the network.
 - Typed keys (above) come from the build: a remote file changes values, it
@@ -578,11 +580,11 @@ code is right):
   (besides `@ComponentScan`). The parts use unprefixed imports.
 - `$path` is a reference only when it is the whole value or an operand of a
   color object; inside a longer text it stays text.
-- An image token is a token map with `source` and only image keys.
-- `headers` is a map.
-- A redirect to another origin (host, port or scheme) drops the custom
-  headers. Headers and the image keys `source`, `fallback`, `source-sha256`
-  are not searched for `$` references.
+- An image token is a token map with `location` and only image keys.
+- An image has no headers of its own: a private address takes them from an
+  HTTP service group of the RestClient starter, through the app's
+  `UrlFetcher`. The image keys `location`, `fallback`, `sha256` (and the
+  splash logo's `source`) are not searched for `$` references.
 - A Material role or shape the theme does not declare is referenceable
   (`$colors.outline`, `$shape.extra-small`): computed from the theme's seed,
   brightness, variant and contrast.
@@ -746,7 +748,7 @@ animations:
 background:
   color: $colors.surface-container-lowest
   image:
-    source: https://cdn.example.com/neon/background.jpg
+    location: https://cdn.example.com/neon/background.jpg
     fit: cover
     alignment: center
     opacity: 0.9
@@ -757,7 +759,7 @@ background:
   effect: drift                    # drift | zoom | pulse
   transition: 400ms ease-out
   screens:
-    login: { image: { source: packages/neon_ui/assets/images/login.jpg } }
+    login: { image: { location: packages/neon_ui/assets/images/login.jpg } }
 ```
 
 - With `background` set, the starter puts it under every screen (around
@@ -772,29 +774,29 @@ background:
 
 ### Images from the network: `ThemeImage`
 
-One image source for the background, the screens' backgrounds and image
-tokens (a token map with `source`):
+One image location for the background, the screens' backgrounds and image
+tokens (a token map with `location`):
 
 ```yaml
 image:
-  source: https://cdn.example.com/neon/background.jpg   # or an asset path
+  location: https://cdn.example.com/neon/background.jpg   # or an asset path
   refresh: 1d
-  source-sha256: 9f2c…
-  headers: { Authorization: Bearer ${cdn.token} }
-  timeout: 10s
+  sha256: 9f2c…
   fallback: packages/neon_ui/assets/images/neon-background.jpg
 ```
 
-- Like the theme from a URL: the same `HttpTransport`, a persistent cache
-  through `FileTemplate` (`spring/images/<sha256>/`), without `refresh`
-  downloaded once and read from the cache forever, with `refresh` re-read
-  in the background with conditional requests and swapped live; the start
-  never waits for the network: the cache, else `fallback`, else
-  `background.color`. A file not matching `source-sha256` is dropped with
-  a warning. The web caches in IndexedDB and logs a CORS hint on failure.
-- `https` by default; `http://` only with `allow-http: true` (else the
-  start stops with the hint), as Android and iOS refuse clear text
-  anyway.
+- Like the theme from a URL: the same `ResourceLocations` and `UrlFetcher`
+  (headers and timeouts from an HTTP service group of the RestClient
+  starter), a persistent cache through `FileTemplate`
+  (`spring/images/<sha256>/`), without `refresh` downloaded once and read
+  from the cache forever, with `refresh` re-read in the background with
+  conditional requests and swapped live; the start never waits for the
+  network: the cache, else `fallback`, else `background.color`. A file not
+  matching `sha256` is dropped with a warning. The web caches in IndexedDB
+  and logs a CORS hint on failure.
+- `https` by default; `http://` only with `spring.remote.allow-insecure`
+  (else the start stops naming the property), as Android and iOS refuse
+  clear text anyway.
 
 ### Names
 

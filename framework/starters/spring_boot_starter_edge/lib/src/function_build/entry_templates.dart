@@ -203,6 +203,31 @@ export default {
 };
 ''';
 
+/// `modules.js` of a Worker whose application has WebAssembly modules in
+/// `lib/resources/`: [modules] maps each module's path in the Worker's
+/// directory to the sha256 of its bytes. A Worker compiles no WebAssembly
+/// at run time, so wrangler compiles every module the file imports when
+/// the Worker is deployed, and the file gives them by their sha256 as
+/// `globalThis[Symbol.for("spring.wasm.modules")]`, a `Map`: a module of
+/// `spring_ffi_core` whose bytes are one of them runs the compiled one.
+/// The worker imports it before the application.
+String wasmModulesScript(Map<String, String> modules) {
+  final imports = StringBuffer();
+  final entries = StringBuffer();
+  var index = 0;
+  for (final MapEntry(key: path, value: sha256) in modules.entries) {
+    imports.writeln('import module$index from "./$path";');
+    entries.writeln('  ["$sha256", module$index],');
+    index++;
+  }
+  return '''
+// Written by spring_boot_starter_edge; do not edit.
+$imports
+globalThis[Symbol.for("spring.wasm.modules")] = new Map([
+$entries]);
+''';
+}
+
 /// `main.ts` of a Deno Deploy application (`deno run -A main.ts` runs it
 /// anywhere Deno does). The context starts while the instance loads; the
 /// address of the client is the address of the connection, which Deno

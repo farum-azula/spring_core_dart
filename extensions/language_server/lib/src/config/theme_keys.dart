@@ -43,12 +43,13 @@ String? themeOf(List<String> segments) {
 }
 
 /// Whether the values of the key [segments] are never resolved as `$`
-/// references: headers and the image keys.
-bool takesNoReferences(List<String> segments) =>
-    segments.any((s) => canonicalName(s) == 'headers') ||
-    const {'source', 'fallback', 'sourcesha256'}.contains(
-      canonicalName(segments.last),
-    );
+/// references: the image keys (and the splash logo's `source`).
+bool takesNoReferences(List<String> segments) => const {
+  'location',
+  'sha256',
+  'source',
+  'fallback',
+}.contains(canonicalName(segments.last));
 
 /// Whether [segments] starts with [prefix].
 bool startsWithSegments(List<String> segments, List<String> prefix) {

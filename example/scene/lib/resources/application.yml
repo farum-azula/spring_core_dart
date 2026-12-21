@@ -33,7 +33,7 @@ spring:
         # A model by name: SpringSceneModel('crate') shows it, the
         # `sceneModels` bean gives it to code.
         crate:
-          source: asset:assets/models/crate.glb
+          location: asset:assets/models/crate.glb
           # Loaded with the splash too: the first screen has it at once.
           preload: eager
       app:

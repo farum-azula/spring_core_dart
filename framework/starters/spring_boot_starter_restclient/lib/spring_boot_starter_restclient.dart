@@ -54,3 +54,4 @@ export 'src/http_service_groups.dart';
 export 'src/rest_client_auto_configuration.dart'
     show allowedAddressesOf, allowedAddressesRemedy, transportConnectTimeout;
 export 'src/rest_client_customizer.dart';
+export 'src/rest_client_url_fetcher.dart';

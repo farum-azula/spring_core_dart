@@ -6,9 +6,7 @@ import 'package:spring_core_dart/core.dart'
     show
         Environment,
         InsecureConnectionException,
-        RemoteAddress,
         RemoteAddressPolicy,
-        RemoteAddresses,
         StandardEnvironment;
 import 'package:spring_core_dart_generator/src/core/builder/build_download.dart';
 import 'package:spring_core_dart_generator/src/core/builder/build_environment.dart';
@@ -216,15 +214,19 @@ final class WebPageLoaderBuilder implements Builder {
       final policy = RemoteAddressPolicy(
         allowInsecure: _allowInsecure(texts, diagnostics),
       );
+      final groups = BuildHttpGroups.fromTexts(
+        texts,
+        problem: (message) => log.warning('The page loader: $message.'),
+      );
       for (final (:path, :sha256) in WebPageLoader.webSources(set)) {
         if (WebPageLoader.isRemote(path)) {
-          final RemoteAddress address;
+          final Uri address;
           try {
-            address = const RemoteAddresses().parse(
+            address = BuildDownload.address(
               path,
               property: 'spring.flutter.theme.loaders.*.web',
             );
-            policy.check([address]);
+            policy.check({'spring.flutter.theme.loaders.*.web': address});
           } on ArgumentError catch (error) {
             log.warning("A loader's web: ${error.message} ($path).");
             continue;
@@ -236,7 +238,8 @@ final class WebPageLoaderBuilder implements Builder {
             cache: Directory(_cacheFolder(package)),
             fetch: fetch,
             allowInsecure: policy.allowInsecure,
-          ).read(address.uri, sha256);
+            headers: groups.headersFor(address),
+          ).read(address, sha256);
           if (problem != null) {
             log.warning('The page loader: $problem.');
           }

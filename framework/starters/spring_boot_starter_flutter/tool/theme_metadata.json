@@ -594,19 +594,19 @@
       "scope": "theme"
     },
     {
-      "name": "source",
+      "name": "location",
       "type": "text",
       "states": false,
       "values": [],
-      "description": "Download the theme from an https URL or `github:owner/repo/path@ref`. Under `spring.flutter.theme` itself, the values every theme shares (the languages of code blocks, say), under what your files set.",
+      "description": "Read the theme from a location: an https URL, `github:owner/repo/path@ref`, `file:` or a prefix of a `ProtocolResolver` bean (`http` only with `spring.remote.allow-insecure`). Under `spring.flutter.theme` itself, the values every theme shares (the languages of code blocks, say), under what your files set.",
       "default": null
     },
     {
-      "name": "source-sha256",
+      "name": "sha256",
       "type": "text",
       "states": false,
       "values": [],
-      "description": "Refuse a download that does not have this SHA-256 digest (64 hexadecimal digits).",
+      "description": "Refuse a file that does not have this SHA-256 digest (64 hexadecimal digits).",
       "default": null
     },
     {
@@ -614,7 +614,7 @@
       "type": "duration",
       "states": false,
       "values": [],
-      "description": "Look at the address again in the background when the cache is older than this.",
+      "description": "Read the location again in the background when the cache is older than this.",
       "default": null
     },
     {
@@ -2470,11 +2470,11 @@
       "default": "the theme's `surface`"
     },
     {
-      "name": "background.image.source",
+      "name": "background.image.location",
       "type": "text",
       "states": false,
       "values": [],
-      "description": "The picture: an asset path, an https URL or a `github:owner/repo/path@ref` address (`http` only with `spring.remote.allow-insecure`). Required.",
+      "description": "The picture: an asset path (or `asset:` and the path), an https URL, `github:owner/repo/path@ref` or a prefix of a `ProtocolResolver` bean (`http` only with `spring.remote.allow-insecure`; headers and timeouts from an HTTP service group of the RestClient starter). Required.",
       "default": null
     },
     {
@@ -2482,11 +2482,11 @@
       "type": "duration",
       "states": false,
       "values": [],
-      "description": "How old the cache may get before the picture is looked at again in the background.",
+      "description": "How old the cache may get before the picture is read again in the background.",
       "default": null
     },
     {
-      "name": "background.image.source-sha256",
+      "name": "background.image.sha256",
       "type": "text",
       "states": false,
       "values": [],
@@ -2494,27 +2494,11 @@
       "default": null
     },
     {
-      "name": "background.image.headers.*",
-      "type": "text",
-      "states": false,
-      "values": [],
-      "description": "A request header, such as `Authorization`; `${...}` placeholders are resolved by the configuration.",
-      "default": null
-    },
-    {
-      "name": "background.image.timeout",
-      "type": "duration",
-      "states": false,
-      "values": [],
-      "description": "The longest a download may take.",
-      "default": "10s"
-    },
-    {
       "name": "background.image.fallback",
       "type": "text",
       "states": false,
       "values": [],
-      "description": "An asset shown while a network image is not there yet.",
+      "description": "An asset shown while an image read from a location is not there yet.",
       "default": null
     },
     {
@@ -2666,11 +2650,11 @@
       "default": "the theme's `surface`"
     },
     {
-      "name": "background.screens.*.image.source",
+      "name": "background.screens.*.image.location",
       "type": "text",
       "states": false,
       "values": [],
-      "description": "The picture: an asset path, an https URL or a `github:owner/repo/path@ref` address (`http` only with `spring.remote.allow-insecure`). Required.",
+      "description": "The picture: an asset path (or `asset:` and the path), an https URL, `github:owner/repo/path@ref` or a prefix of a `ProtocolResolver` bean (`http` only with `spring.remote.allow-insecure`; headers and timeouts from an HTTP service group of the RestClient starter). Required.",
       "default": null
     },
     {
@@ -2678,11 +2662,11 @@
       "type": "duration",
       "states": false,
       "values": [],
-      "description": "How old the cache may get before the picture is looked at again in the background.",
+      "description": "How old the cache may get before the picture is read again in the background.",
       "default": null
     },
     {
-      "name": "background.screens.*.image.source-sha256",
+      "name": "background.screens.*.image.sha256",
       "type": "text",
       "states": false,
       "values": [],
@@ -2690,27 +2674,11 @@
       "default": null
     },
     {
-      "name": "background.screens.*.image.headers.*",
-      "type": "text",
-      "states": false,
-      "values": [],
-      "description": "A request header, such as `Authorization`; `${...}` placeholders are resolved by the configuration.",
-      "default": null
-    },
-    {
-      "name": "background.screens.*.image.timeout",
-      "type": "duration",
-      "states": false,
-      "values": [],
-      "description": "The longest a download may take.",
-      "default": "10s"
-    },
-    {
       "name": "background.screens.*.image.fallback",
       "type": "text",
       "states": false,
       "values": [],
-      "description": "An asset shown while a network image is not there yet.",
+      "description": "An asset shown while an image read from a location is not there yet.",
       "default": null
     },
     {
@@ -3061,7 +3029,7 @@
       "default": null
     },
     {
-      "name": "loaders.*.web-sha256",
+      "name": "loaders.*.sha256",
       "type": "text",
       "states": false,
       "values": [],
@@ -3163,11 +3131,11 @@
       "default": "the theme's `surface`"
     },
     {
-      "name": "splash.background.image.source",
+      "name": "splash.background.image.location",
       "type": "text",
       "states": false,
       "values": [],
-      "description": "The picture: an asset path, an https URL or a `github:owner/repo/path@ref` address (`http` only with `spring.remote.allow-insecure`). Required.",
+      "description": "The picture: an asset path (or `asset:` and the path), an https URL, `github:owner/repo/path@ref` or a prefix of a `ProtocolResolver` bean (`http` only with `spring.remote.allow-insecure`; headers and timeouts from an HTTP service group of the RestClient starter). Required.",
       "default": null
     },
     {
@@ -3175,11 +3143,11 @@
       "type": "duration",
       "states": false,
       "values": [],
-      "description": "How old the cache may get before the picture is looked at again in the background.",
+      "description": "How old the cache may get before the picture is read again in the background.",
       "default": null
     },
     {
-      "name": "splash.background.image.source-sha256",
+      "name": "splash.background.image.sha256",
       "type": "text",
       "states": false,
       "values": [],
@@ -3187,27 +3155,11 @@
       "default": null
     },
     {
-      "name": "splash.background.image.headers.*",
-      "type": "text",
-      "states": false,
-      "values": [],
-      "description": "A request header, such as `Authorization`; `${...}` placeholders are resolved by the configuration.",
-      "default": null
-    },
-    {
-      "name": "splash.background.image.timeout",
-      "type": "duration",
-      "states": false,
-      "values": [],
-      "description": "The longest a download may take.",
-      "default": "10s"
-    },
-    {
       "name": "splash.background.image.fallback",
       "type": "text",
       "states": false,
       "values": [],
-      "description": "An asset shown while a network image is not there yet.",
+      "description": "An asset shown while an image read from a location is not there yet.",
       "default": null
     },
     {
@@ -3355,7 +3307,7 @@
       "type": "text",
       "states": false,
       "values": [],
-      "description": "The logo: an asset path or an https URL. It takes the other image keys of `background.image` (`refresh`, `fallback`, ...).",
+      "description": "The logo: an asset path or a location, as `background.image.location`. It takes the other image keys of `background.image` (`sha256`, `refresh`, `fallback`).",
       "default": null
     },
     {

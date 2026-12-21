@@ -95,6 +95,7 @@ export 'src/scheduling/scheduled_task_signature.dart';
 export 'src/storage/storage_bucket.dart';
 export 'src/storage/storage_exception.dart';
 export 'src/storage/storage_model.dart';
+export 'src/storage/storage_resource.dart';
 export 'src/storage/storage_template.dart';
 export 'src/supabase_credentials.dart';
 export 'src/supabase_exception.dart';

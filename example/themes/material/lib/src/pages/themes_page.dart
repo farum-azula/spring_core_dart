@@ -114,7 +114,7 @@ class ThemesPage extends SpringStatelessWidget<ThemesPageBeans> {
           child: const YamlBox(
             'themes:\n'
             '  brand:\n'
-            '    source: https://themes.example.com/theme-showcase-material/brand.yml\n'
+            '    location: https://themes.example.com/theme-showcase-material/brand.yml\n'
             '    refresh: 1h\n'
             '  brand-dark:\n'
             '    extends: brand\n'

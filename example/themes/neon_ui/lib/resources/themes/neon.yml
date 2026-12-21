@@ -329,7 +329,7 @@ spring:
           background:
             color: $colors.surface-container-lowest
             image:
-              source: packages/neon_ui/assets/images/neon-background.jpg
+              location: packages/neon_ui/assets/images/neon-background.jpg
               fit: cover
               alignment: center
             overlay:

@@ -61,7 +61,7 @@ class BackgroundPage extends StatelessWidget {
 background:
   color: $colors.surface-container-lowest
   image:
-    source: packages/neon_ui/assets/images/neon-background.jpg
+    location: packages/neon_ui/assets/images/neon-background.jpg
     fit: cover
   overlay:
     gradient: { type: linear, begin: top, end: bottom, colors: [transparent, '#8007080D'] }

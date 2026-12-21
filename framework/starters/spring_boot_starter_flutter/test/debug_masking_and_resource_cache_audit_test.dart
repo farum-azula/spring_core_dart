@@ -8,32 +8,20 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart';
-import 'package:spring_boot_starter_flutter/src/files/remote_cache.dart';
 
-class _Server implements HttpTransport {
+class _Server implements UrlFetcher {
   String? cacheControl;
-  final requests = <HttpRequest>[];
+  final requests = <UrlRequest>[];
 
   @override
-  Future<HttpResponse> send(HttpRequest request) =>
-      throw UnimplementedError('only stream is used');
-
-  @override
-  Future<StreamedHttpResponse> stream(HttpRequest request) async {
+  Future<UrlAnswer> fetch(UrlRequest request) async {
     requests.add(request);
-    return StreamedHttpResponse(
-      200,
-      headers: HttpHeaders({
-        'Content-Type': 'text/plain',
-        'Cache-Control': ?cacheControl,
-      }),
-      body: Stream.value(Uint8List.fromList(utf8.encode('body'))),
-      request: request,
+    return UrlAnswer(
+      status: 200,
+      headers: {'Content-Type': 'text/plain', 'Cache-Control': ?cacheControl},
+      bytes: Uint8List.fromList(utf8.encode('body')),
     );
   }
-
-  @override
-  void close() {}
 }
 
 void main() {
@@ -72,12 +60,8 @@ void main() {
 
     ResourceCache cache({bool allowInsecure = false}) => ResourceCache(
       store: store,
-      fetcher: RemoteFetcher(
-        transport: server,
-        timeout: const Duration(seconds: 5),
-        maxBytes: 1 << 20,
-        allowInsecure: allowInsecure,
-      ),
+      fetcher: server,
+      allowInsecure: allowInsecure,
     );
 
     Future<List<String>> files() => store.list(ResourceCache.root);

@@ -139,18 +139,18 @@ void main() {
   });
 
   group('image tokens', () {
-    test('a group of 0.6.2 with a source and other keys stays a group', () {
+    test('a group with a location and other keys stays a group', () {
       final (:code, :diagnostics) = _theme('''
 spring.flutter.theme:
   tokens:
-    brand: { source: x, family: y }
+    brand: { location: x, family: y }
 ''');
       expect(diagnostics.errors, isEmpty);
       final flat = _flat(code);
       expect(flat, contains('AppThemeTokensBrand get brand'));
       expect(
         flat,
-        contains("String get source => _values.token('brand.source');"),
+        contains("String get location => _values.token('brand.location');"),
       );
       expect(
         flat,
@@ -158,11 +158,11 @@ spring.flutter.theme:
       );
     });
 
-    test('a source with only image keys, deep enough, is an image', () {
+    test('a location with only image keys, deep enough, is an image', () {
       final (:code, :diagnostics) = _theme('''
 spring.flutter.theme:
   tokens:
-    art: { hero: { source: https://x.test/a.png, source-sha256: ab, timeout: 5s } }
+    art: { hero: { location: https://x.test/a.png, sha256: ab, refresh: 1d } }
 ''');
       expect(diagnostics.errors, isEmpty);
       expect(
@@ -171,11 +171,11 @@ spring.flutter.theme:
       );
     });
 
-    test('tokens.<key> with a source is no image (too shallow)', () {
+    test('tokens.<key> with a location is no image (too shallow)', () {
       final (:code, :diagnostics) = _theme('''
 spring.flutter.theme:
   tokens:
-    hero: { source: https://x.test/a.png }
+    hero: { location: https://x.test/a.png }
 ''');
       expect(diagnostics.errors, isEmpty);
       expect(_flat(code), isNot(contains('ThemeImage')));

@@ -130,7 +130,7 @@ final class ThemeBackgroundImage {
     const fits = BoxFit.values;
     checkThemeKeys(p, path, [...ThemeImage.keys, ..._keys], 'an image');
     return ThemeBackgroundImage(
-      image: p['$path.source'] == null
+      image: p['$path.location'] == null
           ? null
           : ThemeImage.parse(p, path, extra: _keys),
       fit: p.read(
@@ -378,7 +378,7 @@ final class ThemeBackgroundTransition {
 /// ```yaml
 /// background:
 ///   color: $colors.surface-container-lowest
-///   image: { source: https://cdn.example.com/bg.jpg, fit: cover, blur: 4 }
+///   image: { location: https://cdn.example.com/bg.jpg, fit: cover, blur: 4 }
 ///   overlay:
 ///     gradient: { type: linear, colors: [transparent, '#CC0A0C12'] }
 ///   animation: background-drift      # an animations.* name
@@ -386,7 +386,7 @@ final class ThemeBackgroundTransition {
 ///   transition: 400ms ease-out
 ///   frame-rate: 15                   # or every-frame
 ///   screens:
-///     login: { image: { source: packages/neon_ui/assets/images/login.jpg } }
+///     login: { image: { location: packages/neon_ui/assets/images/login.jpg } }
 /// ```
 ///
 /// Read it with `context.theme.background`; show it with
@@ -498,7 +498,7 @@ final class ThemeBackgroundData {
   /// Reads `background` of [p]; `null` when the theme has none. Throws a
   /// [ThemePropertyException] naming the property for a wrong value or
   /// key, an `animation` that is no `animations.*`, or an image without a
-  /// source.
+  /// location.
   static ThemeBackgroundData? parse(ThemeProperties p) {
     if (p.children('background').isEmpty) {
       return null;
@@ -544,9 +544,11 @@ final class ThemeBackgroundData {
         image.image == null &&
         (top || parent?.image == null)) {
       throw ThemePropertyException(
-        p.propertyName('$imagePath.source'),
+        p.propertyName('$imagePath.location'),
         '',
-        'an asset path or an https:// URL (every image needs a source)',
+        'an asset path, or a location: https://..., '
+            'github:owner/repo/path@ref or a prefix of the application '
+            '(every image needs a location)',
       );
     }
     final effectText = p['$path.effect'];

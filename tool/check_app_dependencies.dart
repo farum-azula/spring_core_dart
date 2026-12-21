@@ -589,7 +589,7 @@ class Home extends StatelessWidget {
   _Starter(
     'spring_boot_starter_flutter_scene',
     properties:
-        'spring.flutter.scene.models.crate.source=asset:assets/crate.glb\n',
+        'spring.flutter.scene.models.crate.location=asset:assets/crate.glb\n',
     feature: '''
 class Home extends StatelessWidget {
   const Home({super.key});

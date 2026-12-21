@@ -921,7 +921,7 @@ spring:
 
 ### Themes from a URL
 
-A theme can be a file on the network, under the name you choose:
+A theme can be a file read from a location, under the name you choose:
 
 ```yaml
 spring:
@@ -930,20 +930,27 @@ spring:
       active: brand
       themes:
         brand:
-          source: github:neon/themes/ocean.yml@v3   # or an https URL
-          source-sha256: 3f9a...                    # optional: refuse other content
-          refresh: 1h                               # optional: look again in the background
+          location: github:neon/themes/ocean.yml@v3   # or an https URL
+          sha256: 3f9a...                             # optional: refuse other content
+          refresh: 1h                                 # optional: look again in the background
         brand-dark:
           extends: brand
           brightness: dark
 ```
 
-`github:owner/repo/path@ref` is `https://raw.githubusercontent.com/owner/repo/ref/path`
-(`HEAD` without `@ref`); any other source must be `https`. The file is written
+The location is read through the core's `ResourceLocations` bean, as every
+location of the configuration: `github:owner/repo/path@ref` is
+`https://raw.githubusercontent.com/owner/repo/ref/path` (`HEAD` without
+`@ref`), an address goes through the application's `UrlFetcher` (with the
+RestClient starter, the headers and timeouts of the HTTP service group whose
+`base-url` it starts with), and a `ProtocolResolver` bean adds a prefix of
+your own (`supabase-storage:` with the Supabase starter). `http://` stops the
+start naming the property, unless `spring.remote.allow-insecure=true`; so does
+a prefix nothing reads, all of them at once. The file is written
 like the theme part of `application.yml` (under `spring.flutter.theme`, or
 its keys at the top, or one `themes.<any name>` block); it is shown under the
 name **you** gave it. Only the theme's own keys are taken: any other key
-(`spring.datasource.*`, `active`, `source`) is ignored with a warning, so a
+(`spring.datasource.*`, `active`, `location`) is ignored with a warning, so a
 remote file never changes the app's other settings. An answer whose
 `Content-Type` is an HTML page (`text/html`, `application/xhtml+xml`: a Wi-Fi
 sign-in portal, a proxy's block page, a static host's index page for a
@@ -953,7 +960,7 @@ as `text/plain`, `application/yaml` or with no type.
 
 The theme is always cached in the app's directory (through
 [`FileTemplate`](#files-of-the-app), place `support`,
-`spring/themes/<sha256 of source and pin>/`) and the cache survives restarts:
+`spring/themes/<sha256 of location and pin>/`) and the cache survives restarts:
 
 - without `refresh` it is downloaded once, by the first start that has the
   network, and read from the cache for ever: no request on later starts;
@@ -961,20 +968,20 @@ The theme is always cached in the app's directory (through
   interval the file is read again in the background (`If-None-Match` /
   `If-Modified-Since`, so an unchanged file costs a `304`); a new theme is
   shown as soon as it arrives, with no restart;
-- the cache belongs to the source: another `source` or `source-sha256`
+- the cache belongs to the location: another `location` or `sha256`
   downloads again (that is how a new version is picked up without
-  `refresh`), and the folders of sources no longer configured are removed at
-  start;
+  `refresh`), and the folders of locations no longer configured are removed
+  at start;
 - the start never waits on the network when there is a cache. With none
   (the first start) the download may take 10 seconds at most and 1 MiB at
-  most; offline, an error, a timeout, a wrong `source-sha256` or an invalid
+  most; offline, an error, a timeout, a wrong `sha256` or an invalid
   theme fall back to the theme the app's own files describe for that name
   (and the next start tries again).
 
 The typed theme keys come from the build: a downloaded file changes values,
-it does not add keys. The HTTP client is the `HttpTransport` bean if the app
-has one (the RestClient starter declares it), else `spring_web_dart`'s client
-(`dart:io`, the browser's `fetch`).
+it does not add keys. The HTTP client is the application's `UrlFetcher`: the
+RestClient starter's when it is there, else the platform's (`dart:io`, the
+browser's `fetch`).
 
 ### Themes without Dart
 
@@ -1001,7 +1008,7 @@ animations:
   border-spin: { duration: 4s, curve: linear, repeat: loop }
 background:
   color: $colors.surface
-  image: { source: https://cdn.example.com/bg.jpg, refresh: 1d, fallback: assets/bg.jpg }
+  image: { location: https://cdn.example.com/bg.jpg, refresh: 1d, fallback: assets/bg.jpg }
 ```
 
 ```dart
@@ -1033,13 +1040,15 @@ ThemeBackground.screen('login', child: const LoginForm()); // or ThemeBackground
   text input's frame `showFocusAlways: true` and it shows after a tap too.
 - **`background`** goes under every screen, and the scaffolds become
   transparent. Opt out of it with `ThemeBackground.none`.
-- **Images from the network** (`source`, `refresh`, `source-sha256`,
-  `headers`, `timeout`, `fallback`) are cached in the app's files. Every
-  address must be `https://` (or `github:owner/repo/path@ref`): `http://`
-  stops the start naming the property, unless
-  `spring.remote.allow-insecure=true`, which logs a warning. The start never waits for the network. On the web the server needs
-  CORS headers. Reduced motion on the device stops animations and sets
-  durations to zero.
+- **Images from a location** (`location`, `refresh`, `sha256`, `fallback`;
+  a path without a prefix, or `asset:` and the path, is an asset) are read
+  through the `ResourceLocations` bean, as a theme from a URL, and cached in
+  the app's files. `http://` stops the start naming the property, unless
+  `spring.remote.allow-insecure=true`, which logs a warning. A private
+  address takes its headers (a token) and timeouts from an HTTP service
+  group of the RestClient starter. The start never waits for the network.
+  On the web the server needs CORS headers. Reduced motion on the device
+  stops animations and sets durations to zero.
 
 Every key, with more examples, is in
 [Configuration, Themes without Dart](https://github.com/farum-azula/spring_core_dart/blob/main/docs/configuration.md#themes-without-dart-references-states-motion-background-images).
@@ -1056,7 +1065,7 @@ color scheme) and the block's `padding`, `radius`, `border` and
 fenced block is colored by the theme's `syntax.<language>` (rules of
 regular expressions; Dart, Java, YAML, properties, shell and JSON are in
 [farum-azula/themes](https://github.com/farum-azula/themes),
-`source: github:farum-azula/themes/themes/code.yml@<tag>`), and a block in
+`location: github:farum-azula/themes/themes/code.yml@<tag>`), and a block in
 a language no theme has is plain text. HTML written in the Markdown is
 shown as text, and a front matter is left out.
 
@@ -1350,7 +1359,10 @@ class Library {
 An `http:` or `https:` resource of the `ResourceLoader` (a `Resource` of
 `@Value`, `getResource`, a `ResourceView`, a `ResourceImage`) is downloaded
 once and kept in the files' `cache` place: read from the disk from then on,
-across starts too, and asked again in the background past its age.
+across starts too, and asked again in the background past its age. The
+downloads go through the application's `UrlFetcher`, as every address the
+resource loader reads (with the RestClient starter, the headers and timeouts
+of its HTTP service groups).
 
 ```yaml
 spring:

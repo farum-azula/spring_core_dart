@@ -40,6 +40,7 @@ import 'package:spring_core_dart/src/core/env/property_resolver.dart';
 import 'package:spring_core_dart/src/core/io/resource.dart';
 import 'package:spring_core_dart/src/core/io/resource_loader.dart';
 import 'package:spring_core_dart/src/core/io/resource_pattern_resolver.dart';
+import 'package:spring_core_dart/src/core/io/url_fetcher.dart';
 import 'package:spring_core_dart/src/core/log.dart';
 import 'package:spring_core_dart/src/core/order.dart';
 import 'package:spring_core_dart/src/expression/bean_expression_resolver.dart';
@@ -927,6 +928,7 @@ class AnnotationConfigApplicationContext
     _checkCloudPlatforms();
     _invokeBeanFactoryPostProcessors();
     _registerBeanPostProcessors();
+    _useResourceBeans();
     _initMessageSource();
     _initEventMulticaster();
     if (_multicaster case final SimpleApplicationEventMulticaster simple
@@ -1479,6 +1481,51 @@ class AnnotationConfigApplicationContext
   // postProcessBeanFactory on all of those and on the programmatic regular
   // ones, finally the regular post-processor beans not handled yet, in
   // phases too.
+  // The `ProtocolResolver` and `UrlFetcher` beans serve the context's
+  // resource loader from now on, looked up when a location is first
+  // resolved (so a resolver is created only when one is read). A lookup
+  // started while one runs (a resolver that reads a resource as it is
+  // created) sees none.
+  void _useResourceBeans() {
+    final loader = _resources.resourceLoader;
+    if (loader is! DefaultResourceLoader) {
+      return;
+    }
+    List<ProtocolResolver>? resolvers;
+    UrlFetcher? fetcher;
+    var fetcherLooked = false;
+    var looking = false;
+    loader.useBeans(
+      resolvers: () {
+        if (resolvers case final found?) {
+          return found;
+        }
+        if (looking) {
+          return const [];
+        }
+        looking = true;
+        try {
+          return resolvers = _factory.getSortedBeans<ProtocolResolver>();
+        } finally {
+          looking = false;
+        }
+      },
+      fetcher: () {
+        if (fetcherLooked || looking) {
+          return fetcher;
+        }
+        looking = true;
+        try {
+          fetcher = _factory.getSortedBeans<UrlFetcher>().firstOrNull;
+          fetcherLooked = true;
+          return fetcher;
+        } finally {
+          looking = false;
+        }
+      },
+    );
+  }
+
   void _invokeBeanFactoryPostProcessors() {
     final processed = <String>{};
     final registryProcessors = <BeanDefinitionRegistryPostProcessor>[];

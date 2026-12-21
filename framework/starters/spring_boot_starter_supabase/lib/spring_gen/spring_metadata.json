@@ -149,7 +149,7 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 189,
+      "line": 204,
       "class": "SupabaseCacheProperties"
     },
     {
@@ -209,7 +209,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 175,
+      "line": 190,
       "class": "SupabaseFunctionsProperties"
     },
     {
@@ -219,7 +219,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 179,
+      "line": 194,
       "class": "SupabaseFunctionsProperties"
     },
     {
@@ -229,7 +229,7 @@
       "default": "spring_lock",
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 209,
+      "line": 224,
       "class": "SupabaseLockRegistryProperties"
     },
     {
@@ -239,7 +239,7 @@
       "default": "rate_limit_acquire",
       "deprecated": null,
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
-      "line": 199,
+      "line": 214,
       "class": "SupabaseRateLimitProperties"
     },
     {
@@ -331,6 +331,16 @@
       "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
       "line": 33,
       "class": "SupabaseProperties"
+    },
+    {
+      "name": "spring.supabase.storage.locations.enabled",
+      "type": "bool",
+      "description": "Whether `supabase-storage:` locations are read from Storage. `false` in the configuration without a profile leaves the resolver out of the build; such a location is then a resource that does not exist.",
+      "default": true,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_supabase/src/config/supabase_properties.dart",
+      "line": 182,
+      "class": "SupabaseStorageLocationsProperties"
     },
     {
       "name": "spring.supabase.storage.signed-url-expiry",
@@ -2485,6 +2495,43 @@
           "name": "warnings",
           "kind": "field",
           "type": "List<String>"
+        }
+      ]
+    },
+    {
+      "name": "supabaseStorageProtocolResolver",
+      "type": "SupabaseStorageProtocolResolver",
+      "types": [
+        "SupabaseStorageProtocolResolver",
+        "ProtocolResolver"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnProperty('spring.supabase.storage.locations.enabled', havingValue: 'true', matchIfMissing: true)"
+      ],
+      "modules": [
+        "springBootStarterSupabaseStorageLocationsAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_supabase/src/storage/storage_locations_auto_configuration.dart",
+      "line": 14,
+      "injects": [],
+      "members": [
+        {
+          "name": "resolve",
+          "kind": "method",
+          "type": "Resource?",
+          "parameters": [
+            "String location",
+            "ResourceLoader resourceLoader"
+          ]
+        },
+        {
+          "name": "serviceRole",
+          "kind": "field",
+          "type": "bool"
         }
       ]
     },

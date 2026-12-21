@@ -4,7 +4,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:spring_core_dart/core.dart' show RemoteAddresses;
+import 'package:spring_core_dart_generator/src/core/builder/build_download.dart';
 import 'package:spring_core_dart_generator/src/flutter/theme_palette.dart';
 import 'package:spring_core_dart_generator/src/flutter/theme_references.dart';
 import 'package:spring_core_dart_generator/src/flutter/typed_theme_keys.dart';
@@ -444,7 +444,7 @@ abstract final class WebPageLoader {
   };
 
   /// The `web:` files of the active themes' splash loaders with their
-  /// `web-sha256` pins: a path below `lib/resources/` (or the app's
+  /// `sha256` pins: a path below `lib/resources/` (or the app's
   /// directory), or an address to download at build time (`https://...`,
   /// `github:owner/repo/path@ref`).
   static Set<({String path, String? sha256})> webSources(ThemeSet set) {
@@ -464,7 +464,7 @@ abstract final class WebPageLoader {
           .trim();
       final web = value('web');
       if (web != null && web.isNotEmpty && _safePath(web)) {
-        final pin = value('websha256')?.toLowerCase();
+        final pin = value('sha256')?.toLowerCase();
         result.add((
           path: web,
           sha256: pin == null || pin.isEmpty ? null : pin,
@@ -474,10 +474,10 @@ abstract final class WebPageLoader {
     return result;
   }
 
-  /// Whether [path] is an address to download: one the built-in address
-  /// resolvers read (`https://`, `http://`, `github:`). The build has no
-  /// application, so an application's own resolvers are not asked here.
-  static bool isRemote(String path) => const RemoteAddresses().isAddress(path);
+  /// Whether [path] is an address to download: `https://`, `http://` or
+  /// `github:`. The build has no application, so the prefixes of an
+  /// application's own `ProtocolResolver` beans are not read here.
+  static bool isRemote(String path) => BuildDownload.isAddress(path);
 
   static bool _safePath(String path) =>
       isRemote(path) ||
@@ -1004,7 +1004,7 @@ final class _Look {
           const {
             'kind',
             'web',
-            'websha256',
+            'sha256',
           }.contains(canonicalName(child.spelling))) {
         continue;
       }

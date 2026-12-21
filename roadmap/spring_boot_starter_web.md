@@ -363,7 +363,7 @@ Candidates after `dart:io` (left):
 |---|---|---|
 | `dart:io` `HttpServer` | default, done | SDK |
 | `shelf` | `spring_boot_starter_web_shelf`, `shelf` middleware usable | `tools.dart.dev`, allowed |
-| Rust (hyper / axum) over FFI | its own starter, with [flutter_spring_rust](flutter_spring_rust.md) | an exception in its own starter |
+| Rust (hyper / axum) over FFI | its own starter, with [spring_ffi_core](spring_ffi_core.md) | an exception in its own starter |
 
 JVM servers (Netty, Tomcat) cannot run in a Dart process.
 

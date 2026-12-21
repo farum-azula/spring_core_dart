@@ -45,14 +45,12 @@ final class SpringThemes extends ChangeNotifier {
   /// `cupertino.*`. None by default, as in an app of type `widgets`.
   SpringThemes(
     Map<String, String> properties, {
-    RemoteAddresses addresses = const RemoteAddresses(),
     ThemeDesigns designs = ThemeDesigns.none,
-  }) : this._(properties, addresses: addresses, designs: designs);
+  }) : this._(properties, designs: designs);
 
   SpringThemes._(
     Map<String, String> properties, {
     Map<String, SpringThemeData>? read,
-    this.addresses = const RemoteAddresses(),
     this.designs = ThemeDesigns.none,
   }) : _files = Map.of(properties) {
     final config = _configOf(_files);
@@ -69,7 +67,6 @@ final class SpringThemes extends ChangeNotifier {
   /// them instead of reading them again during the splash.
   factory SpringThemes.fromEnvironment(
     ConfigurableEnvironment environment, {
-    RemoteAddresses addresses = const RemoteAddresses(),
     ThemeDesigns designs = ThemeDesigns.none,
   }) {
     final properties = Binder.get(environment)
@@ -85,7 +82,6 @@ final class SpringThemes extends ChangeNotifier {
               _sameDesigns(earlier.designs, designs)
           ? earlier.data
           : null,
-      addresses: addresses,
       designs: designs,
     );
     _readFor[environment] = (
@@ -144,7 +140,7 @@ final class SpringThemes extends ChangeNotifier {
   // under what `load` adds.
   final _sourced = <String, Map<String, String>>{};
 
-  // The shared source (`spring.flutter.theme.source`, name '') goes under
+  // The shared source (`spring.flutter.theme.location`, name '') goes under
   // the files, so the app's own values win; a theme's source over them.
   Map<String, String> get _fromFiles => _layered(_sourced);
 
@@ -169,7 +165,7 @@ final class SpringThemes extends ChangeNotifier {
 
   /// The themes the app's own files declare or choose (`themes.<name>`,
   /// `active`; `system-light` and `system-dark` while [offersSystem]),
-  /// in the order of [names]; not the rest of what a `source` file brings
+  /// in the order of [names]; not the rest of what a `location` file brings
   /// (its base themes). The built-in `light` and `dark` only for an app
   /// that declares no theme of its own: one that does may read tokens
   /// only its themes have. What the debug panel offers to try.
@@ -278,29 +274,27 @@ final class SpringThemes extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Reads the addresses of the themes: the application's resolvers
-  /// (`SpringApplication(addressResolvers:)`), then the built-in ones.
-  final RemoteAddresses addresses;
-
   /// The design libraries the themes are read with.
   final ThemeDesigns designs;
 
   ThemeConfig _configOf(Map<String, String> properties) =>
-      ThemeConfig(properties, addresses: addresses, designs: designs);
+      ThemeConfig(properties, designs: designs);
 
-  /// Every address the themes download from: the images of every theme
-  /// (backgrounds, the splash's logo, image tokens).
-  Iterable<RemoteAddress> get downloads => {
+  /// Every location the themes read images from (backgrounds, the
+  /// splash's logo, image tokens; not the assets), by the property of the
+  /// image: what the `ResourceLocations` bean checks at the start.
+  Map<String, ResourceLocation> get downloads => {
     for (final name in names)
-      for (final image in data(name).images) ?image.address,
+      for (final image in data(name).images)
+        if (image.isNetwork) image.property: image,
   };
 
-  /// Sets the properties of the theme read from a URL under [name]
+  /// Sets the properties of the theme read from a location under [name]
   /// (`themes.<name>.seed-color`, keys relative to `spring.flutter.theme`),
   /// or takes them away with `null`; the starter's theme source loader
   /// calls it. They go over the files' properties and under what [load]
   /// adds, and replace what an earlier call for the same [name] set. The
-  /// empty [name] is `spring.flutter.theme.source`: its values (keys
+  /// empty [name] is `spring.flutter.theme.location`: its values (keys
   /// without `themes.`) are shared by every theme and go under the files,
   /// so the app's own values win.
   ///

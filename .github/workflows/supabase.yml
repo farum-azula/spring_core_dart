@@ -18,8 +18,9 @@ name: Supabase
 #      address and keys are in the repository's secrets.
 #
 # The `stack` job also runs the example's server (example/supabase/server,
-# its test/stack_test.dart) against that stack; the rest of the example is
-# tested in the main pipeline.
+# its test/stack_test.dart) against that stack, and spring_ffi_core's
+# function (tool/ffi_checks); the rest of the example is tested in the
+# main pipeline.
 #
 # It runs when the package, one it depends on or the example's server
 # changed (the same tool/affected.dart the main pipeline uses), and by
@@ -54,7 +55,7 @@ jobs:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-26.04
     outputs:
-      affected: ${{ github.event_name == 'workflow_dispatch' || contains(steps.affected.outputs.packages, 'spring_boot_starter_supabase') || contains(steps.affected.outputs.packages, 'example/supabase/server') || contains(steps.affected.outputs.packages, 'spring_boot_starter_edge') || contains(steps.affected.outputs.packages, 'example/supabase/function') }}
+      affected: ${{ github.event_name == 'workflow_dispatch' || contains(steps.affected.outputs.packages, 'spring_boot_starter_supabase') || contains(steps.affected.outputs.packages, 'example/supabase/server') || contains(steps.affected.outputs.packages, 'spring_boot_starter_edge') || contains(steps.affected.outputs.packages, 'example/supabase/function') || contains(steps.affected.outputs.packages, 'spring_ffi_core') || contains(steps.affected.outputs.packages, 'tool/ffi_checks') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -175,6 +176,11 @@ jobs:
             --dart "$EDGE_WASM_DART" --output "$functions/edge-test-wasm")
           (cd example/supabase/function && dart run spring_boot_starter_edge:build \
             --platform supabase --name api --output "$functions/api")
+          (cd tool/ffi_checks && dart run spring_boot_starter_edge:build \
+            --platform supabase --name ffi-test --output "$functions/ffi-test")
+          (cd tool/ffi_checks && dart run spring_boot_starter_edge:build \
+            --platform supabase --name ffi-test-wasm --target wasm \
+            --dart "$EDGE_WASM_DART" --output "$functions/ffi-test-wasm")
           echo "SUPABASE_FUNCTIONS=$functions" >> "$GITHUB_ENV"
 
       - name: Start the stack
@@ -246,6 +252,13 @@ jobs:
 
       - name: The example's Dart function against the stack
         working-directory: example/supabase/function
+        run: dart test -j 1 --tags supabase-stack --reporter expanded
+
+      # spring_ffi_core's module, uploaded to Storage, read by
+      # supabase-storage: and called in functions compiled to JavaScript
+      # and to WebAssembly (tool/ffi_checks).
+      - name: A compiled module in the Edge Runtime
+        working-directory: tool/ffi_checks
         run: dart test -j 1 --tags supabase-stack --reporter expanded
 
       # A second project, beside the first (its own project id and

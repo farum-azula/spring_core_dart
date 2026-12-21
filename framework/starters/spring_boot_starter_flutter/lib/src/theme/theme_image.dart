@@ -4,14 +4,15 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_boot_starter_flutter/src/files/download_meta.dart';
 import 'package:spring_boot_starter_flutter/src/files/file_template.dart';
-import 'package:spring_boot_starter_flutter/src/files/remote_cache.dart';
+import 'package:spring_boot_starter_flutter/src/files/location_download.dart';
 import 'package:spring_boot_starter_flutter/src/files/sha256.dart';
 import 'package:spring_boot_starter_flutter/src/theme/spring_themes.dart';
 import 'package:spring_boot_starter_flutter/src/theme/theme_config.dart';
 import 'package:spring_boot_starter_flutter/src/theme/theme_reader.dart';
 import 'package:spring_boot_starter_flutter/src/theme/theme_values.dart';
-import 'package:spring_web_dart/spring_web_dart.dart' show HttpTransport;
+import 'package:spring_web_dart/spring_web_dart.dart' show HttpHeaders;
 
 /// Fails with a [ThemePropertyException] for a key below [path] that is not
 /// one of [allowed] (kebab case), naming the valid ones and the closest.
@@ -36,24 +37,41 @@ void checkThemeKeys(
   }
 }
 
-/// An image the theme names: an asset, or a file from the network that is
-/// cached in the app's files.
+/// An image the theme names: an asset of the app, or a file read from a
+/// location and cached in the app's files.
 ///
-/// It is the source of the theme's `background.image`, of the screens'
-/// backgrounds and of the image tokens (a token that is a map with
-/// `source`):
+/// It is the picture of the theme's `background.image`, of the screens'
+/// backgrounds, of the splash's logo and of the image tokens (a token that
+/// is a map with `location`):
 ///
 /// ```yaml
 /// image:
-///   source: https://cdn.example.com/neon/background.jpg  # or an asset path
+///   location: https://cdn.example.com/neon/background.jpg  # or an asset path
 ///   refresh: 1d                  # optional: look again in the background
-///   source-sha256: 9f2c...       # optional: refuse other content
-///   headers: { Authorization: Bearer ${cdn.token} }
-///   timeout: 10s
+///   sha256: 9f2c...              # optional: refuse other content
 ///   fallback: packages/neon_ui/assets/images/neon-background.jpg
 /// ```
 ///
-/// The [provider] is what to paint: the asset, or for a network source the
+/// A path without a prefix (`assets/images/bg.jpg`, or `asset:` and the
+/// path) is an asset. Any other location is a [ResourceLocation], read
+/// through the `ResourceLocations` bean: every prefix the application
+/// context reads (`https://`, `github:owner/repo/path@ref`, a
+/// `ProtocolResolver` bean's own, such as the Supabase starter's
+/// `supabase-storage:`), with its `UrlFetcher`. A private address takes
+/// its headers (an API key, a token) and timeouts from an HTTP service
+/// group of the RestClient starter whose base URL it starts with:
+///
+/// ```yaml
+/// spring:
+///   http:
+///     serviceclient:
+///       cdn:
+///         base-url: https://cdn.example.com/private/
+///         default-header:
+///           Authorization: Bearer ${CDN_TOKEN}
+/// ```
+///
+/// The [provider] is what to paint: the asset, or for a location the
 /// cache, else the [fallback], else `null` until the download ends. It
 /// changes when a download arrives; listen to [listenable] to follow it.
 /// The starter's `ThemeImageLoader` does the downloads, never waiting for
@@ -68,96 +86,82 @@ void checkThemeKeys(
 ///       : Image(image: provider),
 /// );
 /// ```
-final class ThemeImage {
-  /// An image from [source]: an asset path, or an address
-  /// ([RemoteAddress]: `https://`, `http://`, `github:`), the value of
-  /// [property]. Throws an `ArgumentError` for an empty source, another
-  /// scheme or a [sha256] that is not 64 hexadecimal digits. Whether an
-  /// insecure address may be used is the [RemoteAddressPolicy]'s to say,
-  /// at the start.
+final class ThemeImage implements ResourceLocation {
+  /// An image from [location]: an asset path, or a location the
+  /// application context reads, the value of the block [property] (its
+  /// `location`, `sha256`, ...). Throws an `ArgumentError` for an empty
+  /// location or a [sha256] that is not 64 hexadecimal digits. Whether the
+  /// location can be read (its prefix, an insecure address) is the
+  /// `ResourceLocations` bean's to say, at the start.
   ThemeImage({
-    required String source,
+    required String location,
     this.refresh,
     String? sha256,
-    this.headers = const {},
-    this.timeout = defaultTimeout,
     this.fallback,
-    String property = 'source',
-    RemoteAddresses addresses = const RemoteAddresses(),
-  }) : source = source.trim(),
-       sha256 = sha256?.toLowerCase() {
-    final text = this.source;
-    if (text.isEmpty) {
-      throw ArgumentError.value(source, 'source', 'is empty');
+    this.property = 'image',
+  }) : location = location.trim(),
+       sha256 = sha256?.trim().toLowerCase() {
+    if (this.location.isEmpty) {
+      throw ArgumentError.value(location, 'location', 'is empty');
     }
     final pin = this.sha256;
     if (pin != null && !RegExp(r'^[0-9a-f]{64}$').hasMatch(pin)) {
       throw ArgumentError.value(
         sha256,
-        'source-sha256',
+        'sha256',
         'must be 64 hexadecimal digits',
       );
-    }
-    if (addresses.isAddress(text)) {
-      address = addresses.parse(text, property: property);
-    } else if ((Uri.tryParse(text)?.scheme ?? '').isNotEmpty &&
-        !RegExp(r'^[a-zA-Z]:').hasMatch(text)) {
-      throw ArgumentError.value(
-        source,
-        'source',
-        'must be an asset path, an https:// URL or a github: address',
-      );
-    } else {
-      address = null;
     }
     _provider = ValueNotifier(_initial());
   }
 
   /// The keys of the image, in kebab case.
-  static const keys = [
-    'source',
-    'refresh',
-    'source-sha256',
-    'headers',
-    'timeout',
-    'fallback',
-  ];
+  static const keys = ['location', 'sha256', 'refresh', 'fallback'];
 
-  /// How long a download may take unless `timeout` says otherwise.
-  static const defaultTimeout = Duration(seconds: 10);
+  /// The prefix of a location that names an asset, `asset:`.
+  static const assetPrefix = 'asset:';
 
-  /// The asset path or URL as written.
-  final String source;
+  // A prefix of at least two letters, so a Windows drive (`C:\`) is a
+  // path, as the resource loader reads it.
+  static final _prefixed = RegExp(r'^[a-zA-Z][a-zA-Z0-9+.-]+:');
 
-  /// Where to download from; `null` for an asset.
-  late final RemoteAddress? address;
+  /// The asset path or the location as written.
+  @override
+  final String location;
 
-  /// The address to download from; `null` for an asset.
-  Uri? get uri => address?.uri;
+  /// The property of the image's block, for messages:
+  /// `spring.flutter.theme.background.image`.
+  final String property;
+
+  /// The asset to paint, for a path without a prefix or an `asset:`
+  /// location; `null` for a location read through the application
+  /// context.
+  String? get asset => location.startsWith(assetPrefix)
+      ? location.substring(assetPrefix.length)
+      : _prefixed.hasMatch(location)
+      ? null
+      : location;
 
   /// How old the cache may get before it is read again in the background;
   /// `null`: never, the first download is kept for ever.
   final Duration? refresh;
 
   /// The digest the file must have (lowercase hexadecimal), if pinned.
+  @override
   final String? sha256;
 
-  /// The request headers (`Authorization`), with `${...}` placeholders
-  /// already resolved by the Environment.
-  final Map<String, String> headers;
-
-  /// The longest a download may take.
-  final Duration timeout;
-
-  /// The asset shown while the network image is not there.
+  /// The asset shown while the image is not read yet.
   final String? fallback;
 
-  /// Whether the image comes from the network.
-  bool get isNetwork => uri != null;
+  /// Whether the image is read from its location (the network, a
+  /// `ProtocolResolver` bean) rather than painted from the app's assets.
+  bool get isNetwork => asset == null;
 
   /// The folder of this image's cache below `spring/images/`: it belongs
-  /// to the source and the pin, so another one downloads again.
-  late final String cacheKey = sha256HexOfString('$source\n${sha256 ?? ''}');
+  /// to the location and the pin, so another one downloads again.
+  late final String cacheKey = sha256HexOfString(
+    '$location\n${sha256 ?? ''}',
+  );
 
   /// The folder of all the caches, relative to the files' `support` place.
   static const cacheRoot = 'spring/images';
@@ -167,12 +171,14 @@ final class ThemeImage {
 
   late final ValueNotifier<ImageProvider?> _provider;
 
-  ImageProvider? _initial() => isNetwork
-      ? (fallback == null ? null : AssetImage(fallback!))
-      : AssetImage(source);
+  ImageProvider? _initial() => switch ((asset, fallback)) {
+    (final asset?, _) => AssetImage(asset),
+    (null, final fallback?) => AssetImage(fallback),
+    (null, null) => null,
+  };
 
-  /// What to paint now; `null` while a network image has neither a cache
-  /// nor a fallback.
+  /// What to paint now; `null` while an image read from a location has
+  /// neither a cache nor a fallback.
   ImageProvider? get provider => _provider.value;
 
   /// Notifies when [provider] changes: the download arrived or was
@@ -180,46 +186,46 @@ final class ThemeImage {
   ValueListenable<ImageProvider?> get listenable => _provider;
 
   /// Reads the image under [path] (`background.image`) of [p]. Throws a
-  /// [ThemePropertyException] for a missing source, a refused `http://`
-  /// one, a wrong pin, duration or header. [extra] are other keys allowed
-  /// under [path], checked by the caller.
+  /// [ThemePropertyException] for a missing location, a wrong pin or
+  /// duration, or a key an image does not take. [extra] are other keys
+  /// allowed under [path], checked by the caller. [locationKey] is the
+  /// key of the location: `location`, `source` for the splash's logo.
   factory ThemeImage.parse(
     ThemeProperties p,
     String path, {
     Iterable<String> extra = const [],
+    String locationKey = 'location',
   }) {
-    checkThemeKeys(p, path, [...keys, ...extra], 'an image');
-    final source = p['$path.source'];
-    if (source == null) {
+    checkThemeKeys(p, path, [
+      locationKey,
+      for (final key in keys)
+        if (key != 'location') key,
+      ...extra,
+    ], 'an image');
+    final location = p['$path.$locationKey'];
+    if (location == null) {
       throw ThemePropertyException(
-        p.propertyName('$path.source'),
+        p.propertyName('$path.$locationKey'),
         '',
-        'an asset path, an https:// URL or a github: address (every image '
-            'needs a source)',
+        'an asset path, or a location: https://..., '
+            'github:owner/repo/path@ref or a prefix of the application '
+            '(every image needs a $locationKey)',
       );
-    }
-    Duration? duration(String key) => p.read(
-      '$path.$key',
-      ThemeValues.duration,
-      'a duration like 10s, 1h or 1.5d',
-    );
-    final headers = <String, String>{};
-    for (final name in p.children('$path.headers')) {
-      headers[name] = p['$path.headers.$name'] ?? '';
     }
     try {
       return ThemeImage(
-        source: source,
-        refresh: duration('refresh'),
-        sha256: p['$path.sourcesha256'],
-        headers: headers,
-        timeout: duration('timeout') ?? defaultTimeout,
+        location: location,
+        refresh: p.read(
+          '$path.refresh',
+          ThemeValues.duration,
+          'a duration like 10s, 1h or 1.5d',
+        ),
+        sha256: p['$path.sha256'],
         fallback: p['$path.fallback'],
-        property: p.propertyName('$path.source'),
-        addresses: p.addresses,
+        property: p.key(path),
       );
     } on ArgumentError catch (error) {
-      final key = error.name == 'source-sha256' ? 'sourcesha256' : 'source';
+      final key = error.name == 'sha256' ? 'sha256' : locationKey;
       throw ThemePropertyException(
         p.propertyName('$path.$key'),
         '${error.invalidValue}',
@@ -229,51 +235,49 @@ final class ThemeImage {
   }
 
   @override
-  String toString() => 'ThemeImage($source)';
+  String toString() => 'ThemeImage($location)';
 }
 
-/// Downloads and caches the network images of the themes and keeps their
-/// [ThemeImage.provider] current.
+/// Reads and caches the images of the themes that come from a location
+/// and keeps their [ThemeImage.provider] current.
 ///
 /// How an image goes, in `ApplicationRunner.run` (the start never waits for
 /// the network):
 ///
 /// - a cache of this image (and pin) is the provider at once; with
-///   `refresh` and an old cache, the file is read again in the background,
-///   with `If-None-Match` / `If-Modified-Since`, and the new one is swapped
-///   in as soon as it arrives; without `refresh` there is no request, ever;
+///   `refresh` and an old cache, the file is read again in the background
+///   (an address with `If-None-Match` / `If-Modified-Since`), and the new
+///   one is swapped in as soon as it arrives; without `refresh` there is no
+///   request, ever;
 /// - without a cache the provider is the `fallback` (or `null`) and the
-///   file is downloaded in the background, once;
+///   file is read in the background, once;
 /// - offline, a timeout, a bad digest or a too big file keep what is shown,
 ///   with a warning; a cached file that is not the pinned one is dropped.
 ///
-/// The cache is `spring/images/<sha256 of source and pin>/image` and
-/// `meta.json` in the files' `support` place (IndexedDB on the web, where
-/// a failed download logs a CORS hint). Folders of images no longer
-/// configured are removed at start.
+/// The files are read through [locations] (the `ResourceLocations` bean):
+/// the prefixes of the application context, its `UrlFetcher` (with the
+/// RestClient starter, the headers and timeouts of an HTTP service group)
+/// and `spring.remote.allow-insecure`. The cache is
+/// `spring/images/<sha256 of location and pin>/image` and `meta.json` in
+/// the files' `support` place (IndexedDB on the web, where a failed
+/// download logs a CORS hint). Folders of images no longer configured are
+/// removed at start.
 ///
 /// Internal to the starter.
 final class ThemeImageLoader implements ApplicationRunner {
-  /// Loads the images of [themes], caching through [files]. [transport] is
-  /// the HTTP client (the platform's by default, closed by [dispose]);
-  /// [maxBytes] limits a download; [clock] is for tests.
+  /// Loads the images of [themes], reading them through [locations] and
+  /// caching through [files]; [maxBytes] limits a download; [clock] is for
+  /// tests.
   ThemeImageLoader({
     required this.themes,
     required this.files,
-    HttpTransport? transport,
+    required this.locations,
     this.maxBytes = defaultMaxBytes,
-    this.allowInsecure = false,
     DateTime Function()? clock,
-    // ignore: prefer_initializing_formals, named parameters cannot be private
-  }) : _transport = transport,
-       _clock = clock ?? DateTime.now;
+  }) : _clock = clock ?? DateTime.now;
 
   /// The size an image may have: 20 MiB.
   static const defaultMaxBytes = 20 * 1024 * 1024;
-
-  /// Whether `http` and certificates that are not valid are accepted
-  /// (`spring.remote.allow-insecure`).
-  final bool allowInsecure;
 
   static const _log = SpringLog('spring_boot_starter_flutter.ThemeImage');
 
@@ -283,25 +287,17 @@ final class ThemeImageLoader implements ApplicationRunner {
   /// Where the cache is.
   final FileTemplate files;
 
+  /// What reads the images: the prefixes, the HTTP client and the pins of
+  /// the application context.
+  final ResourceLocations locations;
+
   /// The most bytes an image may have.
   final int maxBytes;
 
-  final HttpTransport? _transport;
   final DateTime Function() _clock;
-  final _fetchers = <Duration, RemoteFetcher>{};
   final _entries = <String, _Entry>{};
   bool _disposed = false;
   bool _listening = false;
-
-  RemoteFetcher _fetcher(Duration timeout) => _fetchers.putIfAbsent(
-    timeout,
-    () => RemoteFetcher(
-      transport: _transport,
-      timeout: timeout,
-      maxBytes: maxBytes,
-      allowInsecure: allowInsecure,
-    ),
-  );
 
   /// Completes when no download is running; for tests.
   Future<void> get idle async {
@@ -396,7 +392,7 @@ final class ThemeImageLoader implements ApplicationRunner {
         return;
       }
     } on Object catch (error) {
-      _log.warning(() => 'image ${entry.image.source}: $error');
+      _log.warning(() => 'image ${entry.image.location}: $error');
     }
     // The first download: in the background, the start goes on.
     unawaited(_refresh(entry));
@@ -436,7 +432,7 @@ final class ThemeImageLoader implements ApplicationRunner {
     } on Object catch (error) {
       _log.warning(
         () =>
-            'image ${image.source} could not be loaded ($error); what is '
+            'image ${image.location} could not be loaded ($error); what is '
             'shown stays${kIsWeb ? '. On the web the server must allow '
                       'this origin with CORS headers '
                       '(Access-Control-Allow-Origin)' : ''}',
@@ -464,15 +460,18 @@ final class ThemeImageLoader implements ApplicationRunner {
     final image = entry.image;
     final cached = await _readCache(image);
     final meta = cached?.meta;
-    final response = await _fetcher(image.timeout)
-        .get(
-          image.uri!,
-          {...image.headers, ...?meta?.conditionalHeaders},
-          accept: 'image/*',
-        )
-        .timeout(image.timeout);
+    final download = await LocationDownload.read(
+      locations,
+      image,
+      property: image.property,
+      maxBytes: maxBytes,
+      headers: {
+        HttpHeaders.acceptHeader: 'image/*',
+        ...?meta?.conditionalHeaders,
+      },
+    );
     final now = _clock();
-    if (response == null) {
+    if (download == null) {
       // 304: the cache is current.
       if (meta == null) {
         throw StateError('the server answered 304 to a request without cache');
@@ -481,35 +480,30 @@ final class ThemeImageLoader implements ApplicationRunner {
       _schedule(entry, now);
       return;
     }
-    final digest = sha256Hex(response.bytes);
-    if (image.sha256 != null && image.sha256 != digest) {
-      throw StateError(
-        'the content has sha256 $digest, not the source-sha256 that is '
-        'configured; refused',
-      );
-    }
-    if (response.bytes.isEmpty) {
+    final bytes = download.bytes;
+    if (bytes.isEmpty) {
       throw StateError('the answer is empty');
     }
-    await files.write('${image.cacheFolder}/image', response.bytes);
+    final digest = sha256Hex(bytes);
+    await files.write('${image.cacheFolder}/image', bytes);
     await _writeMeta(
       image,
-      RemoteMeta(
-        source: image.source,
+      DownloadMeta(
+        location: image.location,
         sha256: digest,
         fetchedAt: now,
-        etag: response.headers['ETag'],
-        lastModified: response.headers['Last-Modified'],
+        etag: download.header(HttpHeaders.etagHeader),
+        lastModified: download.header(HttpHeaders.lastModifiedHeader),
       ),
     );
-    _log.info(() => 'image ${image.source} loaded');
+    _log.info(() => 'image ${image.location} loaded');
     if (cached == null || cached.meta.sha256 != digest) {
-      _show(entry, response.bytes);
+      _show(entry, bytes);
     }
     _schedule(entry, now);
   }
 
-  Future<({Uint8List bytes, RemoteMeta meta})?> _readCache(
+  Future<({Uint8List bytes, DownloadMeta meta})?> _readCache(
     ThemeImage image,
   ) async {
     try {
@@ -520,31 +514,31 @@ final class ThemeImageLoader implements ApplicationRunner {
       if (bytes == null || metaText == null) {
         return null;
       }
-      final meta = RemoteMeta.fromJson(jsonDecode(metaText));
+      final meta = DownloadMeta.fromJson(jsonDecode(metaText));
       final digest = sha256Hex(bytes);
-      if (meta.source != image.source || meta.sha256 != digest) {
+      if (meta.location != image.location || meta.sha256 != digest) {
         return null;
       }
       if (image.sha256 != null && image.sha256 != digest) {
         _log.warning(
           () =>
-              'image ${image.source}: the cached file does not match '
-              'source-sha256; dropped',
+              'image ${image.location}: the cached file does not match '
+              '${image.property}.sha256; dropped',
         );
         await files.delete(image.cacheFolder);
         return null;
       }
       return (bytes: bytes, meta: meta);
     } on Object catch (error) {
-      _log.debug(() => 'image ${image.source}: no usable cache ($error)');
+      _log.debug(() => 'image ${image.location}: no usable cache ($error)');
       return null;
     }
   }
 
-  Future<void> _writeMeta(ThemeImage image, RemoteMeta meta) =>
+  Future<void> _writeMeta(ThemeImage image, DownloadMeta meta) =>
       files.write('${image.cacheFolder}/meta.json', jsonEncode(meta.toJson()));
 
-  /// Stops the timers and closes the HTTP clients the loader made.
+  /// Stops the timers and forgets the images.
   void dispose() {
     _disposed = true;
     if (_listening) {
@@ -554,10 +548,6 @@ final class ThemeImageLoader implements ApplicationRunner {
     for (final entry in _entries.values) {
       entry.remove();
     }
-    for (final fetcher in _fetchers.values) {
-      fetcher.close();
-    }
-    _fetchers.clear();
   }
 }
 

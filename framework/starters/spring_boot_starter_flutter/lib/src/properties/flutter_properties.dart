@@ -1240,7 +1240,10 @@ final class FlutterDataSourcesProperties {
 /// The resources downloaded and kept, `spring.flutter.resources.cache.*`:
 /// an `http:` or `https:` resource (`ResourceView`, `ResourceImage`, a
 /// `Resource` of `@Value` or the `ResourceLoader`) is read from the app's
-/// files once kept, and asked again in the background past its age.
+/// files once kept, and asked again in the background past its age. It is
+/// downloaded by the application context's `UrlFetcher`: with the
+/// RestClient starter, with the headers and timeouts of the HTTP service
+/// group whose base URL it starts with.
 @ConfigurationProperties('spring.flutter.resources.cache')
 final class FlutterResourcesCacheProperties {
   /// Settings with these values.

@@ -19,17 +19,10 @@ final _png = Uint8List.fromList(
 );
 
 // A server that is never asked: the images are in the cache.
-class _Silent implements HttpTransport {
+class _Silent implements UrlFetcher {
   @override
-  Future<HttpResponse> send(HttpRequest request) =>
+  Future<UrlAnswer> fetch(UrlRequest request) =>
       throw StateError('no network in this test');
-
-  @override
-  Future<StreamedHttpResponse> stream(HttpRequest request) =>
-      throw StateError('no network in this test');
-
-  @override
-  void close() {}
 }
 
 ThemeBackgroundData? _parse(Map<String, String> props) =>
@@ -54,7 +47,7 @@ void main() {
         'animations.background-drift.duration': '20s',
         'animations.background-drift.repeat': 'reverse',
         'background.color': '#101010',
-        'background.image.source': 'assets/bg.jpg',
+        'background.image.location': 'assets/bg.jpg',
         'background.image.fit': 'contain',
         'background.image.alignment': 'top-left',
         'background.image.opacity': '0.9',
@@ -69,7 +62,7 @@ void main() {
         'background.transition': '400ms ease-out',
       })!;
       expect(b.color, const Color(0xFF101010));
-      expect(b.image!.image!.source, 'assets/bg.jpg');
+      expect(b.image!.image!.location, 'assets/bg.jpg');
       expect(b.image!.fit, BoxFit.contain);
       expect(b.image!.alignment, Alignment.topLeft);
       expect(b.image!.opacity, 0.9);
@@ -159,7 +152,7 @@ void main() {
       );
       expect(
         () => _parse({'background.image.fit': 'cover'}),
-        _fails('background.image.source'),
+        _fails('background.image.location'),
       );
       expect(
         () => _parse({
@@ -235,10 +228,10 @@ void main() {
   group('screens', () {
     final data = _parse({
       'background.color': '#111111',
-      'background.image.source': 'assets/bg.jpg',
+      'background.image.location': 'assets/bg.jpg',
       'background.image.blur': '3',
       'background.overlay.color': '#80000000',
-      'background.screens.login.image.source': 'assets/login.jpg',
+      'background.screens.login.image.location': 'assets/login.jpg',
       'background.screens.login.image.opacity': '0.5',
       'background.screens.login.color': '#333333',
       'background.screens.plain.overlay.color': '#00000000',
@@ -248,7 +241,7 @@ void main() {
     test('a screen overrides key by key, the rest is the theme\'s', () {
       final login = data.screen('login');
       expect(login.color, const Color(0xFF333333));
-      expect(login.image!.image!.source, 'assets/login.jpg');
+      expect(login.image!.image!.location, 'assets/login.jpg');
       expect(login.image!.opacity, 0.5);
       expect(login.image!.blur, 3);
       expect(login.overlay!.color, const Color(0x80000000));
@@ -256,7 +249,7 @@ void main() {
 
     test('a screen may keep the image and change a setting of it', () {
       final screen = data.screen('Fit_Only');
-      expect(screen.image!.image!.source, 'assets/bg.jpg');
+      expect(screen.image!.image!.location, 'assets/bg.jpg');
       expect(screen.image!.fit, BoxFit.fill);
       expect(data.screen('plain').overlay!.color, const Color(0x00000000));
     });
@@ -267,18 +260,18 @@ void main() {
 
     test('the images of all screens are known to the loader', () {
       expect(
-        data.images.map((i) => i.source),
+        data.images.map((i) => i.location),
         ['assets/bg.jpg', 'assets/login.jpg'],
       );
     });
 
-    test('a screen cannot start an image without a source', () {
+    test('a screen cannot start an image without a location', () {
       expect(
         () => _parse({
           'background.color': 'black',
           'background.screens.login.image.fit': 'cover',
         }),
-        _fails('background.screens.login.image.source'),
+        _fails('background.screens.login.image.location'),
       );
     });
   });
@@ -355,7 +348,7 @@ void main() {
         await files.write(
           '${image.cacheFolder}/meta.json',
           jsonEncode({
-            'source': image.source,
+            'location': image.location,
             'sha256': sha256Hex(_png),
             'fetchedAt': DateTime.now().toUtc().toIso8601String(),
           }),
@@ -364,7 +357,9 @@ void main() {
       await ThemeImageLoader(
         themes: themes,
         files: files,
-        transport: _Silent(),
+        locations: ResourceLocations(
+          DefaultResourceLoader(urlFetcher: _Silent()),
+        ),
       ).run(ApplicationArguments(const []));
       return themes.data(name);
     }
@@ -375,7 +370,7 @@ void main() {
       final data = (await tester.runAsync(
         () => themed({
           'background.color': '#101010',
-          'background.image.source': 'https://x.test/bg.png',
+          'background.image.location': 'https://x.test/bg.png',
           'background.overlay.color': '#80000000',
         }),
       ))!;
@@ -504,7 +499,7 @@ void main() {
     testWidgets('.none is an opaque surface, no image', (tester) async {
       final data = SpringThemes({
         'background.color': '#101010',
-        'background.image.source': 'assets/bg.jpg',
+        'background.image.location': 'assets/bg.jpg',
       }).data('light');
       await tester.pumpWidget(
         app(data, const ThemeBackground.none(child: Text('plain'))),
@@ -597,7 +592,7 @@ void main() {
         () => themed({
           'animations.drift.duration': '2s',
           'animations.drift.repeat': 'loop',
-          'background.image.source': 'https://x.test/bg.png',
+          'background.image.location': 'https://x.test/bg.png',
           'background.animation': 'drift',
         }),
       ))!;

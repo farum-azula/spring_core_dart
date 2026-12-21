@@ -1,3 +1,7 @@
+## Unreleased
+
+- **Breaking:** `spring.ai.a2ui.catalogs` is a list of locations (`location`, optional `sha256`; a plain value is a location), read through the `ResourceLocations` bean like every location of the configuration: `resources:`, `https://` with the HTTP service group whose base URL it starts with, `github:`, a `ProtocolResolver` bean's prefix. `spring.ai.a2ui.remote-catalogs.allowed-origins` and the `a2uiCatalogAddresses` bean are removed (an address of the configuration is allowed by itself); `remote-catalogs.max-size` stays and limits a document from outside the build. `A2uiCatalogDocuments` takes `List<ResourceLocation>` and `resources:` (`ResourceLocations`); `transport` and `allowedOrigins` are gone. Every catalog is checked before any is read.
+
 ## 0.12.4
 
 - **Changed:** A2UI 0.11 (a2ui_core ^0.11.0, a2ui_agent ^0.7.0) with it: the basic catalog's email check says `Please enter a valid email address (e.g. user@example.com).` with code `INVALID_EMAIL`, a v1.0 `createSurface` with a `theme` is accepted and the theme dropped unless validation is strict, and a v1.0 `{"@call": "@index"}` outside a list template is refused when a reply is parsed.

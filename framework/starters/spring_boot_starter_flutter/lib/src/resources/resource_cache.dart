@@ -4,7 +4,6 @@ import 'dart:typed_data';
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_flutter/src/files/file_cache_store.dart';
-import 'package:spring_boot_starter_flutter/src/files/remote_cache.dart';
 import 'package:spring_boot_starter_flutter/src/files/sha256.dart';
 import 'package:spring_boot_starter_flutter/src/properties/flutter_properties.dart';
 import 'package:spring_boot_starter_flutter/src/resources/blob_uri.dart';
@@ -59,19 +58,27 @@ abstract interface class CachedResource implements VersionedResource {
 ///
 /// Only `https` resources are kept (`http` with
 /// `spring.remote.allow-insecure`), at most `max-entry-size` each (50 MB
-/// by default). A response with `Cache-Control: no-store` is kept nowhere,
-/// one with `private` for the run only, not on the disk.
+/// by default): a larger one is read from the network every time. A
+/// response with `Cache-Control: no-store` is kept nowhere, one with
+/// `private` for the run only, not on the disk.
+///
+/// It downloads through a `UrlFetcher`: the application context's (the
+/// RestClient starter's, with the headers and timeouts of the HTTP service
+/// group whose base URL the address starts with) for the resources the
+/// resource loader gives, so an address is read the same way whether it
+/// is kept or not.
 final class ResourceCache {
-  /// The cache in its folder of [store], downloading with [fetcher], by
-  /// [properties]; [clock] is the time, for a test's own.
+  /// The cache in its folder of [store], by [properties]; a resource of
+  /// [resource] is downloaded with its own fetcher, else with `fetcher`
+  /// (the platform's client unless given). [allowInsecure] keeps `http`
+  /// resources too; [clock] is the time, for a test's own.
   ResourceCache({
     required this.store,
-    required RemoteFetcher fetcher,
     this.properties = const FlutterResourcesCacheProperties(),
+    this._fetcher = const PlatformUrlFetcher(),
+    this.allowInsecure = false,
     DateTime Function()? clock,
-    // ignore: prefer_initializing_formals, named parameters cannot be private
-  }) : _fetcher = fetcher,
-       _clock = clock ?? DateTime.now,
+  }) : _clock = clock ?? DateTime.now,
        _limited = switch (properties.maxSize) {
          final size? => LimitedCacheStore(
            store,
@@ -94,7 +101,15 @@ final class ResourceCache {
   /// The settings.
   final FlutterResourcesCacheProperties properties;
 
-  final RemoteFetcher _fetcher;
+  /// Whether `http` resources are kept (`spring.remote.allow-insecure`).
+  final bool allowInsecure;
+
+  /// The largest resource kept, in bytes: `max-entry-size`, 50 MB when it
+  /// is not set.
+  int get maxEntryBytes =>
+      properties.maxEntrySize?.toBytes() ?? 50 * 1024 * 1024;
+
+  final UrlFetcher _fetcher;
   final DateTime Function() _clock;
   final Map<String, Future<_Kept?>> _inFlight = {};
   final Map<String, _Kept> _known = {};
@@ -106,19 +121,18 @@ final class ResourceCache {
   /// anyone on the way could have changed is not kept past the network).
   bool keeps(Uri uri) =>
       properties.enabled &&
-      (uri.scheme == 'https' ||
-          (uri.scheme == 'http' && _fetcher.allowInsecure)) &&
+      (uri.scheme == 'https' || (uri.scheme == 'http' && allowInsecure)) &&
       (_rule(uri)?.enabled ?? true);
 
   // What the response's Cache-Control lets this cache do (RFC 9111): keep
   // nothing for `no-store`; keep for this run only, not on the disk, for
   // `private` (an answer for one user, which the files of a shared device
   // must not keep).
-  static ({bool atAll, bool onDisk}) _storable(HttpHeaders headers) {
+  static ({bool atAll, bool onDisk}) _storable(UrlAnswer answer) {
     final directives = [
-      for (final value in headers.getAll(HttpHeaders.cacheControlHeader))
-        for (final part in value.split(','))
-          part.split('=').first.trim().toLowerCase(),
+      for (final part
+          in (answer.header(HttpHeaders.cacheControlHeader) ?? '').split(','))
+        part.split('=').first.trim().toLowerCase(),
     ];
     final noStore = directives.contains('no-store');
     return (
@@ -160,15 +174,15 @@ final class ResourceCache {
     return RegExp(regex.toString()).hasMatch(address);
   }
 
-  /// The resource of [uri], read through this cache.
-  CachedResource resource(Uri uri) => _CachedUrlResource(this, uri);
+  /// The resource of [uri], read through this cache; downloaded with
+  /// [fetcher] (the resource loader's), else with the cache's own.
+  CachedResource resource(Uri uri, {UrlFetcher? fetcher}) =>
+      _CachedUrlResource(this, uri, fetcher: fetcher ?? _fetcher);
 
   String _folder(Uri uri) => '$root/${sha256HexOfString('$uri')}';
 
-  /// Closes the HTTP client it made and writes what it knows of its
-  /// limit.
+  /// Writes what it knows of its limit.
   Future<void> close() async {
-    _fetcher.close();
     await _limited?.flush();
   }
 
@@ -193,9 +207,13 @@ final class ResourceCache {
     return total;
   }
 
-  // The kept resource of [uri]: from the store, downloaded when there is
-  // none (or [refresh]), asked again in the background past its age.
-  Future<_Kept> _get(Uri uri, {bool refresh = false}) async {
+  // The kept [resource]: from the store, downloaded when there is none (or
+  // [refresh]), asked again in the background past its age.
+  Future<_Kept> _get(
+    _CachedUrlResource resource, {
+    bool refresh = false,
+  }) async {
+    final uri = resource.url;
     final address = '$uri';
     if (!refresh) {
       final kept = _known[address] ?? await _read(uri);
@@ -203,7 +221,7 @@ final class ResourceCache {
         _known[address] = kept;
         if (_clock().difference(kept.meta.fetchedAt) > maxAgeOf(uri)) {
           unawaited(
-            _download(uri, kept).then<void>(
+            _download(resource, kept).then<void>(
               (_) {},
               onError: (Object error) =>
                   _log.debug(() => '$uri not asked again: $error'),
@@ -213,7 +231,7 @@ final class ResourceCache {
         return kept;
       }
     }
-    final kept = await _download(uri, refresh ? _known[address] : null);
+    final kept = await _download(resource, refresh ? _known[address] : null);
     return kept ?? (throw StateError('$uri: nothing downloaded'));
   }
 
@@ -238,19 +256,22 @@ final class ResourceCache {
     return _Kept(bytes, meta);
   }
 
-  // Downloads [uri] (one download at a time per address), asking with the
-  // validators of [kept]: a 304 renews it.
-  Future<_Kept?> _download(Uri uri, _Kept? kept) {
+  // Downloads [resource] (one download at a time per address) with its
+  // fetcher, asking with the validators of [kept]: a 304 renews it. One
+  // over `max-entry-size` is given, not kept.
+  Future<_Kept?> _download(_CachedUrlResource resource, _Kept? kept) {
+    final uri = resource.url;
     final address = '$uri';
     return _inFlight[address] ??= () async {
       try {
-        final response = await _fetcher.get(
-          uri,
-          kept?.meta.conditionalHeaders ?? const {},
-          accept: '*/*',
+        final answer = await resource.fetch(
+          headers: {
+            HttpHeaders.acceptHeader: '*/*',
+            ...?kept?.meta.conditionalHeaders,
+          },
         );
         final now = _clock();
-        if (response == null) {
+        if (answer.status == 304) {
           if (kept == null) {
             return null;
           }
@@ -261,29 +282,34 @@ final class ResourceCache {
           );
           return _known[address] = renewed;
         }
-        final storable = _storable(response.headers);
+        if (answer.status < 200 || answer.status > 299) {
+          throw StateError('$uri: the server answered ${answer.status}');
+        }
+        final bytes = answer.bytes;
+        final storable = _storable(answer);
         final meta = _Meta(
           // Without its query and user: a signed address's token is not written.
           source: '${uri.origin}${uri.path}',
-          sha256: sha256Hex(response.bytes),
+          sha256: sha256Hex(bytes),
           fetchedAt: now,
-          contentType: response.headers[HttpHeaders.contentTypeHeader],
-          etag: response.headers['ETag'],
-          lastModified: response.headers['Last-Modified'],
-          size: response.bytes.length,
+          contentType: answer.header(HttpHeaders.contentTypeHeader),
+          etag: answer.header(HttpHeaders.etagHeader),
+          lastModified: answer.header(HttpHeaders.lastModifiedHeader),
+          size: bytes.length,
         );
-        final fresh = _Kept(response.bytes, meta);
-        if (!storable.onDisk) {
+        final fresh = _Kept(bytes, meta);
+        final fits = bytes.length <= maxEntryBytes;
+        if (!storable.onDisk || !fits) {
           // What an earlier answer left there is not kept past this one.
           await _files.delete(_folder(uri));
         }
-        if (!storable.atAll) {
+        if (!storable.atAll || !fits) {
           _known.remove(address);
           return fresh;
         }
         if (keeps(uri) && storable.onDisk) {
           final folder = _folder(uri);
-          await _files.write('$folder/data', response.bytes);
+          await _files.write('$folder/data', bytes);
           await _files.write(
             '$folder/meta.json',
             utf8.encode(jsonEncode(meta.toJson())),
@@ -370,23 +396,34 @@ final class _Meta {
   };
 }
 
-final class _CachedUrlResource extends AbstractResource
-    implements CachedResource {
-  _CachedUrlResource(this._cache, this.uri);
+// A UrlResource, so the resource loader's users see an address (the
+// insecure check of `ResourceLocations`, `fetch` for a conditional request
+// of their own); its reads go through the cache.
+final class _CachedUrlResource extends UrlResource implements CachedResource {
+  _CachedUrlResource(
+    this._cache,
+    super.url, {
+    required super.fetcher,
+    super.configured,
+    super.allowInsecure,
+  }) : _ownFetcher = fetcher;
 
   final ResourceCache _cache;
 
-  @override
-  final Uri uri;
+  final UrlFetcher _ownFetcher;
 
-  _Kept? get _kept => _cache._known['$uri'];
+  _Kept? get _kept => _cache._known['$url'];
 
+  // Marked by `ResourceLocations` as an address of the configuration: kept
+  // the same way, read with the request flags it gives.
   @override
-  String get description => 'URL [$uri]';
-
-  @override
-  String? get filename =>
-      uri.pathSegments.isEmpty ? null : uri.pathSegments.last;
+  UrlResource asConfigured({bool allowInsecure = false}) => _CachedUrlResource(
+    _cache,
+    url,
+    fetcher: _ownFetcher,
+    configured: true,
+    allowInsecure: allowInsecure,
+  );
 
   @override
   String? get version => _kept?.meta.sha256;
@@ -397,53 +434,61 @@ final class _CachedUrlResource extends AbstractResource
   @override
   DateTime? get fetchedAt => _kept?.meta.fetchedAt;
 
-  // Like a UrlResource: whether the server has it is known when it is read.
   @override
-  bool exists() => true;
-
-  @override
-  Future<Uint8List> readAsBytes() async => (await _cache._get(uri)).bytes;
-
-  @override
-  Future<String> readAsString({Encoding encoding = utf8}) async =>
-      encoding.decode(await readAsBytes());
-
-  @override
-  Future<void> refresh() async {
-    await _cache._get(uri, refresh: true);
+  Future<Uint8List> readAsBytes() async {
+    final kept = await _cache._get(this);
+    return kept.bytes;
   }
 
   @override
-  Future<void> evict() => _cache.evict(uri);
+  Future<String> readAsString({Encoding encoding = utf8}) async {
+    final bytes = await readAsBytes();
+    return encoding.decode(bytes);
+  }
 
   @override
-  Future<String?> filePath() => _cache._filePath(uri);
+  Future<void> refresh() async {
+    await _cache._get(this, refresh: true);
+  }
+
+  @override
+  Future<void> evict() => _cache.evict(url);
+
+  @override
+  Future<String?> filePath() => _cache._filePath(url);
 
   @override
   Future<Uri> playableUri() async {
     if (await filePath() case final path?) {
       return Uri.file(path);
     }
-    final kept = _kept ?? await _cache._read(uri);
+    final kept = _kept ?? await _cache._read(url);
     if (kept != null) {
-      return blobUri(kept.bytes, kept.meta.contentType) ?? uri;
+      return blobUri(kept.bytes, kept.meta.contentType) ?? url;
     }
     // Played from the network this time, kept for the next.
     unawaited(
-      _cache._get(uri).then<void>((_) {}, onError: (Object _) {}),
+      _cache._get(this).then<void>((_) {}, onError: (Object _) {}),
     );
-    return uri;
+    return url;
   }
 
   @override
-  Resource createRelative(String relativePath) =>
-      _cache.resource(uri.resolve(relativePath));
+  Resource createRelative(String relativePath) => _CachedUrlResource(
+    _cache,
+    url.resolve(relativePath),
+    fetcher: _ownFetcher,
+    configured: configured,
+    allowInsecure: allowInsecure,
+  );
 }
 
 /// Has the application's `ResourceLoader` give an `http:` or `https:`
 /// address the [ResourceCache] keeps as a [CachedResource] (a `Resource` of
-/// `@Value`, `getResource`, a `ResourceView`), and the running application
-/// read [ResourceImage]s. The starter registers it.
+/// `@Value`, `getResource`, a `ResourceView`, a location the
+/// `ResourceLocations` bean reads), downloaded with the loader's
+/// `UrlFetcher`, and the running application read [ResourceImage]s. The
+/// starter registers it.
 final class CachedResourceRegistrar
     implements BeanFactoryPostProcessor, ApplicationContextAware {
   /// The registrar.
@@ -469,9 +514,13 @@ final class CachedResourceRegistrar
         }
         final uri = Uri.tryParse(location);
         final found = cache ??= beanFactory.findBean<ResourceCache>();
-        return uri == null || found == null || !found.keeps(uri)
-            ? null
-            : found.resource(uri);
+        if (uri == null || found == null || !found.keeps(uri)) {
+          return null;
+        }
+        return found.resource(
+          uri,
+          fetcher: loader is DefaultResourceLoader ? loader.urlFetcher : null,
+        );
       }),
     );
     ResourceImage.application = context;

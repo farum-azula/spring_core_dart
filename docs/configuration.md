@@ -3188,7 +3188,7 @@ Themes can also arrive at run time, from a server, with
 
 #### A theme from a URL
 
-A custom theme can be downloaded from `https` under a name the app chooses,
+A custom theme can be read from a location under a name the app chooses,
 whatever the file calls its theme:
 
 <table>
@@ -3202,8 +3202,8 @@ spring:
       active: brand
       themes:
         brand:
-          source: https://themes.neon.example/ocean.yml
-          source-sha256: 3f9a1c5e7b2d4a6f8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f1a3c5e7b9d1f3a
+          location: https://themes.neon.example/ocean.yml
+          sha256: 3f9a1c5e7b2d4a6f8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f1a3c5e7b9d1f3a
           refresh: 1h
         brand-dark:
           extends: brand
@@ -3214,8 +3214,8 @@ spring:
 
 ```properties
 spring.flutter.theme.active=brand
-spring.flutter.theme.themes.brand.source=https://themes.neon.example/ocean.yml
-spring.flutter.theme.themes.brand.source-sha256=3f9a1c5e7b2d4a6f8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f1a3c5e7b9d1f3a
+spring.flutter.theme.themes.brand.location=https://themes.neon.example/ocean.yml
+spring.flutter.theme.themes.brand.sha256=3f9a1c5e7b2d4a6f8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f1a3c5e7b9d1f3a
 spring.flutter.theme.themes.brand.refresh=1h
 spring.flutter.theme.themes.brand-dark.extends=brand
 spring.flutter.theme.themes.brand-dark.brightness=dark
@@ -3226,40 +3226,43 @@ spring.flutter.theme.themes.brand-dark.brightness=dark
 
 | Key (under `spring.flutter.theme.themes.<name>.`) | Default | Meaning |
 |---|---|---|
-| `source` | none | where the theme comes from: an `https` URL, or `github:owner/repo/path@ref`, which is `https://raw.githubusercontent.com/owner/repo/ref/path` (`HEAD` without `@ref`). Other schemes stop the start, naming the property; `http` too unless `spring.remote.allow-insecure` (below). `source` on `spring.flutter.theme` itself downloads values every theme shares, under your own files |
-| `source-sha256` | none | 64 hexadecimal digits: content with another digest is refused (not shown, not cached). Part of the cache's identity |
+| `location` | none | where the theme comes from, read through the `ResourceLocations` bean as every location of the configuration: an `https` URL, `github:owner/repo/path@ref` (`https://raw.githubusercontent.com/owner/repo/ref/path`, `HEAD` without `@ref`), `file:`, `resources:` or the prefix of a `ProtocolResolver` bean. A prefix nothing reads stops the start, naming the property; `http` too unless `spring.remote.allow-insecure` (below). `location` on `spring.flutter.theme` itself reads values every theme shares, under your own files |
+| `sha256` | none | 64 hexadecimal digits: content with another digest is refused (not shown, not cached). Part of the cache's identity |
 | `refresh` | none (cached for ever) | a duration (`30m`, `1h`, `1.5d`): when the cache is older, the file is read again in the background |
 
-- **Insecure connections.** Every address the configuration downloads
-  from (theme sources, images, a page loader's `web:`) is read by one
-  parser (`RemoteAddress`) and checked at the start by one rule
-  (`RemoteAddressPolicy`): an `http://` address stops the start with "the
-  connection is not secure", naming the address and its property.
-  `spring.remote.allow-insecure=true` allows it, and an `https` address
-  whose certificate is expired, self-signed or for another host (not in a
-  browser, which checks certificates by itself); a warning then lists
-  every insecure address.
+- **Insecure connections.** Every location of the themes (theme files,
+  images) is checked at the start by the `ResourceLocations` bean, all at
+  once: an `http://` address stops the start with "the connection is not
+  secure", naming the address and its property, and so does a prefix
+  nothing reads. `spring.remote.allow-insecure=true` allows it, and an
+  `https` address whose certificate is expired, self-signed or for another
+  host (not in a browser, which checks certificates by itself); a warning
+  then lists every insecure address. The build checks a page loader's
+  `web:` the same way.
+- An address is read through the application's `UrlFetcher`: with the
+  RestClient starter, the headers (a token) and timeouts of the HTTP
+  service group whose `base-url` it starts with.
 - The file is written like the theme part of `application.yml`: the keys
   under `spring.flutter.theme`, or at the top, or one `themes.<any name>`
   block. Only the theme's look is taken and it becomes `<name>`; any other
-  key (`spring.datasource.*`, `active`, `extends`, `system-light`, `source`, ...) is
+  key (`spring.datasource.*`, `active`, `extends`, `system-light`, `location`, ...) is
   ignored with a warning. Keys the theme does not know stop that theme
   (not the app) like in any theme file.
 - The theme is always cached in the `support` place through `FileTemplate`,
-  in `spring/themes/<sha256 of source and pin>/` (`theme.yml`, and
-  `meta.json` with `source`, `sha256`, `fetchedAt`, `etag`,
+  in `spring/themes/<sha256 of location and pin>/` (`theme.yml`, and
+  `meta.json` with `location`, `sha256`, `fetchedAt`, `etag`,
   `lastModified`), and the cache survives restarts. Without `refresh` it is
   downloaded once (the first start that has the network) and read from the
   cache for ever. With `refresh` the cache is used at once and read again in
   the background when it is older, with `If-None-Match` and
   `If-Modified-Since` (a `304` only renews `fetchedAt`); a new theme is
   shown live, without a restart.
-- The cache belongs to the source: another `source` or `source-sha256`
-  downloads again, and the cache folders of sources no longer configured
+- The cache belongs to the location: another `location` or `sha256`
+  downloads again, and the cache folders of locations no longer configured
   are removed at start.
 - The start never waits on the network when a cache exists. Without one,
-  the download may take 10 seconds and 1 MiB at most (redirects only to
-  `https`; a theme's request has no custom headers); offline, an error, a timeout or an invalid file leave the theme
+  the download may take 10 seconds and 1 MiB at most (a redirect is the
+  `UrlFetcher`'s to follow); offline, an error, a timeout or an invalid file leave the theme
   the app's own files describe for `<name>`, and the next start tries again.
 - The theme keys the generator typed (`context.theme`) come from the build:
   the file changes values, it does not add keys.
@@ -3298,9 +3301,9 @@ tokens:
   change it). The same for Material 3's corner radii: `$shape.extra-small`.
   A value you wrote down wins. An unknown name stops the start with the
   closest one.
-- Values under `headers` and the image keys `source`, `fallback` and
-  `source-sha256` are never resolved: a `$abc` (or `$$`) from a placeholder
-  such as `${cdn.token}` stays as it is.
+- The image keys `location`, `fallback` and `sha256` (and the splash
+  logo's `source`) are never resolved: a `$abc` (or `$$`) from a
+  placeholder such as `${cdn.path}` stays as it is.
 - References are resolved per theme, after `extends`. A dark theme that
   changes `colors.primary` changes everything that refers to it.
 - A cycle or an unknown path stops the start. The message shows the chain
@@ -3452,7 +3455,7 @@ repository:
 spring:
   flutter:
     theme:
-      source: github:farum-azula/themes/themes/code.yml@code-v0.2.0
+      location: github:farum-azula/themes/themes/code.yml@code-v0.2.0
 ```
 
 See [the languages of code](flutter/theme/styles-and-states.md#the-languages-of-code-syntax).
@@ -3506,7 +3509,7 @@ theme changes.
 background:
   color: $colors.surface-container-lowest
   image:
-    source: https://cdn.example.com/neon/background.jpg
+    location: https://cdn.example.com/neon/background.jpg
     fit: cover
     alignment: center
     opacity: 0.9
@@ -3517,7 +3520,7 @@ background:
   effect: drift                    # drift | zoom | pulse
   transition: 400ms ease-out
   screens:
-    login: { image: { source: packages/neon_ui/assets/images/login.jpg } }
+    login: { image: { location: packages/neon_ui/assets/images/login.jpg } }
 ```
 
 - With `background` set, `SpringApp` puts it under every screen and makes the
@@ -3536,27 +3539,25 @@ background:
 - With less motion on the device, the background stands still and changes
   without a fade.
 
-#### Images from the network: `ThemeImage`
+#### Images from a location: `ThemeImage`
 
 The background, the screens' backgrounds and image tokens all take the same
-map. `source` is an asset path or a URL:
+map. `location` is an asset path or a location the application reads:
 
 ```yaml
 image:
-  source: https://cdn.example.com/neon/background.jpg
+  location: https://cdn.example.com/neon/background.jpg
   refresh: 1d
-  source-sha256: 9f2c1a...                 # 64 hexadecimal digits
-  headers: { Authorization: 'Bearer ${cdn.token}' }
-  timeout: 10s
+  sha256: 9f2c1a...                        # 64 hexadecimal digits
   fallback: packages/neon_ui/assets/images/neon-background.jpg
 ```
 
-An image token is a token map with `source` and only the keys of this table:
+An image token is a token map with `location` and only the keys of this table:
 
 ```yaml
 tokens:
   neon:
-    hero: { source: https://cdn.example.com/hero.png, refresh: 1d }
+    hero: { location: https://cdn.example.com/hero.png, refresh: 1d }
 ```
 
 ```dart
@@ -3570,24 +3571,24 @@ ValueListenableBuilder(
 
 | Key | Default | Meaning |
 |---|---|---|
-| `source` | required | an asset path, an `https` URL or a `github:owner/repo/path@ref` address (`http` only with `spring.remote.allow-insecure`) |
+| `location` | required | an asset path (or `asset:` and the path), an `https` URL, a `github:owner/repo/path@ref` address or the prefix of a `ProtocolResolver` bean (`http` only with `spring.remote.allow-insecure`) |
 | `refresh` | none | a duration. Without it the file is downloaded once and read from the cache for ever. With it the cache is shown at once and checked again in the background when older |
-| `source-sha256` | none | 64 hexadecimal digits. A file with another digest is dropped with a warning |
-| `headers` | none | request headers. A map (`{ Authorization: ... }`). `${...}` placeholders work here |
-| `timeout` | `10s` | how long a download may take |
+| `sha256` | none | 64 hexadecimal digits. A file with another digest is dropped with a warning |
 | `fallback` | none | an asset shown while there is no cache |
 
-- It works like [a theme from a URL](#a-theme-from-a-url): the same HTTP
-  client, and a cache through `FileTemplate`.
-- **The cache** is in the `support` place, in `spring/images/<sha256 of source
-  and pin>/` (`image` and `meta.json`). It survives restarts. In a browser it
-  is in IndexedDB. Images that are no longer configured are removed at start.
+- It works like [a theme from a URL](#a-theme-from-a-url): the same
+  `ResourceLocations` bean and `UrlFetcher`, and a cache through
+  `FileTemplate`. An image has no headers or timeout of its own: a private
+  address takes them from an HTTP service group of the RestClient starter
+  whose `base-url` it starts with (`spring.http.serviceclient.<group>.default-header`).
+- **The cache** is in the `support` place, in `spring/images/<sha256 of
+  location and pin>/` (`image` and `meta.json`). It survives restarts. In a
+  browser it is in IndexedDB. Images that are no longer configured are
+  removed at start.
 - **The start never waits for the network.** The app shows the cache; with no
   cache the `fallback`; with no `fallback` the `background.color`. When the
   download ends, the image fades in. Offline, a timeout or a bad digest keep
   what is shown, with a warning.
-- A redirect to another host drops your custom `headers` (so a token is not
-  sent to a stranger).
 - **On the web** the server must allow your origin with CORS headers. If a
   download fails, the log says so.
 
@@ -5417,7 +5418,9 @@ spring.flutter.theme:
   address the build downloads, `https://...` or
   `github:owner/repo/path@ref`, to share a loader without a package. The
   build keeps a copy in `.dart_tool/spring/loaders/` and uses it offline;
-  `web-sha256` pins the file (another one is refused). The HTML goes into
+  `sha256` (beside `web`) pins the file (another one is refused); the
+  `default-header` of the HTTP service group whose `base-url` the address
+  starts with goes with the download. The HTML goes into
   the page as it is: take it from an address you trust, at a tag. The keys of the loader are CSS variables on the loader, named after
   the key path in kebab case: `bar.color` is `--bar-color`,
   `edge.width` is `--edge-width`. Colors are resolved (references, color
@@ -5659,7 +5662,7 @@ spring:
       preload: eager
       models:
         crate:
-          source: asset:assets/models/crate.glb
+          location: asset:assets/models/crate.glb
           preload: lazy
       materials:
         glass:
@@ -5682,7 +5685,7 @@ spring.flutter.scene.max-frame-rate=30
 spring.flutter.scene.pixel-ratio=1.5
 spring.flutter.scene.canvas=engine
 spring.flutter.scene.preload=eager
-spring.flutter.scene.models.crate.source=asset:assets/models/crate.glb
+spring.flutter.scene.models.crate.location=asset:assets/models/crate.glb
 spring.flutter.scene.models.crate.preload=lazy
 spring.flutter.scene.materials.glass.source=assets/materials/glass.fmat
 spring.flutter.scene.materials.glass.preload=eager
@@ -5711,7 +5714,8 @@ spring.flutter.scene.app.camera.fov=45
 | `spring.flutter.scene.pause-off-screen` | `true` / `false` | `true` | Whether a scene scrolled off the screen stops drawing |
 | `spring.flutter.scene.preload` | `eager` / `lazy` | `lazy` | When the engine starts: with the splash, or when the first scene shows. The default of a model's own `preload` |
 | `spring.flutter.scene.engine-log` | `true` / `false` | `true` | Whether the engine's own messages (it writes them with `debugPrint`) are records of the application's log, under the logger `flutter_scene` (`logging.level.flutter_scene`) |
-| `spring.flutter.scene.models.<name>.source` | asset or address | none (required) | The model's `.glb` file: an asset (`asset:assets/models/crate.glb`) or an `https` address (`http` with `spring.remote.allow-insecure`; in a browser its server must allow the page's origin). Not a file of `lib/resources/`, which is embedded into the code |
+| `spring.flutter.scene.models.<name>.location` | location | none (required) | The model's `.glb` file, read through the `ResourceLocations` bean: an asset (`asset:assets/models/crate.glb`), an `https` or `github:owner/repo/path@ref` address through the app's `UrlFetcher` (`http` with `spring.remote.allow-insecure`; in a browser its server must allow the page's origin), or the prefix of a `ProtocolResolver` bean. Checked at the start and at the build. Rather not a file of `lib/resources/`, which is embedded into the code |
+| `spring.flutter.scene.models.<name>.sha256` | 64 hexadecimal digits | none | The SHA-256 the file must have; another file fails the model's load |
 | `spring.flutter.scene.models.<name>.preload` | `eager` / `lazy` | as `spring.flutter.scene.preload` | When the model is loaded: with the splash, or when a scene first shows it |
 | `spring.flutter.scene.materials.<name>.source` | path | none (required) | The material's `.fmat` file by its path from the app's root (`assets/materials/glass.fmat`, no `asset:`). The app's build hook (`buildSceneAssets`) compiles it and fails when a material named here is not there; at run time the compiled material is loaded, not this file. `SpringSceneMesh(material: 'glass')` and `SceneMaterials` take it by its name |
 | `spring.flutter.scene.materials.<name>.preload` | `eager` / `lazy` | as `spring.flutter.scene.preload` | When its programs are loaded: with the splash, or when a scene first shows it (the first frame of that scene waits for it) |

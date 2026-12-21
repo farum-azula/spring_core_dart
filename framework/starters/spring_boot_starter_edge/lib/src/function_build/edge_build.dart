@@ -1,6 +1,7 @@
 import 'dart:io';
 
-import 'package:spring_boot_dart/spring_boot_dart.dart' show CloudPlatform;
+import 'package:spring_boot_dart/spring_boot_dart.dart'
+    show CloudPlatform, Sha256;
 import 'package:spring_boot_starter_edge/src/edge_platform.dart';
 import 'package:spring_boot_starter_edge/src/function_build/edge_build_checks.dart';
 import 'package:spring_boot_starter_edge/src/function_build/entry_templates.dart';
@@ -206,6 +207,33 @@ final class EdgeBuild {
     return a[0] != b[0] ? a[0] > b[0] : a[1] > b[1];
   }
 
+  // The `.wasm` files of the application's lib/resources/, copied under
+  // modules/ of the Worker: their paths there and their sha256. A Worker
+  // compiles no WebAssembly at run time; wrangler compiles what it
+  // imports when the Worker is deployed.
+  Future<Map<String, String>> _wasmModules(Directory out) async {
+    final resources = Directory('${application.path}/lib/resources');
+    if (!resources.existsSync()) {
+      return const {};
+    }
+    final found = [
+      for (final entity in resources.listSync(recursive: true))
+        if (entity is File && entity.path.endsWith('.wasm')) entity,
+    ]..sort((a, b) => a.path.compareTo(b.path));
+    final modules = <String, String>{};
+    for (final file in found) {
+      final relative = file.path
+          .substring(resources.path.length + 1)
+          .replaceAll(r'\', '/');
+      final bytes = await file.readAsBytes();
+      final copy = File('${out.path}/modules/$relative');
+      await copy.parent.create(recursive: true);
+      await copy.writeAsBytes(bytes);
+      modules['modules/$relative'] = Sha256.hex(Sha256.digest(bytes));
+    }
+    return modules;
+  }
+
   /// Checks, compiles and writes. Throws an [EdgeBuildCheckException]
   /// with every problem of the function on its platform before anything
   /// is compiled or written, a [ProcessException] with the compiler's
@@ -299,7 +327,20 @@ final class EdgeBuild {
       case EdgePlatform.supabase:
         await write('index.ts', supabaseEntry(name));
       case EdgePlatform.cloudflare:
-        await write('worker.mjs', cloudflareEntry);
+        final modules = await _wasmModules(out);
+        if (modules.isEmpty) {
+          await write('worker.mjs', cloudflareEntry);
+        } else {
+          files.addAll(modules.keys);
+          await write('modules.js', wasmModulesScript(modules));
+          await write(
+            'worker.mjs',
+            cloudflareEntry.replaceFirst(
+              'import "./main.js";',
+              'import "./modules.js";\nimport "./main.js";',
+            ),
+          );
+        }
         // The Worker's configuration is the application's: next to its
         // pubspec.yaml (or, when someone put one there, next to the
         // Worker). Written once.

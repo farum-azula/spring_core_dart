@@ -5,7 +5,6 @@ import 'package:spring_boot_starter_flutter/src/theme/theme_reader.dart'
     show didYouMean;
 import 'package:spring_boot_starter_flutter/src/theme/theme_references.dart';
 import 'package:spring_boot_starter_flutter/src/theme/theme_values.dart';
-import 'package:spring_boot_dart/spring_boot_dart.dart' show RemoteAddresses;
 
 /// The theme properties (`spring.flutter.theme.*`) sorted into named
 /// themes: the shared part at the root, each theme of `themes.<name>` on
@@ -21,7 +20,6 @@ final class ThemeConfig {
   /// in any form (as a `Binder` gives them).
   ThemeConfig(
     Map<String, String> properties, {
-    this.addresses = const RemoteAddresses(),
     this.designs = ThemeDesigns.none,
   }) {
     for (final MapEntry(:key, :value) in properties.entries) {
@@ -45,17 +43,13 @@ final class ThemeConfig {
           systemDark = value.trim();
         case 'remember':
           remember = value.trim().toLowerCase() != 'false';
-        case 'source' || 'sourcesha256' || 'refresh':
+        case 'location' || 'sha256' || 'refresh':
           break;
         default:
           _base[path] = value;
       }
     }
   }
-
-  /// Reads the addresses of the themes (sources, images): the
-  /// application's resolvers, then the built-in ones.
-  final RemoteAddresses addresses;
 
   /// The designs the themes are read with: what makes a palette from a
   /// seed color and reads the properties of a design's own widgets.
@@ -155,22 +149,13 @@ final class ThemeConfig {
   // Keys of a theme that are about where it comes from, not its look.
   static const _notThemeKeys = {
     'extends',
-    'source',
-    'sourcesha256',
+    'location',
+    'sha256',
     'refresh',
   };
 
-  // The canonical path; the name right under a `headers` is kept as
-  // written, as `X-Api-Key` must keep its dashes.
-  static String _canonicalPath(Iterable<String> segments) {
-    final out = <String>[];
-    var afterHeaders = false;
-    for (final segment in segments) {
-      out.add(afterHeaders ? segment : ThemeValues.canonical(segment));
-      afterHeaders = !afterHeaders && out.last == 'headers';
-    }
-    return out.join('.');
-  }
+  static String _canonicalPath(Iterable<String> segments) =>
+      segments.map(ThemeValues.canonical).join('.');
 
   static final _indexed = RegExp(r'^(.*)\.(\d+)$');
 
@@ -261,16 +246,8 @@ final class ThemeConfig {
 /// values by path, lists, child keys, parsed values, and the full property
 /// name for error messages. Internal to the starter.
 final class ThemeProperties {
-  /// The resolved [values] of theme [name]; [addresses] reads its
-  /// addresses (images).
-  ThemeProperties(
-    this.name,
-    this.values, {
-    this.addresses = const RemoteAddresses(),
-  });
-
-  /// Reads the addresses of the theme (an image's `source`).
-  final RemoteAddresses addresses;
+  /// The resolved [values] of theme [name].
+  ThemeProperties(this.name, this.values);
 
   /// The theme's name, used in error messages.
   final String name;
@@ -449,6 +426,13 @@ final class ThemeProperties {
   /// The full name of the property at [path] as written in files, for
   /// error messages; the shared part's properties also name the theme.
   String propertyName(String path) => name == 'light' || name == 'dark'
-      ? 'spring.flutter.theme.$path (theme $name)'
+      ? '${key(path)} (theme $name)'
+      : key(path);
+
+  /// The full name of the property at [path]: under
+  /// `spring.flutter.theme` for `light` and `dark`, else under
+  /// `spring.flutter.theme.themes.<name>`.
+  String key(String path) => name == 'light' || name == 'dark'
+      ? 'spring.flutter.theme.$path'
       : 'spring.flutter.theme.themes.$name.$path';
 }

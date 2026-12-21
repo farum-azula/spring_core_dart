@@ -77,8 +77,6 @@ import 'package:spring_boot_starter_ai/src/toolsearch_autoconfigure/toolsearch_a
 import 'package:spring_boot_starter_ai/src/toolsearch_decision/toolsearch_decision.dart';
 import 'package:spring_boot_starter_ai/src/toolsearch_lucene/toolsearch_lucene.dart';
 import 'package:spring_boot_starter_ai/src/vectorstore_response_logging/vectorstore_response_logging.dart';
-import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart'
-    show AllowedAddressesContributor, HttpTransport;
 
 // What the Flutter AI starter's A2UI module shares with this starter's:
 // the beans of the spring.ai.a2ui.* properties, and the functions of the
@@ -991,21 +989,15 @@ final BeanModule springBootStarterAiA2uiAutoConfiguration = BeanModule(
       name: 'a2uiCatalogDocuments',
       types: const [A2uiCatalogDocuments, InitializingBean],
       source: _source,
-      create: (r) {
-        final remote = r.dependency<A2uiRemoteCatalogProperties>();
-        return A2uiCatalogDocuments(
-          r.dependency<A2uiProperties>().catalogs,
-          transport: r.optionalDependency<HttpTransport>(),
-          allowedOrigins: remote.allowedOrigins,
-          maxBytes: remote.maxSize.toBytes(),
-        );
-      },
-    ),
-    BeanDefinition<AllowedAddressesContributor>(
-      name: 'a2uiCatalogAddresses',
-      source: _source,
-      create: (r) => AllowedAddressesContributor.of(
-        r.dependency<A2uiRemoteCatalogProperties>().allowedOrigins,
+      create: (r) => A2uiCatalogDocuments(
+        r.dependency<A2uiProperties>().catalogs,
+        resources:
+            r.optionalDependency<ResourceLocations>() ??
+            ResourceLocations(
+              r.dependency<ResourceLoader>(),
+              policy: RemoteAddressPolicy.of(r.dependency<Environment>()),
+            ),
+        maxBytes: r.dependency<A2uiRemoteCatalogProperties>().maxSize.toBytes(),
       ),
     ),
     BeanDefinition<A2uiAgent>(

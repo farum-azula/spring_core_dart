@@ -8,7 +8,7 @@
 #   2. duration digits (or .digits) + optional spaces + ms|s|m|h|d, any case
 #               (250ms, 250 ms, 4s, 1.5s, 2m, 1h, 0.5d). A bare number is a
 #               number. One syntax for motion, animations, styles, tokens,
-#               transition, refresh and timeout.
+#               transition and refresh.
 #   3. insets   two, four (or a YAML list of one, two, four) numbers
 #               separated by commas. Three or five numbers, or any other
 #               count, are an error at runtime and are not classified.
@@ -48,15 +48,13 @@ root-sections:
   - frame-meter
 
 # An image token is a node at least tokens.<group>.<key> deep that has
-# `source` and whose children are ALL among these keys (kebab case; the
+# `location` and whose children are ALL among these keys (kebab case; the
 # runtime compares them in canonical form, without - and _ and in lower
 # case). A node with another child is a group of tokens, not an image.
 image-keys:
-  - source
+  - location
+  - sha256
   - refresh
-  - source-sha256
-  - headers
-  - timeout
   - fallback
 
 values:

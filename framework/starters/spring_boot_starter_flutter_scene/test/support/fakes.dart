@@ -85,26 +85,18 @@ final class RecordingEvents implements ApplicationEventPublisher {
 }
 
 /// Answers every request with [status] and [body], and keeps the requests.
-final class FakeTransport implements HttpTransport {
-  FakeTransport({this.status = 200, this.body = const [7, 7]});
+final class FakeFetcher implements UrlFetcher {
+  FakeFetcher({this.status = 200, this.body = const [7, 7]});
 
   final int status;
   final List<int> body;
-  final List<HttpRequest> requests = [];
-  bool closed = false;
+  final List<UrlRequest> requests = [];
 
   @override
-  Future<HttpResponse> send(HttpRequest request) async {
+  Future<UrlAnswer> fetch(UrlRequest request) async {
     requests.add(request);
-    return HttpResponse(status, body: body);
+    return UrlAnswer(status: status, bytes: Uint8List.fromList(body));
   }
-
-  @override
-  Future<StreamedHttpResponse> stream(HttpRequest request) =>
-      throw UnimplementedError();
-
-  @override
-  void close() => closed = true;
 }
 
 /// A material without a GPU: its parameters by name, how it is lit.

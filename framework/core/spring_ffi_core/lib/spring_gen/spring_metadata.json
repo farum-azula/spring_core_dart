@@ -1,0 +1,358 @@
+{
+  "version": 1,
+  "package": "spring_ffi_core",
+  "properties": [
+    {
+      "name": "spring.ffi.defaults.allow-unverified",
+      "type": "bool",
+      "description": "`true`: modules from outside the build load without a sha256.",
+      "default": false,
+      "deprecated": null,
+      "source": "package:spring_ffi_core/src/config/ffi_properties.dart",
+      "line": 61,
+      "class": "FfiModuleDefaults"
+    },
+    {
+      "name": "spring.ffi.defaults.lazy",
+      "type": "bool",
+      "description": "`true`: modules load at their first call instead of at the start.",
+      "default": false,
+      "deprecated": null,
+      "source": "package:spring_ffi_core/src/config/ffi_properties.dart",
+      "line": 58,
+      "class": "FfiModuleDefaults"
+    },
+    {
+      "name": "spring.ffi.defaults.memory",
+      "type": "DataSize",
+      "description": "The most memory a module may have.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_ffi_core/src/config/ffi_properties.dart",
+      "line": 55,
+      "class": "FfiModuleDefaults"
+    },
+    {
+      "name": "spring.ffi.enabled",
+      "type": "bool",
+      "description": "`false`: no modules, no `FfiTemplate`. The build switch of the same key leaves the package's code out of the build.",
+      "default": true,
+      "deprecated": null,
+      "source": "package:spring_ffi_core/src/config/ffi_properties.dart",
+      "line": 25,
+      "class": "FfiProperties"
+    },
+    {
+      "name": "spring.ffi.modules.*.allow-unverified",
+      "type": "bool?",
+      "description": "`true`: loads from outside the build without a sha256; `spring.ffi.defaults.allow-unverified` when not set.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_ffi_core/src/config/ffi_properties.dart",
+      "line": 88,
+      "class": "FfiModuleProperties"
+    },
+    {
+      "name": "spring.ffi.modules.*.lazy",
+      "type": "bool?",
+      "description": "`true`: loaded at its first call; `spring.ffi.defaults.lazy` when not set.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_ffi_core/src/config/ffi_properties.dart",
+      "line": 84,
+      "class": "FfiModuleProperties"
+    },
+    {
+      "name": "spring.ffi.modules.*.location",
+      "type": "String",
+      "description": "Where the binary is: `resources:wasm/codec.wasm` (in the build), `https:`, `github:`, or any prefix a `ProtocolResolver` serves.",
+      "default": "",
+      "deprecated": null,
+      "source": "package:spring_ffi_core/src/config/ffi_properties.dart",
+      "line": 71,
+      "class": "FfiModuleProperties"
+    },
+    {
+      "name": "spring.ffi.modules.*.memory",
+      "type": "DataSize?",
+      "description": "The most memory the module may have; `spring.ffi.defaults.memory` when not set.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_ffi_core/src/config/ffi_properties.dart",
+      "line": 80,
+      "class": "FfiModuleProperties"
+    },
+    {
+      "name": "spring.ffi.modules.*.sha256",
+      "type": "String?",
+      "description": "The SHA-256 of the binary, in hexadecimal; required for a module from outside the build.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_ffi_core/src/config/ffi_properties.dart",
+      "line": 76,
+      "class": "FfiModuleProperties"
+    },
+    {
+      "name": "spring.ffi.total-memory",
+      "type": "DataSize?",
+      "description": "The most memory the modules may have together (their `memory` limits summed); the start fails above it. Not set: no such check.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_ffi_core/src/config/ffi_properties.dart",
+      "line": 36,
+      "class": "FfiProperties"
+    }
+  ],
+  "hints": [],
+  "beans": [
+    {
+      "name": "ffiModuleRegistrar",
+      "type": "FfiModuleRegistrar",
+      "types": [
+        "FfiModuleRegistrar",
+        "BeanDefinitionRegistryPostProcessor",
+        "BeanFactoryPostProcessor",
+        "EnvironmentAware",
+        "Aware"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnProperty('enabled', prefix: 'spring.ffi', havingValue: 'true', matchIfMissing: true)"
+      ],
+      "modules": [
+        "springFfiCoreAutoConfiguration"
+      ],
+      "source": "package:spring_ffi_core/src/ffi_auto_configuration.dart",
+      "line": 87,
+      "injects": [],
+      "members": [
+        {
+          "name": "postProcessBeanDefinitionRegistry",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "BeanDefinitionRegistry registry"
+          ]
+        },
+        {
+          "name": "postProcessBeanFactory",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "ConfigurableListableBeanFactory beanFactory"
+          ]
+        },
+        {
+          "name": "setEnvironment",
+          "kind": "method",
+          "type": "void",
+          "parameters": [
+            "Environment environment"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ffiModules",
+      "type": "FfiModules",
+      "types": [
+        "FfiModules",
+        "InitializingBean",
+        "DisposableBean"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnProperty('enabled', prefix: 'spring.ffi', havingValue: 'true', matchIfMissing: true)"
+      ],
+      "modules": [
+        "springFfiCoreAutoConfiguration"
+      ],
+      "source": "package:spring_ffi_core/src/ffi_auto_configuration.dart",
+      "line": 41,
+      "injects": [],
+      "members": [
+        {
+          "name": "afterPropertiesSet",
+          "kind": "method",
+          "type": "FutureOr<void>",
+          "parameters": []
+        },
+        {
+          "name": "destroy",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "module",
+          "kind": "method",
+          "type": "FfiModule",
+          "parameters": [
+            "String name"
+          ]
+        },
+        {
+          "name": "modules",
+          "kind": "getter",
+          "type": "Iterable<FfiModule>"
+        },
+        {
+          "name": "names",
+          "kind": "getter",
+          "type": "Iterable<String>"
+        },
+        {
+          "name": "totalMemory",
+          "kind": "field",
+          "type": "DataSize?"
+        }
+      ]
+    },
+    {
+      "name": "ffiProperties",
+      "type": "FfiProperties",
+      "types": [
+        "FfiProperties"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [],
+      "modules": [
+        "springFfiCoreAutoConfiguration"
+      ],
+      "source": "package:spring_ffi_core/src/config/ffi_properties.dart",
+      "line": 22,
+      "injects": [],
+      "members": [
+        {
+          "name": "defaults",
+          "kind": "field",
+          "type": "FfiModuleDefaults"
+        },
+        {
+          "name": "enabled",
+          "kind": "field",
+          "type": "bool"
+        },
+        {
+          "name": "modules",
+          "kind": "field",
+          "type": "Map<String, FfiModuleProperties>"
+        },
+        {
+          "name": "settingsOf",
+          "kind": "method",
+          "type": "FfiModuleSettings",
+          "parameters": [
+            "String name"
+          ]
+        },
+        {
+          "name": "totalMemory",
+          "kind": "field",
+          "type": "DataSize?"
+        }
+      ]
+    },
+    {
+      "name": "ffiTemplate",
+      "type": "FfiTemplate",
+      "types": [
+        "FfiTemplate"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnProperty('enabled', prefix: 'spring.ffi', havingValue: 'true', matchIfMissing: true)",
+        "@ConditionalOnMissingBean(FfiTemplate)"
+      ],
+      "modules": [
+        "springFfiCoreAutoConfiguration"
+      ],
+      "source": "package:spring_ffi_core/src/ffi_auto_configuration.dart",
+      "line": 76,
+      "injects": [],
+      "members": [
+        {
+          "name": "call",
+          "kind": "method",
+          "type": "Future<T>",
+          "parameters": [
+            "String module",
+            "String function",
+            "{Map<String, Object?> arguments}",
+            "{Map<String, Uint8List> parts}",
+            "{TypeInfo<T>? type}"
+          ]
+        },
+        {
+          "name": "modules",
+          "kind": "field",
+          "type": "FfiModules"
+        },
+        {
+          "name": "stream",
+          "kind": "method",
+          "type": "Stream<T>",
+          "parameters": [
+            "String module",
+            "String function",
+            "{Map<String, Object?> arguments}",
+            "{Map<String, Uint8List> parts}",
+            "{TypeInfo<T>? type}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wasmEngine",
+      "type": "WasmEngine",
+      "types": [
+        "WasmEngine"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnProperty('enabled', prefix: 'spring.ffi', havingValue: 'true', matchIfMissing: true)",
+        "@ConditionalOnMissingBean(WasmEngine)"
+      ],
+      "modules": [
+        "springFfiCoreAutoConfiguration"
+      ],
+      "source": "package:spring_ffi_core/src/ffi_auto_configuration.dart",
+      "line": 30,
+      "injects": [],
+      "members": [
+        {
+          "name": "compile",
+          "kind": "method",
+          "type": "Future<WasmCompiledModule>",
+          "parameters": [
+            "Uint8List bytes"
+          ]
+        },
+        {
+          "name": "name",
+          "kind": "getter",
+          "type": "String"
+        }
+      ]
+    }
+  ],
+  "profiles": [],
+  "locations": [
+    "spring.ffi.modules.*"
+  ]
+}

@@ -760,7 +760,7 @@ spring.flutter.theme:
     l:
       kind: doors
       web: '$web'
-${pin == null ? '' : "      web-sha256: '$pin'"}
+${pin == null ? '' : "      sha256: '$pin'"}
   splash: { loader: l }
 ''';
       const html = '<p class="shared"></p>';
@@ -791,7 +791,7 @@ ${pin == null ? '' : "      web-sha256: '$pin'"}
           asked.last.toString(),
           'https://raw.githubusercontent.com/farum-azula/themes/v1/loaders/$stamp.html',
         );
-        expect(written, isNot(contains('--web-sha256')));
+        expect(written, isNot(contains('--sha256')));
       });
 
       test('a pin: the right digest is used, another one refused', () async {
@@ -801,7 +801,7 @@ ${pin == null ? '' : "      web-sha256: '$pin'"}
           fetch: (_) async => html,
         );
         expect(written, contains(html));
-        expect(written, isNot(contains('--web-sha256')));
+        expect(written, isNot(contains('--sha256')));
         (written, logs) = await run(
           page: _page,
           yaml: yamlOf('https://loaders.example/$stamp/c.html', digest),

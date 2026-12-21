@@ -87,7 +87,7 @@ void main() {
     expect(tokens.timing.intro, const Duration(milliseconds: 600));
     expect(tokens.timing.stagger, const Duration(milliseconds: 120));
     expect(tokens.layout.card.padding, 20);
-    expect(tokens.brand.badge.source, 'assets/images/badge.png');
+    expect(tokens.brand.badge.location, 'assets/images/badge.png');
     expect(tokens.brand.badge.isNetwork, isFalse);
     await stopApp(tester);
   });
@@ -278,7 +278,7 @@ void main() {
     final background = element.theme.background!.image!.image!;
     expect(background.isNetwork, isFalse);
     expect(element.theme.tokens.brand.badge.isNetwork, isFalse);
-    expect(find.text('source: assets/images/badge.png'), findsOneWidget);
+    expect(find.text('location: assets/images/badge.png'), findsOneWidget);
     await stopApp(tester);
   });
 
@@ -295,7 +295,7 @@ void main() {
       final neon = themes.data(AppThemes.neon);
       final image = neon.background!.image!.image!;
       expect(image.isNetwork, isTrue);
-      expect(image.source, startsWith('https://'));
+      expect(image.location, startsWith('https://'));
       expect(image.fallback, 'assets/images/neon-grid.png');
       final badge = neon.tokenImage('brand.badge')!;
       expect(badge.isNetwork, isTrue);

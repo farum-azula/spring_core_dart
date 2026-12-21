@@ -39,6 +39,12 @@ ApplicationContextRunner supabaseRunner(BeanModule application) =>
             ],
           ),
         )
+        .withAutoConfiguration(
+          springBootStarterSupabaseStorageLocationsAutoConfiguration,
+          const AutoConfigurationModule(
+            after: ['springBootStarterSupabaseAutoConfiguration'],
+          ),
+        )
         // A test runs on the Dart VM: a server, which has the admin API.
         .withAutoConfiguration(
           springBootStarterSupabaseAdminAutoConfiguration,

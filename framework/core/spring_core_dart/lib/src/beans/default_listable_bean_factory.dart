@@ -21,6 +21,7 @@ import 'package:spring_core_dart/src/core/convert/default_conversion_service.dar
 import 'package:spring_core_dart/src/core/env/env_exceptions.dart';
 import 'package:spring_core_dart/src/core/io/resource.dart';
 import 'package:spring_core_dart/src/core/io/resource_loader.dart';
+import 'package:spring_core_dart/src/core/io/url_resource.dart';
 import 'package:spring_core_dart/src/core/log.dart';
 import 'package:spring_core_dart/src/core/metrics/application_startup.dart';
 import 'package:spring_core_dart/src/core/order.dart';
@@ -1785,12 +1786,15 @@ class DefaultListableBeanFactory
         ? resolved
         : expressionResolver.evaluate(resolved, this);
     // A Resource comes from the context's loader, like Spring's
-    // ResourceEditor (consulted before the conversion service).
+    // ResourceEditor (consulted before the conversion service). Its
+    // address is the application's own, as one of its properties is.
     final loader = resourceLoader;
     if (loader != null &&
         evaluated is String &&
         (T == Resource || T == _typeOf<Resource?>())) {
-      return loader.getResource(evaluated.trim()) as T;
+      final resource = loader.getResource(evaluated.trim());
+      return (resource is UrlResource ? resource.asConfigured() : resource)
+          as T;
     }
     return optional
         ? conversionService.convert<T?>(evaluated)

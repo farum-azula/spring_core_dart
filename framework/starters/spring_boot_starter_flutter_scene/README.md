@@ -155,7 +155,8 @@ spring:
       engine-log: true       # the engine's messages in the app's log
       models:
         crate:
-          source: asset:assets/models/crate.glb
+          location: asset:assets/models/crate.glb
+          sha256: 9f2c...    # optional: refuse any other file
           preload: eager     # not set: as `preload` above
       materials:
         glass:
@@ -275,20 +276,28 @@ knows whether scenes draw here.
 
 ## Models
 
-A model is named in the properties with its file, a binary glTF (`.glb`):
+A model is named in the properties with the `location` of its file, a
+binary glTF (`.glb`), and an optional `sha256` that refuses any other
+file. The location is read through the core's `ResourceLocations` bean,
+as every location of the configuration:
 
 - an asset of the app: `asset:assets/models/crate.glb`, listed under
   `flutter: assets:`;
-- an address: `https://cdn.example.com/crate.glb`, read with one GET
-  through the app's `HttpTransport` bean (the platform's client without
-  one), in a browser too. Only `https`, and `http` with
-  `spring.remote.allow-insecure: true`. In a browser the server must
-  allow the page's origin (CORS), and under `require-corp` isolation
-  nothing else is loaded from another origin.
+- an address: `https://cdn.example.com/crate.glb` or
+  `github:owner/repo/path@ref`, read through the application's
+  `UrlFetcher` (with the RestClient starter, the headers and timeouts of
+  the HTTP service group whose `base-url` it starts with), in a browser
+  too. Only `https`, and `http` with `spring.remote.allow-insecure: true`.
+  In a browser the server must allow the page's origin (CORS), and under
+  `require-corp` isolation nothing else is loaded from another origin;
+- the prefix of a `ProtocolResolver` bean (`supabase-storage:` with the
+  Supabase starter).
 
-Not a file of `lib/resources/`: those are embedded into the app's code,
-a megabyte at most. Another format is a `SceneModelImporter` bean of the
-app.
+A location nothing reads, or an `http` address while it is not allowed,
+stops the start naming every such model at once; the build checks the
+locations of the configuration too. Rather not a file of
+`lib/resources/`: those are embedded into the app's code, a megabyte at
+most. Another format is a `SceneModelImporter` bean of the app.
 
 - `SpringSceneModel('crate', position: ..., animations: [...])` shows it
   in a scene: a clone of its template, so every use has its own

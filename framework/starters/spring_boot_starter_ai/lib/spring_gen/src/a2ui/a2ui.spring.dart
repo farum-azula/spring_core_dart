@@ -198,22 +198,10 @@ _i1.BeanModule get $a2uiBeans => _i1.BeanModule(
       aopProxy: const _i1.AopProxyFactory.deferred(
         signatures: [
           _i1.MethodSignature.of(
-            r'allowedOrigins',
-            _$target3,
-            kind: _i1.MemberKind.getter,
-            returnType: r'List',
-          ),
-          _i1.MethodSignature.of(
             r'maxSize',
             _$target3,
             kind: _i1.MemberKind.getter,
             returnType: r'DataSize',
-          ),
-          _i1.MethodSignature.of(
-            r'allowedOrigins',
-            _$target3,
-            kind: _i1.MemberKind.setter,
-            returnType: r'List',
           ),
           _i1.MethodSignature.of(
             r'maxSize',

@@ -114,19 +114,23 @@ void main() {
     expect(startup.steps.every((s) => s.duration != null), isTrue);
   });
 
-  test('addressResolvers: the remoteAddresses bean asks them first', () {
+  test('the resourceLocations bean reads the prefixes of the resource '
+      'loader', () async {
     final context = SpringApplication(
       const [],
-      addressResolvers: const [_Cdn()],
+      resourceLoader: DefaultResourceLoader(
+        protocolResolvers: [
+          InMemoryProtocolResolver('cdn:', {'a.yml': 'name: ocean'}),
+        ],
+      ),
       bannerMode: BannerMode.off,
     ).run(const [], systemEnvironment: const {});
     addTearDown(context.close);
-    final addresses = context.getBean<RemoteAddresses>();
-    expect(
-      addresses.parse('cdn:a.yml', property: 'p').uri.toString(),
-      'https://cdn.example.com/a.yml',
+    final text = await context.getBean<ResourceLocations>().readAsString(
+      const ResourceLocation(location: 'cdn:a.yml'),
+      property: 'app.theme',
     );
-    expect(addresses.isAddress('github:o/r/f'), isTrue);
+    expect(text, 'name: ocean');
   });
   final lines = <String>[];
   // INFO records of SpringApplication (the startup info).
@@ -912,15 +916,4 @@ class _Flag {
 class _AsyncInit {
   bool ready = false;
   bool closed = false;
-}
-
-final class _Cdn implements RemoteAddressResolver {
-  const _Cdn();
-
-  @override
-  bool supports(String text) => text.startsWith('cdn:');
-
-  @override
-  Uri resolve(String text, {required String property}) =>
-      Uri.https('cdn.example.com', '/${text.substring(4)}');
 }

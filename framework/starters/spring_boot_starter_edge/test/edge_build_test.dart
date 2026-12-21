@@ -167,4 +167,21 @@ void main() {
       }
     }
   });
+  test("a Worker's WebAssembly modules are imported for wrangler to compile "
+      'and given by their sha256', () {
+    final script = wasmModulesScript({
+      'modules/a.wasm': 'aa' * 32,
+      'modules/tools/b.wasm': 'bb' * 32,
+    });
+    expect(
+      script,
+      allOf(
+        contains('import module0 from "./modules/a.wasm";'),
+        contains('import module1 from "./modules/tools/b.wasm";'),
+        contains('globalThis[Symbol.for("spring.wasm.modules")] = new Map(['),
+        contains('  ["${'aa' * 32}", module0],'),
+        contains('  ["${'bb' * 32}", module1],'),
+      ),
+    );
+  });
 }

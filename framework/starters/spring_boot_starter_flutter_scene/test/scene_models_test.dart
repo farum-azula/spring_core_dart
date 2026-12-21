@@ -1,5 +1,7 @@
 // The models of the properties: by name, loaded once, eager ones in a
-// row with their events, a failure that the others survive.
+// row with their events, a failure that the others survive; their
+// locations read through ResourceLocations (checked at once, pinned,
+// http refused, the app's UrlFetcher).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spring_boot_starter_flutter_scene/spring_boot_starter_flutter_scene.dart';
 
@@ -16,11 +18,13 @@ void main() {
     Map<String, List<int>>? files,
   }) => SceneModels(
     properties: SceneProperties(models: declared, preload: preload),
-    resources: FakeResources(
-      files ??
-          {
-            for (final model in declared.values) ?model.source: [1, 2, 3],
-          },
+    locations: ResourceLocations(
+      FakeResources(
+        files ??
+            {
+              for (final model in declared.values) model.location: [1, 2, 3],
+            },
+      ),
     ),
     engine: SceneEngine(backend: backend, events: events),
     importer: importer,
@@ -35,8 +39,8 @@ void main() {
 
   test('by name; an unknown name lists the known', () {
     final scene = models({
-      'crate': const SceneModelProperties(source: 'resources:crate.glb'),
-      'shop': const SceneModelProperties(source: 'resources:shop.glb'),
+      'crate': const SceneModelProperties(location: 'resources:crate.glb'),
+      'shop': const SceneModelProperties(location: 'resources:shop.glb'),
     });
 
     expect(scene.names, ['crate', 'shop']);
@@ -54,14 +58,14 @@ void main() {
     );
   });
 
-  test('a model without a source names its key', () {
+  test('a model without a location names its key', () {
     expect(
       () => models({'crate': const SceneModelProperties()}),
       throwsA(
-        isA<StateError>().having(
-          (e) => e.message,
-          'message',
-          contains('spring.flutter.scene.models.crate.source'),
+        isA<ResourceLocationException>().having(
+          (e) => e.problems,
+          'problems',
+          [contains('spring.flutter.scene.models.crate.location')],
         ),
       ),
     );
@@ -69,7 +73,7 @@ void main() {
 
   test('loads once and starts the engine for it', () async {
     final crate = models({
-      'crate': const SceneModelProperties(source: 'resources:crate.glb'),
+      'crate': const SceneModelProperties(location: 'resources:crate.glb'),
     })['crate'];
     final states = <SceneModelState>[];
     crate.addListener(() => states.add(crate.state));
@@ -93,16 +97,19 @@ void main() {
   test('eager by its own key, else by the common one', () {
     final scene = models({
       'crate': const SceneModelProperties(
-        source: 'a',
+        location: 'a',
         preload: SceneLoad.eager,
       ),
-      'shop': const SceneModelProperties(source: 'b'),
+      'shop': const SceneModelProperties(location: 'b'),
     });
     expect(scene.eager.map((model) => model.name), ['crate']);
 
     final all = models({
-      'crate': const SceneModelProperties(source: 'a'),
-      'shop': const SceneModelProperties(source: 'b', preload: SceneLoad.lazy),
+      'crate': const SceneModelProperties(location: 'a'),
+      'shop': const SceneModelProperties(
+        location: 'b',
+        preload: SceneLoad.lazy,
+      ),
     }, preload: SceneLoad.eager);
     expect(all.eager.map((model) => model.name), ['crate']);
   });
@@ -112,12 +119,12 @@ void main() {
     () async {
       final scene = models({
         'crate': const SceneModelProperties(
-          source: 'a',
+          location: 'a',
           preload: SceneLoad.eager,
         ),
-        'lazy': const SceneModelProperties(source: 'b'),
+        'lazy': const SceneModelProperties(location: 'b'),
         'shop': const SceneModelProperties(
-          source: 'c',
+          location: 'c',
           preload: SceneLoad.eager,
         ),
       });
@@ -145,11 +152,11 @@ void main() {
     final scene = models(
       {
         'crate': const SceneModelProperties(
-          source: 'missing',
+          location: 'missing',
           preload: SceneLoad.eager,
         ),
         'shop': const SceneModelProperties(
-          source: 'c',
+          location: 'c',
           preload: SceneLoad.eager,
         ),
       },
@@ -172,7 +179,7 @@ void main() {
   test('no model without an engine', () async {
     backend = FakeBackend(fails: true);
     final crate = models({
-      'crate': const SceneModelProperties(source: 'a'),
+      'crate': const SceneModelProperties(location: 'a'),
     })['crate'];
 
     await expectLater(crate.load(), throwsStateError);
@@ -180,84 +187,125 @@ void main() {
     expect(crate.state, SceneModelState.failed);
   });
 
-  group('a model at an address', () {
-    SceneModels remote(
-      String source, {
-      FakeTransport? transport,
+  group('a model at a location', () {
+    SceneModels located(
+      Map<String, String> declared, {
+      required FakeFetcher fetcher,
+      String? sha256,
       bool allowInsecure = false,
     }) => SceneModels(
       properties: SceneProperties(
-        models: {'crate': SceneModelProperties(source: source)},
+        models: {
+          for (final MapEntry(key: name, value: location) in declared.entries)
+            name: SceneModelProperties(location: location, sha256: sha256),
+        },
       ),
-      resources: FakeResources(const {}),
+      locations: ResourceLocations(
+        DefaultResourceLoader(urlFetcher: fetcher),
+        policy: RemoteAddressPolicy(allowInsecure: allowInsecure),
+      ),
       engine: SceneEngine(backend: backend, events: events),
       importer: importer,
       events: events,
-      transport: transport,
-      allowInsecure: allowInsecure,
     );
 
-    test('is read with one GET through the app\'s transport', () async {
-      final transport = FakeTransport();
-      final crate = remote(
-        'https://cdn.example.com/crate.glb',
-        transport: transport,
-      )['crate'];
+    test('an address is read with one GET through the app\'s UrlFetcher, '
+        'as one of the configuration', () async {
+      final fetcher = FakeFetcher();
+      final crate = located({
+        'crate': 'https://cdn.example.com/crate.glb',
+      }, fetcher: fetcher)['crate'];
 
       await crate.load();
 
-      expect(crate.resource, isA<RemoteModelResource>());
-      expect(transport.requests.single.method, HttpMethod.get);
-      expect(
-        transport.requests.single.url,
-        Uri.parse('https://cdn.example.com/crate.glb'),
-      );
+      final request = fetcher.requests.single;
+      expect(request.method, 'GET');
+      expect(request.url, Uri.parse('https://cdn.example.com/crate.glb'));
+      expect(request.configured, isTrue);
       expect(crate.bytes, 2);
-      // The app's transport is the app's to close.
-      expect(transport.closed, isFalse);
     });
 
-    test('http is refused unless allowed', () async {
-      final transport = FakeTransport();
-      final refused = remote(
-        'http://cdn.example.com/crate.glb',
-        transport: transport,
-      )['crate'];
-      await expectLater(
-        refused.load(),
+    test('github: reads raw.githubusercontent.com', () async {
+      final fetcher = FakeFetcher();
+      final crate = located({
+        'crate': 'github:neon/models/crate.glb@v1',
+      }, fetcher: fetcher)['crate'];
+
+      await crate.load();
+
+      expect(
+        fetcher.requests.single.url,
+        Uri.parse('https://raw.githubusercontent.com/neon/models/v1/crate.glb'),
+      );
+    });
+
+    test('the start fails for every location it cannot read, at once; '
+        'http only with spring.remote.allow-insecure', () async {
+      final fetcher = FakeFetcher();
+      expect(
+        () => located({
+          'crate': 'http://cdn.example.com/crate.glb',
+          'shop': 'nowhere:shop.glb',
+        }, fetcher: fetcher),
         throwsA(
-          isA<StateError>().having(
-            (e) => e.message,
-            'message',
-            contains('spring.remote.allow-insecure'),
+          isA<ResourceLocationException>().having(
+            (e) => e.problems,
+            'problems',
+            [
+              contains('nothing reads spring.flutter.scene.models.shop'),
+              allOf(
+                contains('spring.flutter.scene.models.crate'),
+                contains('spring.remote.allow-insecure'),
+              ),
+            ],
           ),
         ),
       );
-      expect(transport.requests, isEmpty);
+      expect(fetcher.requests, isEmpty);
 
-      final allowed = remote(
-        'http://cdn.example.com/crate.glb',
-        transport: transport,
+      final allowed = located(
+        {'crate': 'http://cdn.example.com/crate.glb'},
+        fetcher: fetcher,
         allowInsecure: true,
       )['crate'];
       await allowed.load();
-      expect(transport.requests, hasLength(1));
+      expect(fetcher.requests.single.allowInsecure, isTrue);
+    });
+
+    test('a pinned model loads only the file of its sha256', () async {
+      final wrong = located(
+        {'crate': 'https://cdn.example.com/crate.glb'},
+        fetcher: FakeFetcher(),
+        sha256: 'a' * 64,
+      )['crate'];
+      await expectLater(
+        wrong.load(),
+        throwsA(
+          isA<ResourceLocationException>().having(
+            (e) => e.problems.single,
+            'problem',
+            contains('spring.flutter.scene.models.crate.sha256'),
+          ),
+        ),
+      );
+      expect(wrong.state, SceneModelState.failed);
+
+      final right = located(
+        {'crate': 'https://cdn.example.com/crate.glb'},
+        fetcher: FakeFetcher(),
+        sha256: ResourceLocations.digest(const [7, 7]),
+      )['crate'];
+      await right.load();
+      expect(right.state, SceneModelState.ready);
     });
 
     test('a status that is not a success fails the load', () async {
-      final crate = remote(
-        'https://cdn.example.com/crate.glb',
-        transport: FakeTransport(status: 404),
-      )['crate'];
+      final crate = located({
+        'crate': 'https://cdn.example.com/crate.glb',
+      }, fetcher: FakeFetcher(status: 404))['crate'];
       await expectLater(
         crate.load(),
-        throwsA(
-          isA<StateError>().having(
-            (e) => e.message,
-            'message',
-            contains('404'),
-          ),
-        ),
+        throwsA(predicate((e) => '$e'.contains('404'))),
       );
       expect(crate.state, SceneModelState.failed);
     });
@@ -265,7 +313,7 @@ void main() {
 
   test('hidden: the debug switch notifies', () {
     final crate = models({
-      'crate': const SceneModelProperties(source: 'a'),
+      'crate': const SceneModelProperties(location: 'a'),
     })['crate'];
     var notified = 0;
     crate.addListener(() => notified++);

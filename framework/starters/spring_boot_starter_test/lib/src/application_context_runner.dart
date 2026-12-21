@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_test/src/bean_override.dart';
+import 'package:spring_boot_starter_test/src/test_platform.dart';
 
 /// Starts a small, throwaway application context per test, to check what
 /// an auto-configuration creates under which properties and beans.
@@ -397,6 +398,7 @@ final class ApplicationContextRunner {
   }
 
   AnnotationConfigApplicationContext _create() {
+    prepareTestPlatform();
     final environment = StandardEnvironment(
       systemEnvironment: systemEnvironment,
     );

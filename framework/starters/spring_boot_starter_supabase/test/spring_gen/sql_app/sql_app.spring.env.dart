@@ -441,10 +441,6 @@ const Map<String, String> _$dartDefines = {
     'SPRING_AI_A2UI_REMOTEAGENT_ENABLED': String.fromEnvironment(
       'SPRING_AI_A2UI_REMOTEAGENT_ENABLED',
     ),
-  if (bool.hasEnvironment('SPRING_AI_A2UI_REMOTECATALOGS_ALLOWEDORIGINS'))
-    'SPRING_AI_A2UI_REMOTECATALOGS_ALLOWEDORIGINS': String.fromEnvironment(
-      'SPRING_AI_A2UI_REMOTECATALOGS_ALLOWEDORIGINS',
-    ),
   if (bool.hasEnvironment('SPRING_AI_A2UI_REMOTECATALOGS_MAXSIZE'))
     'SPRING_AI_A2UI_REMOTECATALOGS_MAXSIZE': String.fromEnvironment(
       'SPRING_AI_A2UI_REMOTECATALOGS_MAXSIZE',
@@ -3625,6 +3621,14 @@ const Map<String, String> _$dartDefines = {
     'SPRING_SUPABASE_STORAGE': String.fromEnvironment(
       'SPRING_SUPABASE_STORAGE',
     ),
+  if (bool.hasEnvironment('SPRING_SUPABASE_STORAGE_LOCATIONS'))
+    'SPRING_SUPABASE_STORAGE_LOCATIONS': String.fromEnvironment(
+      'SPRING_SUPABASE_STORAGE_LOCATIONS',
+    ),
+  if (bool.hasEnvironment('SPRING_SUPABASE_STORAGE_LOCATIONS_ENABLED'))
+    'SPRING_SUPABASE_STORAGE_LOCATIONS_ENABLED': String.fromEnvironment(
+      'SPRING_SUPABASE_STORAGE_LOCATIONS_ENABLED',
+    ),
   if (bool.hasEnvironment('SPRING_SUPABASE_STORAGE_SIGNEDURLEXPIRY'))
     'SPRING_SUPABASE_STORAGE_SIGNEDURLEXPIRY': String.fromEnvironment(
       'SPRING_SUPABASE_STORAGE_SIGNEDURLEXPIRY',
@@ -4308,10 +4312,6 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.ai.a2ui.remote-agent.enabled'))
     'spring.ai.a2ui.remote-agent.enabled': String.fromEnvironment(
       'spring.ai.a2ui.remote-agent.enabled',
-    ),
-  if (bool.hasEnvironment('spring.ai.a2ui.remote-catalogs.allowed-origins'))
-    'spring.ai.a2ui.remote-catalogs.allowed-origins': String.fromEnvironment(
-      'spring.ai.a2ui.remote-catalogs.allowed-origins',
     ),
   if (bool.hasEnvironment('spring.ai.a2ui.remote-catalogs.max-size'))
     'spring.ai.a2ui.remote-catalogs.max-size': String.fromEnvironment(
@@ -7535,6 +7535,14 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.supabase.storage'))
     'spring.supabase.storage': String.fromEnvironment(
       'spring.supabase.storage',
+    ),
+  if (bool.hasEnvironment('spring.supabase.storage.locations'))
+    'spring.supabase.storage.locations': String.fromEnvironment(
+      'spring.supabase.storage.locations',
+    ),
+  if (bool.hasEnvironment('spring.supabase.storage.locations.enabled'))
+    'spring.supabase.storage.locations.enabled': String.fromEnvironment(
+      'spring.supabase.storage.locations.enabled',
     ),
   if (bool.hasEnvironment('spring.supabase.storage.signed-url-expiry'))
     'spring.supabase.storage.signed-url-expiry': String.fromEnvironment(

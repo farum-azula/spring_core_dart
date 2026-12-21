@@ -66,6 +66,12 @@ database explorer in the Flutter debug tools, and last Flutter tests
 with annotations (`@WidgetTest`); maybe, not decided, the recording of a
 debug session.
 
+**Now (the owner, 21 December 2026): compiled modules as beans**
+([spring_ffi_core.md](spring_ffi_core.md),
+[spring_boot_starter_rust.md](spring_boot_starter_rust.md)): its first
+phase, WebAssembly on Supabase Edge Functions, with the Rust crate and
+`#[spring_ffi::module]`.
+
 **First after 0.12.0, a quick patch: our own lints** (the owner, 11
 December 2026), before passkeys and crypto:
 [spring_lints.md](spring_lints.md). The whole framework is run through
@@ -113,7 +119,7 @@ a folder and one interface per starter in the generator, a part runs only
 when the application depends on its starter, tests per part; no change of
 the generated code. Before any new starter adds to the generator.
 In the same release (the owner, 17 November 2026: "the generator must
-work perfectly", the Rust starter, [flutter_spring_rust.md](flutter_spring_rust.md),
+work perfectly", the FFI core, [spring_ffi_core.md](spring_ffi_core.md),
 will lean on all of it): a part switched off by a build key as a module
 is (`AutoConfigurationBuild`), and the starters' main modules searched for
 what only development needs, split off behind a build key where it pays
@@ -389,7 +395,8 @@ What comes next, in order:
 | [flutter_spring_signals.md](flutter_spring_signals.md) | `spring_boot_starter_flutter_signals` | the first version built, released with the family's next version: reactive state in beans (`@Signal` fields that stay plain fields, `@Computed` values also from a `Future` or a `Stream`, `@Effect` methods), collections that tell of a change in place, a method as one change, widgets built again for the fields they read, the State tab of the debug panel. Later: state kept between runs, undo, the state of a running action |
 | [flutter_debug_recorder.md](flutter_debug_recorder.md) | debug tools (a starter of their own, likely) | planned after 0.10: a Record button that records the logs, requests, signals, beans, screens, frames and memory onto one timeline in a file a tester sends; later a video of the app's canvas mapped onto it; the Flutter debug tooling moved out of `spring_boot_starter_flutter` into its own starter |
 | [flutter_spring_scene.md](flutter_spring_scene.md) | `spring_boot_starter_flutter_scene` | the first version built, released with the family's next version (a git dependency until then): Flutter Scene (3D): scene widgets that are plain widgets where scenes do not draw, a frame ceiling and a still frame, the engine's one start with the splash, models from properties, the application's scene, the start in events and words, a debug tab with every scene and model by name; `example/scene`. Later: the generator's part (the hook, the assets, the shader list), the theme section, stereotypes for materials and models, `@OnFrame`; a prototype in Dota Passport with its measurements |
-| [flutter_spring_rust.md](flutter_spring_rust.md) | `flutter_spring_rust` | planned: Rust code as beans |
+| [spring_ffi_core.md](spring_ffi_core.md) | `spring_ffi_core` | phase 1 built, not published (21 December 2026; tested in Supabase's Edge Runtime and in Cloudflare's workerd with the Worker's modules of the build): a compiled module's functions as a bean, WebAssembly first (Supabase Edge Functions, then VM and desktop on wasmtime or wasmi), modules bundled or from any `ProtocolResolver` location pinned by sha256, pull streams, native libraries over `dart:ffi` later on the same ABI |
+| [spring_boot_starter_rust.md](spring_boot_starter_rust.md) | Rust crates in `framework/rust/` | phase 1 built, not published: `spring_ffi` and `#[spring_ffi::module]`, the Rust side of `spring_ffi_core`, not published; lifecycle and properties wait for Spring for Rust |
 | [editor_extensions.md](editor_extensions.md) | Zed extensions, VS Code and JetBrains (planned) | next steps of `dart_spring`, the Flutter extension; VS Code and JetBrains clients of the same language server after 0.6.3 |
 
 ## Ideas, not planned

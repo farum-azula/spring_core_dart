@@ -1,3 +1,7 @@
+## Unreleased
+
+- **Fixed:** `Random.secure()` in tests on node (`dart test -p node`, dart2js): `package:test` runs them with a `self` made by `Object.create(globalThis)`, whose `crypto` node 26's getter refuses with a `TypeError`. `springBootTest`, the generated `runSpringTests` and `ApplicationContextRunner` now make `crypto` a plain property of `globalThis` before the first context; the new `prepareTestPlatform()` does the same for a test that starts no context. Nothing changes on the Dart VM, in a browser, Deno or Workers.
+
 ## 0.12.4
 
 - No changes of its own; released with the family version 0.12.4.

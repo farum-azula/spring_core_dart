@@ -441,10 +441,6 @@ const Map<String, String> _$dartDefines = {
     'SPRING_AI_A2UI_REMOTEAGENT_ENABLED': String.fromEnvironment(
       'SPRING_AI_A2UI_REMOTEAGENT_ENABLED',
     ),
-  if (bool.hasEnvironment('SPRING_AI_A2UI_REMOTECATALOGS_ALLOWEDORIGINS'))
-    'SPRING_AI_A2UI_REMOTECATALOGS_ALLOWEDORIGINS': String.fromEnvironment(
-      'SPRING_AI_A2UI_REMOTECATALOGS_ALLOWEDORIGINS',
-    ),
   if (bool.hasEnvironment('SPRING_AI_A2UI_REMOTECATALOGS_MAXSIZE'))
     'SPRING_AI_A2UI_REMOTECATALOGS_MAXSIZE': String.fromEnvironment(
       'SPRING_AI_A2UI_REMOTECATALOGS_MAXSIZE',
@@ -4225,10 +4221,6 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.ai.a2ui.remote-agent.enabled'))
     'spring.ai.a2ui.remote-agent.enabled': String.fromEnvironment(
       'spring.ai.a2ui.remote-agent.enabled',
-    ),
-  if (bool.hasEnvironment('spring.ai.a2ui.remote-catalogs.allowed-origins'))
-    'spring.ai.a2ui.remote-catalogs.allowed-origins': String.fromEnvironment(
-      'spring.ai.a2ui.remote-catalogs.allowed-origins',
     ),
   if (bool.hasEnvironment('spring.ai.a2ui.remote-catalogs.max-size'))
     'spring.ai.a2ui.remote-catalogs.max-size': String.fromEnvironment(

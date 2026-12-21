@@ -557,6 +557,7 @@
     "springBootStarterSupabaseAutoConfiguration",
     "springBootStarterSupabaseDataAutoConfiguration",
     "springBootStarterSupabaseServerAutoConfiguration",
+    "springBootStarterSupabaseStorageLocationsAutoConfiguration",
     "springBootStarterWebAutoConfiguration",
     "springBootStarterWebRateLimitAutoConfiguration",
     "springBootStarterWebsocketAutoConfiguration",

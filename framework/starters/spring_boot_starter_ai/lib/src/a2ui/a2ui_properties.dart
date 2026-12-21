@@ -11,6 +11,8 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 ///       catalog-id: weather:a2ui/v1
 ///       catalogs:
 ///         - resources:a2ui/notes_catalog.json
+///         - location: https://catalogs.example.org/notes.json
+///           sha256: 3f9a...
 /// ```
 @ConfigurationProperties('spring.ai.a2ui')
 class A2uiProperties {
@@ -31,12 +33,13 @@ class A2uiProperties {
   String? catalogUrl;
 
   /// Catalog documents of other parties the agent knows beside the
-  /// application's: `resources:` locations (read from the application's
-  /// resources, no network) and `https://` URLs of an origin of
-  /// `spring.ai.a2ui.remote-catalogs.allowed-origins`. Each is read once,
-  /// when the application starts; one that cannot be read fails the
-  /// start. Empty by default.
-  List<String> catalogs = [];
+  /// application's: locations read through the `ResourceLocations` bean
+  /// (`resources:`, `https://`, `github:`, a `ProtocolResolver` bean's
+  /// prefix), each optionally pinned to its `sha256`. Each is read once,
+  /// when the application starts; one that cannot be read fails the start.
+  /// A catalog's text goes into the model's system prompt: pin one you do
+  /// not control. Empty by default.
+  List<ResourceLocation> catalogs = [];
 
   /// The largest message of a client of the agent: its text and the JSON
   /// of its data model and its messages, in UTF-8, together; a larger one
@@ -112,33 +115,25 @@ class A2uiLinkProperties {
   List<String> allowedOrigins = [];
 }
 
-/// The `spring.ai.a2ui.remote-catalogs.*` properties: where the catalog
-/// documents of `spring.ai.a2ui.catalogs` may come from over the network.
+/// The `spring.ai.a2ui.remote-catalogs.*` properties: the limit of a
+/// catalog document of `spring.ai.a2ui.catalogs` read from outside the
+/// build.
 ///
-/// A security control. A catalog's text goes into the model's system
-/// prompt, so a catalog from a URL is untrusted input: a prompt injected
-/// into it steers the model, and a large one costs tokens on every turn.
-/// No origin is allowed by default; each document is read once at start,
-/// at most [maxSize].
+/// A catalog's text goes into the model's system prompt, so a large one
+/// costs tokens on every turn: a document from outside the build is at
+/// most [maxSize].
 ///
 /// ```yaml
 /// spring:
 ///   ai:
 ///     a2ui:
-///       catalogs:
-///         - https://catalogs.example.org/notes.json
 ///       remote-catalogs:
-///         allowed-origins:
-///           - https://catalogs.example.org
+///         max-size: 128KB
 /// ```
 @ConfigurationProperties('spring.ai.a2ui.remote-catalogs')
 class A2uiRemoteCatalogProperties {
-  /// The origins (`https://host`, or `https://host:port`) whose catalog
-  /// documents the agent reads. Empty by default: none.
-  List<String> allowedOrigins = [];
-
-  /// The largest catalog document read from a URL; a larger one fails the
-  /// start. 256KB by default.
+  /// The largest catalog document read from outside the build; a larger
+  /// one fails the start. 256KB by default.
   DataSize maxSize = DataSize.ofKilobytes(256);
 }
 

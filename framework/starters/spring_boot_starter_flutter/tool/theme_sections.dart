@@ -169,23 +169,25 @@ List<ThemeProp> _root() => [
     scope: 'theme',
   ),
   _p(
-    'source',
+    'location',
     'text',
-    'Download the theme from an https URL or '
-        '`github:owner/repo/path@ref`. Under `spring.flutter.theme` itself, '
-        'the values every theme shares (the languages of code blocks, '
-        'say), under what your files set.',
+    'Read the theme from a location: an https URL, '
+        '`github:owner/repo/path@ref`, `file:` or a prefix of a '
+        '`ProtocolResolver` bean (`http` only with '
+        '`spring.remote.allow-insecure`). Under `spring.flutter.theme` '
+        'itself, the values every theme shares (the languages of code '
+        'blocks, say), under what your files set.',
   ),
   _p(
-    'source-sha256',
+    'sha256',
     'text',
-    'Refuse a download that does not have this SHA-256 digest (64 '
+    'Refuse a file that does not have this SHA-256 digest (64 '
         'hexadecimal digits).',
   ),
   _p(
     'refresh',
     'duration',
-    'Look at the address again in the background when the cache is older '
+    'Read the location again in the background when the cache is older '
         'than this.',
   ),
   _p(
@@ -705,40 +707,31 @@ List<ThemeProp> _background() {
       defaultValue: "the theme's `surface`",
     ),
     _p(
-      '$root.image.source',
+      '$root.image.location',
       'text',
-      'The picture: an asset path, an https URL or a '
-          '`github:owner/repo/path@ref` address (`http` only with '
-          '`spring.remote.allow-insecure`). Required.',
+      'The picture: an asset path (or `asset:` and the path), an https '
+          'URL, `github:owner/repo/path@ref` or a prefix of a '
+          '`ProtocolResolver` bean (`http` only with '
+          '`spring.remote.allow-insecure`; headers and timeouts from an '
+          'HTTP service group of the RestClient starter). Required.',
     ),
     _p(
       '$root.image.refresh',
       'duration',
-      'How old the cache may get before the picture is looked at again in '
+      'How old the cache may get before the picture is read again in '
           'the background.',
     ),
     _p(
-      '$root.image.source-sha256',
+      '$root.image.sha256',
       'text',
       'The file must have exactly this SHA-256 digest (64 hexadecimal '
           'digits).',
     ),
     _p(
-      '$root.image.headers.*',
-      'text',
-      'A request header, such as `Authorization`; `\${...}` placeholders '
-          'are resolved by the configuration.',
-    ),
-    _p(
-      '$root.image.timeout',
-      'duration',
-      'The longest a download may take.',
-      defaultValue: '10s',
-    ),
-    _p(
       '$root.image.fallback',
       'text',
-      'An asset shown while a network image is not there yet.',
+      'An asset shown while an image read from a location is not there '
+          'yet.',
     ),
     _p(
       '$root.image.fit',
@@ -1005,7 +998,7 @@ List<ThemeProp> _loaders() => [
         '`github:owner/repo/path@ref`.',
   ),
   _p(
-    'loaders.*.web-sha256',
+    'loaders.*.sha256',
     'text',
     'For a downloaded `web`: the SHA-256 (64 hexadecimal digits) the file '
         'must have; another file is refused.',
@@ -1110,8 +1103,9 @@ List<ThemeProp> _splash() => [
   _p(
     'splash.logo.source',
     'text',
-    'The logo: an asset path or an https URL. It takes the other image '
-        'keys of `background.image` (`refresh`, `fallback`, ...).',
+    'The logo: an asset path or a location, as `background.image.location`. '
+        'It takes the other image keys of `background.image` (`sha256`, '
+        '`refresh`, `fallback`).',
   ),
   _p(
     'splash.logo.size',

@@ -174,17 +174,27 @@ enum SceneLoad {
   lazy,
 }
 
-/// A model of `spring.flutter.scene.models.<name>`.
-final class SceneModelProperties {
+/// A model of `spring.flutter.scene.models.<name>`: the [ResourceLocation]
+/// of its `.glb` file, read through the `ResourceLocations` bean.
+final class SceneModelProperties implements ResourceLocation {
   /// Settings with these values.
-  const SceneModelProperties({this.source, this.preload});
+  const SceneModelProperties({this.location = '', this.sha256, this.preload});
 
   /// Where the model's `.glb` file is: an asset of the app
-  /// (`asset:assets/models/crate.glb`, listed under `flutter: assets:`) or
-  /// an address (`https://cdn.example.com/crate.glb`; in a browser its
-  /// server must allow the page's origin). Not a file of `lib/resources/`:
-  /// those are embedded into the app's code, a megabyte at most.
-  final String? source;
+  /// (`asset:assets/models/crate.glb`, listed under `flutter: assets:`), an
+  /// address (`https://cdn.example.com/crate.glb`; in a browser its server
+  /// must allow the page's origin), `github:owner/repo/path@ref`, or a
+  /// prefix a `ProtocolResolver` bean serves (the Supabase starter's
+  /// `supabase-storage:`). `http` only with `spring.remote.allow-insecure`.
+  /// Rather not a file of `lib/resources/`: those are embedded into the
+  /// app's code, a megabyte at most.
+  @override
+  final String location;
+
+  /// The SHA-256 the file must have, in hexadecimal; another file fails
+  /// the model's load. Not set: the file is not checked.
+  @override
+  final String? sha256;
 
   /// When it is loaded: `eager` with the splash, `lazy` when a scene first
   /// shows it. Not set: as `spring.flutter.scene.preload`.

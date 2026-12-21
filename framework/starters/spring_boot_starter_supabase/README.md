@@ -150,6 +150,7 @@ spring:
 | `spring.supabase.realtime.timeout` | duration | `10s` | How long a join or a message waits for its answer |
 | `spring.supabase.realtime.max-message-size` | data size | `4MB` | The largest message read from Realtime; a larger one closes the connection |
 | `spring.supabase.storage.signed-url-expiry` | duration | `1h` | How long a signed URL is valid when the call does not say |
+| `spring.supabase.storage.locations.enabled` | boolean | `true` | Whether `supabase-storage:<bucket>/<path>` locations read objects of Storage; `false` without a profile leaves the resolver out of the build |
 | `spring.supabase.functions.region` | string | none | The region the functions run in (the `x-region` header); the nearest one when not set |
 | `spring.supabase.functions.timeout` | duration | `spring.supabase.timeout` | How long a call of a function may take, its retries included |
 | `spring.supabase.cache.shared` | list | empty | The caches whose entries are the same for every user; every other cache keeps the entries of each caller apart |
@@ -1875,7 +1876,27 @@ and the size, never what the body holds: never "no objects", "it
 exists" or, for a write, "done".
 
 An upload is read whole before it is sent, a stream too. There is no
-resumable upload (TUS) and no `Resource` of an object.
+resumable upload (TUS).
+
+**Objects as resources.** A `supabase-storage:<bucket>/<path>` location
+is an object of Storage, wherever a location is read: `@Value` with a
+`Resource` parameter, `context.getResource(...)`, a WebAssembly module of
+`spring_ffi_core`.
+
+```yaml
+spring:
+  ffi:
+    modules:
+      thumbnails:
+        location: supabase-storage:modules/thumbnails.wasm
+        sha256: 9f2c...
+```
+
+The object is downloaded when it is read: as the service role when
+`spring.supabase.service-role-key` is set, otherwise with the caller's
+credentials. `exists()` is always `true`; a missing object fails the
+read. `spring.supabase.storage.locations.enabled: false` in the
+configuration without a profile leaves the resolver out of the build.
 
 ## Edge Functions
 
@@ -2260,7 +2281,6 @@ Supabase CLI and tests of both, without a project and against one.
 - **A `SupabaseContainer`** for an application's tests.
 - **Streamed uploads** and resumable uploads (TUS): an upload is read
   whole before it is sent.
-- **`resource(bucket, path)`**: no `Resource` of an object.
 - **`save` of an aggregate (`@MappedCollection`) on the REST store**: it
   is written in a database function (see
   [Aggregates](#aggregates-mappedcollection)).

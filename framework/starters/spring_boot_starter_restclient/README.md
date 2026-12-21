@@ -244,6 +244,38 @@ class HttpSetup {
 `RestClient.create()` stays outside all of this: no customizers, no
 allowed addresses, a transport of its own.
 
+## Files of the configuration
+
+The `urlFetcher` bean reads every address the application context reads:
+a theme, a WebAssembly module or an A2UI catalog of the configuration,
+`@Value('https://...') Resource`, `spring.config.import`. An address under
+a group's `base-url` is read by that group's client (the longest base URL
+wins), so its `default-header`, timeouts and interceptors apply; any other
+by a client of the `restClientBuilder` setup. A token for private files is
+one group:
+
+```yaml
+spring:
+  http:
+    serviceclient:
+      private-files:
+        base-url: https://cdn.example.com/private/
+        default-header:
+          X-Api-Key: ${CDN_KEY}
+  ffi:
+    modules:
+      thumbnails:
+        location: https://cdn.example.com/private/thumbnails.wasm
+        sha256: 3b7e5c1f0a9d4e2b8c6f1a0d9e8b7c6a5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c
+```
+
+The host of an address written in the configuration is allowed by itself,
+on its port; a private or loopback address still needs an entry. With
+`spring.remote.allow-insecure`, an `https://` address whose certificate is
+not valid is read by a transport that accepts it. The build sends the
+files it downloads with the same groups' headers. See
+[Resource locations](https://farum-azula.org/docs/resource-locations).
+
 ## Outgoing addresses: denied until allowed
 
 The `httpTransport` bean calls only:
@@ -324,6 +356,7 @@ addresses are then yours to check. The check cannot be switched off.
 | `restClientBuilderConfigurer` | `RestClientBuilderConfigurer` | sets a builder up as the starter does |
 | `restClientBuilder` | `RestClientBuilder` | prototype: a new builder for each injection |
 | `httpServiceGroups` | `HttpServiceGroups` | the client of each group |
+| `urlFetcher` | `RestClientUrlFetcher` (`UrlFetcher`) | reads every address the application context reads (below); unless the application has a `UrlFetcher` |
 | `eventStreamRetryAdapter` | `EventStreamRetryAdapter` (`RetryStreamAdapter`) | with `spring.resilience.enabled: true` only: a `@Retryable` method that returns an `EventStream` stays an `EventStream` when retried |
 
 ## Testing

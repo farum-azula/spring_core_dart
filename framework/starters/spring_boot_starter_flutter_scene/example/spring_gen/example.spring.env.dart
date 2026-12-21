@@ -490,9 +490,9 @@ const Map<String, String> _$dartDefines = {
     'SPRING_FLUTTER_SCENE_MAXFRAMERATE': String.fromEnvironment(
       'SPRING_FLUTTER_SCENE_MAXFRAMERATE',
     ),
-  if (bool.hasEnvironment('SPRING_FLUTTER_SCENE_MODELS_CRATE_SOURCE'))
-    'SPRING_FLUTTER_SCENE_MODELS_CRATE_SOURCE': String.fromEnvironment(
-      'SPRING_FLUTTER_SCENE_MODELS_CRATE_SOURCE',
+  if (bool.hasEnvironment('SPRING_FLUTTER_SCENE_MODELS_CRATE_LOCATION'))
+    'SPRING_FLUTTER_SCENE_MODELS_CRATE_LOCATION': String.fromEnvironment(
+      'SPRING_FLUTTER_SCENE_MODELS_CRATE_LOCATION',
     ),
   if (bool.hasEnvironment('SPRING_FLUTTER_SCENE_PAUSEOFFSCREEN'))
     'SPRING_FLUTTER_SCENE_PAUSEOFFSCREEN': String.fromEnvironment(
@@ -1560,9 +1560,9 @@ const Map<String, String> _$dartDefines = {
     'spring.flutter.scene.max-frame-rate': String.fromEnvironment(
       'spring.flutter.scene.max-frame-rate',
     ),
-  if (bool.hasEnvironment('spring.flutter.scene.models.crate.source'))
-    'spring.flutter.scene.models.crate.source': String.fromEnvironment(
-      'spring.flutter.scene.models.crate.source',
+  if (bool.hasEnvironment('spring.flutter.scene.models.crate.location'))
+    'spring.flutter.scene.models.crate.location': String.fromEnvironment(
+      'spring.flutter.scene.models.crate.location',
     ),
   if (bool.hasEnvironment('spring.flutter.scene.pause-off-screen'))
     'spring.flutter.scene.pause-off-screen': String.fromEnvironment(

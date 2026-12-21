@@ -1,0 +1,29 @@
+# The project is the function's environment (SUPABASE_URL,
+# SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY). The module is the test
+# module of framework/rust/spring_ffi_test_module, committed as
+# framework/core/spring_ffi_core/example/lib/resources/modules/greeter.wasm
+# and uploaded by test/stack_test.dart to the private bucket `modules`:
+# read as the service role, checked by its sha256 (test/module_test.dart
+# compares it with the committed file), loaded at the first call.
+#
+# On Cloudflare Workers (test/cloudflare_test.dart), which compile no
+# WebAssembly at run time, FFI_MODULE_LOCATION and FFI_MODULE_SHA256 name
+# lib/resources/modules/greeter.wasm instead: the same module with a
+# memory maximum of 16 MB of its own, which the edge build makes a module
+# of the Worker.
+spring:
+  application:
+    name: ffi-test
+  main:
+    banner-mode: off
+  supabase:
+    url: ${SUPABASE_URL:http://127.0.0.1:54321}
+    anon-key: ${SUPABASE_ANON_KEY:}
+    service-role-key: ${SUPABASE_SERVICE_ROLE_KEY:}
+  ffi:
+    modules:
+      greeter:
+        location: ${FFI_MODULE_LOCATION:supabase-storage:modules/greeter.wasm}
+        sha256: ${FFI_MODULE_SHA256:7e2aaff4e1b007180187cd9f600ec439578fca005446fb822833a92a68eaaa2d}
+        memory: 16MB
+        lazy: true

@@ -206,7 +206,7 @@ class _TokensPageState extends State<TokensPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const YamlBox(
-                'badge: { source: assets/images/badge.png }',
+                'badge: { location: assets/images/badge.png }',
                 label: 'application.yml: tokens.brand',
               ),
               SizedBox(height: space.m),

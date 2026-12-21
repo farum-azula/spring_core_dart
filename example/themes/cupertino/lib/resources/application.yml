@@ -119,7 +119,7 @@ spring:
           tagline: The iOS look, written in YAML
           accent: $colors.primary
           # A token with a `source` is an image (see the Images page).
-          badge: { source: assets/images/badge.png }
+          badge: { location: assets/images/badge.png }
         palette:
           # Color expressions: alpha, mix, and a reference to a reference.
           soft: { color: $colors.primary, alpha: 12% }

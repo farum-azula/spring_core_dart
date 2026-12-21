@@ -53,7 +53,7 @@ spring.flutter.theme:
         delay: 120ms
         flicker: { duration: 120ms, repeat: reverse }
       web: web/loaders/neon-doors.html
-      web-sha256: 0000000000000000000000000000000000000000000000000000000000000000
+      sha256: 0000000000000000000000000000000000000000000000000000000000000000
   splash:
     title: NEON
     loader: neon-doors
@@ -107,7 +107,8 @@ void main() {
       expect(flat, isNot(contains("at('web')")));
       // The keys every loader has are the starter's, not the kind's.
       expect(flat, isNot(contains("at('tracks')")));
-      expect(flat, isNot(contains('websha256')));
+      expect(flat, isNot(contains("at('sha256')")));
+      expect(flat, isNot(contains('get sha256')));
     });
 
     test('built-in and foreign kinds get no props class', () {

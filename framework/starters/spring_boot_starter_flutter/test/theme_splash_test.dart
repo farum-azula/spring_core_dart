@@ -86,7 +86,7 @@ void main() {
         'animations.in.duration': '300ms',
       })!;
       expect(splash.background!.color, const Color(0xFF101010));
-      expect(splash.logo!.source, 'assets/logo.png');
+      expect(splash.logo!.location, 'assets/logo.png');
       expect(splash.logoSize, 96);
       expect(splash.title, 'NEON');
       expect(splash.loader, 'dots');

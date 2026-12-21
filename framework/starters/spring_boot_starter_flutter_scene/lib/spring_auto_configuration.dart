@@ -14,7 +14,6 @@ import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart'
         DebugConsoleSegment,
         DebugPanelSection,
         FlutterAppCustomizer,
-        HttpTransport,
         SplashTask;
 import 'package:spring_boot_starter_flutter_scene/src/app/application_scene.dart';
 import 'package:spring_boot_starter_flutter_scene/src/app/application_scene_background.dart';
@@ -217,14 +216,19 @@ final BeanModule springBootStarterFlutterSceneAutoConfiguration = BeanModule(
       preDestroy: (models) => models.dispose(),
       create: (r) => SceneModels(
         properties: r.dependency<SceneProperties>(),
-        resources: r.dependency<ApplicationContext>(),
+        // The bean SpringApplication registers; in a context made without
+        // it (a test's), one over the context's resource loader.
+        locations:
+            r.optionalDependency<ResourceLocations>() ??
+            ResourceLocations(
+              r.dependency<ApplicationContext>(),
+              policy: RemoteAddressPolicy.of(
+                r.dependency<ConfigurableEnvironment>(),
+              ),
+            ),
         engine: r.dependency<SceneEngine>(),
         importer: r.dependency<SceneModelImporter>(),
         events: r.dependency<ApplicationEventPublisher>(),
-        transport: r.optionalDependency<HttpTransport>(),
-        allowInsecure: RemoteAddressPolicy.of(
-          r.dependency<ConfigurableEnvironment>(),
-        ).allowInsecure,
       ),
     ),
     BeanDefinition<SceneMaterialLoader>(

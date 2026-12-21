@@ -71,7 +71,6 @@ import 'package:spring_boot_starter_flutter/src/files/file_cache_store.dart';
 import 'package:spring_boot_starter_flutter/src/files/file_store.dart';
 import 'package:spring_boot_starter_flutter/src/files/file_template.dart';
 import 'package:spring_boot_starter_flutter/src/files/platform_file_store.dart';
-import 'package:spring_boot_starter_flutter/src/files/remote_cache.dart';
 import 'package:spring_boot_starter_flutter/src/notify_listeners.dart';
 import 'package:spring_boot_starter_flutter/src/properties/properties_beans.dart';
 import 'package:flutter/foundation.dart'
@@ -105,7 +104,6 @@ import 'package:spring_boot_starter_flutter/src/theme/theme_image.dart';
 import 'package:spring_boot_starter_flutter/src/theme/theme_source.dart';
 import 'package:spring_boot_starter_logging/spring_boot_starter_logging.dart'
     show LogBuffer, LoggingSystem;
-import 'package:spring_web_dart/spring_web_dart.dart' show HttpTransport;
 
 // The auto-configurations this starter builds on (logging, and through it spring_boot_dart's), so a test of an application that lists only this starter can name them.
 export 'package:spring_boot_starter_logging/spring_auto_configuration.dart';
@@ -278,8 +276,6 @@ final BeanModule springBootStarterFlutterAutoConfiguration = BeanModule(
       source: _source,
       create: (r) => SpringThemes.fromEnvironment(
         r.dependency<ConfigurableEnvironment>(),
-        addresses:
-            r.optionalDependency<RemoteAddresses>() ?? const RemoteAddresses(),
         // The design libraries of the application's starters.
         designs: ThemeDesigns.of(
           r.optionalDependency<SpringFactories>() ?? const SpringFactories(),
@@ -344,21 +340,16 @@ final BeanModule springBootStarterFlutterAutoConfiguration = BeanModule(
       name: 'resourceCache',
       source: _source,
       preDestroy: (cache) => cache.close(),
-      create: (r) {
-        final properties = r.dependency<FlutterResourcesCacheProperties>();
-        return ResourceCache(
-          store: r.dependency<CacheStore>(),
-          properties: properties,
-          fetcher: RemoteFetcher(
-            transport: r.optionalDependency<HttpTransport>(),
-            timeout: const Duration(seconds: 30),
-            maxBytes: properties.maxEntrySize?.toBytes() ?? 50 * 1024 * 1024,
-            allowInsecure: RemoteAddressPolicy.of(
-              r.dependency<ConfigurableEnvironment>(),
-            ).allowInsecure,
-          ),
-        );
-      },
+      create: (r) => ResourceCache(
+        store: r.dependency<CacheStore>(),
+        properties: r.dependency<FlutterResourcesCacheProperties>(),
+        // The application's, as the resource loader reads an address.
+        fetcher:
+            r.optionalDependency<UrlFetcher>() ?? const PlatformUrlFetcher(),
+        allowInsecure: RemoteAddressPolicy.of(
+          r.dependency<ConfigurableEnvironment>(),
+        ).allowInsecure,
+      ),
     ),
     BeanDefinition<CachedResourceRegistrar>(
       name: 'cachedResourceRegistrar',
@@ -392,7 +383,7 @@ final BeanModule springBootStarterFlutterAutoConfiguration = BeanModule(
         r.dependency<ConfigurableEnvironment>(),
         themes: r.dependency<SpringThemes>(),
         files: r.dependency<FileTemplate>(),
-        transport: r.optionalDependency<HttpTransport>(),
+        locations: _resourceLocations(r),
       ),
       preDestroy: (loader) => loader.dispose(),
     ),
@@ -403,16 +394,22 @@ final BeanModule springBootStarterFlutterAutoConfiguration = BeanModule(
       create: (r) => ThemeImageLoader(
         themes: r.dependency<SpringThemes>(),
         files: r.dependency<FileTemplate>(),
-        transport: r.optionalDependency<HttpTransport>(),
-        allowInsecure: RemoteAddressPolicy.of(
-          r.dependency<ConfigurableEnvironment>(),
-        ).allowInsecure,
+        locations: _resourceLocations(r),
       ),
       preDestroy: (loader) => loader.dispose(),
     ),
   ],
   imports: [flutterConfigBeans],
 );
+
+// The `ResourceLocations` bean `SpringApplication` registers; one over the
+// context's resource loader in a context made without it (a test's).
+ResourceLocations _resourceLocations(DependencyResolver r) =>
+    r.optionalDependency<ResourceLocations>() ??
+    ResourceLocations(
+      r.dependency<ResourceLoader>(),
+      policy: RemoteAddressPolicy.of(r.dependency<ConfigurableEnvironment>()),
+    );
 
 /// The page magnifier around the app (`PageMagnifier`, through
 /// `pageMagnifierCustomizer`): a pinch on a trackpad, or Ctrl and the

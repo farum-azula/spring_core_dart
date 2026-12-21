@@ -43,7 +43,7 @@ mean another `if` in an existing class. As Spring does, rely first on:
 
 - **chains of responsibility**: an interface whose implementations are
   asked in order, the first that supports a value handles it
-  (`RemoteAddressResolver` in `RemoteAddresses`, `PropertySourceLoader`,
+  (`ProtocolResolver` beans in the resource loader, `PropertySourceLoader`,
   `HandlerMethodArgumentResolver`, `PlatformConsoleFactory` in
   `PlatformConsole.factories`);
 - **factories and registries**: one place that makes or finds the
@@ -57,7 +57,7 @@ Built-in implementations use the same extension point as the
 application's own, and come after them; the application adds its own
 through a bean, or, for what runs before the beans exist, through
 `SpringApplication` (as `environmentPostProcessors` and
-`addressResolvers`). The extension point is public and documented, so an
+`resourceLoader`). The extension point is public and documented, so an
 application or a library can use it for its own needs.
 
 ## Logging never waits

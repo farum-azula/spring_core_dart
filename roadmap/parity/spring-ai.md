@@ -118,7 +118,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 | `spring-ai-s3-vector-store` | out (integration), decided (roadmap/spring_ai.md): An external vector store; 1.0 has the vector store API and SimpleVectorStore. |  |  |  |  |  |
 | `spring-ai-session` | in | 33 / 33 | 0 | 0 | 14 / 205 | 0 / 0 |
 | `spring-ai-session-advisor` | in | 4 / 4 | 0 | 0 | 6 / 24 | 0 / 0 |
-| `spring-ai-session-jdbc` | in | 3 / 3 | 0 | 0 | 1 / 23 | 0 / 0 |
+| `spring-ai-session-jdbc` | in | 3 / 3 | 0 | 0 | 4 / 23 | 0 / 0 |
 | `spring-ai-spring-boot-docker-compose` | out (integration), proposed: Docker Compose services in development. |  |  |  |  |  |
 | `spring-ai-spring-boot-testcontainers` | out (integration), proposed: Testcontainers, a Java library. |  |  |  |  |  |
 | `spring-ai-stability-ai` | out (integration), proposed: Stability AI, a provider the AI starter does not have. |  |  |  |  |  |
@@ -1531,7 +1531,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 ### Found types with members missing (1)
 
-- `org.springframework.ai.session.jdbc.JdbcSessionRepository`, 1 of 15: `builder`
+- `org.springframework.ai.session.jdbc.JdbcSessionRepository` (Dart `SupabaseSessionRepository`), 4 of 15: `DEFAULT_INDEXED_ATTRIBUTES`, `MAX_INDEXED_VALUE_LENGTH`, `builder`, `getIndexedAttributes`
 
 ### Left out
 

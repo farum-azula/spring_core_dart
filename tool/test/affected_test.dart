@@ -264,6 +264,10 @@ targets:
         // Its example's application (example/) and the bootstrap of its
         // @SpringBootTest class (test/declarative/) are generated.
         'spring_messaging_core',
+        // Its example's application (example/: the @FfiExchange interface
+        // and the embedded module) and its @SpringBootTest bootstrap are
+        // generated.
+        'spring_ffi_core',
       });
     });
 

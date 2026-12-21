@@ -493,6 +493,9 @@ final class BindContext {
     List<BindSource> scope,
   ) {
     final type = introspection.type;
+    if (_fromPlainValue(introspection, name, scope) case final value?) {
+      return value;
+    }
     if (!_mayHaveDescendants(name, scope, recursive: _binding.contains(type))) {
       return unbound;
     }
@@ -515,6 +518,42 @@ final class BindContext {
       return bound ? target : unbound;
     } finally {
       _binding.removeLast();
+    }
+  }
+
+  // A value object whose constructor has one required `String` parameter
+  // is also bound from a plain value at [name]
+  // (`template: https://cdn.example.com/a.html` for a `ResourceLocation`),
+  // as Spring Boot converts a value through a single-argument constructor;
+  // `null` when [name] holds no plain text.
+  Object? _fromPlainValue(
+    Introspection<Object> introspection,
+    ConfigurationPropertyName name,
+    List<BindSource> scope,
+  ) {
+    final constructor = introspection.constructor;
+    if (constructor == null) {
+      return null;
+    }
+    final required = [
+      for (final parameter in constructor.parameters)
+        if (parameter.isRequired) parameter,
+    ];
+    if (required.length != 1 || required.single.type.type != String) {
+      return null;
+    }
+    final raw = findProperty(name, scope);
+    if (raw is! String || raw.trim().isEmpty) {
+      return null;
+    }
+    final parameter = required.single;
+    try {
+      return parameter.isNamed
+          ? constructor.newInstance(const [], {parameter.symbol!: raw.trim()})
+          : constructor.newInstance([raw.trim()], const {});
+    } on Object catch (error) {
+      _error(name, 'could not create ${introspection.type}: $error', raw);
+      return null;
     }
   }
 

@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-/// The file and network access of the resource classes on a platform
-/// without `dart:io` (the web): no file exists, and reading throws
+/// The file access of the resource classes on a platform without
+/// `dart:io` (the web): no file exists, and reading throws
 /// [UnsupportedError].
 ///
 /// Internal: a conditional import picks this file, or the `dart:io`
@@ -28,27 +28,6 @@ abstract final class FileAccess {
   /// Throws [UnsupportedError].
   static Stream<List<int>> openRead(String path, [int? start, int? end]) =>
       _unsupported();
-
-  /// Completes with an [UnsupportedError].
-  static Future<Uint8List> readUrl(Uri url) async =>
-      throw UnsupportedError('Reading URLs is not supported');
-
-  /// Completes with an [UnsupportedError].
-  static Future<({int status, String? contentType, Uint8List bytes})> getUrl(
-    Uri url,
-  ) async => throw UnsupportedError('Reading URLs is not supported');
-
-  /// Completes with an [UnsupportedError].
-  static Future<Uint8List> readPropertyFileUrl(Uri url) async =>
-      throw UnsupportedError('Reading URLs is not supported');
-
-  /// Completes with an [UnsupportedError], as reading does.
-  static Future<int> urlStatus(Uri url) async =>
-      throw UnsupportedError('Reading URLs is not supported');
-
-  /// Always `true`, so that the following read fails with a clear "URLs
-  /// are not supported" error instead of a misleading "not found".
-  static Future<bool> urlExists(Uri url) async => true;
 
   /// Returns [path] unchanged.
   static String absolute(String path) => path;

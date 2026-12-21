@@ -17,6 +17,7 @@ import 'package:spring_boot_dart/src/hot_reload.dart';
 import 'package:spring_boot_dart/src/properties/boot_properties.dart';
 import 'package:spring_boot_dart/src/properties/properties.dart';
 import 'package:spring_boot_dart/src/renamed_properties.dart';
+import 'package:spring_boot_dart/src/resource_locations.dart';
 import 'package:spring_boot_dart/src/runners.dart';
 import 'package:spring_boot_dart/src/spring_factories.dart';
 import 'package:spring_boot_dart/src/startup_info_stub.dart'
@@ -127,7 +128,6 @@ class SpringApplication {
     Map<String, Object?> defaultProperties = const {},
     List<String> additionalProfiles = const [],
     List<EnvironmentPostProcessor> environmentPostProcessors = const [],
-    List<RemoteAddressResolver> addressResolvers = const [],
     this.applicationStartup = ApplicationStartup.none,
     Map<String, String> dartDefines = const {},
     this.banner,
@@ -146,8 +146,7 @@ class SpringApplication {
        _defaultProperties = {...defaultProperties},
        additionalProfiles = List.unmodifiable(additionalProfiles),
        dartDefines = Map.unmodifiable(dartDefines),
-       environmentPostProcessors = List.unmodifiable(environmentPostProcessors),
-       remoteAddresses = RemoteAddresses(List.unmodifiable(addressResolvers));
+       environmentPostProcessors = List.unmodifiable(environmentPostProcessors);
 
   /// The application's own bean modules, registered first and in this
   /// order. The generator passes one module with every bean of the
@@ -383,13 +382,6 @@ class SpringApplication {
   /// depending on their order. See [EnvironmentPostProcessor].
   final List<EnvironmentPostProcessor> environmentPostProcessors;
 
-  /// The addresses the configuration downloads from (themes, images, page
-  /// loaders): the `addressResolvers` given to the constructor, then the
-  /// built-in ones (`github:`, `https://`). Passed to the application, as
-  /// [environmentPostProcessors] are, because the themes are read before
-  /// the beans exist; the context has it as the `remoteAddresses` bean.
-  final RemoteAddresses remoteAddresses;
-
   /// What the starters add before the beans exist: the constants of
   /// `AutoConfigurationModule.factories` of every one of
   /// [autoConfigurations], found by type with `factories.load<T>()`. The
@@ -446,6 +438,19 @@ class SpringApplication {
   /// a `DefaultResourceLoader` by default. In Flutter, pass a loader that
   /// reads assets and start with [runAsync], since assets can only be
   /// read asynchronously.
+  ///
+  /// The `ProtocolResolver` beans serve locations once the beans exist; a
+  /// prefix that `spring.config.import` reads before them is a resolver of
+  /// this loader:
+  ///
+  /// ```dart
+  /// final app = SpringApplication(
+  ///   [appBeans],
+  ///   resourceLoader: DefaultResourceLoader(
+  ///     protocolResolvers: [const VaultFiles()],
+  ///   ),
+  /// );
+  /// ```
   final ResourceLoader? resourceLoader;
 
   /// Where the failure report of a failed start goes instead of the log;
@@ -1154,14 +1159,17 @@ class SpringApplication {
         types: const [DeferredLogs],
       )
       ..registerSingleton(
-        'remoteAddresses',
-        remoteAddresses,
-        types: const [RemoteAddresses],
-      )
-      ..registerSingleton(
         'springFactories',
         factories,
         types: const [SpringFactories],
+      )
+      ..registerSingleton(
+        ResourceLocations.beanName,
+        ResourceLocations(
+          context,
+          policy: RemoteAddressPolicy.of(environment),
+        ),
+        types: const [ResourceLocations],
       )
       ..addBeanPostProcessor(
         ConfigurationPropertiesBinder(

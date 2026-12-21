@@ -9,7 +9,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 25,
+      "line": 27,
       "class": "A2uiProperties"
     },
     {
@@ -19,17 +19,17 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 31,
+      "line": 33,
       "class": "A2uiProperties"
     },
     {
       "name": "spring.ai.a2ui.catalogs",
-      "type": "List<String>",
-      "description": "Catalog documents of other parties the agent knows beside the application's: `resources:` locations (read from the application's resources, no network) and `https://` URLs of an origin of `spring.ai.a2ui.remote-catalogs.allowed-origins`. Each is read once, when the application starts; one that cannot be read fails the start. Empty by default.",
+      "type": "List<ResourceLocation>",
+      "description": "Catalog documents of other parties the agent knows beside the application's: locations read through the `ResourceLocations` bean (`resources:`, `https://`, `github:`, a `ProtocolResolver` bean's prefix), each optionally pinned to its `sha256`. Each is read once, when the application starts; one that cannot be read fails the start. A catalog's text goes into the model's system prompt: pin one you do not control. Empty by default.",
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 39,
+      "line": 42,
       "class": "A2uiProperties"
     },
     {
@@ -39,7 +39,7 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 166,
+      "line": 161,
       "class": "A2uiClientCatalogProperties"
     },
     {
@@ -49,7 +49,7 @@
       "default": "32KB",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 170,
+      "line": 165,
       "class": "A2uiClientCatalogProperties"
     },
     {
@@ -59,7 +59,7 @@
       "default": "64KB",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 175,
+      "line": 170,
       "class": "A2uiClientCatalogProperties"
     },
     {
@@ -69,7 +69,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 20,
+      "line": 22,
       "class": "A2uiProperties"
     },
     {
@@ -79,7 +79,7 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 112,
+      "line": 115,
       "class": "A2uiLinkProperties"
     },
     {
@@ -89,7 +89,7 @@
       "default": 10,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 49,
+      "line": 52,
       "class": "A2uiProperties"
     },
     {
@@ -99,7 +99,7 @@
       "default": "64KB",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 44,
+      "line": 47,
       "class": "A2uiProperties"
     },
     {
@@ -109,7 +109,7 @@
       "default": [],
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 85,
+      "line": 88,
       "class": "A2uiMediaProperties"
     },
     {
@@ -119,7 +119,7 @@
       "default": 1000,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 201,
+      "line": 196,
       "class": "A2uiMemoryProperties"
     },
     {
@@ -129,7 +129,7 @@
       "default": 20,
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 206,
+      "line": 201,
       "class": "A2uiMemoryProperties"
     },
     {
@@ -143,23 +143,13 @@
       "class": "A2uiRemoteAgentProperties"
     },
     {
-      "name": "spring.ai.a2ui.remote-catalogs.allowed-origins",
-      "type": "List<String>",
-      "description": "The origins (`https://host`, or `https://host:port`) whose catalog documents the agent reads. Empty by default: none.",
-      "default": [],
-      "deprecated": null,
-      "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 138,
-      "class": "A2uiRemoteCatalogProperties"
-    },
-    {
       "name": "spring.ai.a2ui.remote-catalogs.max-size",
       "type": "DataSize",
-      "description": "The largest catalog document read from a URL; a larger one fails the start. 256KB by default.",
+      "description": "The largest catalog document read from outside the build; a larger one fails the start. 256KB by default.",
       "default": "256KB",
       "deprecated": null,
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 142,
+      "line": 137,
       "class": "A2uiRemoteCatalogProperties"
     },
     {
@@ -6125,7 +6115,7 @@
         "springBootStarterAiA2uiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/spring_auto_configuration.dart",
-      "line": 1011,
+      "line": 1003,
       "injects": [],
       "members": [
         {
@@ -6200,32 +6190,6 @@
       ]
     },
     {
-      "name": "a2uiCatalogAddresses",
-      "type": "AllowedAddressesContributor",
-      "types": [
-        "AllowedAddressesContributor"
-      ],
-      "scope": "singleton",
-      "primary": false,
-      "qualifiers": [],
-      "profiles": [],
-      "conditions": [],
-      "modules": [
-        "springBootStarterAiA2uiAutoConfiguration"
-      ],
-      "source": "package:spring_boot_starter_ai/spring_auto_configuration.dart",
-      "line": 1004,
-      "injects": [],
-      "members": [
-        {
-          "name": "allowedAddresses",
-          "kind": "method",
-          "type": "Iterable<String>",
-          "parameters": []
-        }
-      ]
-    },
-    {
       "name": "a2uiCatalogDocuments",
       "type": "A2uiCatalogDocuments",
       "types": [
@@ -6241,7 +6205,7 @@
         "springBootStarterAiA2uiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/spring_auto_configuration.dart",
-      "line": 990,
+      "line": 988,
       "injects": [],
       "members": [
         {
@@ -6251,11 +6215,6 @@
           "parameters": []
         },
         {
-          "name": "allowedOrigins",
-          "kind": "field",
-          "type": "Set<String>"
-        },
-        {
           "name": "catalogs",
           "kind": "getter",
           "type": "List<Catalog<ComponentApi, FunctionApi>>"
@@ -6263,7 +6222,7 @@
         {
           "name": "locations",
           "kind": "field",
-          "type": "List<String>"
+          "type": "List<ResourceLocation>"
         },
         {
           "name": "maxBytes",
@@ -6289,7 +6248,7 @@
         "springBootStarterAiA2uiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/spring_auto_configuration.dart",
-      "line": 965,
+      "line": 963,
       "injects": [],
       "members": [
         {
@@ -6497,7 +6456,7 @@
         "springBootStarterAiA2uiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 163,
+      "line": 158,
       "injects": [],
       "members": [
         {
@@ -6532,7 +6491,7 @@
         "springBootStarterAiA2uiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 109,
+      "line": 112,
       "injects": [],
       "members": [
         {
@@ -6557,7 +6516,7 @@
         "springBootStarterAiA2uiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 82,
+      "line": 85,
       "injects": [],
       "members": [
         {
@@ -6582,7 +6541,7 @@
         "springBootStarterAiA2uiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 198,
+      "line": 193,
       "injects": [],
       "members": [
         {
@@ -6612,7 +6571,7 @@
         "springBootStarterAiA2uiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 16,
+      "line": 18,
       "injects": [],
       "members": [
         {
@@ -6636,7 +6595,7 @@
         {
           "name": "catalogs",
           "kind": "field",
-          "type": "List<String>"
+          "type": "List<ResourceLocation>"
         },
         {
           "name": "enabled",
@@ -6716,14 +6675,9 @@
         "springBootStarterAiA2uiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart",
-      "line": 135,
+      "line": 134,
       "injects": [],
       "members": [
-        {
-          "name": "allowedOrigins",
-          "kind": "field",
-          "type": "List<String>"
-        },
         {
           "name": "maxSize",
           "kind": "field",
@@ -11044,7 +10998,7 @@
         "springBootStarterAiMcpServerAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/spring_auto_configuration.dart",
-      "line": 848,
+      "line": 846,
       "injects": [],
       "members": [
         {
@@ -12022,7 +11976,7 @@
         "springBootStarterAiMcpServerBrowserAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/spring_auto_configuration.dart",
-      "line": 921,
+      "line": 919,
       "injects": [],
       "members": []
     },
@@ -19987,7 +19941,7 @@
         "springBootStarterAiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/spring_auto_configuration.dart",
-      "line": 106,
+      "line": 104,
       "injects": [],
       "members": [
         {
@@ -20603,5 +20557,8 @@
       ]
     }
   ],
-  "profiles": []
+  "profiles": [],
+  "locations": [
+    "spring.ai.a2ui.catalogs[*]"
+  ]
 }

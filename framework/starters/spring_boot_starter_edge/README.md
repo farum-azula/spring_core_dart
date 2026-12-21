@@ -94,7 +94,7 @@ configuration it cannot read) is printed as a warning.
 | `--platform` | Written to | Files | Deploy |
 |---|---|---|---|
 | `supabase` | `supabase/functions/<name>/` | `index.ts`, `main.js`, `prelude.js` | `supabase functions deploy <name>` |
-| `cloudflare` | `build/cloudflare/` | `worker.mjs`, `main.js`, `prelude.js`; `wrangler.toml` in the application's directory (once) | `npx wrangler deploy` |
+| `cloudflare` | `build/cloudflare/` | `worker.mjs`, `main.js`, `prelude.js`; `modules.js` and `modules/` with compiled modules; `wrangler.toml` in the application's directory (once) | `npx wrangler deploy` |
 | `aws` | `build/aws/` | `index.mjs`, `main.cjs`, `prelude.js` | zip the directory; runtime Node.js 22, handler `index.handler` |
 | `deno` | `build/deno/` | `main.ts`, `main.js`, `prelude.js` | Deno Deploy with `main.ts` as the entry point; anywhere else `deno run -A main.ts` (`PORT`) |
 | `netlify` | `netlify/edge-functions/<name>/` | `index.js`, `main.js`, `prelude.js` | Netlify's build runs the command |
@@ -232,6 +232,17 @@ function.
 - `wrangler.toml` is written once into the application's directory, with
   the name, the built `worker.mjs` as `main` and today's compatibility
   date; after that it is yours (bindings, routes, cron triggers).
+- **Compiled modules.** A Worker may not compile WebAssembly at run
+  time. The build copies every `lib/resources/**/*.wasm` to `modules/`
+  and writes `modules.js`, which imports them as modules of the Worker
+  (wrangler compiles them at deploy) and registers them by their sha256
+  under `Symbol.for("spring.wasm.modules")`; `worker.mjs` imports it
+  first. [`spring_ffi_core`](../../core/spring_ffi_core/README.md) takes
+  a module of its `resources:` location from there. Its bytes must be
+  the bytes it runs, so the module declares its own memory maximum of at
+  most its `memory` limit (Rust: `RUSTFLAGS="-C
+  link-arg=--max-memory=<bytes>"`); a module fetched at run time cannot
+  run on a Worker.
 - **Bindings.** The bean `cloudflareBindings` gives the Worker's KV
   namespaces and D1 databases by the names of their bindings:
 

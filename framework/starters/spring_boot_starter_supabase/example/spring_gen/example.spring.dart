@@ -624,6 +624,7 @@ _i1.SpringApplication get springApplication => _i1.SpringApplication(
             !const bool.fromEnvironment('dart.library.ui')) ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
       _i24.springBootStarterSupabaseServerAutoConfiguration,
+    _i24.springBootStarterSupabaseStorageLocationsAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
       _i25.springBootStarterWebAutoConfiguration,
@@ -687,6 +688,10 @@ _i1.SpringApplication get springApplication => _i1.SpringApplication(
               r'springBootStarterSecurityOAuth2ClientAutoConfiguration',
             ],
           ),
+    _i24.springBootStarterSupabaseStorageLocationsAutoConfiguration:
+        const _i1.AutoConfigurationModule(
+          after: [r'springBootStarterSupabaseAutoConfiguration'],
+        ),
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
       _i25.springBootStarterWebRateLimitAutoConfiguration:

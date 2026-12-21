@@ -389,8 +389,7 @@ final class SpringThemeData {
       }
       final segments = key.split('.');
       for (var i = 2; i < segments.length; i++) {
-        if (segments[i] == 'color' &&
-            !(segments[i - 1] == 'headers' || segments.contains('headers'))) {
+        if (segments[i] == 'color') {
           nodes.add(segments.take(i).join('.'));
         }
       }
@@ -496,11 +495,7 @@ final class SpringThemeData {
     final resolved = config.nameOf(name) ?? name;
     return SpringThemeData._(
       resolved,
-      ThemeProperties(
-        resolved,
-        config.resolve(resolved),
-        addresses: config.addresses,
-      ),
+      ThemeProperties(resolved, config.resolve(resolved)),
       config.designs,
     );
   }
@@ -670,7 +665,7 @@ final class SpringThemeData {
   final Map<String, ThemeImage> _tokenImages = {};
 
   /// The image token `tokens.<path>` (a token that is a map with
-  /// `source`); `null` when there is none.
+  /// `location`); `null` when there is none.
   ThemeImage? tokenImage(String path) => _tokenImages[_tokenKey(path)];
 
   /// Every image the theme names: the background's, the screens' and the
@@ -681,21 +676,17 @@ final class SpringThemeData {
     ..._tokenImages.values,
   ];
 
-  // A token that is a map with `source` (and only image keys) is an image.
+  // A token that is a map with `location` (and only image keys) is an
+  // image.
   void _readImageTokens(ThemeProperties p) {
-    const imageKeys = {
-      'source',
-      'refresh',
-      'sourcesha256',
-      'headers',
-      'timeout',
-      'fallback',
+    final imageKeys = {
+      for (final key in ThemeImage.keys) ThemeValues.canonical(key),
     };
     for (final key in p.values.keys.toList()) {
-      if (!key.startsWith('tokens.') || !key.endsWith('.source')) {
+      if (!key.startsWith('tokens.') || !key.endsWith('.location')) {
         continue;
       }
-      final path = key.substring(0, key.length - '.source'.length);
+      final path = key.substring(0, key.length - '.location'.length);
       if (path == 'tokens' || path.split('.').length < 3) {
         continue;
       }

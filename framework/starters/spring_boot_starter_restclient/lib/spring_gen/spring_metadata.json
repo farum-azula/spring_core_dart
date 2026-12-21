@@ -236,7 +236,7 @@
         "springBootStarterRestclientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_restclient/src/rest_client_auto_configuration.dart",
-      "line": 41,
+      "line": 46,
       "injects": [],
       "members": [
         {
@@ -375,7 +375,7 @@
         "springBootStarterRestclientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_restclient/src/rest_client_auto_configuration.dart",
-      "line": 111,
+      "line": 116,
       "injects": [],
       "members": [
         {
@@ -418,7 +418,7 @@
         "springBootStarterRestclientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_restclient/src/rest_client_auto_configuration.dart",
-      "line": 58,
+      "line": 63,
       "injects": [],
       "members": [
         {
@@ -462,7 +462,7 @@
         "springBootStarterRestclientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_restclient/src/rest_client_auto_configuration.dart",
-      "line": 95,
+      "line": 100,
       "injects": [],
       "members": [
         {
@@ -666,7 +666,7 @@
         "springBootStarterRestclientAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_restclient/src/rest_client_auto_configuration.dart",
-      "line": 77,
+      "line": 82,
       "injects": [],
       "members": [
         {
@@ -696,6 +696,44 @@
           "name": "transport",
           "kind": "field",
           "type": "HttpTransport"
+        }
+      ]
+    },
+    {
+      "name": "urlFetcher",
+      "type": "RestClientUrlFetcher",
+      "types": [
+        "RestClientUrlFetcher",
+        "UrlFetcher",
+        "DisposableBean"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnMissingBean(UrlFetcher)"
+      ],
+      "modules": [
+        "springBootStarterRestclientAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_restclient/src/rest_client_auto_configuration.dart",
+      "line": 137,
+      "injects": [],
+      "members": [
+        {
+          "name": "destroy",
+          "kind": "method",
+          "type": "void",
+          "parameters": []
+        },
+        {
+          "name": "fetch",
+          "kind": "method",
+          "type": "Future<UrlAnswer>",
+          "parameters": [
+            "UrlRequest request"
+          ]
         }
       ]
     }

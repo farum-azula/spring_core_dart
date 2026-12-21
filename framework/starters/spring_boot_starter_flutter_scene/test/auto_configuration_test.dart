@@ -108,7 +108,7 @@ void main() {
           'spring.flutter.scene.pixel-ratio=1.5',
           'spring.flutter.scene.pause-off-screen=false',
           'spring.flutter.scene.preload=eager',
-          'spring.flutter.scene.models.crate.source=resources:models/crate.glb',
+          'spring.flutter.scene.models.crate.location=resources:models/crate.glb',
           'spring.flutter.scene.models.crate.preload=lazy',
           'spring.flutter.scene.materials.glass.source=assets/glass.fmat',
           'spring.flutter.scene.materials.neon.source=assets/neon.fmat',

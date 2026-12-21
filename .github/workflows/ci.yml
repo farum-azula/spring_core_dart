@@ -133,7 +133,7 @@ jobs:
       # The workspace packages (the Flutter ones resolve outside it and are
       # analyzed by the `flutter` job).
       - name: Analyze
-        run: dart analyze --fatal-infos framework/core/spring_core_dart framework/core/spring_core_dart_generator framework/core/spring_boot_dart framework/starters/spring_boot_starter_logging framework/starters/spring_boot_starter_scheduling framework/starters/spring_boot_starter_cache framework/starters/spring_boot_starter_data framework/core/spring_web_dart framework/core/spring_messaging_core framework/starters/spring_boot_starter_restclient framework/starters/spring_boot_starter_ai framework/starters/spring_boot_starter_websocket framework/starters/spring_boot_starter_supabase framework/core/spring_boot_actuator framework/starters/spring_boot_starter_web framework/starters/spring_boot_starter_edge framework/starters/spring_boot_starter_actuator framework/core/spring_security_core framework/starters/spring_boot_starter_oauth2_client framework/starters/spring_boot_starter_security framework/starters/spring_boot_starter_test framework/core/spring_search_core framework/starters/spring_boot_starter_telegram example/server_guide example/ai_guide example/static_site/server example/supabase/server example/supabase/function extensions/language_server tool
+        run: dart analyze --fatal-infos framework/core/spring_core_dart framework/core/spring_core_dart_generator framework/core/spring_boot_dart framework/starters/spring_boot_starter_logging framework/starters/spring_boot_starter_scheduling framework/starters/spring_boot_starter_cache framework/starters/spring_boot_starter_data framework/core/spring_web_dart framework/core/spring_messaging_core framework/starters/spring_boot_starter_restclient framework/starters/spring_boot_starter_ai framework/starters/spring_boot_starter_websocket framework/starters/spring_boot_starter_supabase framework/core/spring_boot_actuator framework/starters/spring_boot_starter_web framework/starters/spring_boot_starter_edge framework/starters/spring_boot_starter_actuator framework/core/spring_security_core framework/starters/spring_boot_starter_oauth2_client framework/starters/spring_boot_starter_security framework/starters/spring_boot_starter_test framework/core/spring_search_core framework/core/spring_ffi_core framework/starters/spring_boot_starter_telegram example/server_guide example/ai_guide example/static_site/server example/supabase/server example/supabase/function extensions/language_server tool
 
   # Known vulnerabilities of the resolved dependencies (a required status
   # check: keep the job's name), with Google's osv-scanner on the lock file
@@ -222,6 +222,14 @@ jobs:
           cargo build --release --target wasm32-wasip2
           cargo test
 
+      # The Rust side of spring_ffi_core (framework/rust/, the toolchain of
+      # its rust-toolchain.toml), and the test module its tests load, which
+      # must be the one the Rust sources build.
+      - name: The Rust crates of spring_ffi_core build, their tests pass, the test module is up to date
+        run: |
+          (cd framework/rust && cargo test)
+          dart run tool/rust_test_module.dart --check
+
       - name: Language server compiles to a native executable
         run: dart compile exe extensions/language_server/bin/dart_spring_lsp.dart -o /tmp/dart_spring_lsp
 
@@ -241,9 +249,9 @@ jobs:
       matrix:
         include:
           - part: server guide and core
-            directories: example/server_guide example/ai_guide example/static_site/server example/supabase/server example/supabase/function tool/load_bench tool/edge_checks tool/telegram_security_checks tool/combination_checks tool/spel_attribute_checks framework/core/spring_core_dart framework/core/spring_boot_dart
+            directories: example/server_guide example/ai_guide example/static_site/server example/supabase/server example/supabase/function tool/load_bench tool/edge_checks tool/ffi_checks tool/telegram_security_checks tool/combination_checks tool/spel_attribute_checks framework/core/spring_core_dart framework/core/spring_boot_dart
           - part: starters
-            directories: framework/starters/spring_boot_starter_logging framework/starters/spring_boot_starter_scheduling framework/starters/spring_boot_starter_cache framework/starters/spring_boot_starter_data framework/starters/spring_boot_starter_restclient framework/starters/spring_boot_starter_ai framework/starters/spring_boot_starter_websocket framework/starters/spring_boot_starter_supabase framework/core/spring_boot_actuator framework/starters/spring_boot_starter_web framework/starters/spring_boot_starter_edge framework/starters/spring_boot_starter_actuator framework/core/spring_security_core framework/starters/spring_boot_starter_oauth2_client framework/starters/spring_boot_starter_security framework/core/spring_search_core framework/core/spring_messaging_core framework/starters/spring_boot_starter_telegram
+            directories: framework/starters/spring_boot_starter_logging framework/starters/spring_boot_starter_scheduling framework/starters/spring_boot_starter_cache framework/starters/spring_boot_starter_data framework/starters/spring_boot_starter_restclient framework/starters/spring_boot_starter_ai framework/starters/spring_boot_starter_websocket framework/starters/spring_boot_starter_supabase framework/core/spring_boot_actuator framework/starters/spring_boot_starter_web framework/starters/spring_boot_starter_edge framework/starters/spring_boot_starter_actuator framework/core/spring_security_core framework/starters/spring_boot_starter_oauth2_client framework/starters/spring_boot_starter_security framework/core/spring_search_core framework/core/spring_messaging_core framework/core/spring_ffi_core framework/starters/spring_boot_starter_telegram
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -653,12 +661,13 @@ jobs:
   # SpEL and the JSON mapper run on the web too, where an integral double is
   # an `int` at run time: their tests also run compiled to JavaScript, on
   # node. So does the AI starter's session of Supabase.ai (JS interop),
-  # compiled to JavaScript and to WebAssembly. And the server guide runs,
-  # also minified.
+  # compiled to JavaScript and to WebAssembly, and spring_ffi_core's
+  # modules in node's WebAssembly engine, and the test starter's preparing
+  # of node. And the server guide runs, also minified.
   web:
     name: Node and the server guide
     needs: changes
-    if: needs.changes.outputs.core == 'true' || needs.changes.outputs.server_guide == 'true' || contains(needs.changes.outputs.packages, 'spring_boot_starter_ai')
+    if: needs.changes.outputs.core == 'true' || needs.changes.outputs.server_guide == 'true' || contains(needs.changes.outputs.packages, 'spring_boot_starter_ai') || contains(needs.changes.outputs.packages, 'spring_ffi_core') || contains(needs.changes.outputs.packages, 'spring_boot_starter_test')
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -681,10 +690,29 @@ jobs:
         working-directory: framework/core/spring_core_dart
         run: dart test -p node test/expression test/json
 
+      # UrlResource and URL config imports read with fetch there, with the
+      # answers of the VM's HttpClient.
+      - name: URL resources on node
+        if: needs.changes.outputs.core == 'true'
+        working-directory: framework/core/spring_core_dart
+        run: dart test -p node -c dart2js,dart2wasm test/core/io/url_resource_platforms_test.dart
+
       - name: The Supabase embedding model's session on node
         if: contains(needs.changes.outputs.packages, 'spring_boot_starter_ai')
         working-directory: framework/starters/spring_boot_starter_ai
         run: dart test -p node -c dart2js,dart2wasm test/supabase_embedding_node_test.dart
+
+      # The modules run in the JavaScript platforms' WebAssembly engine:
+      # its tests on node, compiled to JavaScript and to WebAssembly.
+      - name: spring_ffi_core's modules on node
+        if: contains(needs.changes.outputs.packages, 'spring_ffi_core')
+        working-directory: framework/core/spring_ffi_core
+        run: dart test -p node -c dart2js,dart2wasm
+
+      - name: The test starter's platform on node
+        if: contains(needs.changes.outputs.packages, 'spring_boot_starter_test')
+        working-directory: framework/starters/spring_boot_starter_test
+        run: dart test -p node -c dart2js,dart2wasm test/test_platform_test.dart
 
       # The server itself is tested by its tests (the integration job starts
       # it on a free port); here the chapter 13 program runs to its end.
@@ -1260,4 +1288,4 @@ jobs:
         with:
           sdk: stable
       - run: dart pub downgrade
-      - run: dart analyze framework/core/spring_core_dart framework/core/spring_core_dart_generator framework/core/spring_boot_dart framework/starters/spring_boot_starter_logging framework/starters/spring_boot_starter_scheduling framework/starters/spring_boot_starter_cache framework/starters/spring_boot_starter_data framework/core/spring_web_dart framework/core/spring_messaging_core framework/starters/spring_boot_starter_restclient framework/starters/spring_boot_starter_ai framework/starters/spring_boot_starter_websocket framework/starters/spring_boot_starter_supabase framework/core/spring_boot_actuator framework/starters/spring_boot_starter_web framework/starters/spring_boot_starter_edge framework/starters/spring_boot_starter_actuator framework/core/spring_security_core framework/starters/spring_boot_starter_oauth2_client framework/starters/spring_boot_starter_security framework/starters/spring_boot_starter_test framework/core/spring_search_core framework/starters/spring_boot_starter_telegram
+      - run: dart analyze framework/core/spring_core_dart framework/core/spring_core_dart_generator framework/core/spring_boot_dart framework/starters/spring_boot_starter_logging framework/starters/spring_boot_starter_scheduling framework/starters/spring_boot_starter_cache framework/starters/spring_boot_starter_data framework/core/spring_web_dart framework/core/spring_messaging_core framework/starters/spring_boot_starter_restclient framework/starters/spring_boot_starter_ai framework/starters/spring_boot_starter_websocket framework/starters/spring_boot_starter_supabase framework/core/spring_boot_actuator framework/starters/spring_boot_starter_web framework/starters/spring_boot_starter_edge framework/starters/spring_boot_starter_actuator framework/core/spring_security_core framework/starters/spring_boot_starter_oauth2_client framework/starters/spring_boot_starter_security framework/starters/spring_boot_starter_test framework/core/spring_search_core framework/core/spring_ffi_core framework/starters/spring_boot_starter_telegram

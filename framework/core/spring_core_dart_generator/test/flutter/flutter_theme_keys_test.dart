@@ -44,7 +44,7 @@ spring.flutter.theme:
           widths: [1, 2]
           names: [a, b]
       background:
-        source: https://cdn.example.com/bg.jpg
+        location: https://cdn.example.com/bg.jpg
         refresh: 1d
 ''';
 
@@ -71,7 +71,7 @@ spring.flutter.theme:
       }
       // The image map is a leaf: its keys are no tokens.
       expect(flat, isNot(contains('get refresh')));
-      expect(flat, isNot(contains('get source')));
+      expect(flat, isNot(contains('get location')));
     });
 
     test('a token that is a group in one theme and a value in another', () {
@@ -393,7 +393,7 @@ spring.flutter.theme:
     glow-pulse: { duration: 1.6s, repeat: reverse }
   background:
     color: white
-    image: { source: https://cdn.example.com/b.jpg }
+    image: { location: https://cdn.example.com/b.jpg }
 ''';
 
     test('durations, curves, animations and the background', () {

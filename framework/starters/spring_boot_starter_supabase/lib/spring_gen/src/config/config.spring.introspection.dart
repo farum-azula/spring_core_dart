@@ -71,38 +71,49 @@ _i1.SupabaseRealtimeProperties _$create30(
 Object? _$get31(_i1.SupabaseStorageProperties object) => object.signedUrlExpiry;
 void _$set32(_i1.SupabaseStorageProperties object, Object? value) =>
     object.signedUrlExpiry = (value as Duration);
-_i1.SupabaseStorageProperties _$create33(
+Object? _$get33(_i1.SupabaseStorageProperties object) => object.locations;
+void _$set34(_i1.SupabaseStorageProperties object, Object? value) =>
+    object.locations = (value as _i1.SupabaseStorageLocationsProperties);
+_i1.SupabaseStorageProperties _$create35(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.SupabaseStorageProperties();
-Object? _$get34(_i1.SupabaseFunctionsProperties object) => object.region;
-void _$set35(_i1.SupabaseFunctionsProperties object, Object? value) =>
+Object? _$get36(_i1.SupabaseStorageLocationsProperties object) =>
+    object.enabled;
+void _$set37(_i1.SupabaseStorageLocationsProperties object, Object? value) =>
+    object.enabled = (value as bool);
+_i1.SupabaseStorageLocationsProperties _$create38(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.SupabaseStorageLocationsProperties();
+Object? _$get39(_i1.SupabaseFunctionsProperties object) => object.region;
+void _$set40(_i1.SupabaseFunctionsProperties object, Object? value) =>
     object.region = (value as String?);
-Object? _$get36(_i1.SupabaseFunctionsProperties object) => object.timeout;
-void _$set37(_i1.SupabaseFunctionsProperties object, Object? value) =>
+Object? _$get41(_i1.SupabaseFunctionsProperties object) => object.timeout;
+void _$set42(_i1.SupabaseFunctionsProperties object, Object? value) =>
     object.timeout = (value as Duration?);
-_i1.SupabaseFunctionsProperties _$create38(
+_i1.SupabaseFunctionsProperties _$create43(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.SupabaseFunctionsProperties();
-Object? _$get39(_i1.SupabaseCacheProperties object) => object.shared;
-void _$set40(_i1.SupabaseCacheProperties object, Object? value) =>
+Object? _$get44(_i1.SupabaseCacheProperties object) => object.shared;
+void _$set45(_i1.SupabaseCacheProperties object, Object? value) =>
     object.shared = (value as List<String>);
-_i1.SupabaseCacheProperties _$create41(
+_i1.SupabaseCacheProperties _$create46(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.SupabaseCacheProperties();
-Object? _$get42(_i1.SupabaseRateLimitProperties object) => object.function;
-void _$set43(_i1.SupabaseRateLimitProperties object, Object? value) =>
+Object? _$get47(_i1.SupabaseRateLimitProperties object) => object.function;
+void _$set48(_i1.SupabaseRateLimitProperties object, Object? value) =>
     object.function = (value as String);
-_i1.SupabaseRateLimitProperties _$create44(
+_i1.SupabaseRateLimitProperties _$create49(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.SupabaseRateLimitProperties();
-Object? _$get45(_i1.SupabaseLockRegistryProperties object) => object.table;
-void _$set46(_i1.SupabaseLockRegistryProperties object, Object? value) =>
+Object? _$get50(_i1.SupabaseLockRegistryProperties object) => object.table;
+void _$set51(_i1.SupabaseLockRegistryProperties object, Object? value) =>
     object.table = (value as String);
-_i1.SupabaseLockRegistryProperties _$create47(
+_i1.SupabaseLockRegistryProperties _$create52(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.SupabaseLockRegistryProperties();
@@ -252,13 +263,39 @@ List<_i2.Introspection<Object>> get $supabaseConfigBeansIntrospections => [
         get: _$get31,
         set: _$set32,
       ),
+      _i2.IntrospectedProperty<_i1.SupabaseStorageProperties>(
+        r'locations',
+        typeInfo: _i2.ClassType<_i1.SupabaseStorageLocationsProperties>(),
+        get: _$get33,
+        set: _$set34,
+      ),
     ],
     library: r'package:spring_boot_starter_supabase/src/config/supabase_properties.dart',
     instantiate: _i1.SupabaseStorageProperties.new,
     constructor: _i2.IntrospectedConstructor<_i1.SupabaseStorageProperties>(
       parameters: [],
-      create: _$create33,
+      create: _$create35,
     ),
+  ),
+  const _i2.Introspection<_i1.SupabaseStorageLocationsProperties>(
+    className: r'SupabaseStorageLocationsProperties',
+    properties: [
+      _i2.IntrospectedProperty<_i1.SupabaseStorageLocationsProperties>(
+        r'enabled',
+        typeInfo: _i2.ClassType<bool>(),
+        hasInitialValue: true,
+        initialValue: true,
+        get: _$get36,
+        set: _$set37,
+      ),
+    ],
+    library: r'package:spring_boot_starter_supabase/src/config/supabase_properties.dart',
+    instantiate: _i1.SupabaseStorageLocationsProperties.new,
+    constructor:
+        _i2.IntrospectedConstructor<_i1.SupabaseStorageLocationsProperties>(
+          parameters: [],
+          create: _$create38,
+        ),
   ),
   const _i2.Introspection<_i1.SupabaseFunctionsProperties>(
     className: r'SupabaseFunctionsProperties',
@@ -267,22 +304,22 @@ List<_i2.Introspection<Object>> get $supabaseConfigBeansIntrospections => [
         r'region',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get34,
-        set: _$set35,
+        get: _$get39,
+        set: _$set40,
       ),
       _i2.IntrospectedProperty<_i1.SupabaseFunctionsProperties>(
         r'timeout',
         nullable: true,
         typeInfo: _i2.ClassType<Duration>(nullable: true),
-        get: _$get36,
-        set: _$set37,
+        get: _$get41,
+        set: _$set42,
       ),
     ],
     library: r'package:spring_boot_starter_supabase/src/config/supabase_properties.dart',
     instantiate: _i1.SupabaseFunctionsProperties.new,
     constructor: _i2.IntrospectedConstructor<_i1.SupabaseFunctionsProperties>(
       parameters: [],
-      create: _$create38,
+      create: _$create43,
     ),
   ),
   const _i2.Introspection<_i1.SupabaseCacheProperties>(
@@ -291,15 +328,15 @@ List<_i2.Introspection<Object>> get $supabaseConfigBeansIntrospections => [
       _i2.IntrospectedProperty<_i1.SupabaseCacheProperties>(
         r'shared',
         typeInfo: _i2.ListType<String>(_i2.ClassType<String>()),
-        get: _$get39,
-        set: _$set40,
+        get: _$get44,
+        set: _$set45,
       ),
     ],
     library: r'package:spring_boot_starter_supabase/src/config/supabase_properties.dart',
     instantiate: _i1.SupabaseCacheProperties.new,
     constructor: _i2.IntrospectedConstructor<_i1.SupabaseCacheProperties>(
       parameters: [],
-      create: _$create41,
+      create: _$create46,
     ),
   ),
   const _i2.Introspection<_i1.SupabaseRateLimitProperties>(
@@ -310,15 +347,15 @@ List<_i2.Introspection<Object>> get $supabaseConfigBeansIntrospections => [
         typeInfo: _i2.ClassType<String>(),
         hasInitialValue: true,
         initialValue: r'rate_limit_acquire',
-        get: _$get42,
-        set: _$set43,
+        get: _$get47,
+        set: _$set48,
       ),
     ],
     library: r'package:spring_boot_starter_supabase/src/config/supabase_properties.dart',
     instantiate: _i1.SupabaseRateLimitProperties.new,
     constructor: _i2.IntrospectedConstructor<_i1.SupabaseRateLimitProperties>(
       parameters: [],
-      create: _$create44,
+      create: _$create49,
     ),
   ),
   const _i2.Introspection<_i1.SupabaseLockRegistryProperties>(
@@ -329,8 +366,8 @@ List<_i2.Introspection<Object>> get $supabaseConfigBeansIntrospections => [
         typeInfo: _i2.ClassType<String>(),
         hasInitialValue: true,
         initialValue: r'spring_lock',
-        get: _$get45,
-        set: _$set46,
+        get: _$get50,
+        set: _$set51,
       ),
     ],
     library: r'package:spring_boot_starter_supabase/src/config/supabase_properties.dart',
@@ -338,7 +375,7 @@ List<_i2.Introspection<Object>> get $supabaseConfigBeansIntrospections => [
     constructor:
         _i2.IntrospectedConstructor<_i1.SupabaseLockRegistryProperties>(
           parameters: [],
-          create: _$create47,
+          create: _$create52,
         ),
   ),
 ];

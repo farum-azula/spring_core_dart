@@ -28,7 +28,7 @@ enum ValueKind {
   /// A list of texts.
   texts('List<String>', 'list of texts'),
 
-  /// An image: a map with a `source`.
+  /// An image: a map with a `location`.
   image('ThemeImage', 'image');
 
   ValueKind(this.dartType, this.label);
@@ -109,7 +109,7 @@ final class ThemeSet {
   static const prefix = 'spring.flutter.theme.';
 
   // Keys of a theme about where it comes from, not its look.
-  static const _notLook = {'extends', 'source', 'sourcesha256', 'refresh'};
+  static const _notLook = {'extends', 'location', 'sha256', 'refresh'};
 
   /// Reads the `spring.flutter.theme.*` properties; `null` when there are
   /// none.
@@ -452,7 +452,7 @@ final class ThemeScope {
   /// The type of [node]: `null` for a group of values. A list of numbers is
   /// [ValueKind.insets] when [insets] (so is a text of two or four numbers;
   /// without [insets] that is text). A token map at least
-  /// `tokens.<group>.<key>` deep with a `source` and only image keys is
+  /// `tokens.<group>.<key>` deep with a `location` and only image keys is
   /// [ValueKind.image] when [image] (the runtime's rule: any other child
   /// makes it a group). With [groups] a map with a `color` and other keys
   /// is a group, not a color object (the keys of a loader). Problems are
@@ -480,7 +480,7 @@ final class ThemeScope {
     }
     if (image &&
         node.depth >= 3 &&
-        node.children['source']?.entry != null &&
+        node.children['location']?.entry != null &&
         node.children.keys.every(ThemeValueSyntax.imageKeys.contains)) {
       return ValueKind.image;
     }

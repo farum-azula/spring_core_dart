@@ -73,7 +73,7 @@ class BackgroundPage extends StatelessWidget {
                 r'  color: $colors.surface-container-lowest'
                 '\n'
                 '  image:\n'
-                '    source: assets/images/neon-grid.png\n'
+                '    location: assets/images/neon-grid.png\n'
                 '    fit: cover\n'
                 '    alignment: center\n'
                 '    opacity: 0.9\n'
@@ -97,7 +97,7 @@ class BackgroundPage extends StatelessWidget {
                   children: [
                     for (final (name, value) in [
                       ('color', background.color),
-                      ('image', background.image?.image?.source),
+                      ('image', background.image?.image?.location),
                       (
                         'overlay gradient',
                         background.overlay?.gradient?.type.name,

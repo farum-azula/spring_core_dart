@@ -26,7 +26,7 @@ spring:
       background:
         color: $colors.surface-container-lowest
         image:
-          source: https://cdn.example.com/neon/background.jpg
+          location: https://cdn.example.com/neon/background.jpg
           fallback: assets/images/background.jpg
           refresh: 1d
           fit: cover
@@ -47,7 +47,7 @@ spring:
         screens:
           login:
             image:
-              source: assets/images/login.jpg
+              location: assets/images/login.jpg
               blur: 0
             overlay:
               color: '#66000000'
@@ -73,13 +73,13 @@ Any other key stops the start and lists the valid ones.
 
 ### The image
 
-`background.image` takes every key of an [image](images.md) (`source`,
-`refresh`, `source-sha256`, `headers`, `timeout`, `fallback`)
+`background.image` takes every key of an [image](images.md) (`location`,
+`refresh`, `sha256`, `fallback`)
 and four keys about how the picture fills the screen.
 
 | Property | Type | Values | Default | What it does |
 |---|---|---|---|---|
-| `source` | text | an asset path, an `https://` URL, a `github:owner/repo/path@ref` address (`http://` only with `spring.remote.allow-insecure`) | required | The picture. See [images](images.md) for the download, cache and refresh keys |
+| `location` | text | an asset path, an `https://` URL, a `github:owner/repo/path@ref` address or the prefix of a `ProtocolResolver` bean (`http://` only with `spring.remote.allow-insecure`) | required | The picture. See [images](images.md) for the download, cache and refresh keys |
 | `fit` | enum | `cover`, `contain`, `fill`, `fit-width`, `fit-height`, `none`, `scale-down` | `cover` | How the picture fills the screen |
 | `alignment` | alignment | see below | `center` | Which part of the picture stays in view |
 | `opacity` | number | `0` to `1` | `1` | How opaque the picture is. The color shows through the rest |
@@ -217,10 +217,10 @@ spring:
     theme:
       background:
         color: $colors.surface
-        image: { source: assets/images/main.jpg, opacity: 0.8 }
+        image: { location: assets/images/main.jpg, opacity: 0.8 }
         screens:
           login:
-            image: { source: assets/images/login.jpg }
+            image: { location: assets/images/login.jpg }
           settings:
             image: { blur: 12 }         # same picture as the theme's, blurred
             overlay: { color: '#80000000' }
@@ -231,7 +231,7 @@ A screen starts from the theme's background and changes what it writes:
 - `color`, `animation`, `effect` and `transition` replace the theme's.
 - `image` goes over the theme's image key by key: a screen can write only
   `blur` and keep the theme's picture. A screen with no theme image must give
-  a `source`; otherwise the start stops.
+  a `location`; otherwise the start stops.
 - `overlay` replaces the theme's overlay as a whole. It is not merged.
 
 Names are compared without case, `-` and `_`.

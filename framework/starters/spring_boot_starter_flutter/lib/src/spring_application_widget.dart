@@ -384,7 +384,6 @@ class _SpringApplicationWidgetState extends State<SpringApplicationWidget> {
     try {
       final themes = SpringThemes.fromEnvironment(
         event.environment,
-        addresses: event.springApplication.remoteAddresses,
         // No bean exists yet: the design libraries come from the
         // factories of the starters.
         designs: ThemeDesigns.of(

@@ -61,6 +61,11 @@ final class PropertyScanner {
   /// property name.
   final hints = <String, Map<String, Object?>>{};
 
+  /// The properties whose value is a `ResourceLocation` of
+  /// `spring_boot_dart` (a location and its `sha256`), or a class that
+  /// implements it: `spring.ffi.modules.*`. The build checks their values.
+  final locations = <String>{};
+
   // Past this many levels a nested class is not followed any further.
   static const _maxDepth = 8;
 
@@ -111,6 +116,15 @@ final class PropertyScanner {
     final isMap = _isMap(type);
     final isCollection = !isMap && elementType != type;
     final inner = isMap ? _mapValue(type) : elementType;
+    if (isResourceLocation(inner)) {
+      locations.add(
+        isMap
+            ? '$name.*'
+            : isCollection
+            ? '$name[*]'
+            : name,
+      );
+    }
     final nested = _nestedClass(inner, member.owner);
     if (nested != null) {
       if (path.length < _maxDepth && !path.contains(nested)) {
@@ -456,6 +470,18 @@ final class PropertyScanner {
   // A class of the same package that is not an enum is a nested group of
   // properties; SDK and other packages' types (Duration, DataSize) are
   // values.
+  /// Whether [type] is `ResourceLocation` of `spring_boot_dart` or a class
+  /// that implements it.
+  static bool isResourceLocation(DartType type) {
+    if (type is! InterfaceType) {
+      return false;
+    }
+    bool isIt(InterfaceType candidate) =>
+        candidate.element.name == 'ResourceLocation' &&
+        _package(candidate.element) == 'spring_boot_dart';
+    return isIt(type) || type.element.allSupertypes.any(isIt);
+  }
+
   static ClassElement? _nestedClass(DartType type, ClassElement owner) {
     if (type is! InterfaceType) {
       return null;

@@ -9,7 +9,8 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'package:spring_boot_dart/spring_boot_dart.dart' as _i2;
+import 'package:spring_boot_dart/spring_boot_dart.dart' as _i3;
+import 'package:spring_boot_dart/src/properties/resource_location.dart' as _i2;
 import 'package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart' as _i1;
 
 Object? _$get0(_i1.A2uiProperties object) => object.enabled;
@@ -23,10 +24,10 @@ void _$set5(_i1.A2uiProperties object, Object? value) =>
     object.catalogUrl = (value as String?);
 Object? _$get6(_i1.A2uiProperties object) => object.catalogs;
 void _$set7(_i1.A2uiProperties object, Object? value) =>
-    object.catalogs = (value as List<String>);
+    object.catalogs = (value as List<_i2.ResourceLocation>);
 Object? _$get8(_i1.A2uiProperties object) => object.maxMessageSize;
 void _$set9(_i1.A2uiProperties object, Object? value) =>
-    object.maxMessageSize = (value as _i2.DataSize);
+    object.maxMessageSize = (value as _i3.DataSize);
 Object? _$get10(_i1.A2uiProperties object) => object.maxHistoryTurns;
 void _$set11(_i1.A2uiProperties object, Object? value) =>
     object.maxHistoryTurns = (value as int);
@@ -48,37 +49,33 @@ _i1.A2uiLinkProperties _$create18(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.A2uiLinkProperties();
-Object? _$get19(_i1.A2uiRemoteCatalogProperties object) =>
-    object.allowedOrigins;
+Object? _$get19(_i1.A2uiRemoteCatalogProperties object) => object.maxSize;
 void _$set20(_i1.A2uiRemoteCatalogProperties object, Object? value) =>
-    object.allowedOrigins = (value as List<String>);
-Object? _$get21(_i1.A2uiRemoteCatalogProperties object) => object.maxSize;
-void _$set22(_i1.A2uiRemoteCatalogProperties object, Object? value) =>
-    object.maxSize = (value as _i2.DataSize);
-_i1.A2uiRemoteCatalogProperties _$create23(
+    object.maxSize = (value as _i3.DataSize);
+_i1.A2uiRemoteCatalogProperties _$create21(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.A2uiRemoteCatalogProperties();
-Object? _$get24(_i1.A2uiClientCatalogProperties object) => object.enabled;
-void _$set25(_i1.A2uiClientCatalogProperties object, Object? value) =>
+Object? _$get22(_i1.A2uiClientCatalogProperties object) => object.enabled;
+void _$set23(_i1.A2uiClientCatalogProperties object, Object? value) =>
     object.enabled = (value as bool);
-Object? _$get26(_i1.A2uiClientCatalogProperties object) => object.maxSize;
+Object? _$get24(_i1.A2uiClientCatalogProperties object) => object.maxSize;
+void _$set25(_i1.A2uiClientCatalogProperties object, Object? value) =>
+    object.maxSize = (value as _i3.DataSize);
+Object? _$get26(_i1.A2uiClientCatalogProperties object) => object.maxTotalSize;
 void _$set27(_i1.A2uiClientCatalogProperties object, Object? value) =>
-    object.maxSize = (value as _i2.DataSize);
-Object? _$get28(_i1.A2uiClientCatalogProperties object) => object.maxTotalSize;
-void _$set29(_i1.A2uiClientCatalogProperties object, Object? value) =>
-    object.maxTotalSize = (value as _i2.DataSize);
-_i1.A2uiClientCatalogProperties _$create30(
+    object.maxTotalSize = (value as _i3.DataSize);
+_i1.A2uiClientCatalogProperties _$create28(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.A2uiClientCatalogProperties();
-Object? _$get31(_i1.A2uiMemoryProperties object) => object.maxConversations;
-void _$set32(_i1.A2uiMemoryProperties object, Object? value) =>
+Object? _$get29(_i1.A2uiMemoryProperties object) => object.maxConversations;
+void _$set30(_i1.A2uiMemoryProperties object, Object? value) =>
     object.maxConversations = (value as int);
-Object? _$get33(_i1.A2uiMemoryProperties object) => object.maxTurns;
-void _$set34(_i1.A2uiMemoryProperties object, Object? value) =>
+Object? _$get31(_i1.A2uiMemoryProperties object) => object.maxTurns;
+void _$set32(_i1.A2uiMemoryProperties object, Object? value) =>
     object.maxTurns = (value as int);
-_i1.A2uiMemoryProperties _$create35(
+_i1.A2uiMemoryProperties _$create33(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.A2uiMemoryProperties();
@@ -86,188 +83,184 @@ _i1.A2uiMemoryProperties _$create35(
 /// The binding of the `@ConfigurationProperties` classes of the module
 /// `a2uiBeans`: the descriptions only its binder uses. The module hands
 /// them to the context.
-List<_i2.Introspection<Object>> get $a2uiBeansPropertiesIntrospections => [
-  const _i2.Introspection<_i1.A2uiProperties>(
+List<_i3.Introspection<Object>> get $a2uiBeansPropertiesIntrospections => [
+  const _i3.Introspection<_i1.A2uiProperties>(
     className: r'A2uiProperties',
     properties: [
-      _i2.IntrospectedProperty<_i1.A2uiProperties>(
+      _i3.IntrospectedProperty<_i1.A2uiProperties>(
         r'enabled',
         nullable: true,
-        typeInfo: _i2.ClassType<bool>(nullable: true),
+        typeInfo: _i3.ClassType<bool>(nullable: true),
         get: _$get0,
         set: _$set1,
       ),
-      _i2.IntrospectedProperty<_i1.A2uiProperties>(
+      _i3.IntrospectedProperty<_i1.A2uiProperties>(
         r'catalogId',
         nullable: true,
-        typeInfo: _i2.ClassType<String>(nullable: true),
+        typeInfo: _i3.ClassType<String>(nullable: true),
         get: _$get2,
         set: _$set3,
       ),
-      _i2.IntrospectedProperty<_i1.A2uiProperties>(
+      _i3.IntrospectedProperty<_i1.A2uiProperties>(
         r'catalogUrl',
         nullable: true,
-        typeInfo: _i2.ClassType<String>(nullable: true),
+        typeInfo: _i3.ClassType<String>(nullable: true),
         get: _$get4,
         set: _$set5,
       ),
-      _i2.IntrospectedProperty<_i1.A2uiProperties>(
+      _i3.IntrospectedProperty<_i1.A2uiProperties>(
         r'catalogs',
-        typeInfo: _i2.ListType<String>(_i2.ClassType<String>()),
+        typeInfo: _i3.ListType<_i2.ResourceLocation>(
+          _i3.ClassType<_i2.ResourceLocation>(),
+        ),
         get: _$get6,
         set: _$set7,
       ),
-      _i2.IntrospectedProperty<_i1.A2uiProperties>(
+      _i3.IntrospectedProperty<_i1.A2uiProperties>(
         r'maxMessageSize',
-        typeInfo: _i2.ClassType<_i2.DataSize>(),
+        typeInfo: _i3.ClassType<_i3.DataSize>(),
         get: _$get8,
         set: _$set9,
       ),
-      _i2.IntrospectedProperty<_i1.A2uiProperties>(
+      _i3.IntrospectedProperty<_i1.A2uiProperties>(
         r'maxHistoryTurns',
-        typeInfo: _i2.ClassType<int>(),
+        typeInfo: _i3.ClassType<int>(),
         hasInitialValue: true,
         initialValue: 10,
         get: _$get10,
         set: _$set11,
       ),
     ],
-    annotations: [_i2.ConfigurationProperties(r'spring.ai.a2ui')],
+    annotations: [_i3.ConfigurationProperties(r'spring.ai.a2ui')],
     library: r'package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart',
-    parts: {_i2.IntrospectionPart.read, _i2.IntrospectionPart.write},
+    parts: {_i3.IntrospectionPart.read, _i3.IntrospectionPart.write},
     instantiate: _i1.A2uiProperties.new,
-    constructor: _i2.IntrospectedConstructor<_i1.A2uiProperties>(
+    constructor: _i3.IntrospectedConstructor<_i1.A2uiProperties>(
       parameters: [],
       create: _$create12,
     ),
   ),
-  const _i2.Introspection<_i1.A2uiMediaProperties>(
+  const _i3.Introspection<_i1.A2uiMediaProperties>(
     className: r'A2uiMediaProperties',
     properties: [
-      _i2.IntrospectedProperty<_i1.A2uiMediaProperties>(
+      _i3.IntrospectedProperty<_i1.A2uiMediaProperties>(
         r'allowedOrigins',
-        typeInfo: _i2.ListType<String>(_i2.ClassType<String>()),
+        typeInfo: _i3.ListType<String>(_i3.ClassType<String>()),
         get: _$get13,
         set: _$set14,
       ),
     ],
-    annotations: [_i2.ConfigurationProperties(r'spring.ai.a2ui.media')],
+    annotations: [_i3.ConfigurationProperties(r'spring.ai.a2ui.media')],
     library: r'package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart',
-    parts: {_i2.IntrospectionPart.read, _i2.IntrospectionPart.write},
+    parts: {_i3.IntrospectionPart.read, _i3.IntrospectionPart.write},
     instantiate: _i1.A2uiMediaProperties.new,
-    constructor: _i2.IntrospectedConstructor<_i1.A2uiMediaProperties>(
+    constructor: _i3.IntrospectedConstructor<_i1.A2uiMediaProperties>(
       parameters: [],
       create: _$create15,
     ),
   ),
-  const _i2.Introspection<_i1.A2uiLinkProperties>(
+  const _i3.Introspection<_i1.A2uiLinkProperties>(
     className: r'A2uiLinkProperties',
     properties: [
-      _i2.IntrospectedProperty<_i1.A2uiLinkProperties>(
+      _i3.IntrospectedProperty<_i1.A2uiLinkProperties>(
         r'allowedOrigins',
-        typeInfo: _i2.ListType<String>(_i2.ClassType<String>()),
+        typeInfo: _i3.ListType<String>(_i3.ClassType<String>()),
         get: _$get16,
         set: _$set17,
       ),
     ],
-    annotations: [_i2.ConfigurationProperties(r'spring.ai.a2ui.links')],
+    annotations: [_i3.ConfigurationProperties(r'spring.ai.a2ui.links')],
     library: r'package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart',
-    parts: {_i2.IntrospectionPart.read, _i2.IntrospectionPart.write},
+    parts: {_i3.IntrospectionPart.read, _i3.IntrospectionPart.write},
     instantiate: _i1.A2uiLinkProperties.new,
-    constructor: _i2.IntrospectedConstructor<_i1.A2uiLinkProperties>(
+    constructor: _i3.IntrospectedConstructor<_i1.A2uiLinkProperties>(
       parameters: [],
       create: _$create18,
     ),
   ),
-  const _i2.Introspection<_i1.A2uiRemoteCatalogProperties>(
+  const _i3.Introspection<_i1.A2uiRemoteCatalogProperties>(
     className: r'A2uiRemoteCatalogProperties',
     properties: [
-      _i2.IntrospectedProperty<_i1.A2uiRemoteCatalogProperties>(
-        r'allowedOrigins',
-        typeInfo: _i2.ListType<String>(_i2.ClassType<String>()),
+      _i3.IntrospectedProperty<_i1.A2uiRemoteCatalogProperties>(
+        r'maxSize',
+        typeInfo: _i3.ClassType<_i3.DataSize>(),
         get: _$get19,
         set: _$set20,
       ),
-      _i2.IntrospectedProperty<_i1.A2uiRemoteCatalogProperties>(
-        r'maxSize',
-        typeInfo: _i2.ClassType<_i2.DataSize>(),
-        get: _$get21,
-        set: _$set22,
-      ),
     ],
     annotations: [
-      _i2.ConfigurationProperties(r'spring.ai.a2ui.remote-catalogs'),
+      _i3.ConfigurationProperties(r'spring.ai.a2ui.remote-catalogs'),
     ],
     library: r'package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart',
-    parts: {_i2.IntrospectionPart.read, _i2.IntrospectionPart.write},
+    parts: {_i3.IntrospectionPart.read, _i3.IntrospectionPart.write},
     instantiate: _i1.A2uiRemoteCatalogProperties.new,
-    constructor: _i2.IntrospectedConstructor<_i1.A2uiRemoteCatalogProperties>(
+    constructor: _i3.IntrospectedConstructor<_i1.A2uiRemoteCatalogProperties>(
       parameters: [],
-      create: _$create23,
+      create: _$create21,
     ),
   ),
-  const _i2.Introspection<_i1.A2uiClientCatalogProperties>(
+  const _i3.Introspection<_i1.A2uiClientCatalogProperties>(
     className: r'A2uiClientCatalogProperties',
     properties: [
-      _i2.IntrospectedProperty<_i1.A2uiClientCatalogProperties>(
+      _i3.IntrospectedProperty<_i1.A2uiClientCatalogProperties>(
         r'enabled',
-        typeInfo: _i2.ClassType<bool>(),
+        typeInfo: _i3.ClassType<bool>(),
         hasInitialValue: true,
         initialValue: false,
+        get: _$get22,
+        set: _$set23,
+      ),
+      _i3.IntrospectedProperty<_i1.A2uiClientCatalogProperties>(
+        r'maxSize',
+        typeInfo: _i3.ClassType<_i3.DataSize>(),
         get: _$get24,
         set: _$set25,
       ),
-      _i2.IntrospectedProperty<_i1.A2uiClientCatalogProperties>(
-        r'maxSize',
-        typeInfo: _i2.ClassType<_i2.DataSize>(),
+      _i3.IntrospectedProperty<_i1.A2uiClientCatalogProperties>(
+        r'maxTotalSize',
+        typeInfo: _i3.ClassType<_i3.DataSize>(),
         get: _$get26,
         set: _$set27,
       ),
-      _i2.IntrospectedProperty<_i1.A2uiClientCatalogProperties>(
-        r'maxTotalSize',
-        typeInfo: _i2.ClassType<_i2.DataSize>(),
-        get: _$get28,
-        set: _$set29,
-      ),
     ],
     annotations: [
-      _i2.ConfigurationProperties(r'spring.ai.a2ui.client-catalogs'),
+      _i3.ConfigurationProperties(r'spring.ai.a2ui.client-catalogs'),
     ],
     library: r'package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart',
-    parts: {_i2.IntrospectionPart.read, _i2.IntrospectionPart.write},
+    parts: {_i3.IntrospectionPart.read, _i3.IntrospectionPart.write},
     instantiate: _i1.A2uiClientCatalogProperties.new,
-    constructor: _i2.IntrospectedConstructor<_i1.A2uiClientCatalogProperties>(
+    constructor: _i3.IntrospectedConstructor<_i1.A2uiClientCatalogProperties>(
       parameters: [],
-      create: _$create30,
+      create: _$create28,
     ),
   ),
-  const _i2.Introspection<_i1.A2uiMemoryProperties>(
+  const _i3.Introspection<_i1.A2uiMemoryProperties>(
     className: r'A2uiMemoryProperties',
     properties: [
-      _i2.IntrospectedProperty<_i1.A2uiMemoryProperties>(
+      _i3.IntrospectedProperty<_i1.A2uiMemoryProperties>(
         r'maxConversations',
-        typeInfo: _i2.ClassType<int>(),
+        typeInfo: _i3.ClassType<int>(),
         hasInitialValue: true,
         initialValue: 1000,
+        get: _$get29,
+        set: _$set30,
+      ),
+      _i3.IntrospectedProperty<_i1.A2uiMemoryProperties>(
+        r'maxTurns',
+        typeInfo: _i3.ClassType<int>(),
+        hasInitialValue: true,
+        initialValue: 20,
         get: _$get31,
         set: _$set32,
       ),
-      _i2.IntrospectedProperty<_i1.A2uiMemoryProperties>(
-        r'maxTurns',
-        typeInfo: _i2.ClassType<int>(),
-        hasInitialValue: true,
-        initialValue: 20,
-        get: _$get33,
-        set: _$set34,
-      ),
     ],
-    annotations: [_i2.ConfigurationProperties(r'spring.ai.a2ui.memory')],
+    annotations: [_i3.ConfigurationProperties(r'spring.ai.a2ui.memory')],
     library: r'package:spring_boot_starter_ai/src/a2ui/a2ui_properties.dart',
-    parts: {_i2.IntrospectionPart.read, _i2.IntrospectionPart.write},
+    parts: {_i3.IntrospectionPart.read, _i3.IntrospectionPart.write},
     instantiate: _i1.A2uiMemoryProperties.new,
-    constructor: _i2.IntrospectedConstructor<_i1.A2uiMemoryProperties>(
+    constructor: _i3.IntrospectedConstructor<_i1.A2uiMemoryProperties>(
       parameters: [],
-      create: _$create35,
+      create: _$create33,
     ),
   ),
 ];

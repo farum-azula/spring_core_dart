@@ -3,6 +3,7 @@ import 'package:spring_boot_starter_restclient/src/allowed_addresses_contributor
 import 'package:spring_boot_starter_restclient/src/config/http_client_properties.dart';
 import 'package:spring_boot_starter_restclient/src/http_service_groups.dart';
 import 'package:spring_boot_starter_restclient/src/rest_client_customizer.dart';
+import 'package:spring_boot_starter_restclient/src/rest_client_url_fetcher.dart';
 import 'package:spring_web_dart/spring_web_dart.dart';
 
 const _source =
@@ -33,6 +34,10 @@ const allowedAddressesRemedy =
 ///   for each injection, set up by the configurer.
 /// - `httpServiceGroups` ([HttpServiceGroups]): the client of each HTTP
 ///   service group.
+/// - `urlFetcher` ([RestClientUrlFetcher]): reads the addresses of the
+///   application context (the locations of the configuration, `@Value`,
+///   `spring.config.import`) with the client of the HTTP service group
+///   whose base URL the address starts with, else with the general one.
 ///
 /// Spring (Java): Spring Boot's `RestClientAutoConfiguration`,
 /// `HttpClientAutoConfiguration` and
@@ -128,6 +133,35 @@ final restClientAutoConfiguration = <BeanDefinition<Object>>[
             const [],
       );
     },
+  ),
+  BeanDefinition<RestClientUrlFetcher>(
+    name: 'urlFetcher',
+    factoryMethodName: 'urlFetcher',
+    source: _source,
+    types: const [RestClientUrlFetcher, UrlFetcher, DisposableBean],
+    conditions: const [
+      ConditionGroup('$_source.urlFetcher', [
+        ConditionalOnMissingBean(UrlFetcher),
+      ]),
+    ],
+    create: (r) {
+      final configurer = r.dependency<RestClientBuilderConfigurer>();
+      final clients = r.dependency<HttpClientsProperties>();
+      final serviceClients = r.dependency<HttpServiceClientProperties>();
+      final allowed = r.dependency<AllowedAddresses>();
+      return RestClientUrlFetcher(
+        groups: r.dependency<HttpServiceGroups>(),
+        properties: serviceClients,
+        newBuilder: () => configurer.configure(RestClient.builder()),
+        allowedAddresses: allowed,
+        insecureTransport: () => platformHttpTransport(
+          connectTimeout: transportConnectTimeout(clients, serviceClients),
+          allowBadCertificates: true,
+          allowedAddresses: allowed,
+        ),
+      );
+    },
+    destroyMethod: (fetcher) => fetcher.destroy(),
   ),
 ];
 

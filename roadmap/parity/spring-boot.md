@@ -302,7 +302,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 | `spring-boot-starter-websocket-test` | out (fact), decided (a fact): A starter, its dependencies only. |  |  |  |  |  |
 | `spring-boot-starter-zipkin` | out (fact), decided (a fact): A starter, its dependencies only. |  |  |  |  |  |
 | `spring-boot-starter-zipkin-test` | out (fact), decided (a fact): A starter, its dependencies only. |  |  |  |  |  |
-| `spring-boot-test` | in | 7 / 20 | 13 | 0 | 17 / 24 | 0 / 0 |
+| `spring-boot-test` | in | 8 / 20 | 12 | 0 | 19 / 26 | 0 / 0 |
 | `spring-boot-test-autoconfigure` | in | 0 / 5 | 5 | 0 | 0 / 0 | 0 / 2 |
 | `spring-boot-test-classic-modules` | out (fact), decided (a fact): Boot 4's bundle of the classic test modules, dependencies only. |  |  |  |  |  |
 | `spring-boot-testcontainers` | in | 1 / 9 | 8 | 0 | 3 / 3 | 0 / 2 |
@@ -1966,9 +1966,9 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 ## spring-boot-test
 
-### Gap `org.springframework.boot.test.context.PropertyMapping*`, planned in unplanned: Properties of test slice annotations (@PropertyMapping), for slices of one's own. (2)
+### Gap `org.springframework.boot.test.context.PropertyMapping*`, planned in unplanned: Properties of test slice annotations (@PropertyMapping), for slices of one's own. (1)
 
-- `org.springframework.boot.test.context`: `PropertyMapping`, `PropertyMapping.Skip`
+- `org.springframework.boot.test.context`: `PropertyMapping.Skip`
 
 ### Gap `org.springframework.boot.test.context.assertj.AssertableWebApplicationContext`, planned in unplanned: Web application context runners (WebApplicationContextRunner). (1)
 
@@ -1986,8 +1986,9 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 - `org.springframework.boot.test.web.server`: `LocalManagementPort`
 
-### Found types with members missing (5)
+### Found types with members missing (6)
 
+- `org.springframework.boot.test.context.PropertyMapping`, 2 of 2: `skip`, `value`
 - `org.springframework.boot.test.context.SpringBootTest`, 3 of 6: `classes`, `useMainMethod`, `value`
 - `org.springframework.boot.test.context.SpringBootTest$WebEnvironment` (Dart `WebEnvironment`), 1 of 5: `isEmbedded`
 - `org.springframework.boot.test.context.assertj.AssertableApplicationContext`, 1 of 1: `get`

@@ -4,7 +4,6 @@ library;
 // FileTemplate on the browser's IndexedDB (IndexedDbFileStore, dart:js_interop)
 // in a real browser: `flutter test --platform chrome
 // test/file_template_web_test.dart`. The VM run skips it.
-import 'dart:async';
 import 'dart:convert';
 import 'dart:js_interop';
 import 'dart:typed_data';
@@ -38,22 +37,17 @@ extension type _Spec._(JSObject _) implements JSObject {
   external set configurable(bool value);
 }
 
-class _Server implements HttpTransport {
-  final requests = <HttpRequest>[];
+class _Server implements UrlFetcher {
+  final requests = <UrlRequest>[];
 
   @override
-  Future<HttpResponse> send(HttpRequest request) =>
-      throw UnimplementedError('only stream is used');
-
-  @override
-  Future<StreamedHttpResponse> stream(HttpRequest request) async {
+  Future<UrlAnswer> fetch(UrlRequest request) async {
     requests.add(request);
-    return StreamedHttpResponse(
-      200,
-      headers: HttpHeaders({'ETag': '"v1"'}),
-      body: Stream.value(
-        Uint8List.fromList(
-          utf8.encode('''
+    return UrlAnswer(
+      status: 200,
+      headers: {'ETag': '"v1"'},
+      bytes: Uint8List.fromList(
+        utf8.encode('''
 spring:
   flutter:
     theme:
@@ -61,14 +55,9 @@ spring:
         ocean:
           colors.primary: '#FF0000'
 '''),
-        ),
       ),
-      request: request,
     );
   }
-
-  @override
-  void close() {}
 }
 
 var _counter = 0;
@@ -280,7 +269,7 @@ void main() {
           'https://raw.githubusercontent.com/neon/themes/main/ocean.yml';
       final properties = {
         'active': 'ocean',
-        'themes.ocean.source': url,
+        'themes.ocean.location': url,
         'themes.ocean.colors.primary': '#00FF00',
       };
       final server = _Server();
@@ -291,7 +280,9 @@ void main() {
           themes: themes,
           files: templateOf(),
           sources: ThemeSource.read(properties, themes),
-          transport: server,
+          locations: ResourceLocations(
+            DefaultResourceLoader(urlFetcher: server),
+          ),
         );
         await loader.run(ApplicationArguments(const []));
         return themes;

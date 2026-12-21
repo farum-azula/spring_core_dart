@@ -165,6 +165,21 @@ class SupabaseRealtimeProperties {
 class SupabaseStorageProperties {
   /// How long a signed URL is valid when the call does not say.
   Duration signedUrlExpiry = const Duration(hours: 1);
+
+  /// Objects as resources (`spring.supabase.storage.locations.*`).
+  SupabaseStorageLocationsProperties locations =
+      SupabaseStorageLocationsProperties();
+}
+
+/// Objects as resources (`spring.supabase.storage.locations.*`): the
+/// `supabase-storage:<bucket>/<path>` locations of `@Value`, config imports
+/// and `ResourceLoader.getResource`.
+@Introspected()
+class SupabaseStorageLocationsProperties {
+  /// Whether `supabase-storage:` locations are read from Storage. `false`
+  /// in the configuration without a profile leaves the resolver out of the
+  /// build; such a location is then a resource that does not exist.
+  bool enabled = true;
 }
 
 /// Edge Functions (`spring.supabase.functions.*`).

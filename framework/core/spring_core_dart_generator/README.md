@@ -830,7 +830,7 @@ file).
   `code`), `tokens.<group>...<key>` (any depth, a class per group: `Color` for
   `#RRGGBB` and references to colors, `double` for numbers,
   `Duration` for `250ms`, `List<Color>` / `List<double>` / `List<String>`,
-  `ThemeImage` for a map with `source`, `String` otherwise; a token of
+  `ThemeImage` for a map with `location`, `String` otherwise; a token of
   different types in two themes is an error), `styles.<name>` (a typed
   `ThemeStyle` per `styles.*` entry, the class `AppStyle<Name>` with its
   values `AppStyle<Name>Values`, for `ThemeStates`), `motion.<name>`
@@ -862,8 +862,8 @@ file).
   (`$frame-meter.good`), anything else a token. The values of `syntax.*`
   (the languages of code blocks, regular expressions) and of `glyphs` keys
   are taken as written, never as references. An image token is a
-  token at least `tokens.<group>.<key>` deep with a `source` and only image
-  keys (`refresh`, `source-sha256`, `headers`, `timeout`, `fallback`);
+  token at least `tokens.<group>.<key>` deep with a `location` and only
+  image keys (`sha256`, `refresh`, `fallback`);
   with any other key it is a group.
 
 ```dart
@@ -949,7 +949,9 @@ background, logo and title of the splash, the built-in loader kinds in CSS,
 or for a kind of the app's own its `web:` HTML file (below the app's
 directory or its `lib/resources/`, else `lib/resources/` of a package it
 uses; or an address the build downloads, `https://...` or
-`github:owner/repo/path@ref`, optionally pinned by `web-sha256`, kept in
+`github:owner/repo/path@ref`, optionally pinned by `sha256`, sent with the
+default headers of the HTTP service group whose `base-url` it starts with
+(`${...}` from the build machine's environment), kept in
 `.dart_tool/spring/loaders/` for offline builds; `http://` only with
 `spring.remote.allow-insecure`) with the loader's keys
 as CSS variables named after the key path (`door.edge.color` is
@@ -1019,7 +1021,9 @@ For every package with Spring code the generator writes
 the beans (types, scope, conditions, injection points, members for SpEL),
 the profiles and value hints, and the `@Scheduled` methods (`scheduled`:
 the task id, the attributes as written, where they are), which the
-Supabase starter's `schedules` command reads. Everything is derived from the code, nothing
+Supabase starter's `schedules` command reads, and the properties that are
+resource locations (`locations`: `spring.ffi.modules.*`,
+`spring.ai.a2ui.catalogs[*]`), which the build checks. Everything is derived from the code, nothing
 is written by hand: the `///` of a field is its description, a literal
 initializer or constructor default its `default`, an enum type lists its
 constants (each with its own `///`) as values, `@Range(min, max)` gives
@@ -1130,6 +1134,15 @@ class Shop {
 
 Among the checks:
 
+- **Resource locations.** Every property of type `ResourceLocation`, of
+  any package the application uses (listed as `locations` in its
+  `spring_metadata.json`), is checked in the configuration without a
+  profile and in every profile: a `resources:` location or a plain path
+  is a file of a resources directory, a `github:` location has the form
+  `github:owner/repo/path@ref`, an `http://` address has
+  `spring.remote.allow-insecure`, a `sha256` is 64 hexadecimal digits.
+  Every problem comes in one report
+  ([Resource locations](https://farum-azula.org/docs/resource-locations)).
 - **AOP.** Every advice and `@Pointcut` expression is parsed with the
   runtime's own parser, so a pointcut accepted here is accepted at
   startup. A syntax error fails the build with the aspect, the advice and

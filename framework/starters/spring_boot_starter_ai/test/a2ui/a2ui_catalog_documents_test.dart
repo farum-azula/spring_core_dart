@@ -1,7 +1,7 @@
-// The catalogs of spring.ai.a2ui.catalogs: read once at start from the
-// application's resources or from a URL of an allowed origin, each at most
-// spring.ai.a2ui.remote-catalogs.max-size, and told to the model beside
-// the application's own.
+// The catalogs of spring.ai.a2ui.catalogs: locations read once at start
+// through the ResourceLocations bean, pinned by their sha256, each from
+// outside the build at most spring.ai.a2ui.remote-catalogs.max-size, and
+// told to the model beside the application's own.
 import 'package:spring_boot_starter_ai/a2ui.dart';
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
 import 'package:spring_boot_starter_ai/testing.dart';
@@ -11,8 +11,7 @@ import 'package:test/test.dart';
 
 import 'support.dart';
 
-const _origin = 'https://catalogs.example.org';
-const _url = '$_origin/notes.json';
+const _url = 'https://catalogs.example.org/notes.json';
 
 /// A catalog document of one component, a note.
 Map<String, Object?> _notes() => {
@@ -31,17 +30,15 @@ Map<String, Object?> _notes() => {
 };
 
 void main() {
-  test('a catalog of an allowed origin is read once at start and told to '
-      "the model beside the application's", () async {
+  test('a catalog at an address of the configuration is read once at start '
+      "and told to the model beside the application's", () async {
     final server = MockHttpTransport()
       ..when(HttpMethod.get, _url).respond(200, json: _notes());
     final model = MockChatModel()
       ..respondStream(['One.'])
       ..respondStream(['Two.']);
     await weatherRunner([
-          'spring.ai.a2ui.catalogs=$_url',
-          'spring.ai.a2ui.remote-catalogs.allowed-origins=$_origin',
-          'spring.http.clients.allowed-addresses=catalogs.example.org',
+          'spring.ai.a2ui.catalogs[0]=$_url',
         ])
         .withBeanOverride<HttpTransport>(server)
         .withBean<ChatModel>(() => model)
@@ -64,22 +61,34 @@ void main() {
     expect(server.requests, hasLength(1));
   });
 
-  test('a catalog of an origin not allowed fails the start, naming '
-      'spring.ai.a2ui.remote-catalogs.allowed-origins, and is not '
-      'requested', () async {
+  test('a catalog whose content is not its pinned sha256 fails the start, '
+      'naming the property', () async {
     final server = MockHttpTransport()
       ..when(HttpMethod.get, _url).respond(200, json: _notes());
-    await weatherRunner(['spring.ai.a2ui.catalogs=$_url'])
-        .withBeanOverride<HttpTransport>(server)
-        .runAsync((context) async {
-          expect(
-            '${context.startupFailure}',
-            allOf(
-              contains(_url),
-              contains('spring.ai.a2ui.remote-catalogs.allowed-origins'),
-            ),
-          );
-        });
+    await weatherRunner([
+      'spring.ai.a2ui.catalogs[0].location=$_url',
+      'spring.ai.a2ui.catalogs[0].sha256=${'f' * 64}',
+    ]).withBeanOverride<HttpTransport>(server).runAsync((context) async {
+      expect(
+        '${context.startupFailure}',
+        allOf(contains(_url), contains('spring.ai.a2ui.catalogs[0].sha256')),
+      );
+    });
+  });
+
+  test('a catalog at a prefix nothing reads fails the start before any '
+      'catalog is requested', () async {
+    final server = MockHttpTransport()
+      ..when(HttpMethod.get, _url).respond(200, json: _notes());
+    await weatherRunner([
+      'spring.ai.a2ui.catalogs[0]=$_url',
+      'spring.ai.a2ui.catalogs[1]=vault:notes.json',
+    ]).withBeanOverride<HttpTransport>(server).runAsync((context) async {
+      expect(
+        '${context.startupFailure}',
+        contains('nothing reads spring.ai.a2ui.catalogs[1]'),
+      );
+    });
     expect(server.requests, isEmpty);
   });
 
@@ -88,10 +97,8 @@ void main() {
     final server = MockHttpTransport()
       ..when(HttpMethod.get, _url).respond(200, json: _notes());
     await weatherRunner([
-      'spring.ai.a2ui.catalogs=$_url',
-      'spring.ai.a2ui.remote-catalogs.allowed-origins=$_origin',
+      'spring.ai.a2ui.catalogs[0]=$_url',
       'spring.ai.a2ui.remote-catalogs.max-size=64B',
-      'spring.http.clients.allowed-addresses=catalogs.example.org',
     ]).withBeanOverride<HttpTransport>(server).runAsync((context) async {
       expect(
         '${context.startupFailure}',
@@ -102,7 +109,9 @@ void main() {
 
   test('a catalog of the resources is read without the network', () async {
     final server = MockHttpTransport();
-    await weatherRunner(['spring.ai.a2ui.catalogs=resources:a2ui/notes.json'])
+    await weatherRunner([
+          'spring.ai.a2ui.catalogs[0]=resources:a2ui/notes.json',
+        ])
         .withUserConfiguration(
           BeanModule(
             'notesResources',

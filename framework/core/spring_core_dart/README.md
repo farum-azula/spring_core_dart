@@ -855,7 +855,10 @@ environment first, then the files. An unresolvable placeholder in an
 **URL imports.** An `http:` or `https:` location reads a file from a
 config server; `processAndApply()` reads it (`processAndApplySync()`
 fails on it, as it cannot wait). A `HEAD` request asks for the file first
-(a `GET` when the server rejects `HEAD`):
+(a `GET` when the server rejects `HEAD`). The Dart VM reads with
+`dart:io`; the web and the JavaScript platforms (node, Deno, Supabase's
+Edge Runtime, Cloudflare Workers) with `fetch`, with the same answers. A
+browser reads another origin only where its CORS allows it:
 
 ```properties
 # application.properties
@@ -898,7 +901,8 @@ spring.config.import=https://config.example.com/app.properties,optional:https://
 final resource = UrlResource(
   Uri.parse('https://config.example.com/app.properties'),
 );
-// Throws an HttpException when the server answers an HTML page.
+// Throws (an HttpException on the Dart VM) when the server answers an
+// HTML page.
 final text = utf8.decode(await resource.readAsPropertyFile());
 ```
 
@@ -1469,16 +1473,34 @@ for (final page in context.getResources('resources:content/**/*.md')) {
 }
 ```
 
-**Remote addresses.** Configuration that downloads a file (themes,
-images, page loaders) reads its address through `RemoteAddresses`, a
-chain of `RemoteAddressResolver` instances: the application's first (by
-`Ordered`), then the built-in `GitHubAddressResolver`
-(`github:owner/repo/path@ref`) and `UrlAddressResolver` (`https://`,
-`http://`); a new kind of address (`cdn:`) is a resolver of its own.
-`RemoteAddressPolicy` checks every address one way: an insecure one stops
-the start with `InsecureConnectionException`, naming it and its property,
-unless `spring.remote.allow-insecure=true`, which logs a warning listing
-them.
+**Addresses and prefixes.** An `http:` or `https:` location is a
+`UrlResource`, read through the context's `UrlFetcher`: the platform's
+(`dart:io`, `fetch`) unless the application has a `UrlFetcher` bean, as
+the RestClient starter does (the headers of the HTTP service group whose
+base URL the address starts with). `github:owner/repo/path@ref` is the raw
+file of a GitHub repository (`HEAD` without a ref). Every other prefix is
+a `ProtocolResolver`'s, and the context asks every `ProtocolResolver` bean,
+so a new kind of location is one bean:
+
+```dart
+@Component()
+class VaultFiles implements ProtocolResolver {
+  const VaultFiles();
+
+  @override
+  Resource? resolve(String location, ResourceLoader loader) =>
+      location.startsWith('vault:')
+      ? loader.getResource('https://vault.example.com/${location.substring(6)}')
+      : null;
+}
+```
+
+`RemoteAddressPolicy` checks the addresses of the configuration one way:
+an insecure one stops the start with `InsecureConnectionException`,
+naming it and its property, unless `spring.remote.allow-insecure=true`,
+which logs a warning listing them. spring_boot_dart's `ResourceLocations`
+reads every location a feature's configuration names this way, with its
+`sha256` pin ([Resource locations](https://farum-azula.org/docs/resource-locations)).
 
 **Why `lib/resources/`**, and not `bin/` or the project root: `lib/` is
 the only part of a Dart package that other packages can use. A starter

@@ -150,14 +150,14 @@ void main() {
     });
   });
 
-  test('a header name under headers keeps its spelling', () {
+  test('every segment of a path is canonical, under an image too', () {
     final config = ThemeConfig(const {
-      'Background.Image.Headers.X-Api-Key': 'k',
-      'tokens.logo.headers.Authorization': 'a',
+      'Background.Image.Location': 'assets/a.png',
+      'tokens.logo.X-Api-Key': 'a',
     });
     final values = config.resolve('light');
-    expect(values['background.image.headers.X-Api-Key'], 'k');
-    expect(values['tokens.logo.headers.Authorization'], 'a');
+    expect(values['background.image.location'], 'assets/a.png');
+    expect(values['tokens.logo.xapikey'], 'a');
   });
 
   test('a style property: a list in the base, states in the extender', () {

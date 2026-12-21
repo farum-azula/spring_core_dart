@@ -82,7 +82,7 @@ class BackgroundPage extends StatelessWidget {
                 r'  color: $colors.surface'
                 '\n'
                 '  image:\n'
-                '    source: assets/images/sunset-sky.png\n'
+                '    location: assets/images/sunset-sky.png\n'
                 '    fit: cover\n'
                 '    alignment: center\n'
                 '    opacity: 0.9\n'
@@ -111,7 +111,7 @@ class BackgroundPage extends StatelessWidget {
                             ? null
                             : Swatch.hex(background.color!),
                       ),
-                      ('image', background.image?.image?.source),
+                      ('image', background.image?.image?.location),
                       (
                         'overlay gradient',
                         background.overlay?.gradient?.type.name,

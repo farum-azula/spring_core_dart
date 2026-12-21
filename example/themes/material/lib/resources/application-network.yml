@@ -15,16 +15,15 @@ spring:
         neon:
           background:
             image:
-              source: https://cdn.example.com/theme-showcase-material/neon-grid.png
+              location: https://cdn.example.com/theme-showcase-material/neon-grid.png
               fallback: assets/images/neon-grid.png
               refresh: 1d
-              timeout: 10s
-              # source-sha256: <64 hexadecimal digits>   pins the content
-              # headers: { Authorization: 'Bearer ${cdn.token}' }
+              # sha256: <64 hexadecimal digits>   pins the content
+              # headers and timeouts: an HTTP service group of the RestClient starter
       tokens:
         brand:
           badge:
-            source: https://cdn.example.com/theme-showcase-material/badge.png
+            location: https://cdn.example.com/theme-showcase-material/badge.png
             fallback: assets/images/badge.png
             refresh: 1d
 
@@ -35,8 +34,8 @@ spring:
       #
       # themes:
       #   brand:
-      #     source: https://themes.example.com/theme-showcase-material/brand.yml
-      #     source-sha256: 3f9a1c5e7b2d4a6f8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f1a3c5e7b9d1f3a
+      #     location: https://themes.example.com/theme-showcase-material/brand.yml
+      #     sha256: 3f9a1c5e7b2d4a6f8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f1a3c5e7b9d1f3a
       #     refresh: 1h
       #   brand-dark:
       #     extends: brand

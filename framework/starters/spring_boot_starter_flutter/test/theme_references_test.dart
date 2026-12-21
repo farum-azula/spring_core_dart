@@ -220,20 +220,18 @@ void main() {
       );
     });
 
-    test('headers and image sources are left as they are', () {
+    test('image locations, pins and fallbacks are left as they are', () {
       final values = resolved({
-        'background.image.source': r'https://x.test/a$abc.png',
+        'background.image.location': r'https://x.test/a$abc.png',
         'background.image.fallback': r'assets/a$$b.png',
-        'background.image.source-sha256': r'$abc',
-        'background.image.headers.authorization': r'Bearer $abc',
-        'background.image.headers.x-key': r'pa$$word',
+        'background.image.sha256': r'$abc',
+        'splash.logo.source': r'assets/l$$o.png',
         'tokens.a.b': r'$$ok',
       });
-      expect(values['background.image.source'], r'https://x.test/a$abc.png');
+      expect(values['background.image.location'], r'https://x.test/a$abc.png');
       expect(values['background.image.fallback'], r'assets/a$$b.png');
-      expect(values['background.image.sourcesha256'], r'$abc');
-      expect(values['background.image.headers.authorization'], r'Bearer $abc');
-      expect(values['background.image.headers.x-key'], r'pa$$word');
+      expect(values['background.image.sha256'], r'$abc');
+      expect(values['splash.logo.source'], r'assets/l$$o.png');
       expect(values['tokens.a.b'], r'$ok');
     });
   });

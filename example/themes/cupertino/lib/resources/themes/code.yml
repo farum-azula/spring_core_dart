@@ -2,7 +2,7 @@
 # themes/code.yml of github.com/farum-azula/themes: the starter knows no
 # language by itself. The colors of the pieces are each theme's
 # `styles.code`. An app online can take the file instead:
-#   spring.flutter.theme.source: github:farum-azula/themes/themes/code.yml@<tag>
+#   spring.flutter.theme.location: github:farum-azula/themes/themes/code.yml@<tag>
 spring:
   flutter:
     theme:

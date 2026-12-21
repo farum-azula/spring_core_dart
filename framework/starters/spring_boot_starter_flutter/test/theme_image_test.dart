@@ -1,6 +1,7 @@
 // ThemeImage: parsing, the cache, refresh with conditional requests, the
-// pin, http refused, the fallback, offline. A fake HTTP transport plays the
-// server; "a restart" is new themes and a new loader over the same files.
+// pin, http refused, a prefix of the app's own, the fallback, offline. A
+// fake UrlFetcher plays the server behind the resource loader; "a restart"
+// is new themes and a new loader over the same files.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -13,46 +14,41 @@ import 'package:spring_boot_starter_flutter/src/theme/theme_image.dart';
 
 const _url = 'https://cdn.example.com/neon/background.jpg';
 
-class _Server implements HttpTransport {
-  final requests = <HttpRequest>[];
-  FutureOr<HttpResponse> Function(HttpRequest request) handler = (r) =>
-      HttpResponse(404, request: r);
-  bool closed = false;
+class _Server implements UrlFetcher {
+  final requests = <UrlRequest>[];
+  FutureOr<UrlAnswer> Function(UrlRequest request) handler = (_) =>
+      UrlAnswer(status: 404);
 
   @override
-  Future<HttpResponse> send(HttpRequest request) async => handler(request);
-
-  @override
-  Future<StreamedHttpResponse> stream(HttpRequest request) async {
+  Future<UrlAnswer> fetch(UrlRequest request) async {
     requests.add(request);
-    final response = await handler(request);
-    return StreamedHttpResponse(
-      response.statusCode,
-      headers: response.headers,
-      body: Stream.value(response.bodyBytes),
-      request: request,
-    );
+    return handler(request);
   }
-
-  @override
-  void close() => closed = true;
 }
 
 Uint8List _bytes(String text) => Uint8List.fromList(utf8.encode(text));
 
-HttpResponse _ok(String body, {String? etag}) => HttpResponse(
-  200,
-  body: _bytes(body),
-  headers: HttpHeaders({'ETag': ?etag}),
-);
+UrlAnswer _ok(String body, {String? etag}) =>
+    UrlAnswer(status: 200, bytes: _bytes(body), headers: {'ETag': ?etag});
 
 Map<String, String> _props([Map<String, String> image = const {}]) => {
-  'background.image.source': _url,
+  'background.image.location': _url,
   for (final MapEntry(:key, :value) in image.entries)
     'background.image.$key': value,
 };
 
 Uint8List _shown(ThemeImage image) => (image.provider! as MemoryImage).bytes;
+
+// What reads the locations: the resource loader over [fetcher], with
+// [resolvers] for prefixes of the app's own.
+ResourceLocations _locations(
+  UrlFetcher fetcher, {
+  List<ProtocolResolver> resolvers = const [],
+  bool allowInsecure = false,
+}) => ResourceLocations(
+  DefaultResourceLoader(protocolResolvers: resolvers, urlFetcher: fetcher),
+  policy: RemoteAddressPolicy(allowInsecure: allowInsecure),
+);
 
 void main() {
   late InMemoryFileStore store;
@@ -71,13 +67,17 @@ void main() {
     Map<String, String> properties, {
     _Server? over,
     bool allowInsecure = false,
+    List<ProtocolResolver> resolvers = const [],
   }) async {
     final themes = SpringThemes(properties);
     final loader = ThemeImageLoader(
       themes: themes,
       files: files,
-      transport: over ?? server,
-      allowInsecure: allowInsecure,
+      locations: _locations(
+        over ?? server,
+        resolvers: resolvers,
+        allowInsecure: allowInsecure,
+      ),
       clock: () => now,
     );
     await loader.run(ApplicationArguments(const []));
@@ -89,91 +89,130 @@ void main() {
         SpringThemes(_props(image)).data('light').background!.image!.image!;
 
     test('an asset path is its own provider at once', () {
-      final themes = SpringThemes({
-        'background.image.source': 'packages/neon_ui/assets/bg.jpg',
-      });
-      final image = themes.data('light').background!.image!.image!;
-      expect(image.isNetwork, isFalse);
-      expect((image.provider! as AssetImage).assetName, contains('bg.jpg'));
+      for (final location in [
+        'packages/neon_ui/assets/bg.jpg',
+        'asset:packages/neon_ui/assets/bg.jpg',
+      ]) {
+        final themes = SpringThemes({'background.image.location': location});
+        final image = themes.data('light').background!.image!.image!;
+        expect(image.isNetwork, isFalse);
+        expect(
+          (image.provider! as AssetImage).assetName,
+          'packages/neon_ui/assets/bg.jpg',
+        );
+        expect(themes.downloads, isEmpty);
+      }
     });
 
-    test('a header name keeps its spelling, dashes and case', () {
-      final image = parse({
-        'headers.X-Api-Key': 'secret',
-        'headers.Authorization': 'Bearer abc',
-      });
-      expect(image.headers, {
-        'X-Api-Key': 'secret',
-        'Authorization': 'Bearer abc',
-      });
-    });
-
-    test('the keys of a network image', () {
+    test('the keys of an image read from a location', () {
       final image = parse({
         'refresh': '1d',
-        'source-sha256': 'A' * 64,
-        'headers.authorization': 'Bearer abc',
-        'headers.X-Api-Key': 'secret',
-        'timeout': '3s',
+        'sha256': 'A' * 64,
         'fallback': 'assets/bg.jpg',
       });
       expect(image.isNetwork, isTrue);
+      expect(image.location, _url);
       expect(image.refresh, const Duration(days: 1));
       expect(image.sha256, 'a' * 64);
-      expect(image.headers['authorization'], 'Bearer abc');
-      expect(image.headers['X-Api-Key'], 'secret');
-      expect(image.timeout, const Duration(seconds: 3));
       expect((image.provider! as AssetImage).assetName, 'assets/bg.jpg');
     });
 
-    test('an address names its property; the policy decides about http', () {
+    test('a location names its block; the start checks it with the others, '
+        'all at once', () {
       final themes = SpringThemes({
-        'background.image.source': 'http://x.test/a.png',
+        'background.image.location': 'http://x.test/a.png',
+        'tokens.brand.logo.location': 'nowhere:logo.png',
       });
       final image = themes.data('light').background!.image!.image!;
-      expect(image.uri!.scheme, 'http');
+      expect(image.property, 'spring.flutter.theme.background.image');
+      expect(themes.downloads, {
+        'spring.flutter.theme.background.image': isA<ThemeImage>().having(
+          (i) => i.location,
+          'location',
+          image.location,
+        ),
+        'spring.flutter.theme.tokens.brand.logo': isA<ThemeImage>(),
+      });
       expect(
-        image.address!.property,
-        startsWith('spring.flutter.theme.background.image.source'),
-      );
-      expect(themes.downloads, contains(image.address));
-      expect(
-        SpringThemes({
-          'background.image.source': 'github:neon/assets/bg.jpg@v1',
-        }).data('light').background!.image!.image!.uri.toString(),
-        'https://raw.githubusercontent.com/neon/assets/v1/bg.jpg',
-      );
-    });
-
-    test('wrong values and keys fail the start', () {
-      for (final bad in [
-        {'source-sha256': 'abc'},
-        {'refresh': 'soon'},
-        {'timeuot': '3s'},
-        {'source': 'ftp://x/a.png'},
-      ]) {
-        expect(() => parse(bad), throwsA(isA<ThemePropertyException>()));
-      }
-      expect(
-        () => parse({'timeuot': '3s'}),
+        () => _locations(server).check(themes.downloads),
         throwsA(
-          isA<ThemePropertyException>().having(
-            (e) => e.expected,
-            'expected',
-            contains("did you mean 'timeout'"),
+          isA<ResourceLocationException>().having(
+            (e) => e.problems,
+            'problems',
+            [
+              contains('nothing reads spring.flutter.theme.tokens.brand.logo'),
+              allOf(
+                contains('http://x.test/a.png'),
+                contains('spring.flutter.theme.background.image'),
+                contains('spring.remote.allow-insecure'),
+              ),
+            ],
           ),
         ),
       );
     });
 
-    test('an image token is a map with source', () {
+    test('github: reads raw.githubusercontent.com', () {
+      final github = SpringThemes({
+        'background.image.location': 'github:neon/assets/bg.jpg@v1',
+      }).data('light').background!.image!.image!;
+      final resource = _locations(
+        server,
+      ).resource(github, property: github.property);
+      expect(
+        (resource as UrlResource).url.toString(),
+        'https://raw.githubusercontent.com/neon/assets/v1/bg.jpg',
+      );
+    });
+
+    test('headers and timeouts are not an image\'s: an HTTP service group '
+        'gives them', () {
+      for (final key in ['headers.authorization', 'timeout']) {
+        expect(
+          () => parse({key: 'x'}),
+          throwsA(isA<ThemePropertyException>()),
+        );
+      }
+    });
+
+    test('wrong values and keys fail the start', () {
+      for (final bad in [
+        {'sha256': 'abc'},
+        {'refresh': 'soon'},
+        {'fallbak': 'assets/bg.jpg'},
+      ]) {
+        expect(() => parse(bad), throwsA(isA<ThemePropertyException>()));
+      }
+      expect(
+        () => parse({'fallbak': 'assets/bg.jpg'}),
+        throwsA(
+          isA<ThemePropertyException>().having(
+            (e) => e.expected,
+            'expected',
+            contains("did you mean 'fallback'"),
+          ),
+        ),
+      );
+      expect(
+        () => parse({'sha256': 'abc'}),
+        throwsA(
+          isA<ThemePropertyException>().having(
+            (e) => e.key,
+            'key',
+            'spring.flutter.theme.background.image.sha256 (theme light)',
+          ),
+        ),
+      );
+    });
+
+    test('an image token is a map with location', () {
       final themes = SpringThemes({
-        'tokens.brand.logo.source': _url,
+        'tokens.brand.logo.location': _url,
         'tokens.brand.logo.fallback': 'assets/logo.png',
         'tokens.brand.name': 'Neon',
       });
       final reader = ThemeKeyReader(themes.data('light'));
-      expect(reader.tokenImage('brand.logo').source, _url);
+      expect(reader.tokenImage('brand.logo').location, _url);
       expect(reader.token('brand.name'), 'Neon');
       expect(() => reader.tokenImage('brand.name'), throwsStateError);
     });
@@ -208,18 +247,19 @@ void main() {
       },
     );
 
-    test('headers go with the request', () async {
-      server.handler = (r) => _ok('x');
-      final (_, loader, _) = await start(
-        _props({'headers.authorization': 'Bearer abc'}),
-      );
-      await loader.idle;
-      expect(
-        server.requests.single.headers['authorization'],
-        'Bearer abc',
-      );
-      loader.dispose();
-    });
+    test(
+      'the request accepts images and is one of the configuration',
+      () async {
+        server.handler = (r) => _ok('x');
+        final (_, loader, _) = await start(_props());
+        await loader.idle;
+        final request = server.requests.single;
+        expect(request.url.toString(), _url);
+        expect(request.headers['Accept'], 'image/*');
+        expect(request.configured, isTrue);
+        loader.dispose();
+      },
+    );
 
     test(
       'offline: the fallback, no crash; the next start tries again',
@@ -241,108 +281,63 @@ void main() {
     );
 
     test('without a cache or a fallback the provider is null', () async {
-      server.handler = (r) => HttpResponse(500, request: r);
+      server.handler = (r) => UrlAnswer(status: 500);
       final (_, loader, image) = await start(_props());
       await loader.idle;
       expect(image.provider, isNull);
       loader.dispose();
     });
 
+    test('a redirect the client did not follow shows nothing', () async {
+      server.handler = (r) => UrlAnswer(
+        status: 302,
+        headers: {'Location': 'http://evil.test/a.png'},
+      );
+      final (_, loader, image) = await start(_props());
+      await loader.idle;
+      expect(image.provider, isNull);
+      expect(server.requests, hasLength(1));
+      loader.dispose();
+    });
+
     test(
-      'http redirects are refused without spring.remote.allow-insecure',
+      'an http address is read only with spring.remote.allow-insecure',
       () async {
-        server.handler = (r) => HttpResponse(
-          302,
-          headers: HttpHeaders({'Location': 'http://evil.test/a.png'}),
-          request: r,
-        );
-        final (_, loader, image) = await start(_props());
+        server.handler = (r) => _ok('plain');
+        final plain = {'background.image.location': 'http://x.test/a.png'};
+        var (_, loader, image) = await start(plain);
         await loader.idle;
         expect(image.provider, isNull);
-        expect(server.requests, hasLength(1));
+        expect(server.requests, isEmpty);
+        loader.dispose();
+
+        (_, loader, image) = await start(plain, allowInsecure: true);
+        await loader.idle;
+        expect(_shown(image), _bytes('plain'));
+        expect(server.requests.single.allowInsecure, isTrue);
         loader.dispose();
       },
     );
 
-    test('the credentials do not follow a redirect to another host', () async {
-      server.handler = (r) => r.url.host == 'cdn.example.com'
-          ? HttpResponse(
-              302,
-              headers: HttpHeaders({'Location': 'https://other.test/a.png'}),
-              request: r,
-            )
-          : _ok('moved');
-      final (_, loader, image) = await start(
-        _props({'headers.authorization': 'Bearer abc'}),
+    test('a prefix of the app\'s own is read through its ProtocolResolver, '
+        'and cached as any other', () async {
+      final cdn = FunctionProtocolResolver(
+        (location, _) => location.startsWith('cdn:')
+            ? ByteArrayResource(_bytes('from cdn'), description: location)
+            : null,
       );
+      final props = {'background.image.location': 'cdn:neon/bg.jpg'};
+      final (_, loader, image) = await start(props, resolvers: [cdn]);
+      expect(image.isNetwork, isTrue);
       await loader.idle;
-      expect(_shown(image), _bytes('moved'));
-      expect(server.requests.last.headers['authorization'], isNull);
+      expect(_shown(image), _bytes('from cdn'));
+      expect(server.requests, isEmpty);
+      expect(await files.exists('${image.cacheFolder}/image'), isTrue);
       loader.dispose();
     });
   });
 
-  group('redirects and timers', () {
-    test('headers follow a redirect only to the same origin', () async {
-      server.handler = (r) {
-        if (r.url.path == '/neon/background.jpg') {
-          return HttpResponse(
-            302,
-            headers: HttpHeaders({'Location': '/moved.jpg'}),
-            request: r,
-          );
-        }
-        return _ok('moved');
-      };
-      final (_, loader, _) = await start(
-        _props({'headers.authorization': 'Bearer abc'}),
-      );
-      await loader.idle;
-      expect(server.requests.last.url.path, '/moved.jpg');
-      expect(server.requests.last.headers['authorization'], 'Bearer abc');
-      loader.dispose();
-    });
-
-    test('headers do not follow https to http on the same host', () async {
-      server.handler = (r) => r.url.scheme == 'https'
-          ? HttpResponse(
-              302,
-              headers: HttpHeaders({
-                'Location': 'http://cdn.example.com/a.png',
-              }),
-              request: r,
-            )
-          : _ok('plain');
-      final (_, loader, image) = await start(
-        _props({'headers.authorization': 'Bearer abc'}),
-        allowInsecure: true,
-      );
-      await loader.idle;
-      expect(_shown(image), _bytes('plain'));
-      expect(server.requests.last.url.scheme, 'http');
-      expect(server.requests.last.headers['authorization'], isNull);
-      loader.dispose();
-    });
-
-    test('headers do not follow a redirect to another port', () async {
-      server.handler = (r) => r.url.port == 443
-          ? HttpResponse(
-              302,
-              headers: HttpHeaders({
-                'Location': 'https://cdn.example.com:8443/a.png',
-              }),
-              request: r,
-            )
-          : _ok('port');
-      final (_, loader, _) = await start(
-        _props({'headers.authorization': 'Bearer abc'}),
-      );
-      await loader.idle;
-      expect(server.requests.last.url.port, 8443);
-      expect(server.requests.last.headers['authorization'], isNull);
-      loader.dispose();
-    });
-
+  group('timers', () {
     test(
       'a download that ends after its image went away sets no timer',
       () async {
@@ -358,12 +353,12 @@ void main() {
             final loader = ThemeImageLoader(
               themes: themes,
               files: files,
-              transport: server,
+              locations: _locations(server),
               clock: () => now,
             );
             await loader.run(ApplicationArguments(const []));
             themes.load({
-              'themes.extra.background.image.source': _url,
+              'themes.extra.background.image.location': _url,
               'themes.extra.background.image.refresh': '1h',
             });
             await Future<void>.delayed(const Duration(milliseconds: 20));
@@ -422,16 +417,14 @@ void main() {
       loader.dispose();
 
       now = now.add(const Duration(hours: 2));
-      server.handler = (r) => HttpResponse(304, request: r);
+      server.handler = (r) => UrlAnswer(status: 304);
       (_, loader, image) = await start(_props({'refresh': '1h'}));
       final before = image.provider;
       await loader.idle;
       expect(image.provider, same(before));
-      final meta = jsonDecode(
-        (await files.read<String>(
-          '${image.cacheFolder}/meta.json',
-        ))!,
-      ) as Map<String, Object?>;
+      final text = await files.read<String>('${image.cacheFolder}/meta.json');
+      final meta = jsonDecode(text!) as Map<String, Object?>;
+      expect(meta['location'], _url);
       expect(meta['fetchedAt'], now.toIso8601String());
       loader.dispose();
     });
@@ -451,13 +444,13 @@ void main() {
     });
   });
 
-  group('source-sha256', () {
+  group('sha256', () {
     final good = _bytes('good');
     final pin = sha256Hex(good);
 
     test('the matching file is kept', () async {
       server.handler = (r) => _ok('good');
-      final (_, loader, image) = await start(_props({'source-sha256': pin}));
+      final (_, loader, image) = await start(_props({'sha256': pin}));
       await loader.idle;
       expect(_shown(image), good);
       loader.dispose();
@@ -466,7 +459,7 @@ void main() {
     test('another file is refused and not cached', () async {
       server.handler = (r) => _ok('evil');
       final (_, loader, image) = await start(
-        _props({'source-sha256': pin, 'fallback': 'assets/bg.jpg'}),
+        _props({'sha256': pin, 'fallback': 'assets/bg.jpg'}),
       );
       await loader.idle;
       expect(image.provider, isA<AssetImage>());
@@ -475,26 +468,26 @@ void main() {
     });
 
     test('a cached file that is not the pinned one is dropped', () async {
-      final image = ThemeImage(source: _url, sha256: pin);
+      final image = ThemeImage(location: _url, sha256: pin);
       final bad = _bytes('bad');
       await files.write('${image.cacheFolder}/image', bad);
       await files.write(
         '${image.cacheFolder}/meta.json',
         jsonEncode({
-          'source': _url,
+          'location': _url,
           'sha256': sha256Hex(bad),
           'fetchedAt': now.toIso8601String(),
         }),
       );
-      server.handler = (r) => HttpResponse(500, request: r);
-      final (_, loader, shown) = await start(_props({'source-sha256': pin}));
+      server.handler = (r) => UrlAnswer(status: 500);
+      final (_, loader, shown) = await start(_props({'sha256': pin}));
       await loader.idle;
       expect(shown.provider, isNull);
       expect(await files.exists('${image.cacheFolder}/image'), isFalse);
       loader.dispose();
     });
 
-    test('a changed pin or source downloads again; old folders go', () async {
+    test('a changed pin or location downloads again; old folders go', () async {
       server.handler = (r) => _ok('good');
       var (_, loader, _) = await start(_props());
       await loader.idle;
@@ -502,18 +495,12 @@ void main() {
       final first = await files.list('spring/images/');
       expect(first, isNotEmpty);
 
-      (_, loader, _) = await start(_props({'source-sha256': pin}));
+      (_, loader, _) = await start(_props({'sha256': pin}));
       await loader.idle;
       final second = await files.list('spring/images/');
       expect(second, isNotEmpty);
       expect(second.toSet().intersection(first.toSet()), isEmpty);
       loader.dispose();
     });
-  });
-
-  test('the loader closes only the transport it made', () async {
-    final (_, loader, _) = await start(_props());
-    loader.dispose();
-    expect(server.closed, isFalse);
   });
 }

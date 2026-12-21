@@ -7,7 +7,7 @@ This directory is a Supabase CLI project: what the tests
 |---|---|
 | `supabase/config.toml` | Auth (sign-up without confirmation, the redirect list, refresh tokens refused at once after use, mail templates), the functions, no Studio |
 | `supabase/migrations/*.sql` | `todos`, `notes`, `messages`, `tickets`, `readings`, `archived_readings` (no policy of update), `posts` (a feed read window after window) with row-level security and written-out grants, `close_all`, the publication `supabase_realtime`, the bucket `avatars` with its policies; `*_spring_lock_registry_ai_sessions_vector_store.sql`, written by `dart run spring_boot_starter_supabase:migrations` (never by hand): the locks, Spring AI's sessions and a vector store of 3 dimensions with their functions and the pg_cron job |
-| `supabase/functions/` | `send-invite`, `stats`, `reports` (the `Functions` interface of the test application), `events` (server-sent events), `download` (a file) |
+| `supabase/functions/` | `send-invite`, `stats`, `reports` (the `Functions` interface of the test application), `events` (server-sent events), `download` (a file); built, not in git: `edge-test` and `edge-test-wasm` (`tool/edge_checks`), `api` (`example/supabase/function`), `ffi-test` and `ffi-test-wasm` (`tool/ffi_checks`: a module of `spring_ffi_core` read from Storage) |
 | `supabase/templates/mail.html` | A mail a test can read: the code, the token hash and the link |
 
 Written for the **Supabase CLI 3.1.0** (Auth v2.197.0, Realtime v2.154.0,
@@ -32,6 +32,12 @@ Docker must run. From this directory (`framework/starters/spring_boot_starter_su
 (cd ../../../../../example/supabase/function && dart run spring_boot_starter_edge:build \
   --platform supabase --name api \
   --output ../../../framework/starters/spring_boot_starter_supabase/test/stack/supabase/functions/api)
+(cd ../../../../../tool/ffi_checks && dart run spring_boot_starter_edge:build \
+  --platform supabase --name ffi-test \
+  --output ../../framework/starters/spring_boot_starter_supabase/test/stack/supabase/functions/ffi-test)
+(cd ../../../../../tool/ffi_checks && dart run spring_boot_starter_edge:build \
+  --platform supabase --name ffi-test-wasm --target wasm \
+  --output ../../framework/starters/spring_boot_starter_supabase/test/stack/supabase/functions/ffi-test-wasm)
 
 # 1. The stack, without what the tests do not use.
 supabase start -x studio,imgproxy,vector,logflare,postgres-meta,supavisor

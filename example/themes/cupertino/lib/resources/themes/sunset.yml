@@ -29,7 +29,7 @@ spring:
           background:
             color: $colors.surface
             image:
-              source: assets/images/sunset-sky.png
+              location: assets/images/sunset-sky.png
               fit: cover
               alignment: center
               opacity: 0.9

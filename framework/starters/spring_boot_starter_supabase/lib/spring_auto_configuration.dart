@@ -19,6 +19,7 @@ import 'package:spring_boot_starter_supabase/src/config/config.dart';
 import 'package:spring_boot_starter_supabase/src/locks/lock_registry_auto_configuration.dart';
 import 'package:spring_boot_starter_supabase/src/realtime/realtime_auto_configuration.dart';
 import 'package:spring_boot_starter_supabase/src/scheduling/supabase_scheduling_auto_configuration.dart';
+import 'package:spring_boot_starter_supabase/src/storage/storage_locations_auto_configuration.dart';
 import 'package:spring_boot_starter_supabase/src/supabase_auto_configuration.dart';
 
 export 'package:spring_boot_starter_cache/spring_auto_configuration.dart';
@@ -120,6 +121,25 @@ final BeanModule springBootStarterSupabaseAutoConfiguration = BeanModule(
   ],
   imports: [supabaseConfigBeans],
 );
+
+/// Objects of Storage as resources: `supabase-storage:<bucket>/<path>` in
+/// `@Value`, config imports and `ResourceLoader.getResource`
+/// ([supabaseStorageLocationsAutoConfiguration]). In the build unless
+/// `spring.supabase.storage.locations.enabled` is `false` in the
+/// configuration without a profile; `false` in a profile only turns it off
+/// at the start.
+@AutoConfigurationModule(
+  after: ['springBootStarterSupabaseAutoConfiguration'],
+  build: AutoConfigurationBuild(
+    'spring.supabase.storage.locations.enabled',
+    whenMissing: BuildInclusion.always,
+  ),
+)
+final BeanModule springBootStarterSupabaseStorageLocationsAutoConfiguration =
+    BeanModule(
+      'springBootStarterSupabaseStorageLocationsAutoConfiguration',
+      supabaseStorageLocationsAutoConfiguration,
+    );
 
 /// `@Scheduled` on pg_cron (`spring.supabase.scheduling.mode: pg-cron`):
 /// `taskScheduler`, a `PgCronTaskScheduler` that starts no timer, and

@@ -20,6 +20,9 @@ import 'package:spring_core_dart/src/core/io/page_instead_of_file.dart';
 import 'package:spring_core_dart/src/core/io/resource.dart';
 import 'package:spring_core_dart/src/core/io/resource_loader.dart';
 import 'package:spring_core_dart/src/core/io/resources.dart';
+import 'package:spring_core_dart/src/core/io/url_access_stub.dart'
+    if (dart.library.io) 'package:spring_core_dart/src/core/io/url_access_io.dart'
+    if (dart.library.js_interop) 'package:spring_core_dart/src/core/io/url_access_js.dart';
 import 'package:spring_core_dart/src/core/io/url_resource.dart';
 import 'package:spring_core_dart/src/core/log.dart';
 import 'package:spring_core_dart/src/core/log_format.dart';
@@ -504,7 +507,7 @@ class ConfigDataEnvironment {
     final location = SecretNames.maskedUrlsIn(needed.location);
     final int status;
     try {
-      status = await FileAccess.urlStatus(resource.url);
+      status = await UrlAccess.urlStatus(resource.url);
     } on Exception catch (error) {
       final shown = SecretNames.maskedUrlsIn('$error');
       if (!needed.explicitlyOptional) {
@@ -535,7 +538,7 @@ class ConfigDataEnvironment {
     }
     final ({int status, String? contentType, Uint8List bytes}) answer;
     try {
-      answer = await FileAccess.getUrl(resource.url);
+      answer = await UrlAccess.getUrl(resource.url);
     } on Exception catch (error) {
       throw ConfigDataLoadException(
         location,

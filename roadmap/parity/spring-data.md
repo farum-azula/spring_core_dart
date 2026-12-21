@@ -7,11 +7,11 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 | Artifact | Decision | Types found / in scope | Gaps | Untriaged | Members missing / compared | Properties present / in scope |
 |---|---|---|---|---|---|---|
 | `spring-data-cassandra` | out (integration), proposed: An integration with Cassandra, which the port has no client for. |  |  |  |  |  |
-| `spring-data-commons` | in | 61 / 196 | 135 | 0 | 222 / 368 | 0 / 0 |
+| `spring-data-commons` | in | 69 / 196 | 127 | 0 | 226 / 405 | 0 / 0 |
 | `spring-data-couchbase` | out (integration), proposed: An integration with Couchbase, which the port has no client for. |  |  |  |  |  |
 | `spring-data-elasticsearch` | out (integration), proposed: An integration with Elasticsearch, which the port has no client for. |  |  |  |  |  |
 | `spring-data-envers` | out (differs), decided (roadmap/spring_boot_starter_data.md): Hibernate Envers, of JPA; the port follows Spring Data JDBC's model, not JPA. |  |  |  |  |  |
-| `spring-data-jdbc` | in | 22 / 25 | 3 | 0 | 135 / 186 | 0 / 0 |
+| `spring-data-jdbc` | in | 23 / 25 | 2 | 0 | 137 / 188 | 0 / 0 |
 | `spring-data-jpa` | out (differs), decided (roadmap/spring_boot_starter_data.md): JPA, a Java API; the port follows Spring Data JDBC's model, not JPA. |  |  |  |  |  |
 | `spring-data-keyvalue` | in | 2 / 23 | 21 | 0 | 0 / 0 | 0 / 0 |
 | `spring-data-ldap` | out (integration), proposed: LDAP; no LDAP client in Dart. |  |  |  |  |  |
@@ -34,9 +34,9 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 - `org.springframework.data.annotation`: `TypeAlias`
 
-### Gap `org.springframework.data.convert`, planned in roadmap/spring_boot_starter_data.md: Custom conversions (@ReadingConverter, @WritingConverter, property value converters) so an application maps its own types, planned "later". (27)
+### Gap `org.springframework.data.convert`, planned in roadmap/spring_boot_starter_data.md: Custom conversions (@ReadingConverter, @WritingConverter, property value converters) so an application maps its own types, planned "later". (26)
 
-- `org.springframework.data.convert`: `ConverterBuilder`, `ConverterBuilder.ConverterAware`, `ConverterBuilder.ReadingConverterAware`, `ConverterBuilder.ReadingConverterBuilder`, `ConverterBuilder.WritingConverterAware`, `ConverterBuilder.WritingConverterBuilder`, `CustomConversions`, `CustomConversions.ConverterConfiguration`, `CustomConversions.ConverterRegistrationIntent`, `CustomConversions.ConverterRegistrationIntent.ConverterOrigin`, `CustomConversions.StoreConversions`, `PropertyValueConversionService`, `PropertyValueConversions`, `PropertyValueConverter`, `PropertyValueConverter.FunctionPropertyValueConverter`, `PropertyValueConverter.ObjectToObjectPropertyValueConverter`, `PropertyValueConverterFactory`, `PropertyValueConverterRegistrar`, `PropertyValueConverterRegistrar.ReadingConverterRegistrationBuilder`, `PropertyValueConverterRegistrar.WritingConverterRegistrationBuilder`, `ReadingConverter`, `SimplePropertyValueConversions`, `SimplePropertyValueConverterRegistry`, `ValueConversionContext`, `ValueConverter`, `ValueConverterRegistry`, `WritingConverter`
+- `org.springframework.data.convert`: `ConverterBuilder`, `ConverterBuilder.ConverterAware`, `ConverterBuilder.ReadingConverterAware`, `ConverterBuilder.ReadingConverterBuilder`, `ConverterBuilder.WritingConverterAware`, `ConverterBuilder.WritingConverterBuilder`, `CustomConversions`, `CustomConversions.ConverterConfiguration`, `CustomConversions.ConverterRegistrationIntent`, `CustomConversions.ConverterRegistrationIntent.ConverterOrigin`, `CustomConversions.StoreConversions`, `PropertyValueConversionService`, `PropertyValueConversions`, `PropertyValueConverter`, `PropertyValueConverter.FunctionPropertyValueConverter`, `PropertyValueConverter.ObjectToObjectPropertyValueConverter`, `PropertyValueConverterFactory`, `PropertyValueConverterRegistrar`, `PropertyValueConverterRegistrar.ReadingConverterRegistrationBuilder`, `PropertyValueConverterRegistrar.WritingConverterRegistrationBuilder`, `ReadingConverter`, `SimplePropertyValueConversions`, `SimplePropertyValueConverterRegistry`, `ValueConversionContext`, `ValueConverterRegistry`, `WritingConverter`
 
 ### Gap `org.springframework.data.domain.AbstractAggregateRoot`, planned in unplanned: Domain events of aggregates (@DomainEvents, @AfterDomainEventPublication, AbstractAggregateRoot), published when a repository saves the aggregate. (1)
 
@@ -58,21 +58,17 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 - `org.springframework.data.domain`: `ExampleMatcher`, `ExampleMatcher.GenericPropertyMatcher`, `ExampleMatcher.GenericPropertyMatchers`, `ExampleMatcher.MatchMode`, `ExampleMatcher.MatcherConfigurer`, `ExampleMatcher.NoOpPropertyValueTransformer`, `ExampleMatcher.NullHandler`, `ExampleMatcher.PropertySpecifier`, `ExampleMatcher.PropertySpecifiers`, `ExampleMatcher.PropertyValueTransformer`, `ExampleMatcher.StringMatcher`
 
-### Gap `org.springframework.data.domain.*ScrollPosition*`, planned in unplanned: Scrolling (ScrollPosition, offset and keyset positions, Window, WindowIterator) as a repository method parameter and result. (4)
+### Gap `org.springframework.data.domain.Limit*`, planned in unplanned: Limit, a repository method parameter limiting the results (findByTitle(String, Limit)); the port limits with First/Top in the name or a Pageable. (2)
 
-- `org.springframework.data.domain`: `KeysetScrollPosition`, `OffsetScrollPosition`, `ScrollPosition`, `ScrollPosition.Direction`
-
-### Gap `org.springframework.data.domain.Limit*`, planned in unplanned: Limit, a repository method parameter limiting the results (findByTitle(String, Limit)); the port limits with First/Top in the name or a Pageable. (3)
-
-- `org.springframework.data.domain`: `Limit`, `Limit.Limited`, `Limit.Unlimited`
+- `org.springframework.data.domain`: `Limit.Limited`, `Limit.Unlimited`
 
 ### Gap `org.springframework.data.domain.Range*`, planned in roadmap/spring_boot_starter_data.md: Ranges of values with bounds, used by the Redis API (sorted sets); with Redis, postponed indefinitely. (3)
 
 - `org.springframework.data.domain`: `Range`, `Range.Bound`, `Range.RangeBuilder`
 
-### Gap `org.springframework.data.domain.Window`, planned in unplanned: Scrolling (ScrollPosition, offset and keyset positions, Window, WindowIterator) as a repository method parameter and result. (1)
+### Gap `org.springframework.data.domain.*ScrollPosition*`, planned in unplanned: Scrolling (ScrollPosition, offset and keyset positions, Window, WindowIterator) as a repository method parameter and result. (1)
 
-- `org.springframework.data.domain`: `Window`
+- `org.springframework.data.domain`: `ScrollPosition.Direction`
 
 ### Gap `org.springframework.data.geo`, planned in roadmap/spring_boot_starter_data.md: Geo shapes and distances, used by the Redis API (GEO commands; MongoDB's too); with Redis, postponed indefinitely. (15)
 
@@ -156,10 +152,6 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 - `org.springframework.data.support`: `ExampleMatcherAccessor`
 
-### Gap `org.springframework.data.support.WindowIterator*`, planned in unplanned: Scrolling (ScrollPosition, offset and keyset positions, Window, WindowIterator) as a repository method parameter and result. (2)
-
-- `org.springframework.data.support`: `WindowIterator`, `WindowIterator.WindowIteratorBuilder`
-
 ### Gap `org.springframework.data.web.JsonPath`, planned in unplanned: Projected request payloads (@ProjectedPayload interfaces read from JSON or XML by JsonPath or XPath). (1)
 
 - `org.springframework.data.web`: `JsonPath`
@@ -182,20 +174,23 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 - `org.springframework.data.web`: `ProxyingHandlerMethodArgumentResolver`
 
-### Found types with members missing (37)
+### Found types with members missing (41)
 
 - `org.springframework.data.annotation.Reference`, 2 of 2: `to`, `value`
 - `org.springframework.data.auditing.AuditingHandler`, 2 of 5: `afterPropertiesSet`, `from`
 - `org.springframework.data.auditing.CurrentDateTimeProvider` (Dart `DateTimeProvider`), 1 of 2: `INSTANCE`
 - `org.springframework.data.auditing.IsNewAwareAuditingHandler` (Dart `AuditingHandler`), 2 of 2: `from`, `markAudited`
 - `org.springframework.data.convert.EntityConverter`, 2 of 2: `getConversionService`, `getMappingContext`
+- `org.springframework.data.convert.ValueConverter`, 1 of 1: `value`
 - `org.springframework.data.core.PropertyReferenceException`, 3 of 5: `getBaseProperty`, `getType`, `hasDeeperResolutionDepthThan`
+- `org.springframework.data.domain.OffsetScrollPosition`, 1 of 4: `positionFunction`
 - `org.springframework.data.domain.PageRequest`, 3 of 8: `ofSize`, `previous`, `withSort`
-- `org.springframework.data.domain.Pageable`, 5 of 17: `getSortOr`, `ofSize`, `toLimit`, `toOptional`, `toScrollPosition`
+- `org.springframework.data.domain.Pageable`, 3 of 17: `getSortOr`, `ofSize`, `toOptional`
 - `org.springframework.data.domain.Slice`, 3 of 16: `getPageable`, `nextOrLastPageable`, `previousOrFirstPageable`
 - `org.springframework.data.domain.Sort`, 6 of 13: `DEFAULT_DIRECTION`, `doReverse`, `getOrderFor`, `isEmpty`, `iterator`, `reverse`
 - `org.springframework.data.domain.Sort$Direction` (Dart `Direction`), 3 of 6: `fromOptionalString`, `isAscending`, `isDescending`
 - `org.springframework.data.domain.Sort$Order` (Dart `SortOrder`), 7 of 17: `by`, `nullsFirst`, `nullsLast`, `nullsNative`, `reverse`, `withProperties`, `withProperty`
+- `org.springframework.data.domain.Window`, 2 of 9: `hasPosition`, `isEmpty`
 - `org.springframework.data.mapping.PersistentEntity`, 24 of 31: `doWithAll`, `doWithAssociations`, `doWithProperties`, `findAnnotation`, `getIdentifierAccessor`, `getInstanceCreatorMetadata`, `getName`, `getPersistentProperties`, `getPersistentProperty`, `getPropertyAccessor`, `getPropertyPathAccessor`, `getRequiredAnnotation`, `getRequiredIdProperty`, `getRequiredPersistentProperty`, `getRequiredVersionProperty`, `getTransientProperty`, `getTypeAlias`, `getTypeInformation`, `isAnnotationPresent`, `isCreatorArgument`, `isImmutable`, `isNew`, `isTransient`, `requiresPropertyPopulation`
 - `org.springframework.data.mapping.PersistentProperty`, 36 of 40: `findAnnotation`, `findPropertyOrOwnerAnnotation`, `getAccessorForOwner`, `getActualType`, `getAssociation`, `getAssociationTargetType`, `getAssociationTargetTypeInformation`, `getComponentType`, `getField`, `getGetter`, `getMapValueType`, `getPersistentEntityTypeInformation`, `getRawType`, `getRequiredAnnotation`, `getRequiredAssociation`, `getRequiredField`, `getRequiredGetter`, `getRequiredSetter`, `getRequiredWither`, `getSetter`, `getSpelExpression`, `getTypeInformation`, `getWither`, `hasActualTypeAnnotation`, `isAnnotationPresent`, `isArray`, `isAssociation`, `isCollectionLike`, `isEntity`, `isIdProperty`, `isImmutable`, `isMap`, `isReadable`, `isTransient`, `isVersionProperty`, `usePropertyAccess`
 - `org.springframework.data.mapping.PersistentPropertyAccessor` (Dart `EntityConverter`), 3 of 3: `getBean`, `getProperty`, `setProperty`
@@ -214,6 +209,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 - `org.springframework.data.repository.query.parser.PartTree$OrPart` (Dart `OrPart`), 1 of 1: `iterator`
 - `org.springframework.data.spel.EvaluationContextProvider` (Dart `QueryExpressionContext`), 1 of 2: `DEFAULT`
 - `org.springframework.data.support.PersistableIsNewStrategy` (Dart `IsNewStrategy`), 1 of 2: `INSTANCE`
+- `org.springframework.data.support.WindowIterator`, 2 of 3: `hasNext`, `next`
 - `org.springframework.data.web.PageableArgumentResolver` (Dart `WebPaging`), 1 of 1: `resolveArgument`
 - `org.springframework.data.web.PageableDefault`, 1 of 5: `value`
 - `org.springframework.data.web.PageableHandlerMethodArgumentResolver` (Dart `WebPaging`), 2 of 2: `resolveArgument`, `supportsParameter`
@@ -340,11 +336,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 
 - `org.springframework.data.jdbc.core.convert`: `JdbcCustomConversions`, `JdbcCustomConversions.JdbcConverterConfigurer`
 
-### Gap `org.springframework.data.jdbc.repository.support.ScrollDelegate`, planned in unplanned: Scrolling (ScrollPosition, offset and keyset positions, Window, WindowIterator) as a repository method parameter and result. (1)
-
-- `org.springframework.data.jdbc.repository.support`: `ScrollDelegate`
-
-### Found types with members missing (20)
+### Found types with members missing (21)
 
 - `org.springframework.data.jdbc.core.JdbcAggregateOperations` (Dart `DataStore`), 17 of 24: `delete`, `deleteAll`, `deleteAllById`, `deleteAllByQuery`, `existsById`, `findAll`, `findOne`, `getConverter`, `getDataAccessStrategy`, `getRowMapper`, `insertAll`, `save`, `saveAll`, `streamAll`, `streamAllByIds`, `updateAll`, `upsert`
 - `org.springframework.data.jdbc.core.JdbcAggregateTemplate` (Dart `JdbcDataStore`), 19 of 27: `delete`, `deleteAll`, `deleteAllById`, `deleteAllByQuery`, `existsById`, `findAll`, `findOne`, `getDataAccessStrategy`, `getRowMapper`, `insertAll`, `save`, `saveAll`, `setApplicationContext`, `setEntityCallbacks`, `setEntityLifecycleEventsEnabled`, `streamAll`, `streamAllByIds`, `updateAll`, `upsert`
@@ -365,6 +357,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 - `org.springframework.data.jdbc.repository.query.StringBasedJdbcQuery`, 1 of 1: `execute`
 - `org.springframework.data.jdbc.repository.support.JdbcRepositoryFactory` (Dart `RepositoryFactory`), 5 of 6: `getEntityInformation`, `getQueryLookupStrategy`, `getRepositoryBaseClass`, `getTargetRepository`, `setQueryMappingConfiguration`
 - `org.springframework.data.jdbc.repository.support.JdbcRepositoryFactoryBean` (Dart `RepositoryFactory`), 8 of 11: `afterPropertiesSet`, `doCreateRepositoryFactory`, `setApplicationEventPublisher`, `setDataAccessStrategy`, `setDialect`, `setJdbcAggregateOperations`, `setJdbcOperations`, `setQueryMappingConfiguration`
+- `org.springframework.data.jdbc.repository.support.ScrollDelegate` (Dart `ScrollingStoreQueryDataStore`), 2 of 2: `getFirst`, `scroll`
 - `org.springframework.data.jdbc.repository.support.SimpleJdbcRepository` (Dart `SimpleRepository`), 3 of 14: `exists`, `findBy`, `findOne`
 
 ### Left out

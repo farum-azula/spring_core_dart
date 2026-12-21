@@ -41,9 +41,8 @@ library;
 
 export 'package:spring_boot_starter_logging/spring_boot_starter_logging.dart'
     hide Banner;
-// The HTTP model and clients: the starter's API takes an `HttpTransport`
-// (`RemoteCache`, the theme's network images), and an app sending its own
-// requests needs no other dependency.
+// The HTTP model and clients: an app sending its own requests needs no
+// other dependency.
 export 'package:spring_web_dart/spring_web_dart.dart';
 
 export 'src/annotations.dart';

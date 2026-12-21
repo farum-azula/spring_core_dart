@@ -30,7 +30,8 @@ class ImagesPage extends StatelessWidget {
     return PageFrame(
       title: context.messages.nav.images,
       intro:
-          'An image is a source (an asset path or a URL) and a few options. '
+          'An image is a location (an asset path, a URL or a prefix the '
+          'application reads) and a few options. '
           'The background, the screens\' backgrounds and image tokens take '
           'the same map. This app never goes online on its own: the network '
           'form is in the `network` profile.',
@@ -44,7 +45,7 @@ class ImagesPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const YamlBox(
-                'badge: { source: assets/images/badge.png }',
+                'badge: { location: assets/images/badge.png }',
                 label: 'application.yml: tokens.brand',
               ),
               SizedBox(height: space.m),
@@ -59,7 +60,7 @@ class ImagesPage extends StatelessWidget {
                     child: ThemePicture(badge, width: 140, height: 140),
                   ),
                   facts([
-                    fact('source', badge.source),
+                    fact('location', badge.location),
                     fact('isNetwork', badge.isNetwork),
                     fact('fallback', badge.fallback),
                     fact('refresh', badge.refresh),
@@ -73,14 +74,14 @@ class ImagesPage extends StatelessWidget {
           title: 'The same image from the network',
           note:
               'Start with --dart-define=SPRING_PROFILES_ACTIVE=network and '
-              'application-network.yml replaces the sources. The app shows '
+              'application-network.yml replaces the locations. The app shows '
               'the cache at once; with no cache, the fallback; the download '
               'never delays the start. Replace the hosts with your own.',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const YamlBox(
-                'source: https://cdn.example.com/theme-showcase-cupertino/badge.png\n'
+                'location: https://cdn.example.com/theme-showcase-cupertino/badge.png\n'
                 'fallback: assets/images/badge.png\n'
                 'refresh: 1d',
                 label: 'application-network.yml: tokens.brand.badge',
@@ -88,10 +89,9 @@ class ImagesPage extends StatelessWidget {
               SizedBox(height: space.m),
               const YamlBox(
                 'refresh: 1d\n'
-                'timeout: 10s\n'
-                r'# source-sha256: <64 hexadecimal digits>   pins the content'
-                '\n'
-                r"# headers: { Authorization: 'Bearer ${cdn.token}' }",
+                '# sha256: <64 hexadecimal digits>   pins the content\n'
+                '# headers and timeouts: an HTTP service group of the '
+                'RestClient starter',
                 label: 'more keys of an image (application-network.yml)',
               ),
             ],
@@ -120,7 +120,7 @@ class ImagesPage extends StatelessWidget {
                       ),
                     ),
                     facts([
-                      fact('source', backgroundImage.source),
+                      fact('location', backgroundImage.location),
                       fact('isNetwork', backgroundImage.isNetwork),
                       fact('fallback', backgroundImage.fallback),
                     ]),

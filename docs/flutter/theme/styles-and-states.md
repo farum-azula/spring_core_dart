@@ -371,14 +371,14 @@ stops the start and names the property.
 You rarely write a language yourself. The repository
 [farum-azula/themes](https://github.com/farum-azula/themes) has Dart,
 Java, YAML, properties, shell and JSON in one file; download it for every
-theme of the app with `source` on `spring.flutter.theme` itself (see
+theme of the app with `location` on `spring.flutter.theme` itself (see
 [a theme from a URL](properties.md#a-theme-from-a-url)):
 
 ```yaml
 spring:
   flutter:
     theme:
-      source: github:farum-azula/themes/themes/code.yml@code-v0.2.0
+      location: github:farum-azula/themes/themes/code.yml@code-v0.2.0
       themes:
         neon:
           syntax:

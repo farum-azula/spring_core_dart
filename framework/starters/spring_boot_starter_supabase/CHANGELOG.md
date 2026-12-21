@@ -1,3 +1,7 @@
+## Unreleased
+
+- **Added:** `supabase-storage:<bucket>/<path>` locations: the starter declares `SupabaseStorageProtocolResolver` as a bean (`supabaseStorageProtocolResolver`), which the context asks for every location, so `@Value('supabase-storage:legal/terms.md') Resource`, `context.getResource(...)` and every location of the configuration read through `ResourceLocations` (`spring_ffi_core`'s modules, a theme, an A2UI catalog) read objects of Storage. A `SupabaseStorageResource` is downloaded when read, through the `StorageTemplate` bean: as the service role when `spring.supabase.service-role-key` is set, otherwise with the caller's credentials. `spring.supabase.storage.locations.enabled: false` (default `true`) in the configuration without a profile leaves the resolver out of the build; in a profile it turns it off at the start. A location without a bucket or a path is an `ArgumentError` naming the form; a missing object fails the read with `StorageObjectNotFoundException`. Tried in Supabase's Edge Runtime: a function compiled to JavaScript and to WebAssembly loads its module from a private bucket at start.
+
 ## 0.12.4
 
 - No changes of its own; released with the family version 0.12.4.

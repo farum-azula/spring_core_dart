@@ -1,0 +1,18 @@
+tags:
+  # test/stack_test.dart: the function built for Supabase and run by the
+  # Edge Runtime of the Supabase CLI's stack, given by SUPABASE_URL,
+  # SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY and SUPABASE_FUNCTIONS (the
+  # stack's supabase/functions directory, where the functions are built);
+  # skipped without the first three. CI runs it in the `stack` job of
+  # .github/workflows/supabase.yml:
+  #   dart test --tags supabase-stack
+  supabase-stack:
+    timeout: 6x
+  # test/cloudflare_test.dart: the function built for Cloudflare Workers
+  # and run by workerd through `npx wrangler dev`; on with
+  # EDGE_CLOUDFLARE=true. CI runs it in the `cloudflare` job of
+  # .github/workflows/edge.yml:
+  #   EDGE_CLOUDFLARE=true dart test --tags edge-cloudflare
+  edge-cloudflare:
+    timeout: 6x
+  integration:

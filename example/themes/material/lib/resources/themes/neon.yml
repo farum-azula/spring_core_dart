@@ -40,7 +40,7 @@ spring:
           background:
             color: $colors.surface-container-lowest
             image:
-              source: assets/images/neon-grid.png
+              location: assets/images/neon-grid.png
               fit: cover
               alignment: center
               opacity: 0.9

@@ -119,7 +119,7 @@ void main() {
     expect(tokens.timing.stagger, const Duration(milliseconds: 120));
     expect(tokens.layout.card.padding, 16);
     expect(tokens.layout.card.radius, 14);
-    expect(tokens.brand.badge.source, 'assets/images/badge.png');
+    expect(tokens.brand.badge.location, 'assets/images/badge.png');
     expect(tokens.brand.badge.isNetwork, isFalse);
     await stopApp(tester);
   });
@@ -348,7 +348,7 @@ void main() {
     final background = element.theme.background!.image!.image!;
     expect(background.isNetwork, isFalse);
     expect(element.theme.tokens.brand.badge.isNetwork, isFalse);
-    expect(find.text('source: assets/images/badge.png'), findsOneWidget);
+    expect(find.text('location: assets/images/badge.png'), findsOneWidget);
     await stopApp(tester);
   });
 
@@ -373,7 +373,7 @@ void main() {
       final themes = app.context.getBean<SpringThemes>();
       final image = themes.data(AppThemes.sunset).background!.image!.image!;
       expect(image.isNetwork, isTrue);
-      expect(image.source, startsWith('https://'));
+      expect(image.location, startsWith('https://'));
       expect(image.fallback, 'assets/images/sunset-sky.png');
       final badge = themes.data(AppThemes.sunset).tokenImage('brand.badge')!;
       expect(badge.isNetwork, isTrue);

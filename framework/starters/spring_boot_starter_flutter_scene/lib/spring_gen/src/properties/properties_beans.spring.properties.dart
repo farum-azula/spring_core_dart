@@ -59,28 +59,30 @@ _i1.SceneSlowProperties _$create19(
   after: named.argumentOr(#after, const Duration(seconds: 3)),
   probe: named.argumentOr(#probe, 24),
 );
-Object? _$get20(_i1.SceneModelProperties object) => object.source;
-Object? _$get21(_i1.SceneModelProperties object) => object.preload;
-_i1.SceneModelProperties _$create22(
+Object? _$get20(_i1.SceneModelProperties object) => object.location;
+Object? _$get21(_i1.SceneModelProperties object) => object.sha256;
+Object? _$get22(_i1.SceneModelProperties object) => object.preload;
+_i1.SceneModelProperties _$create23(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.SceneModelProperties(
-  source: named.argumentOr(#source, null),
+  location: named.argumentOr(#location, r''),
+  sha256: named.argumentOr(#sha256, null),
   preload: named.argumentOr(#preload, null),
 );
-Object? _$get23(_i1.SceneMaterialProperties object) => object.source;
-Object? _$get24(_i1.SceneMaterialProperties object) => object.preload;
-_i1.SceneMaterialProperties _$create25(
+Object? _$get24(_i1.SceneMaterialProperties object) => object.source;
+Object? _$get25(_i1.SceneMaterialProperties object) => object.preload;
+_i1.SceneMaterialProperties _$create26(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.SceneMaterialProperties(
   source: named.argumentOr(#source, null),
   preload: named.argumentOr(#preload, null),
 );
-Object? _$get26(_i1.ApplicationSceneProperties object) => object.enabled;
-Object? _$get27(_i1.ApplicationSceneProperties object) => object.placement;
-Object? _$get28(_i1.ApplicationSceneProperties object) => object.camera;
-_i1.ApplicationSceneProperties _$create29(
+Object? _$get27(_i1.ApplicationSceneProperties object) => object.enabled;
+Object? _$get28(_i1.ApplicationSceneProperties object) => object.placement;
+Object? _$get29(_i1.ApplicationSceneProperties object) => object.camera;
+_i1.ApplicationSceneProperties _$create30(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.ApplicationSceneProperties(
@@ -91,10 +93,10 @@ _i1.ApplicationSceneProperties _$create29(
   ),
   camera: named.argumentOr(#camera, const _i1.SceneCameraProperties()),
 );
-Object? _$get30(_i1.SceneCameraProperties object) => object.position;
-Object? _$get31(_i1.SceneCameraProperties object) => object.target;
-Object? _$get32(_i1.SceneCameraProperties object) => object.fov;
-_i1.SceneCameraProperties _$create33(
+Object? _$get31(_i1.SceneCameraProperties object) => object.position;
+Object? _$get32(_i1.SceneCameraProperties object) => object.target;
+Object? _$get33(_i1.SceneCameraProperties object) => object.fov;
+_i1.SceneCameraProperties _$create34(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.SceneCameraProperties(
@@ -102,8 +104,8 @@ _i1.SceneCameraProperties _$create33(
   target: named.argumentOr(#target, const [0.0, 0.0, 0.0]),
   fov: named.argumentOr(#fov, 45.0),
 );
-Object? _$get34(_i1.SceneDebugProperties object) => object.enabled;
-_i1.SceneDebugProperties _$create35(
+Object? _$get35(_i1.SceneDebugProperties object) => object.enabled;
+_i1.SceneDebugProperties _$create36(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.SceneDebugProperties(enabled: named.argumentOr(#enabled, null));
@@ -380,10 +382,15 @@ get $sceneConfigBeansPropertiesIntrospections => [
     className: r'SceneModelProperties',
     properties: [
       _i2.IntrospectedProperty<_i1.SceneModelProperties>(
-        r'source',
+        r'location',
+        typeInfo: _i2.ClassType<String>(),
+        get: _$get20,
+      ),
+      _i2.IntrospectedProperty<_i1.SceneModelProperties>(
+        r'sha256',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get20,
+        get: _$get21,
       ),
       _i2.IntrospectedProperty<_i1.SceneModelProperties>(
         r'preload',
@@ -392,7 +399,7 @@ get $sceneConfigBeansPropertiesIntrospections => [
           _i1.SceneLoad.values,
           nullable: true,
         ),
-        get: _$get21,
+        get: _$get22,
       ),
     ],
     library: r'package:spring_boot_starter_flutter_scene/src/properties/scene_properties.dart',
@@ -401,9 +408,16 @@ get $sceneConfigBeansPropertiesIntrospections => [
     constructor: _i2.IntrospectedConstructor<_i1.SceneModelProperties>(
       parameters: [
         _i2.IntrospectedParameter(
-          r'source',
+          r'location',
+          type: _i2.ClassType<String>(),
+          symbol: #location,
+          hasDefaultValue: true,
+          defaultValue: r'',
+        ),
+        _i2.IntrospectedParameter(
+          r'sha256',
           type: _i2.ClassType<String>(nullable: true),
-          symbol: #source,
+          symbol: #sha256,
         ),
         _i2.IntrospectedParameter(
           r'preload',
@@ -414,7 +428,7 @@ get $sceneConfigBeansPropertiesIntrospections => [
           symbol: #preload,
         ),
       ],
-      create: _$create22,
+      create: _$create23,
     ),
   ),
   const _i2.Introspection<_i1.SceneMaterialProperties>(
@@ -424,7 +438,7 @@ get $sceneConfigBeansPropertiesIntrospections => [
         r'source',
         nullable: true,
         typeInfo: _i2.ClassType<String>(nullable: true),
-        get: _$get23,
+        get: _$get24,
       ),
       _i2.IntrospectedProperty<_i1.SceneMaterialProperties>(
         r'preload',
@@ -433,7 +447,7 @@ get $sceneConfigBeansPropertiesIntrospections => [
           _i1.SceneLoad.values,
           nullable: true,
         ),
-        get: _$get24,
+        get: _$get25,
       ),
     ],
     library: r'package:spring_boot_starter_flutter_scene/src/properties/scene_properties.dart',
@@ -455,7 +469,7 @@ get $sceneConfigBeansPropertiesIntrospections => [
           symbol: #preload,
         ),
       ],
-      create: _$create25,
+      create: _$create26,
     ),
   ),
   const _i2.Introspection<_i1.ApplicationSceneProperties>(
@@ -464,19 +478,19 @@ get $sceneConfigBeansPropertiesIntrospections => [
       _i2.IntrospectedProperty<_i1.ApplicationSceneProperties>(
         r'enabled',
         typeInfo: _i2.ClassType<bool>(),
-        get: _$get26,
+        get: _$get27,
       ),
       _i2.IntrospectedProperty<_i1.ApplicationSceneProperties>(
         r'placement',
         typeInfo: _i2.EnumType<_i1.ApplicationScenePlacement>(
           _i1.ApplicationScenePlacement.values,
         ),
-        get: _$get27,
+        get: _$get28,
       ),
       _i2.IntrospectedProperty<_i1.ApplicationSceneProperties>(
         r'camera',
         typeInfo: _i2.ClassType<_i1.SceneCameraProperties>(),
-        get: _$get28,
+        get: _$get29,
       ),
     ],
     library: r'package:spring_boot_starter_flutter_scene/src/properties/scene_properties.dart',
@@ -508,7 +522,7 @@ get $sceneConfigBeansPropertiesIntrospections => [
           defaultValue: _i1.SceneCameraProperties(),
         ),
       ],
-      create: _$create29,
+      create: _$create30,
     ),
   ),
   const _i2.Introspection<_i1.SceneCameraProperties>(
@@ -517,17 +531,17 @@ get $sceneConfigBeansPropertiesIntrospections => [
       _i2.IntrospectedProperty<_i1.SceneCameraProperties>(
         r'position',
         typeInfo: _i2.ListType<double>(_i2.ClassType<double>()),
-        get: _$get30,
+        get: _$get31,
       ),
       _i2.IntrospectedProperty<_i1.SceneCameraProperties>(
         r'target',
         typeInfo: _i2.ListType<double>(_i2.ClassType<double>()),
-        get: _$get31,
+        get: _$get32,
       ),
       _i2.IntrospectedProperty<_i1.SceneCameraProperties>(
         r'fov',
         typeInfo: _i2.ClassType<double>(),
-        get: _$get32,
+        get: _$get33,
       ),
     ],
     library: r'package:spring_boot_starter_flutter_scene/src/properties/scene_properties.dart',
@@ -557,7 +571,7 @@ get $sceneConfigBeansPropertiesIntrospections => [
           defaultValue: 45.0,
         ),
       ],
-      create: _$create33,
+      create: _$create34,
     ),
   ),
   const _i2.Introspection<_i1.SceneDebugProperties>(
@@ -567,7 +581,7 @@ get $sceneConfigBeansPropertiesIntrospections => [
         r'enabled',
         nullable: true,
         typeInfo: _i2.ClassType<bool>(nullable: true),
-        get: _$get34,
+        get: _$get35,
       ),
     ],
     library: r'package:spring_boot_starter_flutter_scene/src/properties/scene_properties.dart',
@@ -581,7 +595,7 @@ get $sceneConfigBeansPropertiesIntrospections => [
           symbol: #enabled,
         ),
       ],
-      create: _$create35,
+      create: _$create36,
     ),
   ),
 ];

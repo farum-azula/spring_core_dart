@@ -9,10 +9,10 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 | `spring-aop` | in | 24 / 37 | 13 | 0 | 96 / 121 | 0 / 0 |
 | `spring-aspects` | out (generator), proposed: AspectJ weaving; the generator writes the proxies at build time. |  |  |  |  |  |
 | `spring-beans` | in | 68 / 69 | 1 | 0 | 300 / 496 | 0 / 0 |
-| `spring-context` | in | 147 / 229 | 82 | 0 | 371 / 805 | 0 / 0 |
+| `spring-context` | in | 147 / 229 | 82 | 0 | 369 / 805 | 0 / 0 |
 | `spring-context-indexer` | out (generator), proposed: A javac index of components; the generator scans at build time. |  |  |  |  |  |
 | `spring-context-support` | in | 3 / 11 | 8 | 0 | 6 / 18 | 0 / 0 |
-| `spring-core` | in | 96 / 98 | 2 | 0 | 415 / 658 | 0 / 0 |
+| `spring-core` | in | 96 / 98 | 2 | 0 | 420 / 658 | 0 / 0 |
 | `spring-core-test` | out (jvm), proposed: Tests of Java code generation and compilation (AOT on the JVM). |  |  |  |  |  |
 | `spring-expression` | in | 44 / 44 | 0 | 0 | 86 / 333 | 0 / 0 |
 | `spring-instrument` | out (jvm), proposed: A JVM agent (load-time weaving). |  |  |  |  |  |
@@ -464,7 +464,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 - `org.springframework.validation.MapBindingResult`, 2 of 3: `getActualFieldValue`, `getTargetMap`
 - `org.springframework.validation.ObjectError`, 3 of 4: `contains`, `unwrap`, `wrap`
 - `org.springframework.validation.SmartValidator`, 2 of 3: `unwrap`, `validateValue`
-- `org.springframework.validation.Validator`, 3 of 5: `forInstanceOf`, `forType`, `validateObject`
+- `org.springframework.validation.Validator`, 1 of 5: `validateObject`
 - `org.springframework.validation.beanvalidation.LocalValidatorFactoryBean` (Dart `BeanValidator`), 23 of 25: `afterPropertiesSet`, `close`, `destroy`, `getConstraintValidatorFactory`, `getMessageInterpolator`, `getParameterNameProvider`, `getTraversableResolver`, `getValidationPropertyMap`, `getValidator`, `postProcessConfiguration`, `setApplicationContext`, `setConfigurationInitializer`, `setConstraintValidatorFactory`, `setMappingLocations`, `setMessageInterpolator`, `setParameterNameDiscoverer`, `setProviderClass`, `setTraversableResolver`, `setValidationProperties`, `setValidationPropertyMap`, `setValidationProviderResolver`, `unwrap`, `usingContext`
 - `org.springframework.validation.beanvalidation.MethodValidationPostProcessor`, 7 of 7: `afterPropertiesSet`, `createMethodValidationAdvice`, `setAdaptConstraintViolations`, `setValidatedAnnotationType`, `setValidator`, `setValidatorFactory`, `setValidatorProvider`
 - `org.springframework.validation.beanvalidation.SpringValidatorAdapter` (Dart `BeanValidator`), 10 of 14: `determineErrorCode`, `determineField`, `forExecutables`, `getArgumentsForConstraint`, `getConstraintsForClass`, `getRejectedValue`, `getResolvableField`, `processConstraintViolations`, `requiresMessageFormat`, `unwrap`
@@ -658,7 +658,7 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 - `org.springframework.core.annotation.Order` (Dart `SortOrder`), 1 of 1: `value`
 - `org.springframework.core.convert.ConversionFailedException`, 1 of 3: `getSourceType`
 - `org.springframework.core.convert.TypeDescriptor` (Dart `TypeInfo`), 23 of 24: `array`, `collection`, `elementTypeDescriptor`, `forObject`, `getAnnotation`, `getAnnotations`, `getElementTypeDescriptor`, `getMapKeyTypeDescriptor`, `getMapValueTypeDescriptor`, `getName`, `getObjectType`, `getResolvableType`, `getSource`, `hasAnnotation`, `isArray`, `isAssignableTo`, `isCollection`, `isMap`, `isPrimitive`, `map`, `narrow`, `nested`, `upcast`
-- `org.springframework.core.convert.converter.Converter` (Dart `JwtGrantedAuthoritiesSource`), 1 of 2: `andThen`
+- `org.springframework.core.convert.converter.Converter` (Dart `ValueConverter`), 1 of 2: `andThen`
 - `org.springframework.core.convert.converter.ConverterRegistry`, 1 of 3: `addConverterFactory`
 - `org.springframework.core.convert.support.GenericConversionService`, 5 of 9: `addConverterFactory`, `canBypassConvert`, `convertNullSource`, `getConverter`, `getDefaultConverter`
 - `org.springframework.core.env.AbstractPropertyResolver`, 6 of 20: `DEFAULT_PLACEHOLDER_ESCAPE_CHARACTER_PROPERTY_NAME`, `convertValueIfNecessary`, `getDefaultEscapeCharacter`, `getPropertyAsRawString`, `logger`, `resolveNestedPlaceholders`
@@ -677,9 +677,9 @@ Part of the [Spring parity inventory](README.md); written by the tool, not edite
 - `org.springframework.core.io.DescriptiveResource`, 1 of 4: `getInputStream`
 - `org.springframework.core.io.FileSystemResource` (Dart `MultipartBodyPart`), 18 of 20: `contentLength`, `createRelative`, `exists`, `getContentAsByteArray`, `getContentAsString`, `getDescription`, `getFilePath`, `getFilename`, `getInputStream`, `getOutputStream`, `getPath`, `getURI`, `getURL`, `isReadable`, `isWritable`, `lastModified`, `readableChannel`, `writableChannel`
 - `org.springframework.core.io.InputStreamResource` (Dart `StreamingBodyHttpMessageConverter`), 4 of 4: `exists`, `getDescription`, `getInputStream`, `isOpen`
-- `org.springframework.core.io.Resource` (Dart `Media`), 16 of 17: `consumeContent`, `contentLength`, `createRelative`, `exists`, `getContentAsByteArray`, `getContentAsString`, `getDescription`, `getFile`, `getFilePath`, `getFilename`, `getURL`, `isFile`, `isOpen`, `isReadable`, `lastModified`, `readableChannel`
-- `org.springframework.core.io.ResourceLoader` (Dart `RemoteAddressResolver`), 4 of 4: `CLASSPATH_ALL_URL_PREFIX`, `CLASSPATH_URL_PREFIX`, `getClassLoader`, `getResource`
-- `org.springframework.core.io.UrlResource`, 7 of 12: `createRelativeURL`, `customizeConnection`, `from`, `getFile`, `getInputStream`, `isFile`, `setUseCaches`
+- `org.springframework.core.io.Resource` (Dart `ResourceLocation`), 17 of 17: `consumeContent`, `contentLength`, `createRelative`, `exists`, `getContentAsByteArray`, `getContentAsString`, `getDescription`, `getFile`, `getFilePath`, `getFilename`, `getURI`, `getURL`, `isFile`, `isOpen`, `isReadable`, `lastModified`, `readableChannel`
+- `org.springframework.core.io.ResourceLoader` (Dart `ResourceLocations`), 3 of 4: `CLASSPATH_ALL_URL_PREFIX`, `CLASSPATH_URL_PREFIX`, `getClassLoader`
+- `org.springframework.core.io.UrlResource` (Dart `UrlFetcher`), 12 of 12: `createRelative`, `createRelativeURL`, `customizeConnection`, `from`, `getDescription`, `getFile`, `getFilename`, `getInputStream`, `getURI`, `getURL`, `isFile`, `setUseCaches`
 - `org.springframework.core.io.support.EncodedResource`, 6 of 8: `consumeContent`, `getCharset`, `getContentAsString`, `getInputStream`, `getReader`, `requiresReader`
 - `org.springframework.core.io.support.PathMatchingResourcePatternResolver`, 16 of 21: `addAllClassLoaderJarRoots`, `addClassPathManifestEntries`, `clearCache`, `convertClassLoaderURL`, `determineRootDir`, `doFindAllClassPathResources`, `doFindPathMatchingFileResources`, `doFindPathMatchingJarResources`, `findAllClassPathResources`, `findAllModulePathResources`, `findPathMatchingResources`, `getClassLoader`, `getJarFile`, `isJarResource`, `resolveRootDirResource`, `setUseCaches`
 - `org.springframework.core.io.support.PropertiesLoaderUtils`, 2 of 3: `fillProperties`, `loadAllProperties`

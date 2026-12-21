@@ -10,7 +10,7 @@ A Flutter app with a 3D scene among its widgets.
 - `LoadedModels` hears each model that finished loading: every step of
   the scenes' start is an application event (`@EventListener`).
 - `lib/resources/application.properties` names the model
-  (`spring.flutter.scene.models.crate.source`) and sets the ceiling on
+  (`spring.flutter.scene.models.crate.location`) and sets the ceiling on
   frames.
 
 The model's file is an asset of the app:

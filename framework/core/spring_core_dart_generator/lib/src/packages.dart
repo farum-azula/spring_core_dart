@@ -4,6 +4,7 @@ import 'package:spring_core_dart_generator/src/ai/ai_generation.dart';
 import 'package:spring_core_dart_generator/src/cache/cache_generation.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
 import 'package:spring_core_dart_generator/src/data/data_generation.dart';
+import 'package:spring_core_dart_generator/src/ffi/ffi_exchange_generation.dart';
 import 'package:spring_core_dart_generator/src/flutter/change_notifier_generation.dart';
 import 'package:spring_core_dart_generator/src/flutter/debug_console_generation.dart';
 import 'package:spring_core_dart_generator/src/flutter/debug_widget_fields_generation.dart';
@@ -51,6 +52,9 @@ import 'package:spring_core_dart_generator/src/websocket/websocket_generation.da
 /// checks a proxy. The actuator's adds `build-info.properties` to an
 /// application's resources.
 ///
+/// The compiled modules' part (`spring_ffi_core`) writes the class of
+/// each `@FfiExchange` interface, its calls on `FfiTemplate`.
+///
 /// The messaging part (`spring_messaging_core`) comes after the Telegram
 /// starter's, whose placements of the same annotations (`@MessageMapping`,
 /// `@MessageExceptionHandler`, `@Payload`) are asked first, with the bot's
@@ -76,6 +80,7 @@ const List<PackageGeneration> packageGenerations = [
   ActuatorGeneration(),
   SupabaseGeneration(),
   HttpServiceGeneration(),
+  FfiExchangeGeneration(),
   AiGeneration(),
   A2uiGeneration(),
   MappingGeneration(),

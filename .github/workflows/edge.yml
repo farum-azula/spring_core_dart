@@ -5,7 +5,9 @@
 #
 # - cloudflare: the function in Cloudflare's runtime (workerd, through
 #   `wrangler dev`), with a KV namespace, a D1 database and a cron
-#   trigger, as JavaScript and as WebAssembly;
+#   trigger, as JavaScript and as WebAssembly; and spring_ffi_core's
+#   function (tool/ffi_checks), whose module the build makes a module of
+#   the Worker;
 # - deno: the function in Deno (Deno Deploy's entry, and Netlify's behind
 #   a stand-in), as JavaScript and as WebAssembly;
 # - lambda: the function in AWS's Lambda runtime image (Docker).
@@ -17,6 +19,8 @@ on:
     paths:
       - 'framework/starters/spring_boot_starter_edge/**'
       - 'tool/edge_checks/**'
+      - 'tool/ffi_checks/**'
+      - 'framework/core/spring_ffi_core/**'
       - 'framework/starters/spring_boot_starter_web/**'
       - 'framework/starters/spring_boot_starter_security/**'
       - 'framework/core/spring_web_dart/**'
@@ -27,6 +31,8 @@ on:
     paths:
       - 'framework/starters/spring_boot_starter_edge/**'
       - 'tool/edge_checks/**'
+      - 'tool/ffi_checks/**'
+      - 'framework/core/spring_ffi_core/**'
       - 'framework/starters/spring_boot_starter_web/**'
       - 'framework/starters/spring_boot_starter_security/**'
       - 'framework/core/spring_web_dart/**'
@@ -65,6 +71,12 @@ jobs:
 
       - name: The function in workerd
         working-directory: framework/starters/spring_boot_starter_edge
+        env:
+          EDGE_CLOUDFLARE: 'true'
+        run: dart test -j 1 --tags edge-cloudflare --reporter expanded
+
+      - name: A compiled module in workerd
+        working-directory: tool/ffi_checks
         env:
           EDGE_CLOUDFLARE: 'true'
         run: dart test -j 1 --tags edge-cloudflare --reporter expanded

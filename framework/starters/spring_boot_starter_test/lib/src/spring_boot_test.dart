@@ -2,6 +2,7 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_test/src/bean_override.dart';
 import 'package:spring_boot_starter_test/src/dynamic_property_registry.dart';
 import 'package:spring_boot_starter_test/src/mock_mvc.dart';
+import 'package:spring_boot_starter_test/src/test_platform.dart';
 import 'package:test_api/scaffolding.dart';
 
 /// Starts the whole application for the tests of the enclosing `main` or
@@ -327,6 +328,7 @@ final class SpringBootTestContext {
   void markDirty() => _dirty = true;
 
   Future<void> _start() async {
+    prepareTestPlatform();
     _logState ??= _LogState.save();
     _dirty = false;
     if (_removeDirectories.isEmpty) {

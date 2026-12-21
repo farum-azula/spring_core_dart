@@ -35,7 +35,7 @@ void main() {
         'motion.durations.fast-in': '120ms',
         'motion.curves.soft-out': 'ease-out',
         'animations.border-spin.duration': '4s',
-        'tokens.neon-ui.hero-image.source': 'assets/bg.jpg',
+        'tokens.neon-ui.hero-image.location': 'assets/bg.jpg',
         'tokens.neon-ui.modal.border-width': '2',
         'background.color': 'white',
       }).data('light'),
@@ -53,8 +53,8 @@ void main() {
     expect(reader.animation('borderSpin').duration, const Duration(seconds: 4));
     expect(reader.tokenNumber('neon-ui.modal.border-width'), 2);
     expect(reader.tokenNumber('neonUi.modal.borderWidth'), 2);
-    expect(reader.tokenImage('neon-ui.hero-image').source, 'assets/bg.jpg');
-    expect(reader.tokenImage('neonUi.heroImage').source, 'assets/bg.jpg');
+    expect(reader.tokenImage('neon-ui.hero-image').location, 'assets/bg.jpg');
+    expect(reader.tokenImage('neonUi.heroImage').location, 'assets/bg.jpg');
     expect(reader.background(), isNotNull);
   });
 

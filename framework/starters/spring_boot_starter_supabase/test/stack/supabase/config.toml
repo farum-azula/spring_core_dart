@@ -139,6 +139,15 @@ static_files = ["./functions/edge-test-wasm/*.wasm"]
 [functions.api]
 verify_jwt = false
 
+# spring_ffi_core's function (tool/ffi_checks): its WebAssembly module is
+# read from Storage, so only the WebAssembly function has static files.
+[functions.ffi-test]
+verify_jwt = false
+
+[functions.ffi-test-wasm]
+verify_jwt = false
+static_files = ["./functions/ffi-test-wasm/*.wasm"]
+
 # What the functions get besides the project's own variables. The local
 # stack's functions reach the project at http://kong:8000, while its
 # tokens name the address the clients use: the Dart functions check the

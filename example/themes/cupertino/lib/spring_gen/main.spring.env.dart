@@ -1537,25 +1537,18 @@ const Map<String, String> _$dartDefines = {
           'SPRING_FLUTTER_THEME_THEMES_SUNSET_BACKGROUND_IMAGE_FALLBACK',
         ),
   if (bool.hasEnvironment(
+    'SPRING_FLUTTER_THEME_THEMES_SUNSET_BACKGROUND_IMAGE_LOCATION',
+  ))
+    'SPRING_FLUTTER_THEME_THEMES_SUNSET_BACKGROUND_IMAGE_LOCATION':
+        String.fromEnvironment(
+          'SPRING_FLUTTER_THEME_THEMES_SUNSET_BACKGROUND_IMAGE_LOCATION',
+        ),
+  if (bool.hasEnvironment(
     'SPRING_FLUTTER_THEME_THEMES_SUNSET_BACKGROUND_IMAGE_REFRESH',
   ))
     'SPRING_FLUTTER_THEME_THEMES_SUNSET_BACKGROUND_IMAGE_REFRESH':
         String.fromEnvironment(
           'SPRING_FLUTTER_THEME_THEMES_SUNSET_BACKGROUND_IMAGE_REFRESH',
-        ),
-  if (bool.hasEnvironment(
-    'SPRING_FLUTTER_THEME_THEMES_SUNSET_BACKGROUND_IMAGE_SOURCE',
-  ))
-    'SPRING_FLUTTER_THEME_THEMES_SUNSET_BACKGROUND_IMAGE_SOURCE':
-        String.fromEnvironment(
-          'SPRING_FLUTTER_THEME_THEMES_SUNSET_BACKGROUND_IMAGE_SOURCE',
-        ),
-  if (bool.hasEnvironment(
-    'SPRING_FLUTTER_THEME_THEMES_SUNSET_BACKGROUND_IMAGE_TIMEOUT',
-  ))
-    'SPRING_FLUTTER_THEME_THEMES_SUNSET_BACKGROUND_IMAGE_TIMEOUT':
-        String.fromEnvironment(
-          'SPRING_FLUTTER_THEME_THEMES_SUNSET_BACKGROUND_IMAGE_TIMEOUT',
         ),
   if (bool.hasEnvironment('SPRING_FLUTTER_THEME_TOKENS_BRAND_ACCENT'))
     'SPRING_FLUTTER_THEME_TOKENS_BRAND_ACCENT': String.fromEnvironment(
@@ -1565,13 +1558,13 @@ const Map<String, String> _$dartDefines = {
     'SPRING_FLUTTER_THEME_TOKENS_BRAND_BADGE_FALLBACK': String.fromEnvironment(
       'SPRING_FLUTTER_THEME_TOKENS_BRAND_BADGE_FALLBACK',
     ),
+  if (bool.hasEnvironment('SPRING_FLUTTER_THEME_TOKENS_BRAND_BADGE_LOCATION'))
+    'SPRING_FLUTTER_THEME_TOKENS_BRAND_BADGE_LOCATION': String.fromEnvironment(
+      'SPRING_FLUTTER_THEME_TOKENS_BRAND_BADGE_LOCATION',
+    ),
   if (bool.hasEnvironment('SPRING_FLUTTER_THEME_TOKENS_BRAND_BADGE_REFRESH'))
     'SPRING_FLUTTER_THEME_TOKENS_BRAND_BADGE_REFRESH': String.fromEnvironment(
       'SPRING_FLUTTER_THEME_TOKENS_BRAND_BADGE_REFRESH',
-    ),
-  if (bool.hasEnvironment('SPRING_FLUTTER_THEME_TOKENS_BRAND_BADGE_SOURCE'))
-    'SPRING_FLUTTER_THEME_TOKENS_BRAND_BADGE_SOURCE': String.fromEnvironment(
-      'SPRING_FLUTTER_THEME_TOKENS_BRAND_BADGE_SOURCE',
     ),
   if (bool.hasEnvironment('SPRING_FLUTTER_THEME_TOKENS_BRAND_NAME'))
     'SPRING_FLUTTER_THEME_TOKENS_BRAND_NAME': String.fromEnvironment(
@@ -3850,25 +3843,18 @@ const Map<String, String> _$dartDefines = {
           'spring.flutter.theme.themes.sunset.background.image.fallback',
         ),
   if (bool.hasEnvironment(
+    'spring.flutter.theme.themes.sunset.background.image.location',
+  ))
+    'spring.flutter.theme.themes.sunset.background.image.location':
+        String.fromEnvironment(
+          'spring.flutter.theme.themes.sunset.background.image.location',
+        ),
+  if (bool.hasEnvironment(
     'spring.flutter.theme.themes.sunset.background.image.refresh',
   ))
     'spring.flutter.theme.themes.sunset.background.image.refresh':
         String.fromEnvironment(
           'spring.flutter.theme.themes.sunset.background.image.refresh',
-        ),
-  if (bool.hasEnvironment(
-    'spring.flutter.theme.themes.sunset.background.image.source',
-  ))
-    'spring.flutter.theme.themes.sunset.background.image.source':
-        String.fromEnvironment(
-          'spring.flutter.theme.themes.sunset.background.image.source',
-        ),
-  if (bool.hasEnvironment(
-    'spring.flutter.theme.themes.sunset.background.image.timeout',
-  ))
-    'spring.flutter.theme.themes.sunset.background.image.timeout':
-        String.fromEnvironment(
-          'spring.flutter.theme.themes.sunset.background.image.timeout',
         ),
   if (bool.hasEnvironment('spring.flutter.theme.tokens.brand.accent'))
     'spring.flutter.theme.tokens.brand.accent': String.fromEnvironment(
@@ -3878,13 +3864,13 @@ const Map<String, String> _$dartDefines = {
     'spring.flutter.theme.tokens.brand.badge.fallback': String.fromEnvironment(
       'spring.flutter.theme.tokens.brand.badge.fallback',
     ),
+  if (bool.hasEnvironment('spring.flutter.theme.tokens.brand.badge.location'))
+    'spring.flutter.theme.tokens.brand.badge.location': String.fromEnvironment(
+      'spring.flutter.theme.tokens.brand.badge.location',
+    ),
   if (bool.hasEnvironment('spring.flutter.theme.tokens.brand.badge.refresh'))
     'spring.flutter.theme.tokens.brand.badge.refresh': String.fromEnvironment(
       'spring.flutter.theme.tokens.brand.badge.refresh',
-    ),
-  if (bool.hasEnvironment('spring.flutter.theme.tokens.brand.badge.source'))
-    'spring.flutter.theme.tokens.brand.badge.source': String.fromEnvironment(
-      'spring.flutter.theme.tokens.brand.badge.source',
     ),
   if (bool.hasEnvironment('spring.flutter.theme.tokens.brand.name'))
     'spring.flutter.theme.tokens.brand.name': String.fromEnvironment(

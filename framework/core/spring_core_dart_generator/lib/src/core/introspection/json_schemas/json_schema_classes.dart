@@ -141,6 +141,7 @@ abstract final class JsonSchemaClasses {
     BuildStep buildStep,
     List<JsonSchemaEntry> entries, {
     BuildFetch? fetch,
+    BuildHttpGroups groups = const BuildHttpGroups({}, {}),
   }) async {
     final package = buildStep.inputId.package;
     fetch ??= defaultFetch;
@@ -163,9 +164,9 @@ abstract final class JsonSchemaClasses {
           continue;
         }
       } else {
-        final RemoteAddress address;
+        final Uri address;
         try {
-          address = const RemoteAddresses().parse(
+          address = BuildDownload.address(
             location,
             property: 'spring.json.schemas[].location',
           );
@@ -175,9 +176,10 @@ abstract final class JsonSchemaClasses {
         }
         text = await (_memo['$package\n$entry'] ??= _download(
           package,
-          address.uri,
+          address,
           entry.sha256,
           fetch,
+          groups.headersFor(address),
         ));
         if (text == null) {
           continue;
@@ -209,6 +211,7 @@ abstract final class JsonSchemaClasses {
     Uri uri,
     String? sha256,
     BuildFetch? fetch,
+    Map<String, String> headers,
   ) async {
     final directory =
         PackageDirectories.current
@@ -221,6 +224,7 @@ abstract final class JsonSchemaClasses {
       fetch: fetch,
       extension: '.json',
       pinProperty: 'spring.json.schemas[].sha256',
+      headers: headers,
     ).read(uri, sha256);
     if (read.problem != null) {
       (read.text == null ? log.severe : log.warning)(
@@ -321,6 +325,10 @@ final class JsonSchemaPart {
       buildStep,
       entries,
       fetch: fetch,
+      groups: BuildHttpGroups.fromTexts(
+        texts,
+        problem: (message) => log.warning('spring.json.schemas: $message.'),
+      ),
     );
     final code = JsonSchemaClasses.code(loaded, report: report);
     if (code == null) {

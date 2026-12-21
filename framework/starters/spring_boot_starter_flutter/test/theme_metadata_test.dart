@@ -110,8 +110,8 @@ void main() {
         'system-light',
         'system-dark',
         'extends',
-        'source',
-        'source-sha256',
+        'location',
+        'sha256',
         'refresh',
       ]) {
         expect(names, contains(key), reason: key);

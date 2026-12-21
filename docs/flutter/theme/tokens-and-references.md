@@ -31,7 +31,7 @@ spring:
             labels: [New, Staff pick, Sale]
             colors: [$brand.accent, '#00E5FF', white]
           hero:
-            source: https://cdn.example.com/hero.png
+            location: https://cdn.example.com/hero.png
             refresh: 1d
       themes:
         sepia:
@@ -63,8 +63,8 @@ A token or a style value that is a map with a `color` is a color. Next to
 `color` it may have `mix` and `alpha` and nothing else: any other key is an
 error (a group of tokens that has a `color` token next to others is not a
 color, so call that token something else). The same duration syntax works
-everywhere a time is read: motion, animations, styles, tokens, `transition`,
-`refresh` and `timeout`.
+everywhere a time is read: motion, animations, styles, tokens, `transition`
+and `refresh`.
 
 Some things that are text, not what you might expect:
 
@@ -107,10 +107,10 @@ plain `250` is a number, not a duration. The same form is used by
 
 ### Images
 
-A token that is a map with a `source`, and whose other keys are only
-`refresh`, `source-sha256`, `headers`, `timeout` and `fallback`,
+A token that is a map with a `location`, and whose other keys are only
+`refresh`, `sha256` and `fallback`,
 is an **image**: it is downloaded, cached and refreshed like the
-[background image](images.md). A map with any other key next to `source` is a
+[background image](images.md). A map with any other key next to `location` is a
 group of tokens, not an image. The image must be at least two groups deep:
 `tokens.<group>.<key>`.
 
@@ -120,7 +120,7 @@ spring:
     theme:
       tokens:
         brand:
-          hero: { source: https://cdn.example.com/hero.png, refresh: 1d, fallback: assets/hero.png }
+          hero: { location: https://cdn.example.com/hero.png, refresh: 1d, fallback: assets/hero.png }
 ```
 
 ### Read tokens in Dart
@@ -193,10 +193,10 @@ Rules:
 - **`$` and a non-letter is text.** `$5` stays `$5`.
 - **A cycle or an unknown path stops the start.** The message shows the chain
   of references, or the closest known path ("did you mean").
-- **Some values are never resolved.** Anything under `headers`, and the
-  image keys `source`, `fallback` and `source-sha256`, are left exactly as
-  written, including `$$`. A secret that arrives from a placeholder may
-  contain `$`.
+- **Some values are never resolved.** The image keys `location`,
+  `fallback` and `sha256` (and the splash logo's `source`) are left exactly
+  as written, including `$$`. An address that arrives from a placeholder
+  may contain `$`.
 
 ```yaml
 spring:
@@ -220,10 +220,10 @@ spring:
 
 ### Why not `${...}`?
 
-`${cdn.token}` is Spring's placeholder. It reads any property of the
+`${cdn.host}` is Spring's placeholder. It reads any property of the
 application's `Environment` (a file, an environment variable,
-`--dart-define`) and it still works inside a theme, for example in image
-`headers`. A theme reference points at another value of the *same theme*,
+`--dart-define`) and it still works inside a theme, for example in an
+image's `location`. A theme reference points at another value of the *same theme*,
 by a path from the theme's root, and has to be resolved per theme, after
 `extends`. A shorter form with its own sign keeps the two apart:
 `${...}` is the application's, `$path` is the theme's.
