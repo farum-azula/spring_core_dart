@@ -130,6 +130,10 @@ const _notProperties = <String, String>{
       '`spring.ai.model.embedding` of the other providers: one class cannot '
       'bind both; it is a build switch, read by the generator',
   'spring_boot_starter_web:spring.web.session': 'a request attribute name',
+  'spring_ffi_core:spring.wasm.modules':
+      "a JavaScript symbol's name (the modules a Workers build compiled)",
+  'spring_boot_starter_edge:spring.wasm.modules':
+      "a JavaScript symbol's name (the modules a Workers build compiled)",
   'spring_boot_actuator:spring.boot.actuate.endpoint.target':
       'a request attribute name',
   'spring_boot_starter_web:server.ports': 'the name of a property source',

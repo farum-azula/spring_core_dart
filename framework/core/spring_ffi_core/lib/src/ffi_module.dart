@@ -211,7 +211,7 @@ final class FfiModule {
   Future<WasmCompiledModule> _compiledModule() {
     final compiled = _compiled;
     if (compiled != null) {
-      return Future.value(compiled);
+      return Future.syncValue(compiled);
     }
     return _loading ??= _load().then(
       (compiled) {
