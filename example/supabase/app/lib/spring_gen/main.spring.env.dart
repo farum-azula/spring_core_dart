@@ -1490,6 +1490,10 @@ const Map<String, String> _$dartDefines = {
     'SPRING_SUPABASE_SERVICEROLEKEY': String.fromEnvironment(
       'SPRING_SUPABASE_SERVICEROLEKEY',
     ),
+  if (bool.hasEnvironment('SPRING_SUPABASE_STORAGE_LOCATIONS_ENABLED'))
+    'SPRING_SUPABASE_STORAGE_LOCATIONS_ENABLED': String.fromEnvironment(
+      'SPRING_SUPABASE_STORAGE_LOCATIONS_ENABLED',
+    ),
   if (bool.hasEnvironment('SPRING_SUPABASE_STORAGE_SIGNEDURLEXPIRY'))
     'SPRING_SUPABASE_STORAGE_SIGNEDURLEXPIRY': String.fromEnvironment(
       'SPRING_SUPABASE_STORAGE_SIGNEDURLEXPIRY',
@@ -3163,6 +3167,10 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.supabase.scheduling.window'))
     'spring.supabase.scheduling.window': String.fromEnvironment(
       'spring.supabase.scheduling.window',
+    ),
+  if (bool.hasEnvironment('spring.supabase.storage.locations.enabled'))
+    'spring.supabase.storage.locations.enabled': String.fromEnvironment(
+      'spring.supabase.storage.locations.enabled',
     ),
   if (bool.hasEnvironment('spring.supabase.storage.signed-url-expiry'))
     'spring.supabase.storage.signed-url-expiry': String.fromEnvironment(

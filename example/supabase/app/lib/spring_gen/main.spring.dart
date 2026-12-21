@@ -470,6 +470,7 @@ _i3.SpringApplication get springApplication => _i3.SpringApplication(
             !const bool.fromEnvironment('dart.library.ui')) ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
       _i32.springBootStarterSupabaseServerAutoConfiguration,
+    _i32.springBootStarterSupabaseStorageLocationsAutoConfiguration,
     _i33.springBootStarterWebsocketAutoConfiguration,
     if ((const bool.fromEnvironment('dart.library.io') ||
         const bool.fromEnvironment('SPRING_ALL_PLATFORMS')))
@@ -523,6 +524,10 @@ _i3.SpringApplication get springApplication => _i3.SpringApplication(
               r'springBootStarterSecurityOAuth2ClientAutoConfiguration',
             ],
           ),
+    _i32.springBootStarterSupabaseStorageLocationsAutoConfiguration:
+        const _i3.AutoConfigurationModule(
+          after: [r'springBootStarterSupabaseAutoConfiguration'],
+        ),
     ...!const bool.fromEnvironment('dart.vm.product') &&
             !const bool.fromEnvironment('dart.vm.profile')
         ? _$debugAutoConfigurationMetadata

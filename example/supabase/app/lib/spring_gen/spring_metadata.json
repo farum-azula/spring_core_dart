@@ -254,6 +254,7 @@
     "springBootStarterSupabaseAutoConfiguration",
     "springBootStarterSupabaseDataAutoConfiguration",
     "springBootStarterSupabaseServerAutoConfiguration",
+    "springBootStarterSupabaseStorageLocationsAutoConfiguration",
     "springBootStarterWebsocketAutoConfiguration",
     "springBootStarterWebsocketServerAutoConfiguration",
     "springSecurityCoreAutoConfiguration"
