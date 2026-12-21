@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.4
 
 - **Changed:** A2UI 0.11 (a2ui_core ^0.11.0, a test dependency); the catalog of a Telegram message is unchanged for applications.
 - **Changed:** the messaging base the bot's handlers are built on (`GenericMessage`, `@MessageMapping`, `@Payload`, `@DestinationVariable`, `@Header`, `@Headers`, `@MessageExceptionHandler`, `DestinationPattern`, `MethodMessageHandler` and its contracts) moved, as it was, to the new core package `spring_messaging_core`, so other messaging protocols build on it too. The starter depends on it and re-exports it: an application's imports stay as they are, and, as it is not on pub.dev yet either, a git dependency on the starter takes it from the repository by a `dependency_overrides` entry (the README's Install). The README's git `path` is the starter's real one now. Through it the starter exports `ControllerAdvice` too, so an application's `import 'package:spring_web_dart/spring_web_dart.dart' show ControllerAdvice;` beside the starter's is unnecessary (`unnecessary_import`).

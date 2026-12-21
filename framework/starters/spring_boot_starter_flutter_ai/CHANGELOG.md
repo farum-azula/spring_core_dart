@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.4
 
 - **Changed:** A2UI 0.11 (a2ui_core ^0.11.0, a2ui_agent ^0.7.0, a2ui_flutter ^0.7.0) with the same behaviour as spring_boot_starter_ai. a2ui_flutter 0.7.0 draws with `material_ui` instead of `package:flutter/material.dart`, and the basic `Text` renders simple Markdown (emphasis, strong text, strikethrough, code spans, headings and list items of body text) unless the surface is wrapped in `A2uiMarkdown`.
 
