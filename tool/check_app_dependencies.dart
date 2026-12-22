@@ -43,6 +43,7 @@ final class _Starter {
     this.featureTest = '',
     this.testImports = const [],
     this.properties = '',
+    this.assets = const {},
     this.router = false,
   });
 
@@ -59,6 +60,10 @@ final class _Starter {
   /// More lines of the application's `application.properties`: what the
   /// feature needs to start (the address of a project).
   final String properties;
+
+  /// The assets of a Flutter starter's app, declared in its pubspec.yaml:
+  /// the path in the app and the file of this repository copied there.
+  final Map<String, String> assets;
 
   /// More libraries the test imports (the starter's test support).
   final List<String> testImports;
@@ -590,6 +595,7 @@ class Home extends StatelessWidget {
     'spring_boot_starter_flutter_scene',
     properties:
         'spring.flutter.scene.models.crate.location=asset:assets/crate.glb\n',
+    assets: {'assets/crate.glb': 'example/scene/assets/models/crate.glb'},
     feature: '''
 class Home extends StatelessWidget {
   const Home({super.key});
@@ -890,6 +896,14 @@ void _writeFlutter(String directory, String repository, _Starter starter) {
   final overrides = [
     for (final package in family.family) _pathOverride(package, repository),
   ].join('\n');
+  final assets = starter.assets.isEmpty
+      ? ''
+      : '\nflutter:\n  assets:\n'
+            '${starter.assets.keys.map((path) => '    - $path\n').join()}';
+  for (final MapEntry(key: path, value: source) in starter.assets.entries) {
+    File('$directory/$path').parent.createSync(recursive: true);
+    File('$repository/$source').copySync('$directory/$path');
+  }
   file('pubspec.yaml', '''
 name: app
 publish_to: none
@@ -910,7 +924,7 @@ dev_dependencies:
 
 dependency_overrides:
 $overrides
-''');
+$assets''');
   file('analysis_options.yaml', '''
 linter:
   rules:
