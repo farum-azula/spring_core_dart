@@ -23,6 +23,10 @@ import 'package:spring_web_dart/spring_web_dart.dart';
 /// - With `spring.remote.allow-insecure`, an `https://` address whose
 ///   certificate is not valid is read by a transport that accepts it,
 ///   with the same allowed addresses and the group's default headers.
+/// - A body is read as it arrives (`toEntityStream`): one larger than the
+///   request's limit (`spring.remote.max-size`, or a feature's own) stops
+///   the download as soon as its `Content-Length` or the bytes read show
+///   it.
 ///
 /// ```yaml
 /// spring:
@@ -92,21 +96,51 @@ final class RestClientUrlFetcher implements UrlFetcher, DisposableBean {
       if (insecure && group != null) ..._defaultHeaders(group),
       ...request.headers,
     };
-    return client
+    final spec = client
         .method(HttpMethod.parse(request.method))
         .uri(url)
-        .headers((all) => headers.forEach(all.set))
-        .exchange((_, response) {
-          final answer = <String, String>{};
-          response.headers.forEach(
-            (name, values) => answer[name] = values.join(', '),
-          );
-          return UrlAnswer(
-            status: response.statusCode,
-            headers: answer,
-            bytes: request.method == 'HEAD' ? null : response.bodyBytes,
-          );
-        });
+        .headers((all) => headers.forEach(all.set));
+    if (request.method == 'HEAD') {
+      return spec.exchange(
+        (_, response) => UrlAnswer(
+          status: response.statusCode,
+          headers: _headersOf(response.headers),
+        ),
+      );
+    }
+    return _read(request, spec);
+  }
+
+  // A GET read as it arrives, so that a body larger than the request's
+  // limit stops the download instead of filling the memory; every status
+  // is the answer's, none an exception.
+  static Future<UrlAnswer> _read(
+    UrlRequest request,
+    RequestHeadersSpec spec,
+  ) async {
+    final entity = await spec
+        .retrieve()
+        .onStatus((_) => true, (_, _) {})
+        .toEntityStream();
+    final headers = _headersOf(entity.headers);
+    final status = entity.statusCode;
+    final body = entity.body ?? const Stream<List<int>>.empty();
+    if (status >= 300) {
+      await body.listen(null).cancel();
+      return UrlAnswer(status: status, headers: headers);
+    }
+    final plain = UrlAnswer(status: status, headers: headers);
+    final length = plain.header('content-encoding') == null
+        ? int.tryParse(plain.header('content-length') ?? '')
+        : null;
+    final bytes = await request.readBody(body, contentLength: length);
+    return UrlAnswer(status: status, headers: headers, bytes: bytes);
+  }
+
+  static Map<String, String> _headersOf(HttpHeaders headers) {
+    final all = <String, String>{};
+    headers.forEach((name, values) => all[name] = values.join(', '));
+    return all;
   }
 
   String? _groupOf(Uri url) {

@@ -51,12 +51,14 @@ class UrlResource extends AbstractResource {
   /// through `fetcher` (the platform's client unless given). [configured]
   /// says that the address comes from the application's configuration or
   /// code, [allowInsecure] that `spring.remote.allow-insecure` allows a
-  /// certificate that is not valid (see [UrlRequest]).
+  /// certificate that is not valid, [maxBytes] the most of it that is read
+  /// (see [UrlRequest]).
   const UrlResource(
     this.url, {
     this._fetcher = const PlatformUrlFetcher(),
     this.configured = false,
     this.allowInsecure = false,
+    this.maxBytes,
   });
 
   /// The URL that is requested.
@@ -69,17 +71,23 @@ class UrlResource extends AbstractResource {
   /// Whether a certificate that is not valid is accepted.
   final bool allowInsecure;
 
+  /// The most bytes read of it (`spring.remote.max-size` for a location of
+  /// the configuration); `null` for no limit.
+  final int? maxBytes;
+
   final UrlFetcher _fetcher;
 
   /// The same resource marked as an address of the application's
   /// configuration or code; [allowInsecure] when insecure connections are
-  /// allowed.
-  UrlResource asConfigured({bool allowInsecure = false}) => UrlResource(
-    url,
-    fetcher: _fetcher,
-    configured: true,
-    allowInsecure: allowInsecure,
-  );
+  /// allowed, [maxBytes] the most of it that is read.
+  UrlResource asConfigured({bool allowInsecure = false, int? maxBytes}) =>
+      UrlResource(
+        url,
+        fetcher: _fetcher,
+        configured: true,
+        allowInsecure: allowInsecure,
+        maxBytes: maxBytes,
+      );
 
   /// Always `true`, because the server cannot be asked synchronously; use
   /// [existsAsync] to find out.
@@ -132,10 +140,15 @@ class UrlResource extends AbstractResource {
   /// `If-None-Match` and `If-Modified-Since`): a 304 is returned as it is,
   /// a status of 300 or above fails with an exception naming the URL (its
   /// password masked) and the status (`HttpException` on the Dart VM); a
-  /// redirect is one the fetcher did not follow.
-  Future<UrlAnswer> fetch({Map<String, String> headers = const {}}) async {
+  /// redirect is one the fetcher did not follow. A body of more than
+  /// [maxBytes] (the smaller of the argument and the resource's own) fails
+  /// with a [DataBufferLimitException] as soon as that is known.
+  Future<UrlAnswer> fetch({
+    Map<String, String> headers = const {},
+    int? maxBytes,
+  }) async {
     final answer = await _fetcher.fetch(
-      _request('GET').withHeaders(headers),
+      _request('GET', maxBytes: maxBytes).withHeaders(headers),
     );
     if (answer.status >= 300 && answer.status != 304) {
       throw UrlAccess.failure(url, answer.status);
@@ -180,12 +193,17 @@ class UrlResource extends AbstractResource {
     fetcher: _fetcher,
     configured: configured,
     allowInsecure: allowInsecure,
+    maxBytes: maxBytes,
   );
 
-  UrlRequest _request(String method) => UrlRequest(
+  UrlRequest _request(String method, {int? maxBytes}) => UrlRequest(
     url,
     method: method,
     configured: configured,
     allowInsecure: allowInsecure,
+    maxBytes: switch ((maxBytes, this.maxBytes)) {
+      (final int given, final int own) => given < own ? given : own,
+      (final given, final own) => given ?? own,
+    },
   );
 }

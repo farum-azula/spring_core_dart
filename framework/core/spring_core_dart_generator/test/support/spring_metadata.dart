@@ -124,6 +124,17 @@ class Format {
   final String? schemaName;
 }
 
+/// A value converted from text, declared beside the properties.
+final class Weight {
+  const Weight.ofGrams(this._grams);
+
+  Weight.ofKilograms(int kilograms) : _grams = kilograms * 1000;
+
+  final int _grams;
+
+  int get grams => _grams;
+}
+
 enum OnLimit {
   /// Ends the loop.
   throw_,
@@ -161,6 +172,9 @@ class ShopProperties {
   List<Route> routes = [];
   Map<String, Route> byHost = {};
   Format? format;
+
+  /// The heaviest parcel.
+  Weight heaviest = Weight.ofKilograms(20);
 
   final String fixed = 'x';
 

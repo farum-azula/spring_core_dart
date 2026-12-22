@@ -580,9 +580,14 @@ void main() {
       );
       expect(_primary(themes, 'ocean'), bundled);
 
-      server.handler = (_) => _ok(_ocean);
+      int? asked;
+      server.handler = (request) {
+        asked = request.maxBytes;
+        return _ok(_ocean);
+      };
       (themes, _) = await start(once, maxBytes: 10);
       expect(_primary(themes, 'ocean'), bundled);
+      expect(asked, 10, reason: 'the limit goes with the request');
 
       server.handler = (_) => UrlAnswer(
         status: 200,

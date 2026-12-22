@@ -1,6 +1,7 @@
 ## Unreleased
 
 - **Breaking:** `spring.ai.a2ui.catalogs` is a list of locations (`location`, optional `sha256`; a plain value is a location), read through the `ResourceLocations` bean like every location of the configuration: `resources:`, `https://` with the HTTP service group whose base URL it starts with, `github:`, a `ProtocolResolver` bean's prefix. `spring.ai.a2ui.remote-catalogs.allowed-origins` and the `a2uiCatalogAddresses` bean are removed (an address of the configuration is allowed by itself); `remote-catalogs.max-size` stays and limits a document from outside the build. `A2uiCatalogDocuments` takes `List<ResourceLocation>` and `resources:` (`ResourceLocations`); `transport` and `allowedOrigins` are gone. Every catalog is checked before any is read.
+- **Changed:** an A2UI catalog from outside the build stops at `spring.ai.a2ui.remote-catalogs.max-size` (or `spring.remote.max-size`, when smaller) while it is read, not after: the failure is a `ResourceLocationException` naming the property. The `a2uiCatalogDocuments` bean takes the `resourceLocations` bean, which every context now has.
 
 ## 0.12.4
 

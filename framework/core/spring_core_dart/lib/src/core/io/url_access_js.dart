@@ -62,16 +62,17 @@ abstract final class UrlAccess {
         url = next;
         continue;
       }
-      final answer = await _answer(url, request.method, response);
+      final answer = await _answer(url, request, response);
       return answer;
     }
   }
 
   static Future<UrlAnswer> _answer(
     Uri url,
-    String method,
+    UrlRequest request,
     _Response response,
   ) async {
+    final method = request.method;
     final status = response.status;
     final headers = <String, String>{};
     response.headers.forEach(
@@ -83,17 +84,60 @@ abstract final class UrlAccess {
       await _discard(response);
       return UrlAnswer(status: status, headers: headers);
     }
-    final JSArrayBuffer body;
+    final body = response.body;
+    if (request.maxBytes == null || body == null) {
+      final JSArrayBuffer whole;
+      try {
+        whole = await response.arrayBuffer().toDart;
+      } on Object catch (error) {
+        throw _noAnswer(url, error);
+      }
+      return UrlAnswer(
+        status: status,
+        headers: headers,
+        bytes: whole.toDart.asUint8List(),
+      );
+    }
+    final length = headers.containsKey('content-encoding')
+        ? null
+        : int.tryParse(headers['content-length'] ?? '');
+    final Uint8List bytes;
     try {
-      body = await response.arrayBuffer().toDart;
+      bytes = await request.readBody(_chunks(body), contentLength: length);
+    } on DataBufferLimitException {
+      rethrow;
     } on Object catch (error) {
       throw _noAnswer(url, error);
     }
-    return UrlAnswer(
-      status: status,
-      headers: headers,
-      bytes: body.toDart.asUint8List(),
-    );
+    return UrlAnswer(status: status, headers: headers, bytes: bytes);
+  }
+
+  // The chunks of [body] as they arrive; the download stops when the
+  // reading does (a limit reached).
+  static Stream<List<int>> _chunks(_Body body) async* {
+    final reader = body.getReader();
+    var done = false;
+    try {
+      while (true) {
+        final chunk = await reader.read().toDart;
+        if (chunk.done) {
+          done = true;
+          return;
+        }
+        final value = chunk.value;
+        if (value != null) {
+          yield value.toDart;
+        }
+      }
+    } finally {
+      if (!done) {
+        try {
+          await reader.cancel().toDart;
+        } on Object {
+          // The stream is gone already.
+        }
+      }
+    }
   }
 
   /// The failure of a read of [url] that the server answered with
@@ -279,4 +323,15 @@ extension type _Headers._(JSObject _) implements JSObject {
 
 extension type _Body._(JSObject _) implements JSObject {
   external JSPromise<JSAny?> cancel();
+  external _Reader getReader();
+}
+
+extension type _Reader._(JSObject _) implements JSObject {
+  external JSPromise<_Chunk> read();
+  external JSPromise<JSAny?> cancel();
+}
+
+extension type _Chunk._(JSObject _) implements JSObject {
+  external bool get done;
+  external JSUint8Array? get value;
 }

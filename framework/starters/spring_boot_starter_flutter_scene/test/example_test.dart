@@ -20,7 +20,11 @@ void main() {
     expect(find.text('crate'), findsOneWidget);
     final context = SpringScope.of(tester.element(find.byType(Showroom)));
     final crate = context.getBean<SceneModels>()['crate'];
-    expect(crate.location, 'asset:assets/models/crate.glb');
+    expect(
+      crate.location,
+      'github:farum-azula/spring_core_dart/example/scene/assets/models/'
+      'crate.glb@v0.12.4',
+    );
     expect(context.getBean<SceneProperties>().maxFrameRate, 30);
     expect(context.getBean<LoadedModels>().names, isEmpty);
   });

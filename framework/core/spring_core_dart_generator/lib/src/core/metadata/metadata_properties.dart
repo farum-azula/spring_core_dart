@@ -125,8 +125,10 @@ final class PropertyScanner {
             : name,
       );
     }
+    // A class of the same package with nothing to bind (a value such as
+    // `DataSize` declared beside the properties) is a value, not a group.
     final nested = _nestedClass(inner, member.owner);
-    if (nested != null) {
+    if (nested != null && (await _members(nested)).isNotEmpty) {
       if (path.length < _maxDepth && !path.contains(nested)) {
         final key = isMap
             ? '$name.*'

@@ -184,4 +184,129 @@ void main() {
       );
     });
   });
+
+  group('the size limit', () {
+    Matcher tooLarge(int limit) => throwsA(
+      isA<DataBufferLimitException>()
+          .having((e) => e.limit, 'limit', limit)
+          .having((e) => e.message, 'message', contains('more than $limit')),
+    );
+
+    test('a Content-Length over the limit fails before the body is read, and '
+        'the stream is cancelled', () async {
+      var listened = false;
+      var cancelled = false;
+      final chunks = StreamController<List<int>>(
+        onListen: () => listened = true,
+        onCancel: () => cancelled = true,
+      );
+      final request = UrlRequest(
+        Uri.parse('https://files.example.com/big.bin'),
+        maxBytes: 10,
+      );
+      await expectLater(
+        request.readBody(chunks.stream, contentLength: 11),
+        tooLarge(10),
+      );
+      expect(listened, isTrue);
+      expect(cancelled, isTrue);
+    });
+
+    test('a body without a length stops at the chunk past the limit, and the '
+        'stream is cancelled', () async {
+      var cancelled = false;
+      var sent = 0;
+      late final StreamController<List<int>> chunks;
+      chunks = StreamController<List<int>>(
+        onListen: () async {
+          while (!cancelled && sent < 100) {
+            sent++;
+            chunks.add(List.filled(4, sent));
+            await Future<void>.delayed(Duration.zero);
+          }
+        },
+        onCancel: () => cancelled = true,
+      );
+      final request = UrlRequest(
+        Uri.parse('https://files.example.com/endless'),
+        maxBytes: 10,
+      );
+      await expectLater(request.readBody(chunks.stream), tooLarge(10));
+      expect(cancelled, isTrue);
+      expect(sent, lessThan(100));
+    });
+
+    test('a body of exactly the limit, or any body without one, is read '
+        'whole', () async {
+      final limited = UrlRequest(Uri.parse('https://a.example/'), maxBytes: 8);
+      final exact = await limited.readBody(
+        Stream.fromIterable([
+          [1, 2, 3, 4],
+          [5, 6, 7, 8],
+        ]),
+        contentLength: 8,
+      );
+      expect(exact, [1, 2, 3, 4, 5, 6, 7, 8]);
+      final unlimited = await UrlRequest(
+        Uri.parse('https://a.example/'),
+      ).readBody(Stream.value(List.filled(100, 1)), contentLength: 100);
+      expect(unlimited, hasLength(100));
+    });
+
+    test('the platform fetcher refuses an answer whose Content-Length is over '
+        'the limit', () async {
+      final server = await _serve((request) {
+        request.response
+          ..contentLength = 2000
+          ..add(List.filled(2000, 7));
+        unawaited(request.response.close());
+      });
+      addTearDown(() => server.close(force: true));
+      await expectLater(
+        const PlatformUrlFetcher().fetch(
+          UrlRequest(_at(server, '/big'), maxBytes: 1000),
+        ),
+        tooLarge(1000),
+      );
+    });
+
+    test('the platform fetcher stops an endless answer at the limit and '
+        'closes the connection', () async {
+      final closed = Completer<void>();
+      final server = await _serve((request) async {
+        final response = request.response..bufferOutput = false;
+        unawaited(
+          response.done.then<void>((_) {}, onError: (_) {}).whenComplete(() {
+            if (!closed.isCompleted) {
+              closed.complete();
+            }
+          }),
+        );
+        while (!closed.isCompleted) {
+          response.add(List.filled(512, 1));
+          await Future<void>.delayed(const Duration(milliseconds: 1));
+        }
+      });
+      addTearDown(() => server.close(force: true));
+      await expectLater(
+        const PlatformUrlFetcher().fetch(
+          UrlRequest(_at(server, '/endless'), maxBytes: 4096),
+        ),
+        tooLarge(4096),
+      );
+      await closed.future.timeout(const Duration(seconds: 5));
+    });
+
+    test('the platform fetcher reads an answer within the limit', () async {
+      final server = await _serve((request) {
+        request.response.write('small');
+        unawaited(request.response.close());
+      });
+      addTearDown(() => server.close(force: true));
+      final answer = await const PlatformUrlFetcher().fetch(
+        UrlRequest(_at(server, '/small'), maxBytes: 5),
+      );
+      expect(utf8.decode(answer.bytes), 'small');
+    });
+  });
 }

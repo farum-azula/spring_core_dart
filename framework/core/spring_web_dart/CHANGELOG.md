@@ -1,3 +1,7 @@
+## Unreleased
+
+- **Added:** `ResponseSpec.toEntityStream()`, the status and headers of an answer with its body as it arrives (`ResponseEntity<Stream<List<int>>>`): a large download that needs an `ETag` or a `304`. An error status fails it as `toEntity` does; a status an `onStatus` handler lets through is the entity's. Spring (Java): `WebClient`'s `retrieve().toEntityFlux(DataBuffer.class)`.
+
 ## 0.12.4
 
 - No changes of its own; released with the family version 0.12.4.

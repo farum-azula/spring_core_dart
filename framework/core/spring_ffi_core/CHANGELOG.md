@@ -10,3 +10,4 @@
 - **Added:** `spring.ffi.enabled: false` leaves the package's code out of the build.
 - An example application (`example/example.dart`) over the test module of `framework/rust/`, embedded in the build.
 - Tests: the ABI's messages, loading (locations, sha256, memory, imports, exports), calls, bytes, streams, failures and traps, the modules' start, the beans in a context, the example by `springBootTest` and as a `@SpringBootTest` class; on Node.js with dart2js and dart2wasm.
+- **Added:** a module from outside the build is read up to `spring.remote.max-size` (64 MB by default): a larger one fails the load as soon as that is known.

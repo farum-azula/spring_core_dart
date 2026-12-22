@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart';
@@ -73,6 +74,98 @@ void main() {
       final answer = await resource.fetch(headers: {'If-None-Match': '"v1"'});
       expect(answer.status, 304);
       expect(server.lastRequest.headers['If-None-Match'], '"v1"');
+    });
+  });
+
+  test('a body past the request limit stops the read: by its Content-Length '
+      'before any byte, else by the bytes read, and the stream is '
+      'cancelled', () async {
+    var cancelled = false;
+    final server = MockHttpTransport()
+      ..when(HttpMethod.get, 'https://cdn.example.com/big.bin').respond(
+        200,
+        bytes: List.filled(2000, 1),
+        headers: {'Content-Length': '2000'},
+      )
+      ..when(
+        HttpMethod.get,
+        'https://cdn.example.com/endless.bin',
+      ).respondStream(200, () {
+        Timer? timer;
+        late final StreamController<List<int>> out;
+        out = StreamController<List<int>>(
+          onListen: () => timer = Timer.periodic(
+            const Duration(milliseconds: 1),
+            (_) => out.add(List.filled(256, 1)),
+          ),
+          onCancel: () {
+            cancelled = true;
+            timer?.cancel();
+          },
+        );
+        return out.stream;
+      });
+    await _runner.withBeanOverride<HttpTransport>(server).runAsync((
+      context,
+    ) async {
+      final fetcher = context.getBean<UrlFetcher>();
+      final tooLarge = throwsA(
+        isA<DataBufferLimitException>().having((e) => e.limit, 'limit', 1000),
+      );
+      await expectLater(
+        fetcher.fetch(
+          UrlRequest(
+            Uri.parse('https://cdn.example.com/big.bin'),
+            configured: true,
+            maxBytes: 1000,
+          ),
+        ),
+        tooLarge,
+      );
+      await expectLater(
+        fetcher.fetch(
+          UrlRequest(
+            Uri.parse('https://cdn.example.com/endless.bin'),
+            configured: true,
+            maxBytes: 1000,
+          ),
+        ),
+        tooLarge,
+      );
+      expect(cancelled, isTrue);
+    });
+  });
+
+  test('every status is the answer: its headers kept, the body of an error '
+      'not read', () async {
+    final server = MockHttpTransport()
+      ..when(
+        HttpMethod.get,
+        'https://cdn.example.com/ocean.yml',
+      ).respond(200, body: 'name: ocean', headers: {'ETag': '"v1"'})
+      ..when(
+        HttpMethod.get,
+        'https://cdn.example.com/gone.yml',
+      ).respond(404, body: 'not here');
+    await _runner.withBeanOverride<HttpTransport>(server).runAsync((
+      context,
+    ) async {
+      final fetcher = context.getBean<UrlFetcher>();
+      final found = await fetcher.fetch(
+        UrlRequest(
+          Uri.parse('https://cdn.example.com/ocean.yml'),
+          configured: true,
+          maxBytes: 100,
+        ),
+      );
+      expect(found.status, 200);
+      expect(found.header('etag'), '"v1"');
+      expect(String.fromCharCodes(found.bytes), 'name: ocean');
+      final gone = await fetcher.fetch(
+        UrlRequest(Uri.parse('https://cdn.example.com/gone.yml')),
+      );
+      expect(gone.status, 404);
+      expect(gone.bytes, isEmpty);
     });
   });
 

@@ -16,6 +16,22 @@ void main() {
     });
   });
 
+  test('the context has the ResourceLocations bean SpringApplication '
+      'registers, under the spring.remote properties', () {
+    runner
+        .withPropertyValues([
+          'spring.remote.allow-insecure=true',
+          'spring.remote.max-size=2KB',
+        ])
+        .run((context) {
+          expect(context, hasSingleBean<ResourceLocations>());
+          expect(context, hasBeanNamed(ResourceLocations.beanName));
+          final policy = context.getBean<ResourceLocations>().policy;
+          expect(policy.allowInsecure, isTrue);
+          expect(policy.maxBytes, 2048);
+        });
+  });
+
   test('backs off for the application bean (user configuration first)', () {
     runner.withUserConfiguration(appModule()).run((context) {
       expect(context, hasSingleBean<Greeter>());

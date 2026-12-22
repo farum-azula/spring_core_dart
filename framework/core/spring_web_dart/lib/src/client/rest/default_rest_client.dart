@@ -839,6 +839,7 @@ final class _ResponseSpec implements ResponseSpec {
   Future<StreamedHttpResponse> _connect(
     _Cancellation cancellation, {
     Map<String, String>? extra,
+    bool keepStatus = false,
   }) async {
     final request = spec._request(abort: cancellation.attempt(), extra: extra);
     if (cancellation.isCancelled) {
@@ -875,7 +876,16 @@ final class _ResponseSpec implements ResponseSpec {
     }
     if (!response.isSuccess) {
       await _applyStatusHandlers(response.request ?? request, response);
-      // A handler let an error status through: the stream ends.
+      // A handler let the status through: an entity keeps it (a 304 for a
+      // cache), a stream of the body ends.
+      if (keepStatus) {
+        return StreamedHttpResponse(
+          response.statusCode,
+          headers: response.headers,
+          body: Stream.value(response.bodyBytes),
+          request: response.request ?? request,
+        );
+      }
       return StreamedHttpResponse(
         HttpStatus.noContent,
         body: const Stream.empty(),
@@ -955,6 +965,16 @@ final class _ResponseSpec implements ResponseSpec {
     HttpMethod.query => const SseReconnect(),
     _ => SseReconnect.never,
   };
+
+  @override
+  Future<ResponseEntity<Stream<List<int>>>> toEntityStream() async {
+    final response = await _connect(_Cancellation(), keepStatus: true);
+    return ResponseEntity<Stream<List<int>>>(
+      response.statusCode,
+      headers: response.headers,
+      body: response.body,
+    );
+  }
 
   @override
   Stream<List<int>> bodyStream() {

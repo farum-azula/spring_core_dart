@@ -1138,9 +1138,17 @@ Among the checks:
   any package the application uses (listed as `locations` in its
   `spring_metadata.json`), is checked in the configuration without a
   profile and in every profile: a `resources:` location or a plain path
-  is a file of a resources directory, a `github:` location has the form
+  is a file of a resources directory, an `asset:` location is a Flutter
+  asset that exists and is declared under `flutter: assets:` of its
+  package's `pubspec.yaml` (`asset:packages/<package>/<path>` in that
+  package's), a `github:` location has the form
   `github:owner/repo/path@ref`, an `http://` address has
   `spring.remote.allow-insecure`, a `sha256` is 64 hexadecimal digits.
+  The themes of `spring.flutter.theme.*` are checked the same way by the
+  keys builder: every image (`background.image`, the screens' and the
+  splash's backgrounds, `splash.logo.source`, an image token, a
+  `fallback`), whose path without a prefix is an asset, and the file of a
+  theme (`location`), whose path without a prefix is in `lib/resources/`.
   Every problem comes in one report
   ([Resource locations](https://farum-azula.org/docs/resource-locations)).
 - **AOP.** Every advice and `@Pointcut` expression is parsed with the
@@ -1189,7 +1197,9 @@ Among the checks:
 - **JSON:** more than one `@JsonValue` in a class, or one on a member it
   cannot work on.
 - **Flutter assets:** a literal `@Value('asset:<key>')` whose asset does
-  not exist or is not declared under `flutter: assets:` in `pubspec.yaml`.
+  not exist or is not declared under `flutter: assets:` in `pubspec.yaml`;
+  `asset:packages/<package>/<path>` in that package's directory and
+  `pubspec.yaml`, and the package one of the application's.
 - **Starters:** a starter whose `requires` range does not allow the
   `spring_boot_dart` version in use.
 - **Declarations:** `@Component` on a mixin, enum, extension or

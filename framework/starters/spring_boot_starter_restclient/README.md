@@ -272,8 +272,10 @@ spring:
 The host of an address written in the configuration is allowed by itself,
 on its port; a private or loopback address still needs an entry. With
 `spring.remote.allow-insecure`, an `https://` address whose certificate is
-not valid is read by a transport that accepts it. The build sends the
-files it downloads with the same groups' headers. See
+not valid is read by a transport that accepts it. A body is read as it
+arrives and stops at `spring.remote.max-size` (or a feature's smaller
+limit) as soon as its `Content-Length` or the bytes read pass it. The
+build sends the files it downloads with the same groups' headers. See
 [Resource locations](https://farum-azula.org/docs/resource-locations).
 
 ## Outgoing addresses: denied until allowed

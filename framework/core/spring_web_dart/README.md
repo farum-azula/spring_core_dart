@@ -479,7 +479,9 @@ reads `text/event-stream` as an `EventStream<T>` (each event's data as
 another `Content-Type` fails the stream with an
 `UnknownContentTypeException`, never opened again);
 `retrieve().bodyStream()` gives the bytes of a large body as they
-arrive. A `@Retryable` method that returns an `EventStream` is retried
+arrive, and `retrieve().toEntityStream()` the same with the status and
+headers (an `ETag` to cache by, a `304` an `onStatus` handler lets
+through). A `@Retryable` method that returns an `EventStream` is retried
 into one `EventStream` by `EventStreamRetryAdapter`, which the web and
 RestClient starters declare with `spring.resilience.enabled: true`.
 

@@ -803,6 +803,8 @@ const Map<String, String> _$dartDefines = {
     'SPRING_REMOTE_ALLOWINSECURE': String.fromEnvironment(
       'SPRING_REMOTE_ALLOWINSECURE',
     ),
+  if (bool.hasEnvironment('SPRING_REMOTE_MAXSIZE'))
+    'SPRING_REMOTE_MAXSIZE': String.fromEnvironment('SPRING_REMOTE_MAXSIZE'),
   if (bool.hasEnvironment('SPRING_RESILIENCE_ENABLED'))
     'SPRING_RESILIENCE_ENABLED': String.fromEnvironment(
       'SPRING_RESILIENCE_ENABLED',
@@ -1984,6 +1986,8 @@ const Map<String, String> _$dartDefines = {
     'spring.remote.allow-insecure': String.fromEnvironment(
       'spring.remote.allow-insecure',
     ),
+  if (bool.hasEnvironment('spring.remote.max-size'))
+    'spring.remote.max-size': String.fromEnvironment('spring.remote.max-size'),
   if (bool.hasEnvironment('spring.resilience.enabled'))
     'spring.resilience.enabled': String.fromEnvironment(
       'spring.resilience.enabled',

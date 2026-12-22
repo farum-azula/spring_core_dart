@@ -80,14 +80,12 @@ final class A2uiCatalogDocuments implements InitializingBean {
     final read = <CatalogApi>[];
     for (final (index, location) in locations.indexed) {
       final name = '$property[$index]';
-      final bytes = await _resources.readAsBytes(location, property: name);
-      if (bytes.length > maxBytes &&
-          !ResourceLocations.isInTheBuild(location.location)) {
-        throw StateError(
-          'The A2UI catalog $location of $name is over '
-          'spring.ai.a2ui.remote-catalogs.max-size ($maxBytes bytes)',
-        );
-      }
+      final bytes = await _resources.readAsBytes(
+        location,
+        property: name,
+        maxBytes: maxBytes,
+        maxSizeProperty: 'spring.ai.a2ui.remote-catalogs.max-size',
+      );
       final CatalogApi catalog;
       try {
         catalog = Catalog.fromJson(

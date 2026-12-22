@@ -74,6 +74,14 @@ final class ResourceLocations {
     this.policy = const RemoteAddressPolicy(),
   }) : _loader = loader;
 
+  /// The locations [loader] resolves, under the policy of [properties]
+  /// (`spring.remote.*`): the bean `SpringApplication` and
+  /// `ApplicationContextRunner` register.
+  factory ResourceLocations.of(
+    ResourceLoader loader,
+    PropertyResolver properties,
+  ) => ResourceLocations(loader, policy: RemoteAddressPolicy.of(properties));
+
   /// The bean's name.
   static const beanName = 'resourceLocations';
 
@@ -116,28 +124,75 @@ final class ResourceLocations {
   /// against the pinned `sha256`; with [pinned], a location outside the
   /// build must have one, and the exception names the digest of what was
   /// read, to pin after checking it.
+  ///
+  /// A location outside the build is read up to `spring.remote.max-size`
+  /// ([RemoteAddressPolicy.maxBytes]), or to [maxBytes] when that is
+  /// smaller, the value of the feature's [maxSizeProperty]: an address
+  /// fails as soon as its answer is known to be larger, any other location
+  /// once read.
   Future<Uint8List> readAsBytes(
     ResourceLocation location, {
     required String property,
     bool pinned = false,
+    int? maxBytes,
+    String? maxSizeProperty,
   }) async {
     final found = resource(location, property: property);
-    final bytes = await found.readAsBytes();
+    final own = maxBytes != null && maxBytes < policy.maxBytes;
+    final limit = own ? maxBytes : policy.maxBytes;
+    final limitProperty = own
+        ? maxSizeProperty ?? property
+        : RemoteAddressPolicy.maxSizeProperty;
+    final Uint8List bytes;
+    try {
+      bytes = await _read(found, maxBytes);
+    } on DataBufferLimitException {
+      throw ResourceLocationException([
+        _tooLarge(location, property, limit, limitProperty),
+      ]);
+    }
+    if (bytes.length > limit && !isInTheBuild(location.location)) {
+      throw ResourceLocationException([
+        _tooLarge(location, property, limit, limitProperty),
+      ]);
+    }
     verify(bytes, location, property: property, pinned: pinned);
     return bytes;
   }
+
+  static Future<Uint8List> _read(Resource resource, int? maxBytes) async {
+    if (resource is UrlResource) {
+      final answer = await resource.fetch(maxBytes: maxBytes);
+      return answer.bytes;
+    }
+    final bytes = await resource.readAsBytes();
+    return bytes;
+  }
+
+  static String _tooLarge(
+    ResourceLocation location,
+    String property,
+    int limit,
+    String limitProperty,
+  ) =>
+      '$property (${location.location}) is larger than $limit bytes, the '
+      'most $limitProperty allows';
 
   /// [readAsBytes] decoded with [encoding].
   Future<String> readAsString(
     ResourceLocation location, {
     required String property,
     bool pinned = false,
+    int? maxBytes,
+    String? maxSizeProperty,
     Encoding encoding = utf8,
   }) async {
     final bytes = await readAsBytes(
       location,
       property: property,
       pinned: pinned,
+      maxBytes: maxBytes,
+      maxSizeProperty: maxSizeProperty,
     );
     return encoding.decode(bytes);
   }
@@ -257,7 +312,10 @@ final class ResourceLocations {
           'insecure connections',
         );
       }
-      resource = resource.asConfigured(allowInsecure: policy.allowInsecure);
+      resource = resource.asConfigured(
+        allowInsecure: policy.allowInsecure,
+        maxBytes: policy.maxBytes,
+      );
     }
     return _Resolved(resource, problems);
   }

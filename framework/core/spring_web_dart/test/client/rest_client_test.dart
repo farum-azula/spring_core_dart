@@ -1087,6 +1087,46 @@ void main() {
         throwsA(isA<HttpClientErrorException>()),
       );
     });
+
+    test('the status and headers with the body as it arrives', () async {
+      server
+          .when(HttpMethod.get, '/v1/file')
+          .respondStream(
+            200,
+            () => Stream.fromIterable([
+              [1, 2],
+              [3],
+            ]),
+            headers: {'ETag': '"v1"'},
+          );
+      final entity = await rest.get().uri('/file').retrieve().toEntityStream();
+      expect(entity.statusCode, HttpStatus.ok);
+      expect(entity.headers['etag'], '"v1"');
+      final chunks = await entity.body!.toList();
+      expect(chunks, [
+        [1, 2],
+        [3],
+      ]);
+    });
+
+    test("a status a handler lets through is the entity's; an error status "
+        'fails as toEntity does', () async {
+      server.when(HttpMethod.get, '/v1/same').respond(304);
+      final same = await rest
+          .get()
+          .uri('/same')
+          .retrieve()
+          .onStatus((status) => status == HttpStatus.notModified, (_, _) {})
+          .toEntityStream();
+      expect(same.statusCode, HttpStatus.notModified);
+      final body = await same.body!.toList();
+      expect(body.expand((chunk) => chunk), isEmpty);
+      server.when(HttpMethod.get, '/v1/gone').respond(410);
+      await expectLater(
+        rest.get().uri('/gone').retrieve().toEntityStream(),
+        throwsA(isA<HttpClientErrorException>()),
+      );
+    });
   });
 
   test('RestClient.create gives a client with the defaults', () {

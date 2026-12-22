@@ -75,13 +75,15 @@ abstract final class UrlAccess {
         await response.drain<void>();
         return UrlAnswer(status: status, headers: headers);
       }
-      final builder = BytesBuilder(copy: false);
-      await response.forEach(builder.add);
-      return UrlAnswer(
-        status: status,
-        headers: headers,
-        bytes: builder.takeBytes(),
+      final plain =
+          response.compressionState ==
+          HttpClientResponseCompressionState.notCompressed;
+      final length = response.contentLength;
+      final bytes = await request.readBody(
+        response,
+        contentLength: plain && length >= 0 ? length : null,
       );
+      return UrlAnswer(status: status, headers: headers, bytes: bytes);
     }
   }
 

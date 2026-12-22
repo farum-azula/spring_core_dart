@@ -126,7 +126,7 @@
         "springFfiCoreAutoConfiguration"
       ],
       "source": "package:spring_ffi_core/src/ffi_auto_configuration.dart",
-      "line": 87,
+      "line": 80,
       "injects": [],
       "members": [
         {
@@ -280,7 +280,7 @@
         "springFfiCoreAutoConfiguration"
       ],
       "source": "package:spring_ffi_core/src/ffi_auto_configuration.dart",
-      "line": 76,
+      "line": 69,
       "injects": [],
       "members": [
         {

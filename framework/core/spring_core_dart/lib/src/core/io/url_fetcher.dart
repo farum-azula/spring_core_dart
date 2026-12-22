@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:spring_core_dart/src/core/io/url_access_stub.dart'
     if (dart.library.io) 'package:spring_core_dart/src/core/io/url_access_io.dart'
     if (dart.library.js_interop) 'package:spring_core_dart/src/core/io/url_access_js.dart';
+import 'package:spring_core_dart/src/core/secret_names.dart';
 
 /// How a `UrlResource` asks a server for its content: the one place every
 /// `http:` and `https:` location is read through, whoever reads it (a
@@ -49,6 +50,7 @@ final class UrlRequest {
     this.headers = const {},
     this.configured = false,
     this.allowInsecure = false,
+    this.maxBytes,
   });
 
   /// The address asked.
@@ -70,6 +72,11 @@ final class UrlRequest {
   /// expired, self-signed or for another host.
   final bool allowInsecure;
 
+  /// The most bytes the body may have (`spring.remote.max-size`, or a
+  /// feature's smaller limit); `null` for no limit. A fetcher reads the
+  /// body with [readBody], which stops there.
+  final int? maxBytes;
+
   /// The same request with [more] headers added.
   UrlRequest withHeaders(Map<String, String> more) => UrlRequest(
     url,
@@ -77,7 +84,66 @@ final class UrlRequest {
     headers: {...headers, ...more},
     configured: configured,
     allowInsecure: allowInsecure,
+    maxBytes: maxBytes,
   );
+
+  /// The body of the answer to this request, read from [chunks]. With
+  /// [maxBytes], a [DataBufferLimitException] as soon as the body is known
+  /// to be larger: from [contentLength] (the `Content-Length` of an answer
+  /// that is not compressed) before anything is read, else from the bytes
+  /// read so far. The reading stops there, and a stream that closes its
+  /// connection when cancelled closes it.
+  ///
+  /// ```dart
+  /// final bytes = await request.readBody(
+  ///   response.body,
+  ///   contentLength: response.contentLength,
+  /// );
+  /// ```
+  Future<Uint8List> readBody(
+    Stream<List<int>> chunks, {
+    int? contentLength,
+  }) async {
+    final limit = maxBytes;
+    if (limit != null && contentLength != null && contentLength > limit) {
+      await chunks.listen(null).cancel();
+      throw _tooLarge(limit);
+    }
+    final builder = BytesBuilder(copy: false);
+    await for (final chunk in chunks) {
+      if (limit != null && builder.length + chunk.length > limit) {
+        throw _tooLarge(limit);
+      }
+      builder.add(chunk);
+    }
+    return builder.takeBytes();
+  }
+
+  DataBufferLimitException _tooLarge(int limit) => DataBufferLimitException(
+    'Cannot read URL [${SecretNames.maskedUrl('$url')}]: more than $limit '
+    'bytes',
+    limit: limit,
+  );
+}
+
+/// A body larger than the most that may be read into memory: the reading
+/// stopped at the limit, so a server cannot fill the memory with an
+/// answer that does not end.
+///
+/// Spring (Java): `DataBufferLimitException`
+/// (`org.springframework.core.io.buffer`).
+final class DataBufferLimitException implements Exception {
+  /// The failure of a read past [limit] bytes, described by [message].
+  const DataBufferLimitException(this.message, {required this.limit});
+
+  /// What was read, and the limit.
+  final String message;
+
+  /// The most bytes that may be read.
+  final int limit;
+
+  @override
+  String toString() => 'DataBufferLimitException: $message';
 }
 
 /// The answer of a server to a [UrlRequest]: its [status], its [headers]
@@ -117,7 +183,9 @@ final class UrlAnswer {
 /// and sends the request's headers on to the same origin only; a redirect
 /// it does not follow is the answer. A browser follows redirects itself.
 /// An exchange that takes longer than [timeout] fails; a connection is
-/// waited for at most ten seconds on the Dart VM.
+/// waited for at most ten seconds on the Dart VM. A body larger than the
+/// request's [UrlRequest.maxBytes] fails as soon as that is known, and the
+/// connection is closed.
 final class PlatformUrlFetcher implements UrlFetcher {
   /// The platform's client, giving up after [timeout].
   const PlatformUrlFetcher({this.timeout = const Duration(seconds: 60)});

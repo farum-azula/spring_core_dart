@@ -141,6 +141,23 @@ same image without the generator.
 
 ## Errors
 
+The build checks the images first, with the typed keys: an asset path (or
+`asset:`) whose file is missing or not declared under `flutter: assets:` of
+its package's `pubspec.yaml` (`packages/<package>/<path>` in that
+package's), a `fallback` with a prefix, an `http://` address without
+`spring.remote.allow-insecure`, a malformed `github:` location or a `sha256`
+that is not 64 hexadecimal digits fails `build_runner`, every one in one
+report that names the property and its file:
+
+```
+The locations of the themes cannot be read:
+  - spring.flutter.theme.themes.neon.background.image.location (lib/resources/themes/neon.yml): there is no file assets/image/bg.jpg in the package neon_ui
+```
+
+A value with a placeholder (`${...}`), a `$` reference, a prefix of a
+`ProtocolResolver` bean and the images of a theme read from an address are
+known only at the start.
+
 A wrong value stops the start and names the property, for example
 `tokens.neon.hero.sha256` with "must be 64 hexadecimal digits". The
 locations of every theme are checked together at the start: an `http://`

@@ -390,9 +390,10 @@ a location without a pin). Every feature reads one through the
 (`resources:`, `file:`, `https://`, `github:owner/repo/path@ref`, a
 `ProtocolResolver` bean's), the context's `UrlFetcher` (with the RestClient
 starter, the headers of the HTTP service group whose base URL the address
-starts with), the pin, and `spring.remote.allow-insecure` (an `http://`
-address stops the start unless it is `true`). `check` reports every
-location that cannot be read at once.
+starts with), the pin, `spring.remote.allow-insecure` (an `http://`
+address stops the start unless it is `true`) and `spring.remote.max-size`
+(64 MB: a larger file fails, an address as soon as that is known). `check`
+reports every location that cannot be read at once.
 
 ```yaml
 app:

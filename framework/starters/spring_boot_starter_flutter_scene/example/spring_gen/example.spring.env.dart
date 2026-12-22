@@ -494,6 +494,10 @@ const Map<String, String> _$dartDefines = {
     'SPRING_FLUTTER_SCENE_MODELS_CRATE_LOCATION': String.fromEnvironment(
       'SPRING_FLUTTER_SCENE_MODELS_CRATE_LOCATION',
     ),
+  if (bool.hasEnvironment('SPRING_FLUTTER_SCENE_MODELS_CRATE_SHA256'))
+    'SPRING_FLUTTER_SCENE_MODELS_CRATE_SHA256': String.fromEnvironment(
+      'SPRING_FLUTTER_SCENE_MODELS_CRATE_SHA256',
+    ),
   if (bool.hasEnvironment('SPRING_FLUTTER_SCENE_PAUSEOFFSCREEN'))
     'SPRING_FLUTTER_SCENE_PAUSEOFFSCREEN': String.fromEnvironment(
       'SPRING_FLUTTER_SCENE_PAUSEOFFSCREEN',
@@ -912,6 +916,8 @@ const Map<String, String> _$dartDefines = {
     'SPRING_REMOTE_ALLOWINSECURE': String.fromEnvironment(
       'SPRING_REMOTE_ALLOWINSECURE',
     ),
+  if (bool.hasEnvironment('SPRING_REMOTE_MAXSIZE'))
+    'SPRING_REMOTE_MAXSIZE': String.fromEnvironment('SPRING_REMOTE_MAXSIZE'),
   if (bool.hasEnvironment('SPRING_RESILIENCE_ENABLED'))
     'SPRING_RESILIENCE_ENABLED': String.fromEnvironment(
       'SPRING_RESILIENCE_ENABLED',
@@ -1564,6 +1570,10 @@ const Map<String, String> _$dartDefines = {
     'spring.flutter.scene.models.crate.location': String.fromEnvironment(
       'spring.flutter.scene.models.crate.location',
     ),
+  if (bool.hasEnvironment('spring.flutter.scene.models.crate.sha256'))
+    'spring.flutter.scene.models.crate.sha256': String.fromEnvironment(
+      'spring.flutter.scene.models.crate.sha256',
+    ),
   if (bool.hasEnvironment('spring.flutter.scene.pause-off-screen'))
     'spring.flutter.scene.pause-off-screen': String.fromEnvironment(
       'spring.flutter.scene.pause-off-screen',
@@ -1995,6 +2005,8 @@ const Map<String, String> _$dartDefines = {
     'spring.remote.allow-insecure': String.fromEnvironment(
       'spring.remote.allow-insecure',
     ),
+  if (bool.hasEnvironment('spring.remote.max-size'))
+    'spring.remote.max-size': String.fromEnvironment('spring.remote.max-size'),
   if (bool.hasEnvironment('spring.resilience.enabled'))
     'spring.resilience.enabled': String.fromEnvironment(
       'spring.resilience.enabled',

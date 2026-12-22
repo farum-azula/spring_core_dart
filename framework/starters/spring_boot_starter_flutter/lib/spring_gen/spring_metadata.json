@@ -2047,7 +2047,7 @@
         "springBootStarterFlutterDebugConsoleAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 611,
+      "line": 602,
       "injects": [],
       "members": [
         {
@@ -2172,7 +2172,7 @@
         "springBootStarterFlutterDebugConsoleBeansGraphPaneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1429,
+      "line": 1420,
       "injects": [],
       "members": [
         {
@@ -2365,7 +2365,7 @@
         "springBootStarterFlutterDebugLogsExportAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1801,
+      "line": 1792,
       "injects": [],
       "members": [
         {
@@ -2455,7 +2455,7 @@
         "springBootStarterFlutterDebugConsoleCommandsAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1113,
+      "line": 1104,
       "injects": [],
       "members": [
         {
@@ -2568,7 +2568,7 @@
         "springBootStarterFlutterDebugConsoleBeansGraphPaneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1406,
+      "line": 1397,
       "injects": [],
       "members": [
         {
@@ -2705,7 +2705,7 @@
         "springBootStarterFlutterDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 549,
+      "line": 540,
       "injects": [],
       "members": [
         {
@@ -2763,7 +2763,7 @@
         "springBootStarterFlutterDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 540,
+      "line": 531,
       "injects": [],
       "members": [
         {
@@ -2827,7 +2827,7 @@
         "springBootStarterFlutterDebugConsoleAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 785,
+      "line": 776,
       "injects": [],
       "members": [
         {
@@ -3078,7 +3078,7 @@
         "springBootStarterFlutterDebugConsoleFramesLostAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 848,
+      "line": 839,
       "injects": [],
       "members": [
         {
@@ -3161,7 +3161,7 @@
         "springBootStarterFlutterDebugConsoleSectionAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1207,
+      "line": 1198,
       "injects": [],
       "members": [
         {
@@ -3215,7 +3215,7 @@
         "springBootStarterFlutterDebugFrameMeterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 706,
+      "line": 697,
       "injects": [],
       "members": [
         {
@@ -3269,7 +3269,7 @@
         "springBootStarterFlutterDebugLogsExportAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1815,
+      "line": 1806,
       "injects": [],
       "members": [
         {
@@ -3313,7 +3313,7 @@
         "springBootStarterFlutterDebugFlutterToolsAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1510,
+      "line": 1501,
       "injects": [],
       "members": [
         {
@@ -3418,7 +3418,7 @@
         "springBootStarterFlutterDebugFlutterToolsAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1518,
+      "line": 1509,
       "injects": [],
       "members": [
         {
@@ -3461,7 +3461,7 @@
         "springBootStarterFlutterDebugFlutterToolsAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1530,
+      "line": 1521,
       "injects": [],
       "members": [
         {
@@ -3519,7 +3519,7 @@
         "springBootStarterFlutterDebugFrameMeterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 683,
+      "line": 674,
       "injects": [],
       "members": [
         {
@@ -3643,7 +3643,7 @@
         "springBootStarterFlutterDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 515,
+      "line": 506,
       "injects": [],
       "members": [
         {
@@ -3700,7 +3700,7 @@
         "springBootStarterFlutterDebugWidgetsGraphAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1920,
+      "line": 1911,
       "injects": [],
       "members": [
         {
@@ -3776,7 +3776,7 @@
         "springBootStarterFlutterDebugConsoleWidgetsGraphPaneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1899,
+      "line": 1890,
       "injects": [],
       "members": [
         {
@@ -3867,7 +3867,7 @@
         "springBootStarterFlutterDebugWidgetsGraphAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1943,
+      "line": 1934,
       "injects": [],
       "members": [
         {
@@ -3988,7 +3988,7 @@
         "springBootStarterFlutterDebugWidgetsGraphAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1874,
+      "line": 1865,
       "injects": [],
       "members": [
         {
@@ -4041,7 +4041,7 @@
         "springBootStarterFlutterDebugIsolatesAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1473,
+      "line": 1464,
       "injects": [],
       "members": [
         {
@@ -4080,7 +4080,7 @@
         "springBootStarterFlutterDebugIsolatesAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1483,
+      "line": 1474,
       "injects": [],
       "members": [
         {
@@ -4130,7 +4130,7 @@
         "springBootStarterFlutterDebugLogsExportAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1822,
+      "line": 1813,
       "injects": [],
       "members": [
         {
@@ -4216,7 +4216,7 @@
         "springBootStarterFlutterDebugConsoleLogsAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 743,
+      "line": 734,
       "injects": [],
       "members": [
         {
@@ -4292,7 +4292,7 @@
         "springBootStarterFlutterDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 502,
+      "line": 493,
       "injects": [],
       "members": [
         {
@@ -4359,7 +4359,7 @@
         "springBootStarterFlutterDebugMotionAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1229,
+      "line": 1220,
       "injects": [],
       "members": [
         {
@@ -4436,7 +4436,7 @@
         "springBootStarterFlutterDebugMotionAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1242,
+      "line": 1233,
       "injects": [],
       "members": [
         {
@@ -4474,7 +4474,7 @@
         "springBootStarterFlutterDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 533,
+      "line": 524,
       "injects": [],
       "members": [
         {
@@ -4528,7 +4528,7 @@
         "springBootStarterFlutterDebugNetworkAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1672,
+      "line": 1663,
       "injects": [],
       "members": [
         {
@@ -4704,7 +4704,7 @@
         "springBootStarterFlutterDebugNetworkAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1700,
+      "line": 1691,
       "injects": [],
       "members": [
         {
@@ -4760,7 +4760,7 @@
         "springBootStarterFlutterDebugNetworkAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1567,
+      "line": 1558,
       "injects": [],
       "members": [
         {
@@ -4816,7 +4816,7 @@
         "springBootStarterFlutterDebugDragAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1265,
+      "line": 1256,
       "injects": [],
       "members": [
         {
@@ -4915,7 +4915,7 @@
         "springBootStarterFlutterDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 523,
+      "line": 514,
       "injects": [],
       "members": [
         {
@@ -4974,7 +4974,7 @@
         "springBootStarterFlutterDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 489,
+      "line": 480,
       "injects": [],
       "members": [
         {
@@ -5071,7 +5071,7 @@
         "springBootStarterFlutterDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 574,
+      "line": 565,
       "injects": [],
       "members": [
         {
@@ -5119,7 +5119,7 @@
         "springBootStarterFlutterDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 567,
+      "line": 558,
       "injects": [],
       "members": [
         {
@@ -5172,7 +5172,7 @@
         "springBootStarterFlutterDebugConsoleAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 649,
+      "line": 640,
       "injects": [],
       "members": [
         {
@@ -5215,7 +5215,7 @@
         "springBootStarterFlutterDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 556,
+      "line": 547,
       "injects": [],
       "members": [
         {
@@ -5279,7 +5279,7 @@
         "springBootStarterFlutterDebugConsoleAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 623,
+      "line": 614,
       "injects": [],
       "members": [
         {
@@ -5355,7 +5355,7 @@
         "springBootStarterFlutterDebugTimelineAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1312,
+      "line": 1303,
       "injects": [],
       "members": [
         {
@@ -5399,7 +5399,7 @@
         "springBootStarterFlutterDebugTimelineAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1324,
+      "line": 1315,
       "injects": [],
       "members": [
         {
@@ -5452,7 +5452,7 @@
         "springBootStarterFlutterDebugConsoleAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 599,
+      "line": 590,
       "injects": [],
       "members": [
         {
@@ -5538,7 +5538,7 @@
         "springBootStarterFlutterDebugLogsExportAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1808,
+      "line": 1799,
       "injects": [],
       "members": [
         {
@@ -5589,7 +5589,7 @@
         "springBootStarterFlutterDebugConsoleExportCommandAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1174,
+      "line": 1165,
       "injects": [],
       "members": [
         {
@@ -5877,7 +5877,7 @@
         "springBootStarterFlutterDebugConsoleFilterAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 938,
+      "line": 929,
       "injects": [],
       "members": [
         {
@@ -6112,7 +6112,7 @@
         "springBootStarterFlutterDebugIsolatesAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1465,
+      "line": 1456,
       "injects": [],
       "members": [
         {
@@ -6720,7 +6720,7 @@
         "springBootStarterFlutterDebugConsoleFpsAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 881,
+      "line": 872,
       "injects": [],
       "members": [
         {
@@ -6765,7 +6765,7 @@
         "springBootStarterFlutterDebugConsoleFramesLostAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 910,
+      "line": 901,
       "injects": [],
       "members": [
         {
@@ -6810,7 +6810,7 @@
         "springBootStarterFlutterDebugConsoleCommandsAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1136,
+      "line": 1127,
       "injects": [],
       "members": [
         {
@@ -6854,7 +6854,7 @@
         "springBootStarterFlutterDebugConsoleIsolatesAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 970,
+      "line": 961,
       "injects": [],
       "members": [
         {
@@ -6901,7 +6901,7 @@
         "springBootStarterFlutterDebugLogsExportAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1794,
+      "line": 1785,
       "injects": [],
       "members": [
         {
@@ -7089,7 +7089,7 @@
         "springBootStarterFlutterDebugConsoleLogsAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1071,
+      "line": 1062,
       "injects": [],
       "members": [
         {
@@ -7240,7 +7240,7 @@
         "springBootStarterFlutterDebugConsoleMemoryAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1004,
+      "line": 995,
       "injects": [],
       "members": [
         {
@@ -7287,7 +7287,7 @@
         "springBootStarterFlutterDebugConsoleNetworkPaneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1606,
+      "line": 1597,
       "injects": [],
       "members": [
         {
@@ -7364,7 +7364,7 @@
         "springBootStarterFlutterDebugConsoleNetworkSegmentAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1648,
+      "line": 1639,
       "injects": [],
       "members": [
         {
@@ -7458,7 +7458,7 @@
         "springBootStarterFlutterMagnifierAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 446,
+      "line": 437,
       "injects": [],
       "members": [
         {
@@ -7580,7 +7580,7 @@
         "springBootStarterFlutterMagnifierAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 431,
+      "line": 422,
       "injects": [],
       "members": [
         {
@@ -7626,7 +7626,7 @@
         "springBootStarterFlutterDebugLogsExportAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1782,
+      "line": 1773,
       "injects": [],
       "members": [
         {
@@ -8666,7 +8666,7 @@
         "springBootStarterFlutterDebugTimelineAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1299,
+      "line": 1290,
       "injects": [],
       "members": [
         {
@@ -8794,7 +8794,7 @@
         "springBootStarterFlutterDebugConsoleTimelineAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1034,
+      "line": 1025,
       "injects": [],
       "members": [
         {
@@ -8842,7 +8842,7 @@
         "springBootStarterFlutterDebugWidgetsGraphAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter/spring_auto_configuration.dart",
-      "line": 1963,
+      "line": 1954,
       "injects": [],
       "members": [
         {

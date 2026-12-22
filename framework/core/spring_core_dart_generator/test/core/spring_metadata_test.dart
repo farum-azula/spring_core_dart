@@ -104,6 +104,17 @@ void main() {
       );
     });
 
+    test('a value class of the same package with nothing to bind is one '
+        'property', () {
+      final heaviest = namedEntry(json, 'properties', 'app.shop.heaviest');
+      expect(heaviest['type'], 'Weight');
+      expect(heaviest['description'], 'The heaviest parcel.');
+      expect(
+        [for (final p in entriesOf(json, 'properties')) p['name']],
+        isNot(contains(startsWith('app.shop.heaviest.'))),
+      );
+    });
+
     test('constructor binding reads the parameters', () {
       final url = namedEntry(json, 'properties', 'db.url');
       expect(url['description'], 'The URL of the database.');

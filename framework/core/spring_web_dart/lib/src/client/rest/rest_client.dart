@@ -379,6 +379,23 @@ abstract interface class ResponseSpec {
   /// request per listener, never reconnected; an error status fails the
   /// stream. Cancelling the subscription closes the connection.
   Stream<List<int>> bodyStream();
+
+  /// The status and headers of the answer, with its body as it arrives:
+  /// a large download that needs them (an `ETag` to cache it by, a `304
+  /// Not Modified`). One request, never reconnected. An error status
+  /// fails it as [toEntity] does; a status an [onStatus] handler lets
+  /// through is the entity's, with the body the server sent. Listen to
+  /// the body or cancel it: cancelling closes the connection.
+  ///
+  /// ```dart
+  /// final entity = await client.get().uri('/files/report.pdf').retrieve()
+  ///     .toEntityStream();
+  /// await entity.body!.pipe(File('report.pdf').openWrite());
+  /// ```
+  ///
+  /// Spring (Java): no `RestClient` counterpart; `WebClient`'s
+  /// `retrieve().toEntityFlux(DataBuffer.class)`.
+  Future<ResponseEntity<Stream<List<int>>>> toEntityStream();
 }
 
 /// The response [RequestHeadersSpec.exchange] gets: the transport's

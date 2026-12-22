@@ -10,10 +10,12 @@ A Flutter app with a 3D scene among its widgets.
 - `LoadedModels` hears each model that finished loading: every step of
   the scenes' start is an application event (`@EventListener`).
 - `lib/resources/application.properties` names the model
-  (`spring.flutter.scene.models.crate.location`) and sets the ceiling on
-  frames.
+  (`spring.flutter.scene.models.crate.location`, pinned by its `sha256`)
+  and sets the ceiling on frames.
 
-The model's file is an asset of the app:
+A starter has no assets of its own, so the example reads the model from
+the repository's `example/scene` on GitHub. In an app the file is
+usually an asset, which the build checks is there and declared:
 
 ```yaml
 dependencies:
@@ -22,6 +24,10 @@ dependencies:
 flutter:
   assets:
     - assets/models/
+```
+
+```properties
+spring.flutter.scene.models.crate.location=asset:assets/models/crate.glb
 ```
 
 Where scenes do not draw (`spring.flutter.scene.enabled=false`, a browser

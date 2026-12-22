@@ -28,9 +28,11 @@ final class LocationDownload {
   /// stands for a `304 Not Modified`. Any other location is read whole.
   ///
   /// Throws a [ResourceLocationException] for a location that cannot be
-  /// read or content that is not the one pinned by its `sha256`, and a
-  /// `StateError` for an answer that is not a success or a file of more
-  /// than [maxBytes].
+  /// read or content that is not the one pinned by its `sha256`, a
+  /// [DataBufferLimitException] for an address whose answer is larger than
+  /// [maxBytes] (or `spring.remote.max-size`) as soon as that is known, and
+  /// a `StateError` for an answer that is not a success or another file of
+  /// more than [maxBytes].
   static Future<LocationDownload?> read(
     ResourceLocations locations,
     ResourceLocation location, {
@@ -41,7 +43,10 @@ final class LocationDownload {
     final resource = locations.resource(location, property: property);
     final LocationDownload download;
     if (resource is UrlResource) {
-      final answer = await resource.fetch(headers: headers);
+      final answer = await resource.fetch(
+        headers: headers,
+        maxBytes: maxBytes,
+      );
       if (answer.status == 304) {
         return null;
       }

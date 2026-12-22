@@ -225,23 +225,7 @@ extension SpringMessageKeys on BuildContext {
     if (pending.isEmpty) {
       return result;
     }
-    final pubspecId = AssetId(buildStep.inputId.package, 'pubspec.yaml');
-    final packages = <String>[];
-    if (await buildStep.canRead(pubspecId)) {
-      try {
-        final pubspec = loadYaml(await buildStep.readAsString(pubspecId));
-        if (pubspec is YamlMap && pubspec['dependencies'] is YamlMap) {
-          packages.addAll(
-            [
-              for (final name in (pubspec['dependencies'] as YamlMap).keys)
-                '$name',
-            ],
-          );
-        }
-      } on YamlException {
-        // The pubspec is the build's concern, not ours.
-      }
-    }
+    final packages = await dependencyPackages(buildStep);
     final seen = <String>{};
     while (pending.isNotEmpty) {
       final path = pending.removeAt(0);
@@ -258,6 +242,27 @@ extension SpringMessageKeys on BuildContext {
       }
     }
     return result;
+  }
+
+  /// The packages in `dependencies` of the pubspec of [buildStep]'s
+  /// package, as written; empty when it has none or does not parse (the
+  /// pubspec is the build's concern, not ours).
+  static Future<List<String>> dependencyPackages(BuildStep buildStep) async {
+    final pubspecId = AssetId(buildStep.inputId.package, 'pubspec.yaml');
+    if (!await buildStep.canRead(pubspecId)) {
+      return const [];
+    }
+    try {
+      final pubspec = loadYaml(await buildStep.readAsString(pubspecId));
+      if (pubspec is YamlMap && pubspec['dependencies'] is YamlMap) {
+        return [
+          for (final name in (pubspec['dependencies'] as YamlMap).keys) '$name',
+        ];
+      }
+    } on YamlException {
+      return const [];
+    }
+    return const [];
   }
 
   /// The paths below `lib/resources/` that `spring.config.import` of [texts]

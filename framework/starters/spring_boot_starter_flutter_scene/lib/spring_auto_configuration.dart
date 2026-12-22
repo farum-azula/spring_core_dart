@@ -216,16 +216,7 @@ final BeanModule springBootStarterFlutterSceneAutoConfiguration = BeanModule(
       preDestroy: (models) => models.dispose(),
       create: (r) => SceneModels(
         properties: r.dependency<SceneProperties>(),
-        // The bean SpringApplication registers; in a context made without
-        // it (a test's), one over the context's resource loader.
-        locations:
-            r.optionalDependency<ResourceLocations>() ??
-            ResourceLocations(
-              r.dependency<ApplicationContext>(),
-              policy: RemoteAddressPolicy.of(
-                r.dependency<ConfigurableEnvironment>(),
-              ),
-            ),
+        locations: r.dependency<ResourceLocations>(),
         engine: r.dependency<SceneEngine>(),
         importer: r.dependency<SceneModelImporter>(),
         events: r.dependency<ApplicationEventPublisher>(),

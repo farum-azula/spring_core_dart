@@ -49,6 +49,22 @@ Future<void> hybridMain(StreamChannel<Object?> channel) async {
       case '/down.properties':
         response.statusCode = 503;
         response.write('answer-body-marker');
+      case '/big':
+        response
+          ..contentLength = 2000
+          ..add(List.filled(2000, 7));
+      case '/endless':
+        response.bufferOutput = false;
+        try {
+          for (var i = 0; i < 4000; i++) {
+            response.add(List.filled(1024, 1));
+            await response.flush();
+          }
+          await response.close();
+        } on Object {
+          return;
+        }
+        return;
       default:
         response.statusCode = 404;
     }
@@ -76,6 +92,26 @@ void main() {
     test('reads the body of a file', () async {
       final text = await resource('/app.properties').readAsString();
       expect(text, 'greeting=hello');
+    });
+
+    test('stops at its limit: a Content-Length over it, or a body that goes '
+        'past it', () async {
+      Matcher tooLarge(int limit) => throwsA(
+        isA<DataBufferLimitException>().having((e) => e.limit, 'limit', limit),
+      );
+      await expectLater(
+        UrlResource(Uri.parse('$base/big'), maxBytes: 1000).readAsBytes(),
+        tooLarge(1000),
+      );
+      await expectLater(
+        UrlResource(Uri.parse('$base/endless'), maxBytes: 4096).readAsBytes(),
+        tooLarge(4096),
+      );
+      final small = await UrlResource(
+        Uri.parse('$base/app.properties'),
+        maxBytes: 14,
+      ).readAsString();
+      expect(small, 'greeting=hello');
     });
 
     test('follows a redirect', () async {

@@ -383,7 +383,7 @@ final BeanModule springBootStarterFlutterAutoConfiguration = BeanModule(
         r.dependency<ConfigurableEnvironment>(),
         themes: r.dependency<SpringThemes>(),
         files: r.dependency<FileTemplate>(),
-        locations: _resourceLocations(r),
+        locations: r.dependency<ResourceLocations>(),
       ),
       preDestroy: (loader) => loader.dispose(),
     ),
@@ -394,22 +394,13 @@ final BeanModule springBootStarterFlutterAutoConfiguration = BeanModule(
       create: (r) => ThemeImageLoader(
         themes: r.dependency<SpringThemes>(),
         files: r.dependency<FileTemplate>(),
-        locations: _resourceLocations(r),
+        locations: r.dependency<ResourceLocations>(),
       ),
       preDestroy: (loader) => loader.dispose(),
     ),
   ],
   imports: [flutterConfigBeans],
 );
-
-// The `ResourceLocations` bean `SpringApplication` registers; one over the
-// context's resource loader in a context made without it (a test's).
-ResourceLocations _resourceLocations(DependencyResolver r) =>
-    r.optionalDependency<ResourceLocations>() ??
-    ResourceLocations(
-      r.dependency<ResourceLoader>(),
-      policy: RemoteAddressPolicy.of(r.dependency<ConfigurableEnvironment>()),
-    );
 
 /// The page magnifier around the app (`PageMagnifier`, through
 /// `pageMagnifierCustomizer`): a pinch on a trackpad, or Ctrl and the

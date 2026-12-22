@@ -48,14 +48,7 @@ final ffiAutoConfiguration = <BeanDefinition<Object>>[
     create: (r) {
       final properties = r.dependency<FfiProperties>();
       final engine = r.dependency<WasmEngine>();
-      final locations =
-          r.optionalDependency<ResourceLocations>() ??
-          ResourceLocations(
-            r.dependency<ResourceLoader>(),
-            policy: RemoteAddressPolicy.of(
-              r.dependency<ConfigurableEnvironment>(),
-            ),
-          );
+      final locations = r.dependency<ResourceLocations>();
       final objectMapper = r
           .dependency<ObjectMapper>()
           .rebuild()

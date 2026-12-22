@@ -423,8 +423,9 @@ react to its surroundings: create a bean by default, back off when the
 application declares its own, change with a property, fail on a bad value.
 Starting a whole application for each case would be slow and would read
 its config files. The runner starts a small context per test with only the
-modules and properties you give it. Application tests use `springBootTest`
-instead.
+modules and properties you give it. Like `SpringApplication`, it registers
+the `resourceLocations` bean, under the context's `spring.remote.*`
+properties. Application tests use `springBootTest` instead.
 
 ```dart
 final runner = const ApplicationContextRunner()

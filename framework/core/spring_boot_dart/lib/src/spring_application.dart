@@ -1165,10 +1165,7 @@ class SpringApplication {
       )
       ..registerSingleton(
         ResourceLocations.beanName,
-        ResourceLocations(
-          context,
-          policy: RemoteAddressPolicy.of(environment),
-        ),
+        ResourceLocations.of(context, environment),
         types: const [ResourceLocations],
       )
       ..addBeanPostProcessor(

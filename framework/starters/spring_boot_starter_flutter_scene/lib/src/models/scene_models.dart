@@ -165,12 +165,10 @@ final class _ModelFile extends AbstractResource {
   @override
   bool exists() => _resource.exists();
 
+  // Read through the bean: its pin and spring.remote.max-size.
   @override
-  Future<Uint8List> readAsBytes() async {
-    final bytes = await _resource.readAsBytes();
-    _locations.verify(bytes, _model, property: property);
-    return bytes;
-  }
+  Future<Uint8List> readAsBytes() =>
+      _locations.readAsBytes(_model, property: property);
 
   @override
   Uint8List readAsBytesSync() {

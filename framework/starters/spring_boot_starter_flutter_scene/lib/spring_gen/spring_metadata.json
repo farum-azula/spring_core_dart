@@ -377,7 +377,7 @@
         "springBootStarterFlutterSceneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
-      "line": 265,
+      "line": 256,
       "injects": [],
       "members": [
         {
@@ -472,7 +472,7 @@
         "springBootStarterFlutterSceneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
-      "line": 278,
+      "line": 269,
       "injects": [],
       "members": [
         {
@@ -660,7 +660,7 @@
         "springBootStarterFlutterSceneDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
-      "line": 330,
+      "line": 321,
       "injects": [],
       "members": [
         {
@@ -733,7 +733,7 @@
         "springBootStarterFlutterSceneDebugAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
-      "line": 343,
+      "line": 334,
       "injects": [],
       "members": [
         {
@@ -949,7 +949,7 @@
         "springBootStarterFlutterSceneDebugConsoleAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
-      "line": 384,
+      "line": 375,
       "injects": [],
       "members": [
         {
@@ -1090,7 +1090,7 @@
         "springBootStarterFlutterSceneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
-      "line": 234,
+      "line": 225,
       "injects": [],
       "members": [
         {
@@ -1120,7 +1120,7 @@
         "springBootStarterFlutterSceneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
-      "line": 245,
+      "line": 236,
       "injects": [],
       "members": [
         {
@@ -1504,7 +1504,7 @@
         "springBootStarterFlutterSceneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
-      "line": 289,
+      "line": 280,
       "injects": [],
       "members": [
         {
@@ -1579,7 +1579,7 @@
         "springBootStarterFlutterSceneAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_scene/spring_auto_configuration.dart",
-      "line": 257,
+      "line": 248,
       "injects": [],
       "members": [
         {

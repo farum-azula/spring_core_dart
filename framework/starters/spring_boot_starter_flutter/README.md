@@ -1289,9 +1289,11 @@ flutter:
 ```
 
 A directory entry (`- assets/sounds/`) takes in the new files of that
-directory, but not those of its subdirectories (as in Flutter). Keys
-with placeholders (`asset:${sound.file}`) and other packages' assets
-(`asset:packages/...`) are only known at run time and are not checked.
+directory, but not those of its subdirectories (as in Flutter). Another
+package's asset (`asset:packages/<package>/<path>`) is looked up in that
+package: it must be one of the app's packages, have the file and declare
+it in its own `pubspec.yaml`. Keys with placeholders
+(`asset:${sound.file}`) are only known at run time and are not checked.
 
 ## Files of the app
 

@@ -63,6 +63,7 @@ void main() {
       StandardEnvironment.defaultProfilesPropertyName,
       CloudPlatform.propertyName,
       RemoteAddressPolicy.property,
+      RemoteAddressPolicy.maxSizeProperty,
     };
     expect(read, described);
   });

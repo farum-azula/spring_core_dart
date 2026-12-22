@@ -66,4 +66,17 @@ void main() {
       isFalse,
     );
   });
+
+  test('spring.remote.max-size is the most read of a location, 64 MB unless '
+      'set', () {
+    final environment = StandardEnvironment()
+      ..propertySources.addFirst(
+        const MapPropertySource('t', {'spring.remote.max-size': '1KB'}),
+      );
+    expect(RemoteAddressPolicy.of(environment).maxBytes, 1024);
+    expect(
+      RemoteAddressPolicy.of(StandardEnvironment()).maxBytes,
+      64 * 1024 * 1024,
+    );
+  });
 }

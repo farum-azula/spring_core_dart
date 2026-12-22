@@ -434,13 +434,19 @@ final class ApplicationContextRunner {
     if (context.beanFactory case final DefaultListableBeanFactory factory) {
       factory.allowBeanDefinitionOverriding = allowBeanDefinitionOverriding;
     }
-    context.beanFactory.addBeanPostProcessor(
-      ConfigurationPropertiesBinder(
-        environment,
-        context.introspector,
-        beanFactory: context.beanFactory,
-      ),
-    );
+    context.beanFactory
+      ..registerSingleton(
+        ResourceLocations.beanName,
+        ResourceLocations.of(context, environment),
+        types: const [ResourceLocations],
+      )
+      ..addBeanPostProcessor(
+        ConfigurationPropertiesBinder(
+          environment,
+          context.introspector,
+          beanFactory: context.beanFactory,
+        ),
+      );
     if (overrides.isNotEmpty) {
       context.addBeanFactoryPostProcessor(BeanOverrideProcessor(overrides));
     }

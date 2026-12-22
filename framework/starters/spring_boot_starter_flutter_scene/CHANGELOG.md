@@ -2,6 +2,7 @@
 
 - **Breaking:** a model's file is `spring.flutter.scene.models.<name>.location` (was `source`), with an optional `sha256`: a file with another digest fails the model's load, naming the key. `SceneModelProperties` is a `ResourceLocation` (`location`, `sha256`, `preload`), so the build checks the models' locations with the others of the configuration (`spring_metadata.json` lists `spring.flutter.scene.models.*` under `locations`). `preload` is as it was; a material keeps `source`.
 - **Breaking:** `RemoteModelResource` is removed, and `SceneModels` takes the `ResourceLocations` bean (`locations:`) instead of `resources`, `transport` and `allowInsecure`. A model is read through it: `asset:`, `https://`, `github:owner/repo/path@ref` and the prefix of any `ProtocolResolver` bean, an address through the application's `UrlFetcher` (with the RestClient starter, the headers and timeouts of the HTTP service group whose `base-url` it starts with). Every model's location is checked when `SceneModels` is made: a model without one, a prefix nothing reads, an `http://` address while `spring.remote.allow-insecure` is off or a malformed `sha256` stops the start with a `ResourceLocationException` naming each property at once (an `http://` model failed only its own load).
+- **Changed:** a model is read through the `resourceLocations` bean, so one from outside the build stops at `spring.remote.max-size` (64 MB by default) as soon as that is known. The `sceneModels` bean takes the bean, which every context now has.
 
 ## 0.12.4
 

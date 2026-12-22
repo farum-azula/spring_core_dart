@@ -78,6 +78,16 @@ final class PackageDirectories {
 
   final _entries = <String, Map<Object?, Object?>?>{};
 
+  /// Whether the nearest `.dart_tool/package_config.json` lists [package];
+  /// `null` when there is none above the working directory or it cannot be
+  /// read, so nothing can be said.
+  bool? lists(String package) {
+    if (_entries.putIfAbsent(package, () => _entry(package)) != null) {
+      return true;
+    }
+    return _config == null ? null : false;
+  }
+
   Uri? _find(String package) {
     final entry = _entries.putIfAbsent(package, () => _entry(package));
     if (entry == null) {
@@ -94,6 +104,24 @@ final class PackageDirectories {
   // at or above the working directory, with the config's own URI under
   // `config`; `null` when it does not list the package or cannot be read.
   Map<Object?, Object?>? _entry(String package) {
+    final config = _config;
+    if (config == null) {
+      return null;
+    }
+    for (final entry in config.packages) {
+      if (entry is Map &&
+          entry['name'] == package &&
+          entry['rootUri'] is String) {
+        return {...entry, 'config': config.uri};
+      }
+    }
+    return null;
+  }
+
+  // The nearest `.dart_tool/package_config.json` at or above the working
+  // directory: its URI and its packages; `null` when there is none or it
+  // cannot be read.
+  late final ({Uri uri, List<Object?> packages})? _config = () {
     var directory = (_workingDirectory ?? io.Directory.current).absolute;
     while (true) {
       final config = io.File.fromUri(
@@ -102,17 +130,10 @@ final class PackageDirectories {
       if (config.existsSync()) {
         try {
           final json = jsonDecode(config.readAsStringSync()) as Map;
-          for (final entry in json['packages'] as List) {
-            if (entry is Map &&
-                entry['name'] == package &&
-                entry['rootUri'] is String) {
-              return {...entry, 'config': config.uri};
-            }
-          }
+          return (uri: config.uri, packages: json['packages'] as List);
         } on Object {
-          // Unreadable: the package's directory is unknown.
+          return null;
         }
-        return null;
       }
       final parent = directory.parent;
       if (parent.path == directory.path) {
@@ -120,5 +141,5 @@ final class PackageDirectories {
       }
       directory = parent;
     }
-  }
+  }();
 }

@@ -9,7 +9,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_core_dart/src/core/env/core_properties.dart",
-      "line": 28,
+      "line": 29,
       "class": "ConfigActivateProperties"
     },
     {
@@ -19,7 +19,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_core_dart/src/core/env/core_properties.dart",
-      "line": 25,
+      "line": 26,
       "class": "ConfigActivateProperties"
     },
     {
@@ -29,7 +29,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_core_dart/src/core/env/core_properties.dart",
-      "line": 40,
+      "line": 41,
       "class": "ConfigProperties"
     },
     {
@@ -39,7 +39,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_core_dart/src/core/env/core_properties.dart",
-      "line": 45,
+      "line": 46,
       "class": "ConfigProperties"
     },
     {
@@ -49,7 +49,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_core_dart/src/core/env/core_properties.dart",
-      "line": 49,
+      "line": 50,
       "class": "ConfigProperties"
     },
     {
@@ -61,7 +61,7 @@
       ],
       "deprecated": null,
       "source": "package:spring_core_dart/src/core/env/core_properties.dart",
-      "line": 53,
+      "line": 54,
       "class": "ConfigProperties"
     },
     {
@@ -71,7 +71,7 @@
       "default": "fail",
       "deprecated": null,
       "source": "package:spring_core_dart/src/core/env/core_properties.dart",
-      "line": 56,
+      "line": 57,
       "class": "ConfigProperties"
     },
     {
@@ -81,7 +81,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_core_dart/src/core/env/core_properties.dart",
-      "line": 89,
+      "line": 90,
       "class": "CloudPlatformProperties"
     },
     {
@@ -91,7 +91,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_core_dart/src/core/env/core_properties.dart",
-      "line": 65,
+      "line": 66,
       "class": "ProfilesProperties"
     },
     {
@@ -101,7 +101,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_core_dart/src/core/env/core_properties.dart",
-      "line": 70,
+      "line": 71,
       "class": "ProfilesProperties"
     },
     {
@@ -111,7 +111,7 @@
       "default": {},
       "deprecated": null,
       "source": "package:spring_core_dart/src/core/env/core_properties.dart",
-      "line": 77,
+      "line": 78,
       "class": "ProfilesProperties"
     },
     {
@@ -121,7 +121,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_core_dart/src/core/env/core_properties.dart",
-      "line": 74,
+      "line": 75,
       "class": "ProfilesProperties"
     },
     {
@@ -131,7 +131,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_core_dart/src/core/env/core_properties.dart",
-      "line": 81,
+      "line": 82,
       "class": "ProfilesProperties"
     },
     {
@@ -141,7 +141,17 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_core_dart/src/core/env/core_properties.dart",
-      "line": 100,
+      "line": 101,
+      "class": "RemoteProperties"
+    },
+    {
+      "name": "spring.remote.max-size",
+      "type": "DataSize",
+      "description": "The most a location outside the build may hold (a theme, an image, a WebAssembly module, a 3D model, an A2UI catalog), unless the feature has a smaller limit of its own: a larger one fails as soon as that is known, from its `Content-Length` or from the bytes read, so a server cannot fill the memory.",
+      "default": "64MB",
+      "deprecated": null,
+      "source": "package:spring_core_dart/src/core/env/core_properties.dart",
+      "line": 108,
       "class": "RemoteProperties"
     }
   ],
@@ -307,7 +317,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:spring_core_dart/src/core/env/core_properties.dart",
-      "line": 86,
+      "line": 87,
       "injects": [],
       "members": [
         {
@@ -329,7 +339,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:spring_core_dart/src/core/env/core_properties.dart",
-      "line": 33,
+      "line": 34,
       "injects": [],
       "members": [
         {
@@ -376,7 +386,7 @@
       "profiles": [],
       "conditions": [],
       "source": "package:spring_core_dart/src/core/env/core_properties.dart",
-      "line": 61,
+      "line": 62,
       "injects": [],
       "members": [
         {
@@ -418,13 +428,18 @@
       "profiles": [],
       "conditions": [],
       "source": "package:spring_core_dart/src/core/env/core_properties.dart",
-      "line": 94,
+      "line": 95,
       "injects": [],
       "members": [
         {
           "name": "allowInsecure",
           "kind": "field",
           "type": "bool"
+        },
+        {
+          "name": "maxSize",
+          "kind": "field",
+          "type": "DataSize"
         }
       ]
     }

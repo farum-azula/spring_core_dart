@@ -991,12 +991,7 @@ final BeanModule springBootStarterAiA2uiAutoConfiguration = BeanModule(
       source: _source,
       create: (r) => A2uiCatalogDocuments(
         r.dependency<A2uiProperties>().catalogs,
-        resources:
-            r.optionalDependency<ResourceLocations>() ??
-            ResourceLocations(
-              r.dependency<ResourceLoader>(),
-              policy: RemoteAddressPolicy.of(r.dependency<Environment>()),
-            ),
+        resources: r.dependency<ResourceLocations>(),
         maxBytes: r.dependency<A2uiRemoteCatalogProperties>().maxSize.toBytes(),
       ),
     ),

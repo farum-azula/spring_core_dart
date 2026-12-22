@@ -6115,7 +6115,7 @@
         "springBootStarterAiA2uiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_ai/spring_auto_configuration.dart",
-      "line": 1003,
+      "line": 998,
       "injects": [],
       "members": [
         {

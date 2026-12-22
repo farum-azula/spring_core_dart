@@ -7,15 +7,19 @@ import 'package:spring_core_dart/core.dart';
 import 'package:spring_core_dart_generator/src/core/builder/build_download.dart';
 import 'package:spring_core_dart_generator/src/core/builder/build_environment.dart';
 import 'package:spring_core_dart_generator/src/core/builder/build_inclusion.dart';
+import 'package:spring_core_dart_generator/src/core/builder/flutter_assets.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
 import 'package:spring_core_dart_generator/src/core/builder/spring_builder.dart';
 
 /// The build's check of the locations an application's configuration
 /// names: every value of a property of type `ResourceLocation` (the
 /// `locations` of the `spring_metadata.json` of each package it reaches:
-/// `spring.ffi.modules.*`, `spring.ai.a2ui.catalogs[*]`, its own), in the
-/// configuration without a profile and with each of its profiles. A
-/// `resources:` file that is not in `lib/resources/`, a `github:` location
+/// `spring.ffi.modules.*`, `spring.ai.a2ui.catalogs[*]`,
+/// `spring.flutter.scene.models.*`, its own), in the configuration without
+/// a profile and with each of its profiles. A `resources:` file (or a path
+/// without a prefix) that is not in `lib/resources/`, an `asset:` that is
+/// missing or not declared in its package's `pubspec.yaml`
+/// (`asset:packages/<package>/<path>` in that package's), a `github:` location
 /// without an owner, a repository and a path, an `http://` address while
 /// `spring.remote.allow-insecure` is off, a `sha256` that is not 64
 /// hexadecimal digits: the build fails, naming all of them at once. A
@@ -115,6 +119,17 @@ Future<List<String>> _problems(
     );
   }
   if (location == null || location.isEmpty) {
+    return problems;
+  }
+  const asset = 'asset:';
+  if (location.startsWith(asset)) {
+    final problem = await FlutterAssets(
+      build.buildStep,
+      build.packageDirectories,
+    ).problem(location.substring(asset.length));
+    if (problem != null) {
+      problems.add('$property: $problem');
+    }
     return problems;
   }
   const resources = 'resources:';

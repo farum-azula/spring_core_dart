@@ -5,19 +5,28 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:test/test.dart';
 
 final class _Answers implements UrlFetcher {
-  _Answers(this.body);
+  _Answers(this.body, {this.limited = false});
 
   final String body;
+
+  // Whether the body is read as a fetcher should, up to the request's
+  // limit; one that ignores it is caught once the body is read.
+  final bool limited;
 
   final requests = <UrlRequest>[];
 
   @override
   Future<UrlAnswer> fetch(UrlRequest request) async {
     requests.add(request);
-    return UrlAnswer(
-      status: 200,
-      bytes: Uint8List.fromList(utf8.encode(body)),
+    final bytes = utf8.encode(body);
+    if (!limited) {
+      return UrlAnswer(status: 200, bytes: Uint8List.fromList(bytes));
+    }
+    final read = await request.readBody(
+      Stream.value(bytes),
+      contentLength: bytes.length,
     );
+    return UrlAnswer(status: 200, bytes: read);
   }
 }
 
@@ -27,6 +36,7 @@ final String _moduleDigest = ResourceLocations.digest(utf8.encode(_module));
 
 ResourceLocations _locations({
   bool allowInsecure = false,
+  int maxBytes = RemoteAddressPolicy.defaultMaxBytes,
   UrlFetcher fetcher = const PlatformUrlFetcher(),
 }) => ResourceLocations(
   DefaultResourceLoader(
@@ -35,7 +45,10 @@ ResourceLocations _locations({
     ],
     urlFetcher: fetcher,
   ),
-  policy: RemoteAddressPolicy(allowInsecure: allowInsecure),
+  policy: RemoteAddressPolicy(
+    allowInsecure: allowInsecure,
+    maxBytes: maxBytes,
+  ),
 );
 
 Matcher _problems(List<Matcher> each) => isA<ResourceLocationException>()
@@ -169,6 +182,68 @@ void main() {
       expect(fetcher.requests.single.configured, isTrue);
       expect(fetcher.requests.single.allowInsecure, isFalse);
     });
+
+    test('an address is read up to spring.remote.max-size, the limit going '
+        'with the request', () async {
+      final fetcher = _Answers('theme', limited: true);
+      await expectLater(
+        _locations(fetcher: fetcher, maxBytes: 4).readAsBytes(
+          const ResourceLocation(location: 'https://cdn.example.com/a.yml'),
+          property: 'app.theme',
+        ),
+        throwsA(
+          _problems([
+            allOf(
+              contains('app.theme (https://cdn.example.com/a.yml)'),
+              contains('larger than 4 bytes'),
+              contains('spring.remote.max-size'),
+            ),
+          ]),
+        ),
+      );
+      expect(fetcher.requests.single.maxBytes, 4);
+    });
+
+    test("a feature's smaller limit wins, named by its property", () async {
+      final fetcher = _Answers('theme', limited: true);
+      await expectLater(
+        _locations(fetcher: fetcher, maxBytes: 1000).readAsBytes(
+          const ResourceLocation(location: 'https://cdn.example.com/a.yml'),
+          property: 'app.theme',
+          maxBytes: 3,
+          maxSizeProperty: 'app.theme-max-size',
+        ),
+        throwsA(
+          _problems([
+            allOf(
+              contains('larger than 3 bytes'),
+              contains('app.theme-max-size'),
+            ),
+          ]),
+        ),
+      );
+      expect(fetcher.requests.single.maxBytes, 3);
+    });
+
+    test(
+      'a location the fetcher does not limit is checked once read',
+      () async {
+        await expectLater(
+          _locations(fetcher: _Answers('theme'), maxBytes: 4).readAsBytes(
+            const ResourceLocation(location: 'https://cdn.example.com/a.yml'),
+            property: 'app.theme',
+          ),
+          throwsA(_problems([contains('larger than 4 bytes')])),
+        );
+        await expectLater(
+          _locations(maxBytes: 4).readAsBytes(
+            const ResourceLocation(location: 'memory:effects.wasm'),
+            property: 'app.effects',
+          ),
+          throwsA(_problems([contains('larger than 4 bytes')])),
+        );
+      },
+    );
 
     test('an insecure address is refused unless it is allowed', () {
       const plain = ResourceLocation(location: 'http://themes.lan/a.yml');

@@ -1,3 +1,4 @@
+import 'package:spring_core_dart/src/core/convert/data_size.dart';
 import 'package:spring_core_dart/src/core/env/property_resolver.dart';
 import 'package:spring_core_dart/src/core/log.dart';
 
@@ -34,25 +35,47 @@ final class InsecureConnectionException implements Exception {
 ///
 /// A browser checks certificates by itself: on the web only `http://` is
 /// allowed this way.
+///
+/// A location outside the build is read into memory up to [maxBytes]
+/// (`spring.remote.max-size`, 64 MB unless set), or a feature's smaller
+/// limit: a larger one fails as soon as that is known.
 final class RemoteAddressPolicy {
-  /// A policy that allows insecure connections when [allowInsecure].
-  const RemoteAddressPolicy({this.allowInsecure = false});
+  /// A policy that allows insecure connections when [allowInsecure] and
+  /// reads at most [maxBytes] of a location.
+  const RemoteAddressPolicy({
+    this.allowInsecure = false,
+    this.maxBytes = defaultMaxBytes,
+  });
 
-  /// Reads [property] from [properties]; `false` when it is not set.
+  /// Reads [property] and [maxSizeProperty] from [properties]: `false`
+  /// and [defaultMaxBytes] when they are not set.
   factory RemoteAddressPolicy.of(PropertyResolver properties) =>
       RemoteAddressPolicy(
         allowInsecure:
             properties.getPropertyAs<bool>(property, defaultValue: false) ??
             false,
+        maxBytes:
+            properties.getPropertyAs<DataSize>(maxSizeProperty)?.toBytes() ??
+            defaultMaxBytes,
       );
 
   /// The property that allows insecure connections.
   static const property = 'spring.remote.allow-insecure';
 
+  /// The property of the most bytes read of a location.
+  static const maxSizeProperty = 'spring.remote.max-size';
+
+  /// The most bytes read of a location when [maxSizeProperty] is not set:
+  /// 64 MB.
+  static const int defaultMaxBytes = 64 * 1024 * 1024;
+
   static const _log = SpringLog('spring_core_dart.RemoteAddressPolicy');
 
   /// Whether insecure connections are allowed.
   final bool allowInsecure;
+
+  /// The most bytes read of a location outside the build.
+  final int maxBytes;
 
   /// Whether [url] is reached over a connection that is not encrypted
   /// (`http:`).

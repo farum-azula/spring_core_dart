@@ -1,8 +1,10 @@
 import 'package:build/build.dart' hide Resource;
 import 'package:spring_core_dart_generator/src/core/builder/dart_format.dart';
+import 'package:spring_core_dart_generator/src/core/builder/package_directory.dart';
 import 'package:spring_core_dart_generator/src/core/builder/parts_owner_library.dart';
 import 'package:spring_core_dart_generator/src/core/builder/spring_builder.dart';
 import 'package:spring_core_dart_generator/src/flutter/spring_key_files.dart';
+import 'package:spring_core_dart_generator/src/flutter/theme_location_check.dart';
 import 'package:spring_core_dart_generator/src/flutter/typed_theme_keys.dart';
 
 /// Writes the typed keys of a Flutter app's configuration, so a renamed key
@@ -34,14 +36,29 @@ import 'package:spring_core_dart_generator/src/flutter/typed_theme_keys.dart';
 /// not in the files, only the keys: they are read at run time from the
 /// active theme and the message source.
 ///
+/// The locations the themes name are checked on the way
+/// ([ThemeLocationCheck]): an image asset that is missing or not declared
+/// in its package's `pubspec.yaml`, a theme file not in `lib/resources/`,
+/// an `http://` address without `spring.remote.allow-insecure`, a `sha256`
+/// that is not 64 hexadecimal digits.
+///
 /// Warnings (a message missing in a language) go to the build log; errors
 /// (a message with a different number of arguments in two languages, a name
-/// no Dart name can be made of, a token of two types, an unknown reference)
-/// fail the build and none of the key files is written (build_runner removes
-/// the outputs a step does not write).
+/// no Dart name can be made of, a token of two types, an unknown reference,
+/// a theme location that cannot be read) fail the build, all of them in one
+/// report, and none of the key files is written (build_runner removes the
+/// outputs a step does not write).
 ///
 /// Spring has nothing like it: Java reads these keys by string.
 final class FlutterKeysBuilder implements Builder {
+  /// The builder; [packageDirectories] finds the files of other packages
+  /// (an asset of `packages/<package>/...`), [PackageDirectories.current]
+  /// unless given.
+  FlutterKeysBuilder({PackageDirectories? packageDirectories})
+    : _packageDirectories = packageDirectories ?? PackageDirectories.current;
+
+  final PackageDirectories _packageDirectories;
+
   @override
   Map<String, List<String>> get buildExtensions => const {
     r'$package$': [
@@ -62,6 +79,17 @@ final class FlutterKeysBuilder implements Builder {
         key: ?text,
     });
     final diagnostics = KeysDiagnostics();
+    final locations = await ThemeLocationCheck.problems(
+      buildStep,
+      SpringKeyFiles.readProperties(texts, KeysDiagnostics()),
+      directories: _packageDirectories,
+    );
+    if (locations.isNotEmpty) {
+      diagnostics.errors.add(
+        'The locations of the themes cannot be read:\n'
+        '${[for (final problem in locations) '  - $problem'].join('\n')}',
+      );
+    }
     final parts = SpringKeyFiles.generate(
       texts,
       diagnostics,

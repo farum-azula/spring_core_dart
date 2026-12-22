@@ -406,6 +406,7 @@ final class _CachedUrlResource extends UrlResource implements CachedResource {
     required super.fetcher,
     super.configured,
     super.allowInsecure,
+    super.maxBytes,
   }) : _ownFetcher = fetcher;
 
   final ResourceCache _cache;
@@ -415,15 +416,17 @@ final class _CachedUrlResource extends UrlResource implements CachedResource {
   _Kept? get _kept => _cache._known['$url'];
 
   // Marked by `ResourceLocations` as an address of the configuration: kept
-  // the same way, read with the request flags it gives.
+  // the same way, read with the request flags and the limit it gives.
   @override
-  UrlResource asConfigured({bool allowInsecure = false}) => _CachedUrlResource(
-    _cache,
-    url,
-    fetcher: _ownFetcher,
-    configured: true,
-    allowInsecure: allowInsecure,
-  );
+  UrlResource asConfigured({bool allowInsecure = false, int? maxBytes}) =>
+      _CachedUrlResource(
+        _cache,
+        url,
+        fetcher: _ownFetcher,
+        configured: true,
+        allowInsecure: allowInsecure,
+        maxBytes: maxBytes,
+      );
 
   @override
   String? get version => _kept?.meta.sha256;
