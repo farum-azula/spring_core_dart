@@ -1,6 +1,7 @@
 import 'package:spring_core_dart/src/core/convert/data_size.dart';
 import 'package:spring_core_dart/src/core/env/property_resolver.dart';
 import 'package:spring_core_dart/src/core/log.dart';
+import 'package:spring_core_dart/src/core/secret_names.dart';
 
 /// A location of the configuration that is not secure while insecure
 /// connections are not allowed: the application does not start.
@@ -37,11 +38,11 @@ final class InsecureConnectionException implements Exception {
 /// allowed this way.
 ///
 /// A location outside the build is read into memory up to [maxBytes]
-/// (`spring.remote.max-size`, 64 MB unless set), or a feature's smaller
-/// limit: a larger one fails as soon as that is known.
+/// (`spring.remote.max-size`, 64 MB unless set, `-1` for no limit), or a
+/// feature's smaller limit: a larger one fails as soon as that is known.
 final class RemoteAddressPolicy {
   /// A policy that allows insecure connections when [allowInsecure] and
-  /// reads at most [maxBytes] of a location.
+  /// reads at most [maxBytes] of a location, `null` for no limit.
   const RemoteAddressPolicy({
     this.allowInsecure = false,
     this.maxBytes = defaultMaxBytes,
@@ -49,15 +50,19 @@ final class RemoteAddressPolicy {
 
   /// Reads [property] and [maxSizeProperty] from [properties]: `false`
   /// and [defaultMaxBytes] when they are not set.
-  factory RemoteAddressPolicy.of(PropertyResolver properties) =>
-      RemoteAddressPolicy(
-        allowInsecure:
-            properties.getPropertyAs<bool>(property, defaultValue: false) ??
-            false,
-        maxBytes:
-            properties.getPropertyAs<DataSize>(maxSizeProperty)?.toBytes() ??
-            defaultMaxBytes,
-      );
+  factory RemoteAddressPolicy.of(PropertyResolver properties) {
+    final maxSize = properties.getPropertyAs<DataSize>(maxSizeProperty);
+    return RemoteAddressPolicy(
+      allowInsecure:
+          properties.getPropertyAs<bool>(property, defaultValue: false) ??
+          false,
+      maxBytes: switch (maxSize) {
+        null => defaultMaxBytes,
+        DataSize(isNegative: true) => null,
+        final size => size.toBytes(),
+      },
+    );
+  }
 
   /// The property that allows insecure connections.
   static const property = 'spring.remote.allow-insecure';
@@ -74,8 +79,9 @@ final class RemoteAddressPolicy {
   /// Whether insecure connections are allowed.
   final bool allowInsecure;
 
-  /// The most bytes read of a location outside the build.
-  final int maxBytes;
+  /// The most bytes read of a location outside the build; `null` for no
+  /// limit.
+  final int? maxBytes;
 
   /// Whether [url] is reached over a connection that is not encrypted
   /// (`http:`).
@@ -102,8 +108,10 @@ final class RemoteAddressPolicy {
     return found;
   }
 
-  /// [locations] as `<address> (<property>)`, comma-separated.
+  /// [locations] as `<address> (<property>)`, comma-separated, the
+  /// password and the secret query parameters of an address masked.
   static String describe(Map<String, Uri> locations) => [
-    for (final MapEntry(:key, :value) in locations.entries) '$value ($key)',
+    for (final MapEntry(:key, :value) in locations.entries)
+      '${SecretNames.maskedUrl('$value')} ($key)',
   ].join(', ');
 }

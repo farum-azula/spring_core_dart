@@ -261,6 +261,34 @@ void main() {
     );
   });
 
+  test('a body that breaks off is a failure that does not name the '
+      'address', () async {
+    final broken = await io.ServerSocket.bind(
+      io.InternetAddress.loopbackIPv4,
+      0,
+    );
+    addTearDown(broken.close);
+    broken.listen((socket) {
+      socket.listen((_) async {
+        socket.write('HTTP/1.1 200 OK\r\nContent-Length: 1000\r\n\r\nhalf');
+        await socket.flush();
+        socket.destroy();
+      }, onError: (Object _) {});
+    });
+    final request = HttpRequest(
+      method: HttpMethod.get,
+      url: Uri.parse('http://127.0.0.1:${broken.port}/a?token=s3cr3t'),
+    );
+    final failure = throwsA(
+      isA<HttpTransportException>()
+          .having((e) => e.message, 'message', isNot(contains('/a')))
+          .having((e) => '$e', 'text', isNot(contains('s3cr3t'))),
+    );
+    await expectLater(transport.send(request), failure);
+    final streamed = await transport.stream(request);
+    await expectLater(streamed.body.drain<void>(), failure);
+  });
+
   test('followRedirects: false returns the redirect', () async {
     final moved = await transport.send(
       HttpRequest(

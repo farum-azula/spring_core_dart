@@ -3,6 +3,7 @@ import 'package:build/build.dart';
 import 'package:path/path.dart' as p;
 import 'package:source_gen/source_gen.dart';
 import 'package:spring_core_dart_generator/src/core/builder/build_inclusion.dart';
+import 'package:spring_core_dart_generator/src/core/builder/config_files.dart';
 import 'package:spring_core_dart_generator/src/core/builder/spring_builder.dart';
 import 'package:spring_core_dart_generator/src/core/metadata/metadata_locations.dart';
 
@@ -75,10 +76,11 @@ abstract final class MetadataModules {
         entryDirectory: p.url.dirname(AssetId.resolve(main.library.uri).path),
         warn: false,
       );
-      final keys = BuildKeys(
-        () => SpringBuilder.textsOf(resources),
-        warn: false,
+      final configuration = await ConfigFiles.of(
+        buildStep,
+        SpringBuilder.textsOf(resources),
       );
+      final keys = BuildKeys(configuration.ofEveryProfile, warn: false);
       try {
         kept.addAll([
           for (final module in modules)

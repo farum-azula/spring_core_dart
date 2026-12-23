@@ -471,7 +471,8 @@ final class IoWebServer implements WebServer, WebServerActivity {
       await handler.handle(exchange.request(method), exchange.response);
     } on Object catch (error, stackTrace) {
       _log.error(
-        'Request ${ioRequest.method} ${ioRequest.uri} failed',
+        'Request ${ioRequest.method} '
+        '${HttpSecrets.maskedUrl(ioRequest.uri)} failed',
         error: error,
         stackTrace: stackTrace,
       );

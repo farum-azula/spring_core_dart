@@ -58,7 +58,10 @@ checkedConnectionFactory(
           : (certificate) => onBadCertificate(certificate, host, port),
     ),
   );
-  return io.ConnectionTask.fromSocket(secured, task.cancel);
+  return io.ConnectionTask.fromSocket(secured, () {
+    task.cancel();
+    secured.then((late) => late.destroy()).ignore();
+  });
 };
 
 // A connection to the first of [targets] that accepts one, tried one after

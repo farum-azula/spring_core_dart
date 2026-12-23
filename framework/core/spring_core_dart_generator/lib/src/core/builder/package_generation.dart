@@ -9,6 +9,7 @@ import 'package:spring_core_dart_generator/src/core/beans/bean_model.dart';
 import 'package:spring_core_dart_generator/src/core/beans/bean_scanner.dart';
 import 'package:spring_core_dart_generator/src/core/beans/module_emitter.dart';
 import 'package:spring_core_dart_generator/src/core/builder/build_inclusion.dart';
+import 'package:spring_core_dart_generator/src/core/builder/config_files.dart';
 import 'package:spring_core_dart_generator/src/core/builder/generated_path.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_directory.dart';
 import 'package:spring_core_dart_generator/src/core/introspection/introspection_scanner.dart';
@@ -87,8 +88,8 @@ abstract class PackageGeneration {
   /// whether the part is in the module build, as
   /// `AutoConfigurationModule(build: AutoConfigurationBuild(...))` decides
   /// a module: so one key leaves out a package's module and all the part
-  /// writes. Read when the generator runs, from `application.yml` and
-  /// `application.properties` without a profile:
+  /// writes. Read when the generator runs, from `application.yml`,
+  /// `application.properties` and what they import, without a profile:
   ///
   /// - `true`: the part runs as one without a key;
   /// - `false`: it does not run, so the module has none of its code;
@@ -132,10 +133,10 @@ abstract class PackageGeneration {
   /// module of a `@SpringBootApplication` library), by path below
   /// `lib/resources/`, unless the application has a file of its own there:
   /// the actuator's `build-info.properties`, which its `info` endpoint
-  /// shows. From then on they are the application's files: the build
-  /// reads them with its own (the configuration it decides by, a part's
-  /// [ModuleBuild.resources]) and embeds them, so a build key cannot put
-  /// them under a condition. Asked before [prepareModule].
+  /// shows. From then on they are the application's files: a part reads
+  /// them with its own ([ModuleBuild.resources]), and the build embeds
+  /// them, so a build key cannot put them under a condition. The keys are
+  /// not read from them. Asked before [prepareModule].
   Future<Map<String, String>> applicationResources(
     BuildStep buildStep,
   ) async => const {};
@@ -406,6 +407,8 @@ final class ModuleBuild extends ModuleScan {
     super.scanner, {
     required this.buildStep,
     required this.packageDirectories,
+    required this.configuration,
+    required this.keys,
     this.resources = const {},
     this.dependencies,
     this.importablePackages,
@@ -423,6 +426,13 @@ final class ModuleBuild extends ModuleScan {
   /// Where the packages are on disk (`PackageDirectories.current` in a
   /// real build).
   final PackageDirectories packageDirectories;
+
+  /// The configuration files the module's start reads: those of the module
+  /// itself, with the ones they import from the packages it reaches.
+  final ConfigFiles configuration;
+
+  /// What the build decides by the [configuration].
+  final BuildKeys keys;
 
   /// The text of the module's resources, by path below their directory
   /// (`application.yml`, `db/migration/V1__books.sql`): those of

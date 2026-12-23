@@ -19,6 +19,27 @@ Matcher _loadFailure(Object message) => throwsA(
       .having((error) => error.message, 'message', message),
 );
 
+// An address whose first answer a cache keeps until it is told to forget it.
+final class _Kept extends UrlResource {
+  _Kept(super.url, this._server);
+
+  final Uint8List Function() _server;
+  Uint8List? _copy;
+
+  @override
+  Future<Uint8List> readAsBytes() async => _copy ??= _server();
+
+  @override
+  Future<void> evict() async => _copy = null;
+
+  @override
+  UrlResource asConfigured({
+    bool allowInsecure = false,
+    int? maxBytes,
+    String? sha256,
+  }) => this;
+}
+
 void main() {
   setUpAll(prepareTestPlatform);
 
@@ -146,6 +167,43 @@ void main() {
     for (final MapEntry(key: bytes, value: message) in cases.entries) {
       final module = testModule(bytes: bytes);
       await expectLater(module.load(), _loadFailure(contains(message)));
+    }
+  });
+
+  test('a file that is no usable module is asked for again, not read from '
+      'the copy a cache kept', () async {
+    final unusable = [
+      Uint8List.fromList('{"error": "moved"}'.codeUnits),
+      abiModule(memoryFlags: 0x03, maximumPages: 3),
+    ];
+    for (final first in unusable) {
+      var answer = first;
+      final address = _Kept(
+        Uri.parse('https://cdn.example.com/test.wasm'),
+        () => answer,
+      );
+      final engine = RecordingEngine();
+      final module = FfiModule(
+        'test',
+        const FfiModuleSettings(
+          location: 'https://cdn.example.com/test.wasm',
+          allowUnverified: true,
+        ),
+        engine: engine,
+        locations: ResourceLocations(
+          DefaultResourceLoader(
+            protocolResolvers: [
+              FunctionProtocolResolver((location, loader) => address),
+            ],
+          ),
+        ),
+        objectMapper: moduleMapper(),
+      );
+      await expectLater(module.load(), _loadFailure(anything));
+      expect(engine.compiled, isEmpty);
+      answer = testModuleBytes();
+      await expectLater(module.load(), _loadFailure(contains('recorded')));
+      expect(engine.compiled, hasLength(1));
     }
   });
 

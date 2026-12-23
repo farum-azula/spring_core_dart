@@ -1,4 +1,5 @@
 import 'package:spring_core_dart_generator/src/core/builder/closest_name.dart';
+import 'package:spring_core_dart_generator/src/core/builder/config_properties.dart';
 import 'package:spring_core_dart_generator/src/core/properties/dart_names.dart';
 import 'package:spring_core_dart_generator/src/flutter/theme_references.dart';
 
@@ -41,11 +42,6 @@ final class KeysDiagnostics {
   /// The errors, in the order found.
   final errors = <String>[];
 }
-
-/// One property of the configuration: the file below `lib/resources/`, the
-/// property name as written (YAML nesting already joined with dots) and its
-/// value.
-typedef ConfigProperty = ({String file, String name, String value});
 
 /// Writes the typed accessors of `spring.flutter.theme.*`: `context.theme`
 /// with `colors`, `spacing`, `typography`, `tokens`, `styles`, `motion`,

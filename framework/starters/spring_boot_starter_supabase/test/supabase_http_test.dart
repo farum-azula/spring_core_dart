@@ -101,6 +101,25 @@ void main() {
       );
       expect(transport.requests, isEmpty);
     });
+
+    test('a deadline that has passed sends no streamed call', () async {
+      await expectLater(
+        RequestDeadline.run(
+          Duration.zero,
+          () => http(
+            transport,
+          ).stream(SupabaseService.rest, HttpMethod.get, '/todos'),
+        ),
+        throwsA(
+          isA<SupabaseUnavailableException>().having(
+            (e) => e.isTimeout,
+            'isTimeout',
+            isTrue,
+          ),
+        ),
+      );
+      expect(transport.requests, isEmpty);
+    });
   });
 
   test('no answer is a SupabaseUnavailableException', () async {

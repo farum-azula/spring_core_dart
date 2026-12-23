@@ -3,13 +3,11 @@ import 'dart:io';
 
 import 'package:build/build.dart' hide Resource;
 import 'package:spring_core_dart/core.dart'
-    show
-        Environment,
-        InsecureConnectionException,
-        RemoteAddressPolicy,
-        StandardEnvironment;
+    show InsecureConnectionException, RemoteAddressPolicy, StandardEnvironment;
 import 'package:spring_core_dart_generator/src/core/builder/build_download.dart';
 import 'package:spring_core_dart_generator/src/core/builder/build_environment.dart';
+import 'package:spring_core_dart_generator/src/core/builder/config_properties.dart';
+import 'package:spring_core_dart_generator/src/core/builder/location_rules.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_directory.dart';
 import 'package:spring_core_dart_generator/src/core/builder/spring_builder.dart';
 import 'package:spring_core_dart_generator/src/flutter/spring_key_files.dart';
@@ -19,13 +17,13 @@ import 'package:spring_core_dart_generator/src/flutter/web_cache_headers.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_headers.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_headers_file.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_loader_zoom.dart';
+import 'package:spring_core_dart_generator/src/flutter/web_page_configuration.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_head.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_loader.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_part.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_scripts.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_wasm_allow_list.dart';
 import 'package:spring_core_dart_generator/src/packages.dart';
-import 'package:yaml/yaml.dart';
 
 /// Reads and writes the files of the app's own directory (not `lib/`)
 /// for [WebPageLoaderBuilder]: `web/index.html`, `web/_headers` and the
@@ -89,26 +87,16 @@ final class _DiskPageFiles implements WebPageFiles {
 }
 
 // A `web:` file a library ships with its theme, in `lib/resources/` of a
-// dependency, when the app has none of that name.
-Future<String?> _fromDependency(BuildStep buildStep, String path) async {
-  final id = AssetId(buildStep.inputId.package, 'pubspec.yaml');
-  if (!await buildStep.canRead(id)) {
-    return null;
-  }
-  try {
-    final pubspec = loadYaml(await buildStep.readAsString(id));
-    final dependencies = pubspec is YamlMap ? pubspec['dependencies'] : null;
-    if (dependencies is! YamlMap) {
-      return null;
+// package the app reaches, when the app has none of that name.
+Future<String?> _fromPackage(BuildStep buildStep, String path) async {
+  for (final name in await SpringBuilder.resourcePackages(
+    buildStep,
+    root: 'lib',
+  )) {
+    final asset = AssetId(name, 'lib/resources/$path');
+    if (await buildStep.canRead(asset)) {
+      return await buildStep.readAsString(asset);
     }
-    for (final name in dependencies.keys) {
-      final asset = AssetId('$name', 'lib/resources/$path');
-      if (await buildStep.canRead(asset)) {
-        return await buildStep.readAsString(asset);
-      }
-    }
-  } on YamlException {
-    // The pubspec is the build's concern, not ours.
   }
   return null;
 }
@@ -145,11 +133,17 @@ final class WebPageLoaderBuilder implements Builder {
   /// Creates the builder; [files] reads and writes the page (on disk
   /// unless given).
   /// [fetch] downloads a loader's `web:` address (the network unless
-  /// given).
-  WebPageLoaderBuilder({WebPageFiles? files, this.fetch})
-    : _files = files ?? const _DiskPageFiles();
+  /// given). [packageDirectories] finds the resources of the packages the
+  /// app reaches; tests pass their own.
+  WebPageLoaderBuilder({
+    WebPageFiles? files,
+    this.fetch,
+    PackageDirectories? packageDirectories,
+  }) : _files = files ?? const _DiskPageFiles(),
+       _packageDirectories = packageDirectories ?? PackageDirectories.current;
 
   final WebPageFiles _files;
+  final PackageDirectories _packageDirectories;
 
   /// Downloads a loader's `web:` address; the network when `null`.
   final BuildFetch? fetch;
@@ -157,21 +151,19 @@ final class WebPageLoaderBuilder implements Builder {
   /// The page the block goes into.
   static const pagePath = 'web/index.html';
 
-  // `spring.remote.allow-insecure` of the application's files.
-  static bool _allowInsecure(
-    Map<String, String> texts,
-    KeysDiagnostics diagnostics,
-  ) {
+  // `spring.remote.allow-insecure` of the application's files. The build
+  // reads the address itself, so a placeholder, which only the start
+  // resolves, does not allow it.
+  static bool _allowInsecure(List<ConfigProperty> properties) {
     // The last value wins, a profile's over the file without one.
-    final value =
-        SpringKeyFiles.readProperties(
-              texts,
-              diagnostics,
-              profilesLast: true,
-            )
-            .where((property) => property.name == RemoteAddressPolicy.property)
-            .lastOrNull;
-    return value?.value.trim().toLowerCase() == 'true';
+    final value = properties
+        .where(
+          (property) =>
+              canonicalName(property.name) ==
+              canonicalName(RemoteAddressPolicy.property),
+        )
+        .lastOrNull;
+    return value != null && LocationRules.isTrue(value.value);
   }
 
   // The copies of downloaded loaders, in the package's .dart_tool/.
@@ -199,20 +191,21 @@ final class WebPageLoaderBuilder implements Builder {
       return;
     }
     final resources = await SpringBuilder.resources(buildStep, warn: false);
-    final texts = await SpringKeyFiles.withImports(buildStep, {
-      for (final MapEntry(:key, value: (:text, base64: _)) in resources.entries)
-        key: ?text,
-    });
-    final diagnostics = KeysDiagnostics();
-    final set = ThemeSet.read(
-      SpringKeyFiles.readProperties(texts, diagnostics, profilesLast: true),
-      diagnostics,
+    final configuration = await WebPageConfiguration.of(
+      buildStep,
+      SpringBuilder.textsOf(resources),
+      directories: _packageDirectories,
     );
+    final texts = configuration.texts;
+    final diagnostics = KeysDiagnostics();
+    final set = configuration.themes(diagnostics);
     // Files the loaders name, read before the (synchronous) generation.
     final files = <String, String?>{};
     if (set != null) {
       final policy = RemoteAddressPolicy(
-        allowInsecure: _allowInsecure(texts, diagnostics),
+        allowInsecure: _allowInsecure(
+          configuration.properties(KeysDiagnostics()),
+        ),
       );
       final groups = BuildHttpGroups.fromTexts(
         texts,
@@ -249,10 +242,11 @@ final class WebPageLoaderBuilder implements Builder {
         files[path] =
             await _files.read(buildStep, package, 'lib/resources/$path') ??
             await _files.read(buildStep, package, path) ??
-            await _fromDependency(buildStep, path);
+            await _fromPackage(buildStep, path);
       }
     }
-    final wasmAllowList = _wasmAllowList(texts);
+    final environment = configuration.environment;
+    final wasmAllowList = _wasmAllowList(environment);
     final block =
         (set == null
             ? null
@@ -261,23 +255,19 @@ final class WebPageLoaderBuilder implements Builder {
                 diagnostics,
                 readFile: (path) => files[path],
                 wasmAllowList: wasmAllowList,
-                lockZoom: _lockZoom(texts),
+                lockZoom: _lockZoom(environment),
               )) ??
         (wasmAllowList == null ? null : WebPageLoader.wasmBlock(wasmAllowList));
     final problems = <String>[];
     final loaded = WebPageLoader.apply(page, block, problem: problems.add);
     // The head and the manifest from spring.flutter.app.* and the theme.
-    final app = _appText(texts);
+    final app = _appText(environment);
     final colors = set == null
         ? null
         : WebPageLoader.pageColors(set, diagnostics);
     // The blocks of the packages' parts (Telegram's script), before the
     // swipe block, which one of them may require.
-    final parts = await WebPageParts.of(
-      buildStep,
-      _browserEnvironment(texts),
-      webPageParts,
-    );
+    final parts = await WebPageParts.of(buildStep, environment, webPageParts);
     final keepsPageOpen = parts.any((p) => p.block?.keepsPageOpen ?? false);
     final updated = loaded == null
         ? null
@@ -303,7 +293,7 @@ final class WebPageLoaderBuilder implements Builder {
             translate: app.translate,
           );
     await _manifest(buildStep, package, app, colors);
-    await _headersFile(buildStep, package, texts);
+    await _headersFile(buildStep, package, configuration);
     // Theme errors are the typed keys' to report.
     diagnostics.warnings.forEach(log.warning);
     problems.forEach(log.warning);
@@ -320,22 +310,15 @@ final class WebPageLoaderBuilder implements Builder {
     }
   }
 
-  // The configuration as the app reads it in a browser; `null` when it
-  // cannot be read (its own builders say why).
-  static Environment? _browserEnvironment(Map<String, String> texts) {
-    try {
-      return readPlatformEnvironment(texts, profiles: const ['web']);
-    } on Exception {
-      return null;
-    }
-  }
-
   // spring.flutter.web.page.wasm-allow-list as the app reads it in a
   // browser; a bad engine or value fails the build.
-  static Map<String, bool>? _wasmAllowList(Map<String, String> texts) {
+  static Map<String, bool>? _wasmAllowList(StandardEnvironment? environment) {
+    if (environment == null) {
+      return null; // the config's own reading reports it
+    }
     try {
       return WasmAllowList.read(
-        readPlatformEnvironment(texts, profiles: const ['web']),
+        environment,
         problem: (message) => log.severe('The page loader: $message'),
       );
     } on Exception {
@@ -346,10 +329,10 @@ final class WebPageLoaderBuilder implements Builder {
   // spring.flutter.web.loader.zoom as the app reads it in a browser; a
   // value that is neither `locked` nor `allowed` fails the build, and the
   // zoom stays locked.
-  static bool _lockZoom(Map<String, String> texts) {
+  static bool _lockZoom(StandardEnvironment? environment) {
     try {
       return WebLoaderZoom.locked(
-        readPlatformEnvironment(texts, profiles: const ['web']),
+        environment,
         problem: (message) => log.severe('The page loader: $message'),
       );
     } on Exception {
@@ -368,15 +351,11 @@ final class WebPageLoaderBuilder implements Builder {
     bool translate,
   })
   _appText(
-    Map<String, String> texts,
+    StandardEnvironment? environment,
   ) {
     try {
-      final environment = readPlatformEnvironment(
-        texts,
-        profiles: const ['web'],
-      );
       String? value(String key) {
-        final text = environment.getProperty(key)?.trim();
+        final text = environment?.getProperty(key)?.trim();
         return text == null || text.isEmpty ? null : text;
       }
 
@@ -415,13 +394,11 @@ final class WebPageLoaderBuilder implements Builder {
   Future<void> _headersFile(
     BuildStep buildStep,
     String package,
-    Map<String, String> texts,
+    WebPageConfiguration configuration,
   ) async {
     const path = WebHeadersFile.path;
-    final StandardEnvironment environment;
-    try {
-      environment = readPlatformEnvironment(texts, profiles: const ['web']);
-    } on Exception {
+    final environment = configuration.environment;
+    if (environment == null) {
       return; // the config's own reading reports it
     }
     final problems = <String>[];
@@ -441,7 +418,7 @@ final class WebPageLoaderBuilder implements Builder {
     try {
       headerRules = await WebHeaders.rules(
         environment,
-        scriptSources: () => WebPageScripts.sources(buildStep, texts),
+        scriptSources: () => WebPageScripts.ofPage(buildStep, configuration),
       );
     } on BuildConfigException catch (e) {
       problems.add(e.message);

@@ -41,13 +41,21 @@ final class DebugConfigurationSection
                 name,
                 SecretNames.looksSecret(name)
                     ? SecretNames.masked
-                    : SecretNames.maskedUrl(
-                        '${source.getProperty(name) ?? ''}',
-                      ),
-                source.name,
+                    : _masked('${source.getProperty(name) ?? ''}'),
+                SecretNames.maskedUrlsIn(source.name),
               ),
     ]..sort((a, b) => a.$1.compareTo(b.$1));
   }
+
+  // One address or a list of them, such as that of spring.config.import.
+  static String _masked(String value) => SecretNames.maskedUrlsIn(
+    value.splitMapJoin(_nextAddress, onNonMatch: SecretNames.maskedUrl),
+  );
+
+  // What parts an address of a list from the next one.
+  static final _nextAddress = RegExp(
+    r'[,;]\s*(?=(?:[A-Za-z][A-Za-z0-9+.-]*:)+//)',
+  );
 
   @override
   Widget build(BuildContext context) => _Configuration(this);

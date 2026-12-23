@@ -242,7 +242,16 @@ final class SupabaseHttp {
     }
     // Last, so that nothing given by a caller replaces them.
     await _credentials.authorize(all, bearer: bearer);
-    final left = RequestDeadline.current?.remaining;
+    final deadline = RequestDeadline.current;
+    // The token may have taken the time that was left.
+    if (deadline != null && deadline.isExpired) {
+      throw ResourceAccessException(
+        'the deadline of the enclosing request '
+        '(${deadline.budget.inMilliseconds} ms) has passed',
+        cause: RequestDeadlineExceededException(deadline.budget),
+      );
+    }
+    final left = deadline?.remaining;
     final own = timeout ?? properties.timeout;
     try {
       return await transport.stream(

@@ -5,6 +5,7 @@ import 'package:spring_core_dart/src/core/io/resource.dart';
 import 'package:spring_core_dart/src/core/io/resources.dart';
 import 'package:spring_core_dart/src/core/io/url_fetcher.dart';
 import 'package:spring_core_dart/src/core/io/url_resource.dart';
+import 'package:spring_core_dart/src/core/secret_names.dart';
 
 /// Turns a location string such as `resources:mail.txt`,
 /// `file:./data.csv` or `https://...` into a [Resource] to read.
@@ -144,8 +145,9 @@ final class FunctionProtocolResolver implements ProtocolResolver {
 /// It is for tests that need config files or templates without touching
 /// the disk, and for content an app builds in code. Paths are normalized
 /// (`./`, `..`, a leading `/`), so `memory:config/a` and
-/// `memory:/config/./a` are the same file. An unknown path gives a
-/// resource that does not exist.
+/// `memory:/config/./a` are the same file. An unknown path, and one that
+/// climbs above the root (`memory:../a`), gives a resource that does not
+/// exist, as with `resources:`.
 ///
 /// ```dart
 /// // Config files for a test, without files on disk.
@@ -184,18 +186,18 @@ final class InMemoryProtocolResolver implements ProtocolResolver {
     if (!location.startsWith(prefix)) {
       return null;
     }
-    final path = _normalize(location.substring(prefix.length));
+    final path = Resources.normalize(location.substring(prefix.length));
     final content = _files[path];
-    final description = 'resource [$prefix$path]';
-    return content == null
-        ? DescriptiveResource(description)
-        : ByteArrayResource.fromString(content, description: description);
+    if (path == null || content == null) {
+      return DescriptiveResource(
+        'resource [${path == null ? location : '$prefix$path'}]',
+      );
+    }
+    return ByteArrayResource.fromString(
+      content,
+      description: 'resource [$prefix$path]',
+    );
   }
-
-  // Reuses FileSystemResource's path cleaning (pure string logic, works on
-  // the web too), then drops the leading slash so keys are relative.
-  static String _normalize(String path) =>
-      FileSystemResource(path).path.replaceFirst(RegExp('^/'), '');
 }
 
 /// The [ResourceLoader] used everywhere: it knows `resources:`, `file:`,
@@ -323,7 +325,9 @@ class DefaultResourceLoader implements ResourceLoader {
     // Another `scheme:` prefix (at least two letters, so a Windows drive
     // like `C:\` is still a plain path).
     if (RegExp('^[a-zA-Z][a-zA-Z0-9+.-]+:').hasMatch(location)) {
-      return DescriptiveResource('resource [$location] (unsupported protocol)');
+      return DescriptiveResource(
+        'resource [${SecretNames.maskedUrl(location)}] (unsupported protocol)',
+      );
     }
     // A plain path is a classpath resource, like Spring's getResourceByPath
     // (a leading `/` is ignored).

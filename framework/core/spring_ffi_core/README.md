@@ -102,6 +102,10 @@ spring_boot_dart's `ResourceLocations` bean like every file of the
 configuration: with the RestClient starter, an address is read with the
 headers of the HTTP service group whose base URL it starts with
 ([Resource locations](https://farum-azula.org/docs/resource-locations)).
+In a Flutter app what is downloaded is kept until its age is past; a file
+that is no usable module is asked for again at the next load. A module you
+keep rebuilding at one address wants a cache rule with `enabled: false` for
+its host (`spring.flutter.resources.cache.locations`), or its `sha256`.
 
 Modules load at start (`lazy: true` for the first call), all of them at
 once; every failure is named in one exception. A module's memory is

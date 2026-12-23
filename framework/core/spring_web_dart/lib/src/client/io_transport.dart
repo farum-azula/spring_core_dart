@@ -1,13 +1,14 @@
 import 'dart:async';
 import 'dart:io' as io;
-import 'dart:typed_data';
 
 import 'package:spring_web_dart/src/client/address/address_connector_io.dart';
 import 'package:spring_web_dart/src/client/address/allowed_addresses.dart';
+import 'package:spring_web_dart/src/client/body_reading.dart';
 import 'package:spring_web_dart/src/client/http_redirects.dart';
 import 'package:spring_web_dart/src/client/http_request.dart';
 import 'package:spring_web_dart/src/client/http_response.dart';
 import 'package:spring_web_dart/src/client/http_transport.dart';
+import 'package:spring_web_dart/src/client/response_body.dart';
 import 'package:spring_web_dart/src/client/streamed_http_response.dart';
 import 'package:spring_web_dart/src/http_headers.dart';
 
@@ -46,6 +47,9 @@ import 'package:spring_web_dart/src/http_headers.dart';
 /// - When `abort` completes before the status and headers arrive, the
 ///   request is aborted, which closes its connection, and an
 ///   [HttpTransportException] is thrown.
+/// - [send] reads at most `maxResponseBytes` of the body and then closes
+///   the connection: a larger 2xx response fails with a
+///   `DataBufferLimitException`, the body of any other status is cut.
 /// - Socket and other I/O errors become an [HttpTransportException]
 ///   whose `cause` is the original error.
 /// - `connectTimeout` of the request limits how long opening its
@@ -130,24 +134,25 @@ class IoHttpTransport implements HttpTransport {
 
   @override
   Future<HttpResponse> send(HttpRequest request) {
-    // The body is read through a subscription a timeout or an abort can
-    // cancel: a body read on in the background would keep the connection
-    // open as long as the server writes.
-    final reading = _Reading();
+    // The body is read through a subscription a timeout, an abort or the
+    // size limit can cancel: a body read on in the background would keep
+    // the connection open as long as the server writes.
+    final reading = BodyReading();
     return _exchange(request, reading: reading, (incoming, _) async {
-      final readTimeout = request.readTimeout;
-      final chunks = readTimeout == null
-          ? incoming
-          : incoming.timeout(
-              readTimeout,
-              onTimeout: (sink) => sink.addError(_ReadTimeout(readTimeout)),
-            );
-      final bytes = BytesBuilder(copy: false);
-      await reading.read(chunks, bytes.add);
+      final body = ResponseBody(request, incoming.statusCode);
+      if (body.refusal(_contentLength(incoming)) case final tooLarge?) {
+        reading.stop(tooLarge);
+      }
+      await reading.read(
+        incoming,
+        body.add,
+        readTimeout: request.readTimeout,
+        onTimeout: _ReadTimeout.new,
+      );
       return HttpResponse(
         incoming.statusCode,
         headers: _headers(incoming),
-        body: bytes.takeBytes(),
+        body: body.takeBytes(),
         request: request,
       );
     });
@@ -164,7 +169,7 @@ class IoHttpTransport implements HttpTransport {
             onError: (Object error, StackTrace stackTrace) => body.addError(
               error is io.IOException
                   ? HttpTransportException(
-                      'response broke: $error',
+                      'response broke: ${_messageOf(error)}',
                       request: request,
                       cause: error,
                     )
@@ -199,7 +204,7 @@ class IoHttpTransport implements HttpTransport {
       io.HttpClientRequest outgoing,
     )
     read, {
-    _Reading? reading,
+    BodyReading? reading,
   }) async {
     io.HttpClientRequest? pending;
     // The caller gave the request up (HttpRequest.abort): aborting closes
@@ -239,7 +244,13 @@ class IoHttpTransport implements HttpTransport {
                   ? await opening
                   : await opening.timeout(
                       connectTimeout,
-                      onTimeout: () => throw _ConnectTimeout(connectTimeout),
+                      onTimeout: () {
+                        opening.then((late) {
+                          late.done.ignore();
+                          late.abort();
+                        }).ignore();
+                        throw _ConnectTimeout(connectTimeout);
+                      },
                     ))
               ..followRedirects = false;
         if (aborted) {
@@ -249,15 +260,28 @@ class IoHttpTransport implements HttpTransport {
         }
         // The request's headers replace HttpClient's defaults (User-Agent,
         // Accept-Encoding); further values of the same name are added.
-        headers.forEach((name, values) {
-          if (name.toLowerCase() == 'content-length') {
-            return;
-          }
-          outgoing.headers.set(name, values.first, preserveHeaderCase: true);
-          for (final value in values.skip(1)) {
-            outgoing.headers.add(name, value, preserveHeaderCase: true);
-          }
-        });
+        var naming = '';
+        try {
+          headers.forEach((name, values) {
+            if (name.toLowerCase() == 'content-length') {
+              return;
+            }
+            naming = name;
+            outgoing.headers.set(name, values.first, preserveHeaderCase: true);
+            for (final value in values.skip(1)) {
+              outgoing.headers.add(name, value, preserveHeaderCase: true);
+            }
+          });
+        } on FormatException catch (error) {
+          outgoing.done.ignore();
+          outgoing.abort(error);
+          throw HttpTransportException(
+            'the header $naming has a character HTTP does not carry',
+            request: request,
+            cause: error,
+            isRetryable: false,
+          );
+        }
         if (body != null) {
           outgoing
             ..contentLength = body.length
@@ -288,7 +312,7 @@ class IoHttpTransport implements HttpTransport {
           answered = true;
           return result;
         }
-        await incoming.drain<void>();
+        await _leave(incoming, readTimeout);
         HttpRedirects.applyHop(headers, request, url, next.url);
         if (!keepsBody) {
           body = null;
@@ -306,7 +330,10 @@ class IoHttpTransport implements HttpTransport {
     try {
       return timeout == null
           ? await exchange()
-          : await exchange().timeout(timeout);
+          : await exchange().timeout(
+              timeout,
+              onTimeout: () => throw _Timeout(timeout),
+            );
     } on _ReadTimeout catch (error) {
       pending?.abort(error);
       reading?.stop(error);
@@ -330,11 +357,19 @@ class IoHttpTransport implements HttpTransport {
         request: request,
         cause: error,
       );
-    } on TimeoutException catch (error) {
+    } on _Timeout catch (error) {
+      aborted = true;
       pending?.abort(error);
       reading?.stop(error);
       throw HttpTransportException(
         'no response within ${timeout!.inMilliseconds} ms',
+        request: request,
+        cause: error,
+        isTimeout: true,
+      );
+    } on TimeoutException catch (error) {
+      throw HttpTransportException(
+        'request failed: $error',
         request: request,
         cause: error,
         isTimeout: true,
@@ -348,12 +383,52 @@ class IoHttpTransport implements HttpTransport {
       );
     } on io.IOException catch (error) {
       throw HttpTransportException(
-        'request failed: $error',
+        'request failed: ${_messageOf(error)}',
         request: request,
         cause: error,
       );
     }
   }
+
+  // Reads what a redirect that is followed says beside its location, so
+  // that its connection can serve the next call. A long body, or one that
+  // is slow to come, costs the connection instead: nobody waits for it.
+  static Future<void> _leave(
+    io.HttpClientResponse redirect,
+    Duration? readTimeout,
+  ) async {
+    const most = 64 * 1024;
+    const longest = Duration(seconds: 1);
+    final reading = BodyReading();
+    final wait = readTimeout != null && readTimeout < longest
+        ? readTimeout
+        : longest;
+    final timer = Timer(wait, reading.stop);
+    var length = 0;
+    try {
+      await reading.read(redirect, (chunk) {
+        length += chunk.length;
+        return length <= most;
+      });
+    } on Object {
+      // It broke off, or cannot be decoded; the location is known.
+    } finally {
+      timer.cancel();
+    }
+  }
+
+  // An HttpException's own text ends with its URL, secrets and all.
+  static String _messageOf(io.IOException error) =>
+      error is io.HttpException ? error.message : '$error';
+
+  // The bytes the body has, when the server says so: the length of a
+  // compressed one is that of what it sends, not of what is read.
+  static int? _contentLength(io.HttpClientResponse incoming) =>
+      incoming.contentLength < 0 ||
+          incoming.compressionState ==
+              io.HttpClientResponseCompressionState.decompressed
+      ? null
+      : incoming.contentLength;
 
   // Writes [stream] as the body of [outgoing], at the pace of the
   // connection: with Content-Length when [length] is known, else chunked.
@@ -427,54 +502,6 @@ final class _ReadTimeout implements Exception {
   String toString() => 'no data within ${timeout.inMilliseconds} ms';
 }
 
-/// The body of a response [IoHttpTransport.send] reads, so that a timeout
-/// or an abort stops reading it: cancelling the subscription closes the
-/// connection, where a body read on in the background would keep it open
-/// as long as the server writes.
-final class _Reading {
-  // Stopped before the body came (an abort, a timeout while connecting),
-  // the read is never awaited: its error is the exchange's, thrown there.
-  _Reading() {
-    _done.future.ignore();
-  }
-
-  StreamSubscription<List<int>>? _subscription;
-  final _done = Completer<void>();
-
-  /// Reads [body] to its end, handing each chunk to [onChunk].
-  Future<void> read(Stream<List<int>> body, void Function(List<int>) onChunk) {
-    if (_done.isCompleted) {
-      // Stopped before the body came: its connection is closed unread.
-      unawaited(body.listen(null).cancel());
-    } else {
-      _subscription = body.listen(
-        onChunk,
-        onError: _finish,
-        onDone: _finish,
-        cancelOnError: true,
-      );
-    }
-    return _done.future;
-  }
-
-  void _finish([Object? error, StackTrace? stackTrace]) {
-    if (_done.isCompleted) {
-      return;
-    }
-    if (error == null) {
-      _done.complete();
-    } else {
-      _done.completeError(error, stackTrace);
-    }
-  }
-
-  /// Stops reading: the subscription is cancelled, which closes the
-  /// connection, and the read fails with [error].
-  void stop(Object error) {
-    if (_subscription?.cancel() case final cancelled?) {
-      unawaited(cancelled);
-    }
-    _subscription = null;
-    _finish(error);
-  }
+final class _Timeout extends TimeoutException {
+  _Timeout(Duration timeout) : super('no response', timeout);
 }

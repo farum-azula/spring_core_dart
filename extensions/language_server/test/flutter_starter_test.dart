@@ -4,7 +4,6 @@
 // `flutter: assets:` of pubspec.yaml.
 import 'dart:io';
 
-import 'package:dart_spring_language_server/src/flutter_assets.dart';
 import 'package:dart_spring_language_server/src/workspace.dart';
 import 'package:test/test.dart';
 
@@ -213,24 +212,91 @@ flutter:
     );
   });
 
-  group('flutterAssets / declaredAsset', () {
-    test('entries: strings and path: maps', () {
-      expect(
-        flutterAssets(
-          'flutter:\n  assets:\n    - a/\n    - path: b/c.png\n      flavors: [x]\n',
-        ),
-        ['a/', 'b/c.png'],
-      );
-      expect(flutterAssets('name: x\n'), isEmpty);
-      expect(flutterAssets(': : :'), isEmpty);
-    });
+  // The messages about the assets of [app] in a package with [files].
+  List<String> assetProblems(String app, Map<String, String> files) {
+    File(path).writeAsStringSync(app);
+    for (final MapEntry(:key, :value) in files.entries) {
+      File('${root.path}/$key')
+        ..createSync(recursive: true)
+        ..writeAsStringSync(value);
+    }
+    final workspace = SpringWorkspace([root.path])..refresh(force: true);
+    return [for (final problem in workspace.problems(path)) problem.message];
+  }
 
-    test('a directory declares its own files, not its subdirectories', () {
-      expect(declaredAsset(['assets/'], 'assets/a.png'), isTrue);
-      expect(declaredAsset(['assets/'], 'assets/x/a.png'), isFalse);
-      expect(declaredAsset(['./assets/x/'], 'assets/x/a.png'), isTrue);
-      expect(declaredAsset(['assets/x/a.png'], 'assets/x/a.png'), isTrue);
-      expect(declaredAsset(['a.png'], 'a.png'), isTrue);
-    });
+  String assets(List<String> keys) => [
+    '@Component()',
+    'class Assets {',
+    '  Assets(',
+    for (final (index, key) in keys.indexed)
+      "    @Value('asset:$key') this.a$index,",
+    '  );',
+    for (final index in keys.indexed.map((entry) => entry.$1))
+      '  final Resource a$index;',
+    '}',
+  ].join('\n');
+
+  test('asset: is declared by the rules of the build: a font, a shader, a '
+      'variant, a folder, a file Flutter adds', () {
+    final problems = assetProblems(
+      assets([
+        'fonts/Own.ttf',
+        'shaders/ink.frag',
+        'assets/images/2.0x/logo.png',
+        'assets/images/',
+        'assets/my art/bg.png',
+        'FontManifest.json',
+        'assets/other/',
+      ]),
+      {
+        'pubspec.yaml': '''
+name: app
+flutter:
+  assets:
+    - assets/images/
+    - assets/my%20art/
+  shaders:
+    - shaders/ink.frag
+  fonts:
+    - family: Own
+      fonts:
+        - asset: fonts/Own.ttf
+''',
+        'fonts/Own.ttf': 'ttf',
+        'shaders/ink.frag': 'void main() {}',
+        'assets/images/2.0x/logo.png': 'png',
+        'assets/my art/bg.png': 'png',
+      },
+    );
+    expect(problems, [contains('assets/other/ is not declared')]);
+  });
+
+  test('asset: is left to the app by a starter, a build hook and a pubspec '
+      'being typed', () {
+    final app = assets(['assets/none.png']);
+    expect(assetProblems(app, const {}), [contains('No file assets/none.png')]);
+    expect(
+      assetProblems(app, {'lib/spring_auto_configuration.dart': ''}),
+      isEmpty,
+    );
+    File('${root.path}/lib/spring_auto_configuration.dart').deleteSync();
+    const library = 'lib/shop_ui.dart';
+    expect(
+      assetProblems(app, {library: '@ComponentScan()\nlibrary;\n'}),
+      isEmpty,
+    );
+    expect(
+      assetProblems(app, {library: '@SpringBootApplication()\nvoid main() {}'}),
+      [contains('No file assets/none.png')],
+    );
+    File('${root.path}/$library').deleteSync();
+    expect(assetProblems(app, {'hook/build.dart': ''}), isEmpty);
+    File('${root.path}/hook/build.dart').deleteSync();
+    expect(
+      assetProblems(assets(['assets/sounds/tap.mp3']), {
+        'pubspec.yaml': 'name: app\nflutter: {\n',
+      }),
+      isEmpty,
+    );
   });
 }

@@ -368,6 +368,10 @@ final class ThemeSourceLoader implements ApplicationRunner {
   final _timers = <String, Timer>{};
   final _inFlight = <String, Future<void>>{};
 
+  // The digest of the file each source shows, by its name: sources of one
+  // file share its cache, and one of them reads a new file first.
+  final _shown = <String, String>{};
+
   /// Completes when no download is running; for tests and for code that
   /// waits for a refresh.
   Future<void> get idle async {
@@ -412,7 +416,7 @@ final class ThemeSourceLoader implements ApplicationRunner {
     try {
       final cached = await _readCache(source);
       if (cached != null) {
-        if (_apply(source, cached.text)) {
+        if (_apply(source, cached.text, cached.meta.sha256)) {
           _afterLoad(source, cached.meta.fetchedAt);
           return;
         }
@@ -441,6 +445,10 @@ final class ThemeSourceLoader implements ApplicationRunner {
     }
   }
 
+  // The address of [source] without its password and token.
+  static String _addressOf(ThemeSource source) =>
+      SecretNames.maskedUrl(source.location);
+
   Future<void> _refresh(ThemeSource source) => _inFlight[source.name] ??=
       () async {
         try {
@@ -448,7 +456,7 @@ final class ThemeSourceLoader implements ApplicationRunner {
         } on Object catch (error) {
           _log.warning(
             () =>
-                '${source.label}: ${source.location} could not be '
+                '${source.label}: ${_addressOf(source)} could not be '
                 'loaded ($error); the theme in use stays',
           );
           final refresh = source.refresh;
@@ -480,19 +488,22 @@ final class ThemeSourceLoader implements ApplicationRunner {
       source,
       property: source.property,
       maxBytes: maxBytes,
-      headers: {
+      headers: const {
         HttpHeaders.acceptHeader: 'application/yaml, text/yaml, text/plain',
-        ...?meta?.conditionalHeaders,
       },
+      validators: meta?.conditionalHeaders ?? const {},
     );
     final download = await read.timeout(timeout);
     final now = _clock();
     if (download == null) {
       // 304: the cache is current.
-      if (meta == null) {
+      if (cached == null) {
         throw StateError('the server answered 304 to a request without cache');
       }
-      await _writeMeta(source, meta.copyWith(fetchedAt: now));
+      if (_shown[source.name] != cached.meta.sha256) {
+        _apply(source, cached.text, cached.meta.sha256, throwing: true);
+      }
+      await _writeMeta(source, cached.meta.copyWith(fetchedAt: now));
       _afterLoad(source, now);
       return;
     }
@@ -512,37 +523,47 @@ final class ThemeSourceLoader implements ApplicationRunner {
     } on FormatException {
       throw const FormatException('the file is not UTF-8 text');
     }
-    if (!_apply(source, text, throwing: true)) {
+    final fresh = DownloadMeta(
+      location: source.location,
+      sha256: sha256Hex(download.bytes),
+      fetchedAt: now,
+      etag: download.header(HttpHeaders.etagHeader),
+      lastModified: download.header(HttpHeaders.lastModifiedHeader),
+    );
+    if (fresh.sha256 == meta?.sha256 && fresh.sha256 == _shown[source.name]) {
+      // The kept file, sent again: the theme shown is its.
+      await _writeMeta(source, fresh);
+      _afterLoad(source, now);
+      return;
+    }
+    if (!_apply(source, text, fresh.sha256, throwing: true)) {
       return;
     }
     await files.write('${source.cacheFolder}/theme.yml', text);
-    await _writeMeta(
-      source,
-      DownloadMeta(
-        location: source.location,
-        sha256: sha256Hex(download.bytes),
-        fetchedAt: now,
-        etag: download.header(HttpHeaders.etagHeader),
-        lastModified: download.header(HttpHeaders.lastModifiedHeader),
-      ),
-    );
-    _log.info(() => '${source.label} loaded from ${source.location}');
+    await _writeMeta(source, fresh);
+    _log.info(() => '${source.label} loaded from ${_addressOf(source)}');
     _afterLoad(source, now);
   }
 
-  // Shows the theme in [text] as [source]'s; false when it cannot (and
-  // nothing changed).
-  bool _apply(ThemeSource source, String text, {bool throwing = false}) {
+  // Shows the theme in [text], the file with the digest [sha256], as
+  // [source]'s; false when it cannot (and nothing changed).
+  bool _apply(
+    ThemeSource source,
+    String text,
+    String sha256, {
+    bool throwing = false,
+  }) {
     try {
       final content = ThemeSourceContent.parse(text, source.name);
       if (content.ignored.isNotEmpty) {
         _log.warning(
           () =>
-              '${source.label}: ${source.location} has keys that are '
+              '${source.label}: ${_addressOf(source)} has keys that are '
               'not a theme\'s, ignored: ${content.ignored.join(', ')}',
         );
       }
       themes.applySource(source.name, content.properties);
+      _shown[source.name] = sha256;
       return true;
     } on Object catch (error) {
       if (throwing) {

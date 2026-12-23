@@ -2,6 +2,9 @@
 // through the ResourceLocations bean, pinned by their sha256, each from
 // outside the build at most spring.ai.a2ui.remote-catalogs.max-size, and
 // told to the model beside the application's own.
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:spring_boot_starter_ai/a2ui.dart';
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
 import 'package:spring_boot_starter_ai/testing.dart';
@@ -28,6 +31,27 @@ Map<String, Object?> _notes() => {
     },
   },
 };
+
+// An address whose first answer a cache keeps until it is told to forget it.
+final class _Kept extends UrlResource {
+  _Kept(super.url, this._server);
+
+  final String Function() _server;
+  Uint8List? _copy;
+
+  @override
+  Future<Uint8List> readAsBytes() async => _copy ??= utf8.encode(_server());
+
+  @override
+  Future<void> evict() async => _copy = null;
+
+  @override
+  UrlResource asConfigured({
+    bool allowInsecure = false,
+    int? maxBytes,
+    String? sha256,
+  }) => this;
+}
 
 void main() {
   test('a catalog at an address of the configuration is read once at start '
@@ -105,6 +129,36 @@ void main() {
         contains('spring.ai.a2ui.remote-catalogs.max-size'),
       );
     });
+  });
+
+  test('an answer that is no catalog is asked for again at the next start, '
+      'not read from the copy a cache kept', () async {
+    var answer = '{"error": "the bucket is being moved"}';
+    final address = _Kept(Uri.parse(_url), () => answer);
+    A2uiCatalogDocuments start() => A2uiCatalogDocuments(
+      const [ResourceLocation(location: _url)],
+      resources: ResourceLocations(
+        DefaultResourceLoader(
+          protocolResolvers: [
+            FunctionProtocolResolver((location, loader) => address),
+          ],
+        ),
+      ),
+    );
+    await expectLater(
+      start().afterPropertiesSet(),
+      throwsA(
+        isStateError.having(
+          (error) => error.message,
+          'message',
+          allOf(contains(_url), contains('no A2UI catalog document')),
+        ),
+      ),
+    );
+    answer = jsonEncode(_notes());
+    final documents = start();
+    await documents.afterPropertiesSet();
+    expect([for (final c in documents.catalogs) c.id], ['notes:a2ui/v1']);
   });
 
   test('a catalog of the resources is read without the network', () async {

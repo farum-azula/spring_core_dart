@@ -30,13 +30,36 @@ final class _Answers implements UrlFetcher {
   }
 }
 
+// A fetcher that reads at most 100 bytes of any file.
+final class _Capped implements UrlFetcher {
+  const _Capped();
+
+  @override
+  Future<UrlAnswer> fetch(UrlRequest request) async {
+    final capped = UrlRequest(request.url, maxBytes: 100);
+    final bytes = await capped.readBody(Stream.value(Uint8List(5000)));
+    return UrlAnswer(status: 200, bytes: bytes);
+  }
+}
+
+// An address a cache keeps a copy of, which tells [_onEvict] when it is to
+// forget it.
+final class _Kept extends UrlResource {
+  const _Kept(super.url, this._onEvict);
+
+  final void Function(Uri url) _onEvict;
+
+  @override
+  Future<void> evict() async => _onEvict(url);
+}
+
 const _module = 'module bytes';
 
 final String _moduleDigest = ResourceLocations.digest(utf8.encode(_module));
 
 ResourceLocations _locations({
   bool allowInsecure = false,
-  int maxBytes = RemoteAddressPolicy.defaultMaxBytes,
+  int? maxBytes = RemoteAddressPolicy.defaultMaxBytes,
   UrlFetcher fetcher = const PlatformUrlFetcher(),
 }) => ResourceLocations(
   DefaultResourceLoader(
@@ -225,6 +248,44 @@ void main() {
       expect(fetcher.requests.single.maxBytes, 3);
     });
 
+    test('without a limit a location is read whole, up to that of the '
+        'feature', () async {
+      final fetcher = _Answers('theme', limited: true);
+      final locations = _locations(fetcher: fetcher, maxBytes: null);
+      Future<Uint8List> read(int? maxBytes) => locations.readAsBytes(
+        const ResourceLocation(location: 'https://cdn.example.com/a.yml'),
+        property: 'app.theme',
+        maxBytes: maxBytes,
+        maxSizeProperty: 'app.theme-max-size',
+      );
+      for (final none in [null, -1]) {
+        final bytes = await read(none);
+        expect(bytes, hasLength(5));
+        expect(fetcher.requests.last.maxBytes, isNull);
+      }
+      await expectLater(
+        read(3),
+        throwsA(_problems([contains('the most app.theme-max-size allows')])),
+      );
+    });
+
+    test("a limit of the client's own is named as such", () async {
+      await expectLater(
+        _locations(fetcher: const _Capped()).readAsBytes(
+          const ResourceLocation(location: 'https://cdn.example.com/a.yml'),
+          property: 'app.theme',
+        ),
+        throwsA(
+          _problems([
+            equals(
+              'app.theme (https://cdn.example.com/a.yml) is larger than 100 '
+              'bytes, the most its client allows',
+            ),
+          ]),
+        ),
+      );
+    });
+
     test(
       'a location the fetcher does not limit is checked once read',
       () async {
@@ -256,6 +317,60 @@ void main() {
       ).resource(plain, property: 'app.theme');
       expect(resource, isA<UrlResource>());
       expect((resource as UrlResource).allowInsecure, isTrue);
+    });
+  });
+
+  group('evict', () {
+    ResourceLocations locationsOf(void Function(Uri url) onEvict) =>
+        ResourceLocations(
+          DefaultResourceLoader(
+            protocolResolvers: [
+              FunctionProtocolResolver(
+                (location, loader) => location.startsWith('https:')
+                    ? _Kept(Uri.parse(location), onEvict)
+                    : null,
+              ),
+            ],
+          ),
+        );
+
+    test('has the cache that keeps an address forget it, unless the location '
+        'is pinned', () async {
+      final evicted = <Uri>[];
+      final locations = locationsOf(evicted.add);
+      const address = 'https://cdn.example.com/rates.json';
+      await locations.evict(const ResourceLocation(location: ' $address '));
+      await locations.evict(
+        ResourceLocation(location: address, sha256: _moduleDigest),
+      );
+      expect(evicted, [Uri.parse(address)]);
+    });
+
+    test('does nothing for a location that no cache keeps', () async {
+      for (final location in [
+        'memory:effects.wasm',
+        'https://cdn.example.com/rates.json',
+        'vault:rates.json',
+        '',
+      ]) {
+        await _locations().evict(ResourceLocation(location: location));
+      }
+    });
+
+    test('logs a copy that cannot be removed, its address masked', () async {
+      final records = <SpringLogRecord>[];
+      addTearDown(SpringLog.listen(records.add));
+      final locations = locationsOf((_) => throw StateError('disk'));
+      await locations.evict(
+        const ResourceLocation(
+          location: 'https://ada:pass@cdn.example.com/rates.json',
+        ),
+      );
+      expect(
+        records.single.message,
+        allOf(contains('cdn.example.com/rates.json'), contains('disk')),
+      );
+      expect(records.single.message, isNot(contains('pass')));
     });
   });
 

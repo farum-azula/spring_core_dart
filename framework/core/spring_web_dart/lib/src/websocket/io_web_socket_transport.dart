@@ -5,6 +5,7 @@ import 'dart:io' as io;
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:spring_core_dart/core.dart' show SecretNames;
 import 'package:spring_web_dart/src/http_headers.dart';
 import 'package:spring_web_dart/src/websocket/web_socket_transport.dart';
 
@@ -123,7 +124,7 @@ class IoWebSocketTransport implements WebSocketTransport {
         rethrow;
       }
       throw WebSocketException(
-        'cannot connect: $error',
+        'cannot connect: ${SecretNames.maskedUrlsIn('$error')}',
         url: url,
         cause: error,
       );
@@ -460,7 +461,7 @@ final class IoWebSocketSession implements WebSocketSession {
         error is WebSocketException
             ? error
             : WebSocketException(
-                'connection broke: $error',
+                'connection broke: ${SecretNames.maskedUrlsIn('$error')}',
                 url: uri,
                 cause: error,
               ),

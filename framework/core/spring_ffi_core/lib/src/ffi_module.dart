@@ -227,7 +227,7 @@ final class FfiModule {
 
   Future<WasmCompiledModule> _load() async {
     _closed = false;
-    final location = settings.location;
+    final location = SecretNames.maskedUrl(settings.location);
     final property = 'spring.ffi.modules.$name';
     final Uint8List bytes;
     try {
@@ -247,6 +247,17 @@ final class FfiModule {
     } on Object catch (error) {
       throw _loadFailure('its location $location could not be read: $error');
     }
+    try {
+      return await _loaded(bytes, location);
+    } on Object {
+      // The next load asks the server, not the copy a cache kept.
+      await _locations.evict(settings);
+      rethrow;
+    }
+  }
+
+  // Compiles and checks what was read from [location].
+  Future<WasmCompiledModule> _loaded(Uint8List bytes, String location) async {
     final limited = _limitMemory(bytes);
     final WasmCompiledModule compiled;
     try {

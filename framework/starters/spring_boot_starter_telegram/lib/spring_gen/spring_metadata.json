@@ -759,7 +759,7 @@
         "springBootStarterTelegramAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_telegram/src/client/telegram_client_configuration.dart",
-      "line": 56,
+      "line": 71,
       "injects": [
         {
           "parameter": "api",
@@ -1931,7 +1931,7 @@
         "springBootStarterTelegramAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_telegram/src/client/telegram_client_configuration.dart",
-      "line": 47,
+      "line": 62,
       "injects": [
         {
           "parameter": "properties",
@@ -2610,7 +2610,7 @@
         "springBootStarterTelegramAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_telegram/src/client/telegram_client_configuration.dart",
-      "line": 77,
+      "line": 92,
       "injects": [
         {
           "parameter": "transport",
@@ -5047,7 +5047,7 @@
         "springBootStarterTelegramAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_telegram/src/client/telegram_client_configuration.dart",
-      "line": 19,
+      "line": 20,
       "injects": [],
       "members": [
         {
@@ -5276,7 +5276,7 @@
         "springBootStarterTelegramAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_telegram/src/client/telegram_client_configuration.dart",
-      "line": 27,
+      "line": 29,
       "injects": [
         {
           "parameter": "properties",

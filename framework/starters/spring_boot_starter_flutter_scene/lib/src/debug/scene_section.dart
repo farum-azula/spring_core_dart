@@ -348,7 +348,7 @@ class _SceneDebugViewState extends State<_SceneDebugView> {
             ),
         ],
       ),
-      _row(style, 'Source', model.location),
+      _row(style, 'Source', SecretNames.maskedUrl(model.location)),
       _row(
         style,
         'State',
@@ -431,7 +431,7 @@ class _SceneDebugViewState extends State<_SceneDebugView> {
             ),
         ],
       ),
-      _row(style, 'Source', material.location),
+      _row(style, 'Source', SecretNames.maskedUrl(material.location)),
       _row(
         style,
         'State',

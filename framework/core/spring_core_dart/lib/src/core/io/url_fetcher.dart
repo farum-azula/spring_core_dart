@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:spring_core_dart/src/core/io/url_access_stub.dart'
@@ -73,8 +74,8 @@ final class UrlRequest {
   final bool allowInsecure;
 
   /// The most bytes the body may have (`spring.remote.max-size`, or a
-  /// feature's smaller limit); `null` for no limit. A fetcher reads the
-  /// body with [readBody], which stops there.
+  /// feature's smaller limit); `null` or a negative number for no limit. A
+  /// fetcher reads the body with [readBody], which stops there.
   final int? maxBytes;
 
   /// The same request with [more] headers added.
@@ -104,26 +105,51 @@ final class UrlRequest {
     Stream<List<int>> chunks, {
     int? contentLength,
   }) async {
-    final limit = maxBytes;
-    if (limit != null && contentLength != null && contentLength > limit) {
-      await chunks.listen(null).cancel();
-      throw _tooLarge(limit);
+    final read = Completer<Uint8List>();
+    final bytes = BytesBuilder(copy: false);
+    final reading = chunks.listen(null);
+    // Not an `await for`, which waits for the stream it cancels: one may
+    // close only when its next chunk comes, and on the fake clock of a
+    // widget test that wait never ends.
+    void fail(Object error, StackTrace stackTrace) {
+      reading.cancel().ignore();
+      read.completeError(error, stackTrace);
     }
-    final builder = BytesBuilder(copy: false);
-    await for (final chunk in chunks) {
-      if (limit != null && builder.length + chunk.length > limit) {
-        throw _tooLarge(limit);
+
+    bool fits(int size) {
+      try {
+        checkSize(size);
+        return true;
+      } on DataBufferLimitException catch (error, stackTrace) {
+        fail(error, stackTrace);
+        return false;
       }
-      builder.add(chunk);
     }
-    return builder.takeBytes();
+
+    if (fits(contentLength ?? 0)) {
+      reading
+        ..onData((chunk) {
+          if (fits(bytes.length + chunk.length)) {
+            bytes.add(chunk);
+          }
+        })
+        ..onError(fail)
+        ..onDone(() => read.complete(bytes.takeBytes()));
+    }
+    return await read.future;
   }
 
-  DataBufferLimitException _tooLarge(int limit) => DataBufferLimitException(
-    'Cannot read URL [${SecretNames.maskedUrl('$url')}]: more than $limit '
-    'bytes',
-    limit: limit,
-  );
+  /// Fails with a [DataBufferLimitException] when a body of [size] bytes is
+  /// larger than [maxBytes].
+  void checkSize(int size) {
+    if (maxBytes case final limit? when limit >= 0 && size > limit) {
+      throw DataBufferLimitException(
+        'Cannot read URL [${SecretNames.maskedUrl('$url')}]: more than '
+        '$limit bytes',
+        limit: limit,
+      );
+    }
+  }
 }
 
 /// A body larger than the most that may be read into memory: the reading

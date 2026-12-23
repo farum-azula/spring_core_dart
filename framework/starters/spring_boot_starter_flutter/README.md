@@ -1275,8 +1275,9 @@ this: in Spring, and here, it injects a bean by name.)
 Spring (Java): a `ClassPathResource` from `@Value("resources:...")`.
 
 The generator checks every `@Value('asset:...')`. A missing file, or one
-not declared under `flutter: assets:`, fails the build with the lines to
-add, instead of the app failing when it reads the asset:
+not declared in `pubspec.yaml` (under `assets:`, `fonts:`, `shaders:` or a
+deferred component), fails the build with the lines to add, instead of the
+app failing when it reads the asset:
 
 ```
 @Value('asset:assets/sounds/tap.mp3') in ...#Sounds: assets/sounds/tap.mp3 is
@@ -1291,9 +1292,10 @@ flutter:
 A directory entry (`- assets/sounds/`) takes in the new files of that
 directory, but not those of its subdirectories (as in Flutter). Another
 package's asset (`asset:packages/<package>/<path>`) is looked up in that
-package: it must be one of the app's packages, have the file and declare
-it in its own `pubspec.yaml`. Keys with placeholders
-(`asset:${sound.file}`) are only known at run time and are not checked.
+package: it must be a dependency of the app, directly or not, have the
+file and declare it in its own `pubspec.yaml`. Keys with placeholders
+(`asset:${sound.file}`) are only known at run time and are not checked, and
+an asset a build hook may make (`hook/build.dart`) is only a warning.
 
 ## Files of the app
 
@@ -1369,11 +1371,9 @@ of its HTTP service groups).
 ```yaml
 spring:
   flutter:
-    files:
-      cache:
-        max-size: 300MB          # everything the caches keep, together
     resources:
       cache:
+        max-size: 300MB          # the kept resources, together
         max-age: 7d              # past it: used, and asked again
         max-entry-size: 50MB     # larger: read from the network each time
         locations:               # the first rule that matches
@@ -1394,10 +1394,25 @@ ResourceView(book.coverUrl, width: 40, height: 40, fit: BoxFit.cover,
 CircleAvatar(backgroundImage: ResourceImage(book.coverUrl))
 ```
 
+Not everything is kept: an answer with `Cache-Control: no-store`, one larger
+than `max-entry-size`, and an HTML page that answers for a file of another
+kind (`shop.glb` from a host that sends its index page, or a sign-in portal)
+are given to the reader only. A file that cannot go to the disk (larger than
+`max-size` by itself, or the disk is full) is kept in memory while the app
+runs, and downloaded again in the next run.
+
+A kept file is used until its age is past. When what was read turns out to be
+something else (a host that once answered 200 with an error), forget it, and
+the next read asks the server: `evict()` of the `CachedResource`, or
+`ResourceLocations.evict(location)` for a location of the configuration. A file
+you keep rebuilding wants a rule with `enabled: false`, or a `sha256`.
+
 A `ResourceRenderer` bean shows a media type of the app's own in a
 `ResourceView` (a document, a video). The framework has no player: a kept
 resource gives `playableUri()` (the kept file, a `blob:` in a browser, or its
-address while it is still being kept) for the player the app chose:
+address while it is still being kept) for the player the app chose. The kept
+file is asked for again past its age, as by any other read; while the app
+runs, a newer one is written beside the one the player has, not over it:
 
 ```dart
 final clip = resources.getResource(url) as CachedResource;

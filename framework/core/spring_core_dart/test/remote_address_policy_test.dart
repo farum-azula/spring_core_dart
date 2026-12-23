@@ -35,6 +35,13 @@ void main() {
     );
   });
 
+  test('the message masks the secrets of an address', () {
+    final text = RemoteAddressPolicy.describe({
+      'app.logo': Uri.parse('http://reader:pa55w0rd@cdn.lan/a.png?token=x1'),
+    });
+    expect(text, 'http://reader:******@cdn.lan/a.png?token=****** (app.logo)');
+  });
+
   test('allowed: they are used, and a warning lists them', () {
     final records = <SpringLogRecord>[];
     final stop = SpringLog.listen(records.add);
@@ -68,15 +75,16 @@ void main() {
   });
 
   test('spring.remote.max-size is the most read of a location, 64 MB unless '
-      'set', () {
-    final environment = StandardEnvironment()
-      ..propertySources.addFirst(
-        const MapPropertySource('t', {'spring.remote.max-size': '1KB'}),
-      );
-    expect(RemoteAddressPolicy.of(environment).maxBytes, 1024);
-    expect(
-      RemoteAddressPolicy.of(StandardEnvironment()).maxBytes,
-      64 * 1024 * 1024,
-    );
+      'set, -1 for no limit', () {
+    int? mostWith(Map<String, Object?> properties) {
+      final environment = StandardEnvironment()
+        ..propertySources.addFirst(MapPropertySource('t', properties));
+      return RemoteAddressPolicy.of(environment).maxBytes;
+    }
+
+    expect(mostWith({'spring.remote.max-size': '1KB'}), 1024);
+    expect(mostWith({'spring.remote.max-size': '0'}), 0);
+    expect(mostWith({'spring.remote.max-size': '-1'}), isNull);
+    expect(mostWith(const {}), 64 * 1024 * 1024);
   });
 }

@@ -65,6 +65,40 @@ void main() {
     expect(record.message, contains('APPLICATION FAILED TO START'));
   });
 
+  test('a missing import is reported without the password and the token of '
+      'its address', () {
+    const location =
+        'https://reader:pa55w0rd@config.example.com/app.yml?token=s3cr3t';
+    for (final error in [
+      ConfigDataResourceNotFoundException(location, 'URL [$location]'),
+      ConfigDataLocationNotFoundException(location),
+      ConfigDataLoadException(location, 'HTTP 500 from $location'),
+      InvalidConfigDataPropertyException(
+        'spring.profiles.include',
+        "Config resource 'URL [$location]'",
+        'not allowed in a profile-specific document',
+      ),
+    ]) {
+      final analysis = analyzeFailure(error);
+      for (final text in [
+        '$error',
+        ?analysis?.description,
+        ?analysis?.action,
+      ]) {
+        expect(
+          text,
+          allOf(
+            contains(
+              'https://reader:******@config.example.com/app.yml?token=******',
+            ),
+            isNot(contains('pa55w0rd')),
+            isNot(contains('s3cr3t')),
+          ),
+        );
+      }
+    }
+  });
+
   test('with out: the reports go there instead of the log', () {
     final lines = <String>[];
     expect(

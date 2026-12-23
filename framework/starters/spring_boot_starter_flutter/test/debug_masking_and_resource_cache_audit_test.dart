@@ -54,6 +54,33 @@ void main() {
     },
   );
 
+  test('the Configuration tab masks the addresses of a list, and those the '
+      'names of the sources carry', () {
+    const first = 'https://ada:PROBE_A@h.test/a.yml?token=PROBE_B';
+    const second = 'https://bob:PROBE_C@h.test/b.yml';
+    final environment = StandardEnvironment()
+      ..propertySources.addFirst(
+        MapPropertySource("Config resource 'URL [$first]'", {
+          'spring.config.import': 'optional:$first,$second',
+          'app.database': 'postgres://ada:PROBE_D@h1:5432,h2:5432/shop',
+        }),
+      );
+    final rows = DebugConfigurationSection(environment).properties();
+    expect(rows.join('\n'), isNot(contains('PROBE_')));
+    final (_, value, source) = rows.firstWhere(
+      (row) => row.$1 == 'spring.config.import',
+    );
+    expect(
+      value,
+      'optional:https://ada:******@h.test/a.yml?token=******,'
+      'https://bob:******@h.test/b.yml',
+    );
+    expect(
+      source,
+      "Config resource 'URL [https://ada:******@h.test/a.yml?token=******]'",
+    );
+  });
+
   group('the resource cache (S-05)', () {
     late InMemoryCacheStore store;
     late _Server server;

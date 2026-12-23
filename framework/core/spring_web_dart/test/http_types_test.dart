@@ -215,6 +215,16 @@ void main() {
       url: Uri.parse('https://a.b/c?d=1'),
     );
     expect('$request', 'GET https://a.b/c?d=1');
+    final secret = HttpRequest(
+      method: HttpMethod.get,
+      url: Uri.parse('https://ada:pa55w0rd@a.b/c?d=1&token=s3cr3t'),
+    );
+    expect('$secret', 'GET https://ada:******@a.b/c?d=1&token=******');
+    final relative = HttpRequest(
+      method: HttpMethod.get,
+      url: Uri.parse('/api/books?page=2&code=s3cr3t'),
+    );
+    expect('$relative', 'GET /api/books?page=2&code=******');
     expect(request.headers.isEmpty, isTrue);
     final response = HttpResponse(
       200,

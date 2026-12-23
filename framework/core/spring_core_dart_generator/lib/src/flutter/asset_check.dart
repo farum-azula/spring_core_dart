@@ -6,7 +6,7 @@ import 'package:build/build.dart';
 import 'package:source_gen/source_gen.dart';
 import 'package:spring_core_dart_generator/src/core/beans/bean_model.dart';
 import 'package:spring_core_dart_generator/src/core/builder/flutter_assets.dart';
-import 'package:spring_core_dart_generator/src/core/builder/package_directory.dart';
+import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
 
 /// Checks that every Flutter asset injected with a literal
 /// `@Value('asset:<key>')` exists and is declared in the `pubspec.yaml` of
@@ -14,9 +14,10 @@ import 'package:spring_core_dart_generator/src/core/builder/package_directory.da
 /// for `asset:packages/<package>/<path>`.
 ///
 /// Without this check a missing or undeclared asset is only noticed when
-/// the app reads it on a device. The values are those of [module]'s beans
-/// and `@Configurable` classes. Each problem is reported through
-/// [collectErrors], so the build lists them all together.
+/// the app reads it on a device. The values are those of the beans and
+/// `@Configurable` classes of [build]'s module. Each problem is reported
+/// through its `collectErrors`, so the build lists them all together; one
+/// the build cannot be sure of ([AssetProblem.certain]) is a warning.
 ///
 /// ```dart
 /// AppAssets(@Value('asset:assets/sounds/tap.mp3') this.tap);
@@ -27,17 +28,8 @@ import 'package:spring_core_dart_generator/src/core/builder/package_directory.da
 ///
 /// Not checked: keys with placeholders or SpEL (`asset:${sound.file}`),
 /// which are known only at run time.
-///
-/// A file the build does not see (`assets/` is a build input by default,
-/// `images/` is not, nor are other packages' files) is looked up in its
-/// package's directory, found by [packageDirectories]
-/// ([PackageDirectories.current] unless given).
-Future<void> checkAssetValues(
-  BuildStep buildStep,
-  ModuleModel module,
-  void Function(void Function() action) collectErrors, {
-  PackageDirectories? packageDirectories,
-}) async {
+Future<void> checkAssetValues(ModuleBuild build) async {
+  final module = build.module;
   final values = [
     for (final bean in module.beans)
       for (final point in bean.dependencies)
@@ -54,20 +46,19 @@ Future<void> checkAssetValues(
   if (values.isEmpty) {
     return;
   }
-  final assets = FlutterAssets(
-    buildStep,
-    packageDirectories ?? PackageDirectories.current,
-  );
+  final assets = await FlutterAssets.ofModule(build);
   for (final (element, source, key) in values) {
     final problem = await assets.problem(key);
     if (problem == null) {
       continue;
     }
-    collectErrors(
-      () => throw InvalidGenerationSource(
-        "@Value('asset:$key') in $source: $problem.",
-        element: element,
-      ),
+    final message = "@Value('asset:$key') in $source: ${problem.message}.";
+    if (!problem.certain) {
+      log.warning(message);
+      continue;
+    }
+    build.collectErrors(
+      () => throw InvalidGenerationSource(message, element: element),
     );
   }
 }

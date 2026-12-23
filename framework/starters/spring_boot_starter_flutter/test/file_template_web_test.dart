@@ -32,6 +32,9 @@ external JSObject get _global;
 @JS('Object.create')
 external JSObject _plain(JSAny? prototype);
 
+@JS('Function')
+external JSFunction _function(String body);
+
 extension type _Spec._(JSObject _) implements JSObject {
   external set value(JSAny? value);
   external set configurable(bool value);
@@ -212,6 +215,25 @@ void main() {
       expect(await kept.exists(), isFalse);
       // Temporary files are not in IndexedDB.
       expect(await files.list(), isEmpty);
+    });
+
+    test('a write that the browser drops with its transaction fails, and the '
+        'file before it stays', () async {
+      final files = templateOf();
+      await files.write('a.txt', 'old');
+      // As past the quota: the request succeeds, its transaction does not.
+      _function('''
+        const put = IDBObjectStore.prototype.put;
+        globalThis.restorePut = () => IDBObjectStore.prototype.put = put;
+        IDBObjectStore.prototype.put = function (...values) {
+          const request = put.apply(this, values);
+          request.addEventListener('success', () => this.transaction.abort());
+          return request;
+        };
+      ''').callAsFunction();
+      addTearDown(() => _function('globalThis.restorePut()').callAsFunction());
+      await expectLater(files.write('a.txt', 'new'), throwsStateError);
+      expect(await files.read<String>('a.txt'), 'old');
     });
 
     test('the platform store of the browser is this one', () async {

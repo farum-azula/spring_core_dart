@@ -353,6 +353,9 @@
   ],
   "profiles": [],
   "locations": [
-    "spring.ffi.modules.*"
+    {
+      "name": "spring.ffi.modules.*",
+      "class": "FfiProperties"
+    }
   ]
 }

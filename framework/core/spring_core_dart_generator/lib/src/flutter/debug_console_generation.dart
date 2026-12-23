@@ -225,7 +225,7 @@ final class DebugConsoleGeneration extends PackageGeneration {
 
   @override
   Future<void> prepareModule(ModuleBuild build) async {
-    _model(build.module).keys = BuildKeys(() => build.resources);
+    _model(build.module).keys = build.keys;
   }
 
   static _Extension? _extensionOf(Element element) {

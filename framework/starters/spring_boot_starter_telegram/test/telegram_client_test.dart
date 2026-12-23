@@ -1,7 +1,7 @@
 // TelegramClient over HttpBotApiTransport and the `telegram` group's
 // RestClient, in a context of the starter, against a recording
 // HttpTransport: the bot's URL, JSON or multipart bodies, Telegram's
-// refusals read from a 4xx, the token kept out of connection errors.
+// refusals read from a 4xx, the token kept out of every error.
 // Without a context: refusals as exceptions, waits repeated, messages
 // spaced out.
 import 'dart:convert';
@@ -25,7 +25,7 @@ Map<String, Object?> _message(int id) => {
 };
 
 /// Answers each request with the next of [answers] (an exception is
-/// thrown) and keeps the requests.
+/// thrown, a string is a web page) and keeps the requests.
 final class _Recording implements HttpTransport {
   _Recording(this.answers);
 
@@ -42,10 +42,16 @@ final class _Recording implements HttpTransport {
     return HttpResponse(
       status,
       headers: HttpHeaders()
-        ..contentType = body is List<int>
-            ? 'application/octet-stream'
-            : 'application/json',
-      body: body is List<int> ? body : utf8.encode(jsonEncode(body)),
+        ..contentType = switch (body) {
+          List<int>() => 'application/octet-stream',
+          String() => 'text/html',
+          _ => 'application/json',
+        },
+      body: switch (body) {
+        final List<int> bytes => bytes,
+        final String page => utf8.encode(page),
+        _ => utf8.encode(jsonEncode(body)),
+      },
       request: request,
     );
   }
@@ -340,6 +346,87 @@ void main() {
       expect('$error', contains('bot***'));
       expect('$error ${error.cause}', isNot(contains('AAHdqTcv')));
       expect(error.isRetryable, isTrue);
+    });
+
+    test('a download over the size limit names the bot, not its '
+        'token', () async {
+      const file = {
+        'file_id': 'F',
+        'file_unique_id': 'U',
+        'file_path': 'photos/a.jpg',
+      };
+      await withClient(
+        [
+          (200, {'ok': true, 'result': file}),
+          (
+            0,
+            const DataBufferLimitException(
+              'the response to GET https://api.telegram.org/file/bot$_secret'
+              '/photos/a.jpg has more than 1000 bytes',
+              limit: 1000,
+            ),
+          ),
+        ],
+        (telegram) => expectLater(
+          telegram.download('F'),
+          throwsA(
+            isA<DataBufferLimitException>()
+                .having((e) => e.limit, 'limit', 1000)
+                .having(
+                  (e) => e.message,
+                  'message',
+                  allOf(
+                    contains('/file/bot***/photos/a.jpg'),
+                    isNot(contains('AAHdqTcv')),
+                  ),
+                ),
+          ),
+        ),
+      );
+    });
+
+    test("a gateway's page instead of an answer names the bot, not its "
+        'token', () async {
+      const page = '<html><body>502 Bad Gateway</body></html>';
+      await withClient(
+        [(502, page), (200, page), (200, <int>[])],
+        (telegram) async {
+          for (var i = 0; i < 3; i++) {
+            await expectLater(
+              telegram.getMe(),
+              throwsA(
+                isA<RestClientException>().having(
+                  (e) => '$e',
+                  'message',
+                  allOf(contains('bot***/getMe'), isNot(contains('AAHdqTcv'))),
+                ),
+              ),
+            );
+          }
+        },
+      );
+    });
+
+    test('an error status of a file is a failure, not the file', () async {
+      const file = {
+        'file_id': 'F',
+        'file_unique_id': 'U',
+        'file_path': 'photos/a.jpg',
+      };
+      await withClient(
+        [
+          (200, {'ok': true, 'result': file}),
+          (404, {'ok': false, 'error_code': 404, 'description': 'Not Found'}),
+        ],
+        (telegram) => expectLater(
+          telegram.download('F'),
+          throwsA(
+            isA<TelegramApiException>()
+                .having((e) => e.errorCode, 'errorCode', 404)
+                .having((e) => '$e', 'text', isNot(contains('AAHdqTcv'))),
+          ),
+        ),
+      );
     });
 
     test('the token never shows at info', () async {

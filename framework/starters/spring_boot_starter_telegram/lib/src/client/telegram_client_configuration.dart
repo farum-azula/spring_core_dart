@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:spring_boot_starter_restclient/spring_boot_starter_restclient.dart';
+import 'package:spring_boot_starter_telegram/src/api/telegram_api_exception.dart';
 import 'package:spring_boot_starter_telegram/src/client/bot_api_interceptor.dart';
 import 'package:spring_boot_starter_telegram/src/client/bot_api_transport.dart';
 import 'package:spring_boot_starter_telegram/src/client/bot_token.dart';
@@ -19,8 +20,9 @@ import 'package:spring_boot_starter_telegram/src/client/telegram_error_classifie
 class TelegramClientConfiguration {
   /// The group's base URL, the bot's own (`<base>/bot<token>`, and
   /// `/test` in Telegram's test environment), and its read timeout from
-  /// `spring.telegram.bot.*`; a 4xx or 5xx is read as an answer, since
-  /// Telegram's refusals are JSON. Without a token the group has the
+  /// `spring.telegram.bot.*`; a 4xx or 5xx of a method is read as an answer,
+  /// since Telegram's refusals are JSON, and one of a file is a
+  /// [TelegramApiException]. Without a token the group has the
   /// Bot API's address only: the transport stops the start, unless a test
   /// replaced it (`TelegramTester`).
   @Bean()
@@ -37,7 +39,20 @@ class TelegramClientConfiguration {
             (group, builder) => builder
               ..baseUrl(bot)
               ..readTimeout(properties.client.readTimeout)
-              ..defaultStatusHandler((status) => status.isError, (_, _) {}),
+              ..defaultStatusHandler((status) => status.isError, (
+                request,
+                response,
+              ) {
+                // A file: no refusal in JSON to read, and an error page is
+                // not the file.
+                if (request.method == HttpMethod.get) {
+                  throw TelegramApiException(
+                    method: 'download',
+                    errorCode: response.statusCode.value,
+                    description: 'The file could not be downloaded',
+                  );
+                }
+              }),
           ),
     );
   }

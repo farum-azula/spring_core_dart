@@ -121,7 +121,7 @@ final class DebugWidgetFieldsGeneration extends PackageGeneration {
   Future<void> prepareModule(ModuleBuild build) async {
     final switches = await moduleBuildSwitches(build.buildStep, package);
     _model(build.module)
-      ..keys = BuildKeys(() => build.resources)
+      ..keys = build.keys
       ..layerSwitches = [
         for (final MapEntry(key: module, value: layerSwitch)
             in switches.entries)

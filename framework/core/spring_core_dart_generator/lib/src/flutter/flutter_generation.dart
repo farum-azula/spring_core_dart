@@ -98,12 +98,7 @@ final class FlutterGeneration extends PackageGeneration {
       FlutterModuleModel.of(build.module),
       build.collectErrors,
     );
-    await checkAssetValues(
-      build.buildStep,
-      build.module,
-      build.collectErrors,
-      packageDirectories: build.packageDirectories,
-    );
+    await checkAssetValues(build);
     await _checkLoaderKinds(build);
   }
 

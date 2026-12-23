@@ -55,6 +55,11 @@ final class FileCacheStore implements CacheStore {
 /// What it knows of the files (their sizes, when they were last used) is
 /// kept in the folder too, in [indexPath], written a moment after it
 /// changes; a folder without one is measured once.
+///
+/// ```dart
+/// final store = LimitedCacheStore(files, root: 'app/maps', maxBytes: 1 << 20);
+/// await store.write('app/maps/oslo', bytes); // drops others past 1 MiB
+/// ```
 final class LimitedCacheStore implements CacheStore {
   /// [root] of [inner] kept under [maxBytes]; [clock] is the time, for a
   /// test's own.
@@ -85,10 +90,26 @@ final class LimitedCacheStore implements CacheStore {
 
   final DateTime Function() _clock;
   final Map<String, ({int size, int used})> _files = {};
+  final Set<String> _spared = {};
   Future<void>? _loaded;
+  bool _isLoaded = false;
   Timer? _save;
 
-  Future<void> _load() => _loaded ??= () async {
+  // Read once; a store that fails is asked again the next time.
+  Future<void> _load() => _loaded ??= _readIndex().onError<Object>((
+    error,
+    stackTrace,
+  ) {
+    _loaded = null;
+    Error.throwWithStackTrace(error, stackTrace);
+  });
+
+  Future<void> _readIndex() async {
+    await _findFiles();
+    _isLoaded = true;
+  }
+
+  Future<void> _findFiles() async {
     final bytes = await inner.read(indexPath);
     if (bytes != null) {
       try {
@@ -112,11 +133,16 @@ final class LimitedCacheStore implements CacheStore {
         _files[path] = (size: size, used: 0);
       }
     }
-  }();
+  }
 
   int get _now => _clock().millisecondsSinceEpoch;
 
-  /// The bytes it keeps now.
+  /// Leaves [path] where it is for the rest of the run, not counted: a newer
+  /// file has taken its place, and somebody still has this one. It counts
+  /// again once it is written anew, and in the next run.
+  void spare(String path) => _spared.add(path);
+
+  /// The bytes it keeps now, with those it [spare]s.
   Future<int> get used async {
     await _load();
     return _files.values.fold<int>(0, (sum, file) => sum + file.size);
@@ -146,6 +172,7 @@ final class LimitedCacheStore implements CacheStore {
     await _load();
     await inner.write(path, bytes);
     _files[path] = (size: bytes.length, used: _now);
+    _spared.remove(path);
     await _trim(keep: path);
     _changed();
   }
@@ -175,11 +202,15 @@ final class LimitedCacheStore implements CacheStore {
 
   // The least recently used go until it fits; [keep], just written, last.
   Future<void> _trim({required String keep}) async {
-    var total = _files.values.fold<int>(0, (sum, file) => sum + file.size);
+    final counted = [
+      for (final file in _files.entries)
+        if (!_spared.contains(file.key)) file,
+    ];
+    var total = counted.fold<int>(0, (sum, file) => sum + file.value.size);
     if (total <= maxBytes) {
       return;
     }
-    final order = _files.entries.where((e) => e.key != keep).toList()
+    final order = counted.where((e) => e.key != keep).toList()
       ..sort((a, b) => a.value.used.compareTo(b.value.used));
     for (final MapEntry(:key, :value) in order) {
       if (total <= maxBytes) {
@@ -193,13 +224,26 @@ final class LimitedCacheStore implements CacheStore {
 
   void _changed() {
     _save?.cancel();
-    _save = Timer(saveAfter, () => unawaited(flush()));
+    _save = Timer(
+      saveAfter,
+      () => unawaited(
+        flush().onError<Object>(
+          (error, _) => _log.debug(() => '$indexPath not written: $error'),
+        ),
+      ),
+    );
   }
 
-  /// Writes the index now.
+  static const _log = SpringLog('spring_boot_starter_flutter.CacheStore');
+
+  /// Writes the index now; nothing when the one that is there was not read
+  /// yet, as at the end of a run that used no file.
   Future<void> flush() async {
     _save?.cancel();
     _save = null;
+    if (!_isLoaded) {
+      return;
+    }
     await inner.write(
       indexPath,
       utf8.encode(

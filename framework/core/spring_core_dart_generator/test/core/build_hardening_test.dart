@@ -6,6 +6,7 @@ import 'package:build/build.dart';
 import 'package:build_test/build_test.dart';
 import 'package:code_builder/code_builder.dart';
 import 'package:spring_core_dart_generator/src/core/builder/build_inclusion.dart';
+import 'package:spring_core_dart_generator/src/core/builder/config_documents.dart';
 import 'package:spring_core_dart_generator/src/core/builder/spring_builder.dart';
 import 'package:spring_core_dart_generator/src/core/introspection/json_schemas/json_schema_classes.dart';
 import 'package:spring_core_dart_generator/src/navigation/seo_builder.dart';
@@ -227,7 +228,7 @@ void main() {
 
   group('build keys (GEN-2)', () {
     BuildInclusion decide(Map<String, String> files) => BuildKeys(
-      () => files,
+      ConfigDocuments(files),
     ).decide('feature.on', whenMissing: BuildInclusion.never, subject: 'x');
 
     test('spring.profiles.active does not reach a profile file', () {
@@ -260,7 +261,7 @@ void main() {
       }
       expect(
         BuildKeys(
-          () => {'application.properties': 'feature.on=off\n'},
+          ConfigDocuments({'application.properties': 'feature.on=off\n'}),
         ).decide(
           'feature.on',
           whenMissing: BuildInclusion.always,

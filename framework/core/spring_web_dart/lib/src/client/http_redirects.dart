@@ -31,11 +31,14 @@ abstract final class HttpRedirects {
     if (!safe && status != 303) {
       return null;
     }
-    final Uri target;
+    Uri target;
     try {
       target = url.resolve(location);
     } on FormatException {
       return null;
+    }
+    if (target.userInfo.isEmpty && _sameOrigin(url, target)) {
+      target = target.replace(userInfo: url.userInfo);
     }
     if (url.scheme == 'https' && target.scheme != 'https') {
       return null;

@@ -1,6 +1,8 @@
+import 'package:spring_core_dart/spring_core_dart.dart';
 import 'package:spring_web_dart/src/client/streaming_body.dart';
 import 'package:spring_web_dart/src/http_headers.dart';
 import 'package:spring_web_dart/src/http_method.dart';
+import 'package:spring_web_dart/src/http_secrets.dart';
 
 /// One outgoing HTTP request, complete and ready to send: method, URL,
 /// headers, body (bytes or a stream) and timeouts.
@@ -177,6 +179,40 @@ final class HttpRequest {
   /// Spring (Java): `HttpRequest.getAttributes()`.
   final Map<String, Object?> attributes;
 
+  /// The attribute that holds [maxResponseBytes], an `int` or a `DataSize`.
+  static const String maxResponseBytesAttribute = 'http.max-response-bytes';
+
+  /// The most bytes of the response `HttpTransport.send` reads into
+  /// memory, or `null` for no limit (an attribute that is not set, or a
+  /// negative number). A larger 2xx response fails with a
+  /// [DataBufferLimitException] as soon as that is known (from its
+  /// `Content-Length`, else from the bytes read), and its connection is
+  /// closed. The body of any other status is cut there, so an endless
+  /// error page still gives its status. `HttpTransport.stream` has no
+  /// limit: its caller reads the body chunk by chunk.
+  ///
+  /// It is an attribute of the request, so a `RestClient` call sets it for
+  /// itself, and every copy of the request keeps it:
+  ///
+  /// ```dart
+  /// final logo = await client
+  ///     .get()
+  ///     .uri('https://cdn.neon.books/logo.png')
+  ///     .attribute(HttpRequest.maxResponseBytesAttribute, 1024 * 1024)
+  ///     .retrieve()
+  ///     .body<Uint8List>();
+  /// ```
+  ///
+  /// A transport of your own that ignores it reads any body whole; one that
+  /// answers `send` with `StreamedHttpResponse.read` keeps to it.
+  ///
+  /// Spring (Java): the `maxInMemorySize` of a `WebClient`'s codecs.
+  int? get maxResponseBytes => switch (attributes[maxResponseBytesAttribute]) {
+    final int bytes when bytes >= 0 => bytes,
+    final DataSize size when !size.isNegative => size.toBytes(),
+    _ => null,
+  };
+
   /// This request with [headers] instead of its own, everything else kept.
   /// A transport that wraps another and changes the headers uses it, so
   /// that what the request says about them ([sensitiveHeaders]) stays.
@@ -214,6 +250,8 @@ final class HttpRequest {
         attributes: attributes,
       );
 
+  /// The method and the URL, its password and secret query parameters
+  /// masked ([HttpSecrets.maskedUrl]): it is part of error messages.
   @override
-  String toString() => '${method.value} $url';
+  String toString() => '${method.value} ${HttpSecrets.maskedUrl(url)}';
 }

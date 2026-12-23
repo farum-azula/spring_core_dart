@@ -115,31 +115,7 @@ final class NetworkMasking {
 
   /// [url] with its user-info password and its secret query parameters
   /// masked.
-  Uri url(Uri url) {
-    var changed = false;
-    var userInfo = url.userInfo;
-    final colon = userInfo.indexOf(':');
-    if (colon >= 0) {
-      userInfo = '${userInfo.substring(0, colon)}:$masked';
-      changed = true;
-    }
-    String? query;
-    if (url.hasQuery) {
-      final parts = <String>[];
-      for (final part in url.query.split('&')) {
-        final equals = part.indexOf('=');
-        final name = equals < 0 ? part : part.substring(0, equals);
-        if (equals >= 0 && HttpSecrets.isSensitiveParameter(_decoded(name))) {
-          parts.add('$name=$masked');
-          changed = true;
-        } else {
-          parts.add(part);
-        }
-      }
-      query = parts.join('&');
-    }
-    return changed ? url.replace(userInfo: userInfo, query: query) : url;
-  }
+  Uri url(Uri url) => HttpSecrets.maskedUrl(url);
 
   /// [text], a body of [contentType], with its secrets masked by the first
   /// masker that supports it; as it is when none does.

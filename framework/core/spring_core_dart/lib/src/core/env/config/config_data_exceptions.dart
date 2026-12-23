@@ -1,3 +1,5 @@
+import 'package:spring_core_dart/src/core/secret_names.dart';
+
 /// The startup error for a config file that must exist and does not, such
 /// as `spring.config.import=file:./secrets.yml` when there is no
 /// `secrets.yml`.
@@ -43,11 +45,14 @@ final class ConfigDataResourceNotFoundException implements Exception {
   /// `file [/srv/shop/secrets.yml]`.
   final String description;
 
+  /// The message, with the password and the secret query parameters of an
+  /// address masked, unlike in [location].
   @override
-  String toString() =>
-      'ConfigDataResourceNotFoundException: Config data resource '
-      "'$description' via location '$location' cannot be found. Prefix the "
-      "location with 'optional:' to ignore it.";
+  String toString() => SecretNames.maskedUrlsIn(
+    'ConfigDataResourceNotFoundException: Config data resource '
+    "'$description' via location '$location' cannot be found. Prefix the "
+    "location with 'optional:' to ignore it.",
+  );
 }
 
 /// The startup error for a required directory location that does not
@@ -96,11 +101,14 @@ final class ConfigDataLocationNotFoundException implements Exception {
   /// location that finds nothing (Boot's "cannot be found").
   final String? reason;
 
+  /// The message, with the password and the secret query parameters of an
+  /// address masked, unlike in [location].
   @override
-  String toString() =>
-      "ConfigDataLocationNotFoundException: Config data location '$location' "
-      "${reason ?? 'cannot be found'}. Prefix the location with 'optional:' "
-      'to ignore it.';
+  String toString() => SecretNames.maskedUrlsIn(
+    "ConfigDataLocationNotFoundException: Config data location '$location' "
+    "${reason ?? 'cannot be found'}. Prefix the location with 'optional:' "
+    'to ignore it.',
+  );
 }
 
 /// The startup error for a property written in a config file where it is
@@ -146,10 +154,13 @@ final class InvalidConfigDataPropertyException implements Exception {
   /// profile-specific document`.
   final String reason;
 
+  /// The message, with the password and the secret query parameters of an
+  /// address masked, unlike in [source].
   @override
-  String toString() =>
-      "InvalidConfigDataPropertyException: Property '$property' imported "
-      "from location '$source' is invalid: $reason";
+  String toString() => SecretNames.maskedUrlsIn(
+    "InvalidConfigDataPropertyException: Property '$property' imported "
+    "from location '$source' is invalid: $reason",
+  );
 }
 
 /// The startup error for config data that exists but cannot be used.
@@ -194,8 +205,11 @@ final class ConfigDataLoadException implements Exception {
   /// Why it could not be used, such as the parser's error with its line.
   final String message;
 
+  /// The message, with the password and the secret query parameters of an
+  /// address masked, unlike in [location].
   @override
-  String toString() =>
-      "ConfigDataLoadException: Unable to load config data from '$location': "
-      '$message';
+  String toString() => SecretNames.maskedUrlsIn(
+    "ConfigDataLoadException: Unable to load config data from '$location': "
+    '$message',
+  );
 }

@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:math';
+
 /// The family's one rule for names that hold a secret: what is written
 /// where a value would be shown ([masked]), and which names are secret
 /// ([looksSecret]).
@@ -108,11 +111,27 @@ abstract final class SecretNames {
         (words.isNotEmpty && _lastSecretWords.contains(words.last));
   }
 
+  /// Whether the query parameter [name] of a URL holds a secret: its name
+  /// looks secret ([looksSecret]), or it is the signature of a signed
+  /// address (`sig`, `Signature`, `X-Amz-Signature`), which lets whoever has
+  /// it read the file. A field of that name may be anything, so
+  /// [looksSecret] leaves it alone.
+  static bool isSecretParameter(String name) =>
+      looksSecret(name) || _signature.hasMatch(name);
+
+  static final _signature = RegExp(
+    r'(^|[^a-z])sig(nature)?$',
+    caseSensitive: false,
+  );
+
   /// [value] with the credentials a URL in it carries masked: the password
   /// of its user-info (`postgres://ada:******@db/shop`) and the value of
-  /// every query parameter whose name looks secret (`?sslpassword=******`).
-  /// A value that is no URL with a scheme and an authority is returned as
-  /// it is.
+  /// every query parameter that is secret ([isSecretParameter],
+  /// `?sslpassword=******`); the rest stays as written. An address that does
+  /// not parse (a `#` or `/` in its password that is not percent-encoded,
+  /// several hosts) or that follows a prefix (`optional:https://`, `jdbc:`) is
+  /// masked by the place of these parts, rather too much than too little. A
+  /// value without `://` is returned as it is.
   ///
   /// Spring Boot (Java): the `Sanitizer`'s masking of a URI's user-info
   /// (`SanitizingFunction.sanitizeUris()`).
@@ -122,42 +141,87 @@ abstract final class SecretNames {
       return value;
     }
     final url = Uri.tryParse(text);
-    if (url == null || !url.hasScheme || !url.hasAuthority) {
-      return value;
-    }
-    var changed = false;
-    var userInfo = url.userInfo;
-    final colon = userInfo.indexOf(':');
-    if (colon >= 0) {
-      userInfo = '${userInfo.substring(0, colon)}:$masked';
-      changed = true;
-    }
-    String? query;
-    if (url.hasQuery) {
-      final parts = <String>[];
-      for (final part in url.query.split('&')) {
-        final equals = part.indexOf('=');
-        final name = equals < 0 ? part : part.substring(0, equals);
-        if (equals >= 0 && looksSecret(_decoded(name))) {
-          parts.add('$name=$masked');
-          changed = true;
-        } else {
-          parts.add(part);
-        }
+    final parses =
+        url != null &&
+        url.hasScheme &&
+        url.hasAuthority &&
+        !_endsInItsPassword(url);
+    final password = (parses ? _password : _passwordToTheEnd).firstMatch(value);
+    // Found in the text as it is: masking one of the two first could hide
+    // from the other what it is to mask.
+    final secrets = [
+      if (password != null) _valueOf(password),
+      ..._secretParameters(value, parses ? _parameter : _parameterToTheSpace),
+    ]..sort((a, b) => a.start.compareTo(b.start));
+    final shown = StringBuffer();
+    var end = 0;
+    for (final secret in secrets) {
+      if (secret.start >= end) {
+        shown
+          ..write(value.substring(end, secret.start))
+          ..write(masked);
       }
-      query = parts.join('&');
+      end = max(end, secret.end);
     }
-    if (!changed) {
-      return value;
-    }
-    return url.replace(userInfo: userInfo, query: query).toString();
+    shown.write(value.substring(end));
+    return '$shown';
   }
+
+  // The place of the secret that [match] found, its group `value`, right
+  // after its first one.
+  static ({int start, int end}) _valueOf(RegExpMatch match) {
+    final start = match.start + match[1]!.length;
+    return (start: start, end: start + match.namedGroup('value')!.length);
+  }
+
+  static Iterable<({int start, int end})> _secretParameters(
+    String text,
+    RegExp parameter,
+  ) => parameter
+      .allMatches(text)
+      .where((match) => isSecretParameter(_decoded(match.namedGroup('name')!)))
+      .map(_valueOf);
+
+  // `https://ada:#pw@host/` parses: the host `ada`, the rest its fragment.
+  // An `@` in the value of a secret parameter is that value's.
+  static bool _endsInItsPassword(Uri url) {
+    if (url.path.isNotEmpty) {
+      return false;
+    }
+    final query = '?${url.query}';
+    final secrets = _secretParameters(query, _parameter);
+    return url.fragment.contains('@') ||
+        '@'
+            .allMatches(query)
+            .any(
+              (at) => !secrets.any(
+                (secret) => secret.start <= at.start && at.start < secret.end,
+              ),
+            );
+  }
+
+  // The password of a URL's user-info; of an address that does not parse, up
+  // to the last `@`, which one of its own may be.
+  static final _password = RegExp('(://[^/?#@:]*:)(?<value>[^/?#]*)@');
+  static final _passwordToTheEnd = RegExp(
+    r'(://[^\s/?#@:]*:)(?<value>.*)@',
+  );
+
+  // A query parameter of a URL; of an address that does not parse, up to a
+  // space, which may end it.
+  static final _parameter = RegExp(
+    '([?&](?<name>[^=&#]+)=)(?<value>[^&#]*)',
+  );
+  static final _parameterToTheSpace = RegExp(
+    r'([?&](?<name>[^\s=&#]+)=)(?<value>[^\s&#]*)',
+  );
 
   /// [text] with every URL in it masked as [maskedUrl] masks one: for the
   /// text of an error that may name the URL it failed on, such as an
   /// `HttpException` (`Cannot read URL [https://ada:******@host/a.yml]`,
   /// `uri = https://host/a.yml?token=******`). A URL ends at a space, a
-  /// quote, a bracket, a parenthesis, `<`, `>` or a comma.
+  /// quote, a bracket, a parenthesis, `<`, `>` or a comma after its
+  /// user-info.
   ///
   /// ```dart
   /// SecretNames.maskedUrlsIn(
@@ -169,14 +233,20 @@ abstract final class SecretNames {
       : text;
 
   static final _urlInText = RegExp(
-    r'''[A-Za-z][A-Za-z0-9+.-]*://[^\s\[\]()<>"',]+''',
+    r'''[A-Za-z][A-Za-z0-9+.-]*://(?:[^\s/?#@]*@)?[^\s\[\]()<>"',]+''',
   );
 
-  static String _decoded(String name) {
-    try {
-      return Uri.decodeQueryComponent(name);
-    } on FormatException {
-      return name;
-    }
-  }
+  // The name of a parameter without its percent-encoding; a `%` that
+  // encodes nothing stays.
+  static String _decoded(String name) => name
+      .replaceAll('+', ' ')
+      .replaceAllMapped(
+        _encoded,
+        (match) => utf8.decode([
+          for (final byte in match[0]!.split('%').skip(1))
+            int.parse(byte, radix: 16),
+        ], allowMalformed: true),
+      );
+
+  static final _encoded = RegExp('(?:%[0-9A-Fa-f]{2})+');
 }

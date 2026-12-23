@@ -3,15 +3,12 @@
 // with `AutoConfigurationModule(build: AutoConfigurationBuild(...))`, and a
 // package's part of the module build with `PackageGeneration.build`. Both
 // read the property here, so they decide alike and say the same.
-import 'dart:convert';
-
 import 'package:analyzer/dart/constant/value.dart';
 import 'package:build/build.dart' show log;
-import 'package:path/path.dart' as p;
 import 'package:source_gen/source_gen.dart';
-import 'package:spring_core_dart/core.dart' show CloudPlatform;
+import 'package:spring_core_dart/core.dart';
 import 'package:spring_core_dart_generator/src/core/builder/build_environment.dart';
-import 'package:yaml/yaml.dart';
+import 'package:spring_core_dart_generator/src/core/builder/config_documents.dart';
 
 /// Where code decided by a build key goes: in every build, in debug
 /// builds only, or in none. The generator's side of `BuildInclusion`
@@ -167,13 +164,14 @@ BuildInclusion widestInclusion(Iterable<BuildInclusion> inclusions) =>
     : BuildInclusion.never;
 
 /// The build keys of one build against the application's configuration:
-/// `application.yml` and `application.properties` without a profile, read
-/// once, when a key is first asked for (a build without keys does not
-/// read it at all); for a switch of [BuildSwitch.anyProfile], with each
-/// profile of the configuration active too ([profileNames]).
+/// `application.yml` and `application.properties` with what they import, as
+/// a start without a profile reads them; for a switch of
+/// [BuildSwitch.anyProfile], with every value a start may read
+/// ([ConfigDocuments.read]). Read once, when a key is first asked for: a
+/// build without keys does not read it at all.
 ///
 /// ```dart
-/// final keys = BuildKeys(() => configuration);
+/// final keys = BuildKeys(ConfigDocuments(texts));
 /// keys.decide(
 ///   'spring.flutter.debug.enabled',
 ///   whenMissing: BuildInclusion.debugOnly,
@@ -181,123 +179,161 @@ BuildInclusion widestInclusion(Iterable<BuildInclusion> inclusions) =>
 /// ); // BuildInclusion.never with `enabled: false`
 /// ```
 final class BuildKeys {
-  /// The keys read from the configuration files [files] gives (their text
-  /// by path below `lib/resources/`), when a key is first asked for: the
-  /// files the application has by then. Without [warn] the warnings about
-  /// a key are left out: another builder that decides the same keys (the
-  /// metadata's) leaves them to the main one.
-  BuildKeys(Map<String, String> Function() files, {this.warn = true})
-    : _files = files;
+  /// The keys the configuration [documents] set. Without [warn] the warnings
+  /// about a key are left out: another builder that decides the same keys
+  /// (the metadata's) leaves them to the main one.
+  BuildKeys(this.documents, {this.warn = true});
 
-  final Map<String, String> Function() _files;
+  /// The configuration.
+  final ConfigDocuments documents;
 
-  /// Whether a key set only in a profile's file, or to a value other than
-  /// `true` or `false`, is warned about.
+  /// Whether a key that only some starts set, or that is set to a value
+  /// other than `true` or `false`, is warned about.
   final bool warn;
-
-  /// The configuration files, by path below `lib/resources/`.
-  late final Map<String, String> configuration = _files();
 
   /// The value of [key] in the configuration without a profile, trimmed
   /// and in lower case; `null` when it is not set. Throws what the reading
   /// of the configuration throws (a placeholder without a default, a file
   /// that does not parse).
-  String? property(String key) {
-    return _lookup(key)?.trim().toLowerCase();
-  }
+  String? property(String key) =>
+      _withoutProfile.getProperty(key)?.trim().toLowerCase();
 
   // The configuration without a profile, read when a key is first asked
   // for.
-  late final String? Function(String key) _lookup = readPlatformEnvironment(
-    baseConfiguration(configuration).files,
+  late final StandardEnvironment _withoutProfile = readPlatformEnvironment(
+    documents.withoutProfiles,
     profiles: const [],
-  ).getProperty;
+  );
 
-  // The configuration with each of its profiles active ([profileNames]),
-  // as the running application reads it then; read when a switch of
-  // every profile is first decided. Its warnings are those of [_lookup].
-  late final List<String? Function(String key)> _profileLookups = [
-    for (final profile in profileNames(configuration))
-      BuildConfigReading(
-        configuration,
-        const {},
-        StaticBuildConfig(configuration, const {}),
-        [profile],
-      ).read().getProperty,
-  ];
-
-  /// The profiles the configuration [files] have a file or a document for:
-  /// `dev` of `application-dev.yml`, and each name in the
-  /// `spring.config.activate.on-profile` of a document (`dev & !cloud`:
-  /// `dev`, `cloud`), sorted.
-  static List<String> profileNames(Map<String, String> files) {
-    final names = <String>{};
-    for (final MapEntry(key: path, value: text) in files.entries) {
-      if (_profileFile.firstMatch(p.basename(path)) case final match?) {
-        names.add(match[1]!);
-      }
-      for (final match in _onProfile.allMatches(text)) {
-        names.addAll([
-          for (final name in match[1]!.split(RegExp(r'[\s&|!(),]+')))
-            if (name.isNotEmpty) name,
-        ]);
-      }
-    }
-    return names.toList()..sort();
-  }
-
-  /// The [files] the build decides by: the configuration without any
-  /// profile. The profile files (`application-dev.yml`) and the documents
-  /// of a file that `spring.config.activate.on-profile` limits to a profile
-  /// are left out, with them what `spring.profiles.active`, `include` and
-  /// groups would activate; `profileDocuments` holds those documents by a
-  /// name for the warnings (`application.yml (on-profile dev)`).
-  static ({Map<String, String> files, Map<String, String> profileDocuments})
-  baseConfiguration(Map<String, String> files) {
-    final base = <String, String>{};
-    final profileDocuments = <String, String>{};
-    for (final MapEntry(key: path, value: text) in files.entries) {
-      final name = p.basename(path);
-      if (_profileFile.hasMatch(name)) {
+  // The texts of [key] in the configuration without a profile, as written:
+  // one for a value, one for each item of a list (`isList`); `null` when it
+  // is not set. The first source that has the key gives them all.
+  ({List<String> texts, bool isList})? _written(String key) {
+    final name = ConfigurationPropertyName.adapt(key, '.');
+    for (final source in _withoutProfile.propertySources) {
+      if (source is ConfigurationPropertySourcesPropertySource) {
         continue;
       }
-      final properties = name.endsWith('.properties');
-      final separator = properties
-          ? RegExp(r'^#---\s*$', multiLine: true)
-          : RegExp(r'^---\s*$', multiLine: true);
-      final documents = text.split(separator);
-      final kept = <String>[];
-      for (final document in documents) {
-        final profile = _onProfile.firstMatch(document)?[1];
-        if (profile == null) {
-          kept.add(document);
-        } else {
-          profileDocuments['$name (on-profile ${profile.trim()})'] = document;
-        }
+      String? textOf(ConfigurationPropertyName name) =>
+          switch (ConfigurationPropertySources.getProperty(source, name)) {
+            final value? => '$value',
+            null => null,
+          };
+      if (textOf(name) case final value?) {
+        return (texts: [value], isList: false);
       }
-      base[path] = kept.join(properties ? '\n#---\n' : '\n---\n');
+      final items = <String>[];
+      for (
+        String? item;
+        (item = textOf(name.append('[${items.length}]'))) != null;
+      ) {
+        items.add(item!);
+      }
+      if (items.isNotEmpty) {
+        return (texts: items, isList: true);
+      }
     }
-    return (files: base, profileDocuments: profileDocuments);
+    return null;
   }
 
-  static final _profileFile = RegExp(
-    r'^application-([^.]+)\.(ya?ml|properties)$',
-  );
+  // What the configuration without a profile gives [key], and with
+  // [anyProfile] every value that some start may read; a placeholder that
+  // only the files of a profile give a value leaves the first out.
+  Set<String?> _values(String key, {required bool anyProfile}) {
+    final possible = {
+      if (anyProfile)
+        for (final value in _possible(key, unknown: 'true'))
+          value.trim().toLowerCase(),
+    };
+    try {
+      return {property(key), ...possible};
+    } on PlaceholderResolutionException {
+      if (possible.isEmpty) {
+        rethrow;
+      }
+      return possible;
+    }
+  }
 
-  // `spring.config.activate.on-profile` in a document, as a property line
-  // or nested YAML (`on-profile: dev` under `activate:`).
-  static final _onProfile = RegExp(
-    r'^\s*(?:spring\.config\.activate\.)?on-profile\s*[:=]\s*(.+)$',
-    multiLine: true,
-  );
+  // Every value of [key] that some start may read, for a switch of every
+  // profile: what any document says, whatever its expression (`!debug`,
+  // `prod & eu`) and those that win over it, as a profile's import may
+  // change their order. A document that not every start reads may have a
+  // placeholder for what only its starts define (`${LOCKS}` in
+  // `application-prod.yml`): its value is [unknown], one that turns the
+  // switch on, and the condition of the code decides at the start.
+  Set<String> _possible(String key, {required String unknown}) => {
+    for (final document in documents.read)
+      for (final text in document.valuesOf(key))
+        ..._resolutionsIn(document, text, unknown: unknown),
+  };
+
+  Iterable<String> _resolutionsIn(
+    ConfigDocument document,
+    String text, {
+    required String unknown,
+  }) {
+    try {
+      return {..._resolutions(text)};
+    } on BuildConfigException {
+      if (documents.ofSomeStarts.contains(document)) {
+        return {unknown};
+      }
+      rethrow;
+    }
+  }
+
+  // A placeholder without another one in it, its name and default.
+  static final _placeholder = RegExp(r'(?<!\\)\$\{([^{}:]*)(?::([^{}]*))?\}');
+
+  // Every text that the placeholders of [text] may make of it: each with all
+  // the values its property has in the documents, or its default. Those
+  // [resolving] are the ones whose value [text] is.
+  Iterable<String> _resolutions(
+    String text, [
+    Set<ConfigurationPropertyName> resolving = const {},
+  ]) sync* {
+    final match = _placeholder.firstMatch(text);
+    if (match == null) {
+      yield text;
+      return;
+    }
+    final name = ConfigurationPropertyName.adapt(match[1]!.trim(), '.');
+    final values = {
+      if (!resolving.contains(name))
+        for (final document in documents.read)
+          for (final value in document.valuesOf('$name'))
+            ..._resolutions(value, {...resolving, name}),
+      ?match[2],
+    };
+    if (values.isEmpty) {
+      throw BuildConfigException('nothing gives ${match[0]} a value');
+    }
+    for (final value in values) {
+      yield* _resolutions(
+        text.replaceRange(match.start, match.end, value),
+        resolving,
+      );
+    }
+  }
+
+  // The first document that sets [key] though not every start reads it, by
+  // its name in a message.
+  String? _documentSetting(String key, {bool blank = true}) => [
+    for (final document in documents.ofSomeStarts)
+      if (document
+          .valuesOf(key)
+          .any((value) => blank || value.trim().isNotEmpty))
+        document.name,
+  ].firstOrNull;
 
   /// The cloud platform `spring.main.cloud-platform` gives every profile:
-  /// set in application.yml or application.properties without a profile,
-  /// and in no profile's file or document (which could give another).
-  /// `null` when the build cannot be sure: not set there, set by a
-  /// profile too, a placeholder only the running app resolves, a value
-  /// that names no platform, a configuration the build cannot read. The
-  /// running app decides then, as ever.
+  /// set in the configuration without a profile, and in no document that
+  /// only some starts read (which could give another). `null` when the
+  /// build cannot be sure: not set there, set by a profile too, a
+  /// placeholder only the running app resolves, a value that names no
+  /// platform, a configuration the build cannot read. The running app
+  /// decides then, as ever.
   ///
   /// ```dart
   /// keys.cloudPlatform(); // CloudPlatform.supabase
@@ -310,9 +346,7 @@ final class BuildKeys {
     } on Object {
       return null;
     }
-    if (value == null ||
-        value.isEmpty ||
-        profileSetting(configuration, key) != null) {
+    if (value == null || value.isEmpty || _documentSetting(key) != null) {
       return null;
     }
     return CloudPlatform.parse(value);
@@ -323,13 +357,14 @@ final class BuildKeys {
   /// what is decided in the messages (`package.variable` for a module) and
   /// [noun] says what it is (`module`).
   ///
-  /// With [anyProfile] the configuration with each of its profiles active
-  /// decides too: the widest of what each says (`true` in one profile puts
-  /// the code in every build).
+  /// With [anyProfile] every value that some start may read decides too:
+  /// the widest of what each says (`true` in one profile's file, or in a
+  /// document for `!debug`, puts the code in every build).
   ///
-  /// A key the build cannot read fails the build; one set only in a
-  /// profile's file, which the build does not read (without [anyProfile]),
-  /// and a value other than `true` or `false` are warned about.
+  /// A key the build cannot read fails the build; one that only a document
+  /// of a profile sets, which the build does not read (without
+  /// [anyProfile]), and a value other than `true` or `false` are warned
+  /// about.
   BuildInclusion decide(
     String key, {
     required BuildInclusion whenMissing,
@@ -339,12 +374,7 @@ final class BuildKeys {
   }) {
     final Set<String?> values;
     try {
-      values = {
-        property(key),
-        if (anyProfile)
-          for (final lookup in _profileLookups)
-            lookup(key)?.trim().toLowerCase(),
-      };
+      values = _values(key, anyProfile: anyProfile);
     } on Object catch (error) {
       throw InvalidGenerationSourceError(
         '$subject: the build reads $key to decide whether the $noun is '
@@ -449,11 +479,10 @@ final class BuildKeys {
   }
 
   /// Where the code goes that the list [key] lets in by [name]: in every
-  /// build when the list names it or holds `*`, in none when it is set
-  /// without either, [whenMissing] when it is not set. [subject] and
-  /// [noun] as for [decide]; with [anyProfile], the widest of what the
-  /// list says with each profile of the configuration active too (in when
-  /// one names it).
+  /// build when the list names it (in any letter case, as the conditions of
+  /// the start compare) or holds `*`, in none when it is set without either,
+  /// [whenMissing] when it is not set. [subject] and [noun] as for [decide];
+  /// with [anyProfile], in when the list of some start names it.
   BuildInclusion decideNamed(
     String key,
     String name, {
@@ -462,13 +491,14 @@ final class BuildKeys {
     String noun = 'module',
     bool anyProfile = false,
   }) {
-    final List<List<String>?> lists;
+    final List<String>? items;
+    final Set<String> possible;
     try {
-      lists = [
-        list(key),
+      possible = {
         if (anyProfile)
-          for (final lookup in _profileLookups) _listOf(lookup, key),
-      ];
+          for (final value in _possible(key, unknown: '*')) ..._itemsOf(value),
+      };
+      items = _listOr(possible, key);
     } on Object catch (error) {
       throw InvalidGenerationSourceError(
         '$subject: the build reads $key to decide whether the $noun is '
@@ -478,100 +508,67 @@ final class BuildKeys {
             'application.properties.',
       );
     }
-    if (lists.every((items) => items == null)) {
-      if (_profileOnly(key, anyProfile: anyProfile) case final file?) {
-        log.warning(
-          '$subject: $key is set only in $file, which the build does not '
-          'read: it decides by application.yml or application.properties '
-          'without a profile. The $noun is built as when it is not set.',
-        );
-      }
+    final wanted = {name.toLowerCase(), '*'};
+    if (possible
+        .followedBy(items ?? const [])
+        .any((item) => wanted.contains(item.toLowerCase()))) {
+      return BuildInclusion.always;
     }
-    return widestInclusion([
-      for (final items in lists)
-        if (items == null)
-          whenMissing
-        else if (items.contains(name) || items.contains('*'))
-          BuildInclusion.always
-        else
-          BuildInclusion.never,
-    ]);
+    if (items != null) {
+      return BuildInclusion.never;
+    }
+    if (_profileOnly(key, anyProfile: anyProfile) case final file?) {
+      log.warning(
+        '$subject: $key is set only in $file, which the build does not '
+        'read: it decides by application.yml or application.properties '
+        'without a profile. The $noun is built as when it is not set.',
+      );
+    }
+    return whenMissing;
   }
 
-  // The profile's file that alone sets [key], to warn about; `null` when
-  // none does, the keys do not [warn], or the switch reads every profile
-  // ([anyProfile]).
+  // The document of a profile that alone sets [key], to warn about; `null`
+  // when none does, the keys do not [warn], or the switch reads every
+  // profile ([anyProfile]).
   String? _profileOnly(String key, {bool anyProfile = false}) =>
-      warn && !anyProfile ? profileSetting(configuration, key) : null;
+      warn && !anyProfile ? _documentSetting(key, blank: false) : null;
+
+  // [list], or [possible] when a placeholder of it has a value in the files
+  // of a profile only.
+  List<String>? _listOr(Set<String> possible, String key) {
+    try {
+      return list(key);
+    } on PlaceholderResolutionException {
+      if (possible.isEmpty) {
+        rethrow;
+      }
+      return [...possible];
+    }
+  }
 
   /// The list [key] in the configuration without a profile, its items
-  /// trimmed: a YAML list (`key[0]`, `key[1]`...) or one value split at
-  /// its commas (`fps, filter`); empty for an empty list; `null` when it
-  /// is not set.
-  List<String>? list(String key) => _listOf(_lookup, key);
-
-  // The list [key] as [lookup] reads it ([list]).
-  static List<String>? _listOf(
-    String? Function(String key) lookup,
-    String key,
-  ) {
-    final whole = lookup(key);
-    if (whole != null) {
-      return [
-        for (final item in whole.split(','))
-          if (item.trim() case final trimmed when trimmed.isNotEmpty) trimmed,
-      ];
+  /// trimmed: a YAML list (`key[0]`, `key[1]`...), whose items stay whole
+  /// (`images/*.{png,jpg}`), or one value split at its commas (`fps,
+  /// filter`), as the start binds them; empty for an empty list; `null` when
+  /// it is not set.
+  List<String>? list(String key) {
+    final written = _written(key);
+    if (written == null) {
+      return null;
     }
-    final items = <String>[];
-    for (String? item; (item = lookup('$key[${items.length}]')) != null;) {
-      items.add(item!.trim());
-    }
-    return items.isEmpty ? null : items;
+    final texts = written.texts.map(
+      _withoutProfile.resolveRequiredPlaceholders,
+    );
+    return written.isList
+        ? [
+            for (final text in texts)
+              if (text.trim() case final item when item.isNotEmpty) item,
+          ]
+        : [..._itemsOf(texts.single)];
   }
 
-  /// The profile's configuration file among [files] (`application-web.yml`)
-  /// that sets [key], which the build does not read; `null` when none
-  /// does.
-  static String? profileSetting(Map<String, String> files, String key) {
-    final parts = key.split('.');
-    bool sets(Object? node, List<String> rest) {
-      if (rest.isEmpty) {
-        return node != null;
-      }
-      if (node is! Map) {
-        return false;
-      }
-      for (var i = 1; i <= rest.length; i++) {
-        final name = rest.take(i).join('.');
-        if (node.containsKey(name) && sets(node[name], rest.sublist(i))) {
-          return true;
-        }
-      }
-      return false;
-    }
-
-    final candidates = {
-      for (final MapEntry(key: path, value: text) in files.entries)
-        if (_profileFile.hasMatch(p.basename(path))) path: text,
-      ...baseConfiguration(files).profileDocuments,
-    };
-    for (final MapEntry(key: path, value: text) in candidates.entries) {
-      final name = p.basename(path);
-      try {
-        final set = name.contains('.properties')
-            ? LineSplitter.split(text).any(
-                (line) => RegExp(
-                  '^\\s*${RegExp.escape(key)}\\s*[=:]',
-                ).hasMatch(line),
-              )
-            : loadYamlDocuments(text).any((doc) => sets(doc.contents, parts));
-        if (set) {
-          return name;
-        }
-      } on Object {
-        continue; // the configuration's own reading reports a broken file
-      }
-    }
-    return null;
-  }
+  static Iterable<String> _itemsOf(String value) => value
+      .split(',')
+      .map((item) => item.trim())
+      .where((item) => item.isNotEmpty);
 }

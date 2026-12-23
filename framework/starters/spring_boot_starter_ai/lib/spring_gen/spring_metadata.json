@@ -20559,6 +20559,9 @@
   ],
   "profiles": [],
   "locations": [
-    "spring.ai.a2ui.catalogs[*]"
+    {
+      "name": "spring.ai.a2ui.catalogs[*]",
+      "class": "A2uiProperties"
+    }
   ]
 }

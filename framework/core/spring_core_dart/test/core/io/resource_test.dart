@@ -177,6 +177,9 @@ void main() {
       );
       expect(loader.getResource('memory:/cfg/./a.properties').exists(), isTrue);
       expect(loader.getResource('memory:none').exists(), isFalse);
+      final above = loader.getResource('memory:/../cfg/a.properties');
+      expect(above.exists(), isFalse);
+      expect(above.description, contains('memory:/../cfg/a.properties'));
       memory.put('late', 'x');
       expect(loader.getResource('memory:late').exists(), isTrue);
       expect(loader.getResource('magic:').readAsStringSync(), 'magic');

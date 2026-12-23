@@ -30,11 +30,14 @@ abstract final class UrlRedirects {
     if (!_statuses.contains(status) || location == null || count > limit) {
       return null;
     }
-    final Uri target;
+    Uri target;
     try {
       target = url.resolve(location);
     } on FormatException {
       return null;
+    }
+    if (target.userInfo.isEmpty && sameOrigin(url, target)) {
+      target = target.replace(userInfo: url.userInfo);
     }
     if (target.scheme != 'http' && target.scheme != 'https') {
       return null;

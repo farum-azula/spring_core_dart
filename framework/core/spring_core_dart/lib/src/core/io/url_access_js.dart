@@ -101,9 +101,15 @@ abstract final class UrlAccess {
     final length = headers.containsKey('content-encoding')
         ? null
         : int.tryParse(headers['content-length'] ?? '');
+    try {
+      request.checkSize(length ?? 0);
+    } on DataBufferLimitException {
+      await _discard(response);
+      rethrow;
+    }
     final Uint8List bytes;
     try {
-      bytes = await request.readBody(_chunks(body), contentLength: length);
+      bytes = await request.readBody(_chunks(body));
     } on DataBufferLimitException {
       rethrow;
     } on Object catch (error) {
@@ -246,7 +252,7 @@ abstract final class UrlAccess {
       headers[key.toLowerCase()] = value.toJS;
     }
     final credentials = url.userInfo;
-    if (credentials.isNotEmpty) {
+    if (credentials.isNotEmpty && !headers.has('authorization')) {
       final token = base64Encode(utf8.encode(credentials));
       headers['authorization'] = 'Basic $token'.toJS;
     }

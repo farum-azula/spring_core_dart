@@ -169,7 +169,14 @@ void main() {
     expect(kept, "// pkg's tests\n");
   });
 
-  group('an asset the build does not see', () {
+  group('an asset of an application that the build does not see', () {
+    const main = '''
+import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:pkg/spring_gen/main.spring.dart';
+
+@SpringBootApplication()
+void main(List<String> args) => springApplication.run(args);
+''';
     const app = '''
 import 'package:spring_core_dart/spring_core_dart.dart';
 
@@ -190,7 +197,7 @@ class AppAssets {
         packageDirectories: PackageDirectories(workingDirectory: _workspace),
       ),
       {
-        'lib/src/beans.dart': _scan,
+        'lib/main.dart': main,
         'lib/src/app.dart': app,
         'pubspec.yaml': pubspec,
       },

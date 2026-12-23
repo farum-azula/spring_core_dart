@@ -7,12 +7,15 @@ library;
 
 import 'package:build/build.dart';
 import 'package:build_test/build_test.dart';
+import 'package:spring_core_dart_generator/src/core/builder/package_directory.dart';
 import 'package:spring_core_dart_generator/src/core/builder/spring_builder.dart';
 import 'package:spring_core_dart_generator/src/flutter/flutter_keys_builder.dart';
 import 'package:spring_core_dart_generator/src/flutter/spring_key_files.dart';
 import 'package:spring_core_dart_generator/src/flutter/typed_theme_keys.dart';
 import 'package:spring_core_dart_generator/src/packages.dart';
 import 'package:test/test.dart';
+
+import '../support/package_directories.dart';
 
 ({String? code, KeysDiagnostics diagnostics}) _theme(String yaml) {
   final diagnostics = KeysDiagnostics();
@@ -481,10 +484,11 @@ final BeanModule appBeans = $appBeans;
       Map<String, Object> files, {
       Map<String, Matcher> outputs = const {},
       String pubspecText = pubspec,
+      PackageDirectories? directories,
     }) async {
       final logs = <String>[];
       await testBuilder(
-        FlutterKeysBuilder(),
+        FlutterKeysBuilder(packageDirectories: directories),
         {...files, 'app|pubspec.yaml': pubspecText},
         rootPackage: 'app',
         outputs: outputs,
@@ -568,6 +572,110 @@ spring.flutter.theme.themes.ice:
           ),
         },
       );
+    });
+
+    test("the names of a package's theme are typed with those of its file "
+        'for a profile the app knows, not of another theme beside', () async {
+      const neon = {
+        'pubspec.yaml': 'name: neon\n',
+        'lib/resources/themes/neon.yml':
+            'spring.flutter.theme:\n'
+            '  tokens: { glow: 0.5 }\n'
+            '  themes: { night: { spacing: { m: 8 } } }\n',
+        'lib/resources/themes/neon-light.yml':
+            'spring.flutter.theme:\n'
+            '  tokens: { paper: 1 }\n'
+            '  themes: { day: { spacing: { m: 8 } } }\n',
+      };
+      for (final known in [false, true]) {
+        await run(
+          {
+            'app|lib/resources/application.yml':
+                'spring.config.import: resources:themes/neon.yml\n',
+            if (known) 'app|lib/resources/application-light.yml': '',
+            'app|lib/main.dart': scan,
+            for (final MapEntry(:key, :value) in neon.entries)
+              'neon|$key': value,
+          },
+          pubspecText: '$pubspec  neon: any\n',
+          directories: packagesOnDisk({'neon': neon}),
+          outputs: {
+            'app|lib/spring_gen/theme.spring.keys.dart': decodedMatches(
+              allOf(
+                contains("static const String night = 'night';"),
+                contains("_values.tokenNumber('glow')"),
+                known
+                    ? allOf(
+                        contains("static const String day = 'day';"),
+                        contains("_values.tokenNumber('paper')"),
+                      )
+                    : isNot(anyOf(contains("'day'"), contains("'paper'"))),
+              ),
+            ),
+          },
+        );
+      }
+    });
+
+    test('what a library says for a profile of its own is not typed: neither '
+        'its theme nor the name of its messages', () async {
+      const kit = {
+        'pubspec.yaml': 'name: kit\n',
+        'lib/spring_auto_configuration.dart': '',
+        'lib/resources/application.yml': 'kit.timeout: 5s\n',
+        'lib/resources/application-dev.yml':
+            'spring.messages.basename: kit-messages\n'
+            r'spring.flutter.theme.colors.primary: $neon.cyan'
+            '\n',
+        'lib/resources/kit-messages.properties': 'kit=Kit\n',
+      };
+      final logs = await run(
+        {
+          ...resources,
+          'app|lib/main.dart': scan,
+          for (final MapEntry(:key, :value) in kit.entries) 'kit|$key': value,
+        },
+        pubspecText: '$pubspec  kit: any\n',
+        directories: packagesOnDisk({'kit': kit}),
+        outputs: {
+          'app|lib/spring_gen/theme.spring.keys.dart': decodedMatches(
+            contains("_values.spacing('m')"),
+          ),
+          'app|lib/spring_gen/messages.spring.keys.dart': decodedMatches(
+            allOf(contains('get a'), isNot(contains('kit'))),
+          ),
+        },
+      );
+      expect(logs.where((l) => l.startsWith('SEVERE')), isEmpty);
+    });
+
+    test('a theme may use a loader kind of the package that ships it, which '
+        'the app has through another one', () async {
+      final logs = await run(
+        {
+          'app|lib/resources/application.yml':
+              'spring.config.import: resources:themes/brand.yml\n',
+          'app|lib/main.dart': scan,
+          'brand|pubspec.yaml': 'name: brand\ndependencies:\n  neon: any\n',
+          'brand|lib/resources/themes/brand.yml':
+              'spring.config.import: resources:themes/neon.yml\n'
+              'spring.flutter.theme.spacing.m: 8\n',
+          'neon|pubspec.yaml': 'name: neon\n',
+          'neon|lib/resources/themes/neon.yml':
+              'spring.flutter.theme:\n'
+              '  loaders: { l: { kind: doors } }\n'
+              '  splash: { loader: l }\n',
+          'neon|lib/spring_gen/spring_metadata.json':
+              '{"loaderKinds": [{"name": "doors", "class": "Doors"}]}',
+        },
+        pubspecText: '$pubspec  brand: any\n',
+        outputs: {
+          'app|lib/spring_gen/theme.spring.keys.dart': decodedMatches(
+            allOf(contains("_values.spacing('m')"), contains('get l')),
+          ),
+        },
+      );
+      expect(logs.where((l) => l.startsWith('SEVERE')), isEmpty);
     });
 
     test("an import nobody has is the application's to report", () async {

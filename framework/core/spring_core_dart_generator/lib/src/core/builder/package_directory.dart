@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io' as io;
 
 import 'package:build/build.dart';
+import 'package:path/path.dart' as p;
 import 'package:pub_semver/pub_semver.dart';
 
 /// Finds the directory of a package on disk, for the few files the
@@ -51,7 +52,9 @@ final class PackageDirectories {
     final directory = directoryOf(id.package);
     return directory == null
         ? null
-        : io.File.fromUri(directory.resolveUri(Uri(path: id.path)));
+        : io.File.fromUri(
+            directory.resolveUri(Uri(pathSegments: p.url.split(id.path))),
+          );
   }
 
   /// The content of the file of [id], or `null` when there is none or its
@@ -60,6 +63,10 @@ final class PackageDirectories {
     final file = this.file(id);
     return file != null && file.existsSync() ? await file.readAsString() : null;
   }
+
+  /// Whether the file of [id] is in its package's directory, by exactly
+  /// that name ([PackageFiles.has]).
+  bool has(AssetId id) => PackageFiles(this).has(id);
 
   /// The language version of [package] (`3.13`, as `3.13.0`), as its
   /// package config gives it; `null` when it gives none or does not list
@@ -142,4 +149,61 @@ final class PackageDirectories {
       directory = parent;
     }
   }();
+}
+
+/// The files of packages on disk as one build step sees them: a folder is
+/// listed once, however many of its files are looked up. Another step takes
+/// new ones, as files come and go between the builds of a watch.
+///
+/// ```dart
+/// final files = PackageFiles(PackageDirectories.current);
+/// files.has(AssetId('neon_ui', 'assets/images/bg.jpg'));
+/// ```
+final class PackageFiles {
+  /// The files in the directories `directories` finds.
+  PackageFiles(this._directories);
+
+  final PackageDirectories _directories;
+
+  final _names = <AssetId, Set<String>>{};
+
+  /// Whether the file of [id] is in its package's directory, by exactly
+  /// that name: a disk that ignores the letter case (macOS, Windows) finds
+  /// `Logo.png` for `logo.png`, which another one, or a device, does not.
+  bool has(AssetId id) {
+    if (!(_directories.file(id)?.existsSync() ?? false)) {
+      return false;
+    }
+    var directory = AssetId(id.package, '.');
+    for (final segment in p.url.split(id.path)) {
+      final entries = names(directory);
+      final other = segment.toLowerCase();
+      if (!entries.contains(segment) &&
+          entries.any((name) => name.toLowerCase() == other)) {
+        return false;
+      }
+      directory = AssetId(id.package, p.url.join(directory.path, segment));
+    }
+    return true;
+  }
+
+  /// The names of the files and folders directly in the folder of [id];
+  /// empty when there is no such folder, it cannot be listed or its
+  /// package's directory is not known.
+  Set<String> names(AssetId id) => _names[id] ??= _list(id);
+
+  Set<String> _list(AssetId id) {
+    final file = _directories.file(id);
+    if (file == null) {
+      return const {};
+    }
+    try {
+      return {
+        for (final entity in io.Directory(file.path).listSync())
+          p.basename(entity.path),
+      };
+    } on io.FileSystemException {
+      return const {};
+    }
+  }
 }

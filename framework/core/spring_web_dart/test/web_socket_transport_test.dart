@@ -125,6 +125,52 @@ void main() {
       );
     });
 
+    test('a failure shows its address without the password and the '
+        'token', () async {
+      Uri withSecrets(String path) => base
+          .resolve(path)
+          .replace(
+            userInfo: 'ada:pa55w0rd',
+            queryParameters: {'token': 's3cr3t', 'room': '7'},
+          );
+      Future<WebSocketException> failure(String path, {Duration? timeout}) =>
+          transport
+              .connect(withSecrets(path), timeout: timeout)
+              .then(
+                (_) => fail('connected'),
+                onError: (Object error) => error as WebSocketException,
+              );
+
+      final refused = await failure('/missing');
+      final slow = await failure(
+        '/slow',
+        timeout: const Duration(milliseconds: 50),
+      );
+      for (final error in [refused, slow]) {
+        expect(
+          '$error',
+          allOf(
+            endsWith('?token=******&room=7)'),
+            contains('//ada:******@127.0.0.1'),
+            isNot(contains('pa55w0rd')),
+            isNot(contains('s3cr3t')),
+          ),
+        );
+      }
+      // The platform puts the address into its own error too.
+      expect(
+        refused.message,
+        allOf(
+          contains('was not upgraded to websocket'),
+          contains('ada:******@'),
+          isNot(contains('pa55w0rd')),
+          isNot(contains('s3cr3t')),
+        ),
+      );
+      expect(refused.url, withSecrets('/missing'));
+      expect('${WebSocketException('closed')}', 'WebSocketException: closed');
+    });
+
     // A server that accepts the handshake (with [accept] as its
     // Sec-WebSocket-Accept, the right one by default), then reads nothing.
     Future<io.ServerSocket> stuckServer({String? accept}) async {

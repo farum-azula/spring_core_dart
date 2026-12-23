@@ -3,11 +3,15 @@ import 'dart:io' as io;
 
 import 'package:analyzer/dart/ast/ast.dart'
     show
+        AstNode,
         Comment,
         CompilationUnit,
         InstanceCreationExpression,
         ListLiteral,
+        MapLiteralEntry,
         NamedArgument,
+        PrefixedIdentifier,
+        PropertyAccess,
         SetOrMapLiteral,
         SimpleIdentifier,
         StringLiteral;
@@ -28,6 +32,7 @@ import 'package:spring_core_dart_generator/src/core/beans/module_emitter.dart';
 import 'package:spring_core_dart_generator/src/core/builder/build_environment.dart';
 import 'package:spring_core_dart_generator/src/core/builder/build_inclusion.dart';
 import 'package:spring_core_dart_generator/src/core/builder/cloud_platform_build.dart';
+import 'package:spring_core_dart_generator/src/core/builder/config_files.dart';
 import 'package:spring_core_dart_generator/src/core/builder/dart_format.dart';
 import 'package:spring_core_dart_generator/src/core/builder/generated_path.dart';
 import 'package:spring_core_dart_generator/src/core/builder/optional_dependencies.dart';
@@ -478,7 +483,8 @@ class SpringBuilder implements Builder {
     );
 
     final resources = await SpringBuilder.resources(buildStep);
-    final keys = BuildKeys(() => textsOf(resources));
+    final configuration = await _configuration(buildStep, resources);
+    final keys = BuildKeys(configuration.ofEveryProfile);
     final (built: started, :conditions) = await _startedGenerations(
       buildStep,
       keys,
@@ -498,8 +504,10 @@ class SpringBuilder implements Builder {
       buildStep,
       scanner,
       output,
-      resources,
       started,
+      resources: resources,
+      configuration: configuration,
+      keys: keys,
     );
     await _scanLibraries(buildStep, scanner, assets);
     for (final generation in started) {
@@ -557,7 +565,7 @@ class SpringBuilder implements Builder {
       variableName: '\$$variableName',
       scannedDirectory: directory,
       module: module,
-      resources: await embedded(buildStep, resources),
+      resources: await embedded(buildStep, resources, keys),
       packageParts: packageParts,
       coreParts: coreParts,
     );
@@ -600,22 +608,38 @@ class SpringBuilder implements Builder {
       parts,
   ];
 
+  // The configuration files among a module's [resources] with those they
+  // import from the packages it reaches.
+  Future<ConfigFiles> _configuration(
+    BuildStep buildStep,
+    Map<String, ({String? text, String? base64})> resources,
+  ) => ConfigFiles.of(
+    buildStep,
+    textsOf(resources),
+    directories: _packageDirectories,
+  );
+
   /// What the [started] parts get of the module [scanner] fills for
-  /// [output], with the module's [resources]; each prepares it
-  /// ([PackageGeneration.prepareModule]) before the scan. [application]:
-  /// the module is the `@SpringBootApplication`'s.
+  /// [output], with the module's [resources] and the [keys] of its
+  /// [configuration]; each prepares it ([PackageGeneration.prepareModule])
+  /// before the scan. [application]: the module is the
+  /// `@SpringBootApplication`'s.
   Future<ModuleBuild> _prepareModule(
     BuildStep buildStep,
     BeanScanner scanner,
     AssetId output,
-    Map<String, ({String? text, String? base64})> resources,
     List<PackageGeneration> started, {
+    required Map<String, ({String? text, String? base64})> resources,
+    required ConfigFiles configuration,
+    required BuildKeys keys,
     bool application = false,
   }) async {
     final build = ModuleBuild(
       scanner,
       buildStep: buildStep,
       packageDirectories: _packageDirectories,
+      configuration: configuration,
+      keys: keys,
       resources: textsOf(resources),
       application: application,
       dependencies: await directDependencies(buildStep),
@@ -668,13 +692,15 @@ class SpringBuilder implements Builder {
   /// too, also below `config/`, with a warning: the module is compiled into
   /// every build, a web or mobile one included, where anyone can read it.
   /// The globs of
-  /// `spring.resources.embed.secrets` embed such files anyway.
+  /// `spring.resources.embed.secrets` embed such files anyway. Both lists
+  /// are of the configuration of [keys].
   static Future<Map<String, ({String? text, String? base64})>> embedded(
     BuildStep buildStep,
     Map<String, ({String? text, String? base64})> resources,
+    BuildKeys keys,
   ) async {
-    final withoutSecrets = _withoutSecrets(resources);
-    final patterns = embedExclusions(textsOf(withoutSecrets));
+    final withoutSecrets = _withoutSecrets(resources, keys);
+    final patterns = embedExclusions(keys);
     if (patterns.isEmpty) {
       return withoutSecrets;
     }
@@ -714,6 +740,7 @@ class SpringBuilder implements Builder {
   // those left out.
   static Map<String, ({String? text, String? base64})> _withoutSecrets(
     Map<String, ({String? text, String? base64})> resources,
+    BuildKeys keys,
   ) {
     final secret = [
       for (final path in resources.keys)
@@ -724,7 +751,7 @@ class SpringBuilder implements Builder {
     }
     final allowed = [
       for (final pattern in embedExclusions(
-        textsOf(resources),
+        keys,
         key: 'spring.resources.embed.secrets',
       ))
         Glob(pattern),
@@ -768,33 +795,23 @@ class SpringBuilder implements Builder {
     r'(\.env$)',
   );
 
-  /// The globs of `spring.resources.embed.exclude` (or of [key]) in the
-  /// configuration [texts] without a profile, as every build key is read
-  /// (a list, or one text of comma-separated globs).
+  /// The globs of `spring.resources.embed.exclude` (or of [key]) among the
+  /// [keys] (a list, or one text of comma-separated globs); none when the
+  /// configuration cannot be read, which its switches report. A placeholder
+  /// that the build cannot resolve fails it: the files the list keeps out
+  /// must not get into the program without a word.
   static List<String> embedExclusions(
-    Map<String, String> texts, {
+    BuildKeys keys, {
     String key = 'spring.resources.embed.exclude',
   }) {
-    if (!texts.values.any((text) => text.contains('embed'))) {
+    if (!keys.documents.files.values.any((text) => text.contains('embed'))) {
       return const [];
     }
-    final String? Function(String key) property;
     try {
-      property = readPlatformEnvironment(
-        BuildKeys.baseConfiguration(texts).files,
-        profiles: const [],
-      ).getProperty;
-    } on Object {
+      return keys.list(key) ?? const [];
+    } on BuildConfigException {
       return const [];
     }
-    return [
-      ...?property(key)
-          ?.split(',')
-          .map((String part) => part.trim())
-          .where((String part) => part.isNotEmpty),
-      for (var i = 0; property('$key[$i]') != null; i++)
-        property('$key[$i]')!.trim(),
-    ];
   }
 
   // Whether pubspec.yaml's flutter: assets: has the file at [path]
@@ -901,8 +918,12 @@ class SpringBuilder implements Builder {
     Map<String, String> texts,
   ) async {
     final assets = await flutterAssets(buildStep);
+    final configuration = await ConfigFiles.of(buildStep, texts);
     final excluded = [
-      for (final pattern in embedExclusions(texts)) Glob(pattern),
+      for (final pattern in embedExclusions(
+        BuildKeys(configuration.ofEveryProfile),
+      ))
+        Glob(pattern),
     ];
     for (final (:directory, :path) in tooLarge) {
       final readable = assets != null
@@ -1023,7 +1044,8 @@ class SpringBuilder implements Builder {
       buildStep,
       entryDirectory: directory,
     );
-    final keys = BuildKeys(() => textsOf(resources));
+    final configuration = await _configuration(buildStep, resources);
+    final keys = BuildKeys(configuration.ofEveryProfile);
     final (built: started, :conditions) = await _startedGenerations(
       buildStep,
       keys,
@@ -1044,8 +1066,10 @@ class SpringBuilder implements Builder {
       buildStep,
       scanner,
       output,
-      resources,
       started,
+      resources: resources,
+      configuration: configuration,
+      keys: keys,
       application: true,
     );
     await _scanLibraries(buildStep, scanner, assets);
@@ -1150,7 +1174,7 @@ class SpringBuilder implements Builder {
       variableName: r'$application',
       scannedDirectory: roots.map((r) => '$r/').join(' and '),
       module: module,
-      resources: await embedded(buildStep, resources),
+      resources: await embedded(buildStep, resources, keys),
       packageParts: packageParts,
       coreParts: coreParts,
       extra: [
@@ -2461,15 +2485,50 @@ class SpringBuilder implements Builder {
   /// `<optional>true</optional>`; the application's own optional
   /// dependencies are its dependencies (a starter's examples and tests get
   /// them). Returns `null` (no filtering) when a pubspec cannot be read.
-  static Future<Set<String>?> reachablePackages(BuildStep buildStep) async =>
-      (await _dependencyGraph(buildStep))?.reachable;
+  ///
+  /// With [optional] the optional ones are reached too: what the package
+  /// config has whatever a starter's code uses, such as Flutter assets.
+  /// [root] is the source root the direct dependencies are those of.
+  static Future<Set<String>?> reachablePackages(
+    BuildStep buildStep, {
+    String? root,
+    bool optional = false,
+  }) async {
+    final graph = await _dependencyGraph(
+      buildStep,
+      root: root,
+      followOptional: optional,
+    );
+    return graph?.reachable;
+  }
+
+  /// The other packages whose files of `lib/resources/` an application
+  /// finds (`resources:themes/neon.yml`): those it reaches (as
+  /// [reachablePackages], of the source root [root]; its direct dependencies
+  /// when a pubspec cannot be read). They are in the order in which a start
+  /// registers their modules, by name: of two with the same file, the first
+  /// gives it.
+  static Future<List<String>> resourcePackages(
+    BuildStep buildStep, {
+    String? root,
+  }) async {
+    final direct = await directDependencies(buildStep, root: root);
+    final reachable = await reachablePackages(buildStep, root: root);
+    final packages = {...?direct, ...?reachable}
+      ..remove(buildStep.inputId.package);
+    return packages.toList()..sort();
+  }
 
   // What [reachablePackages] reads: the packages reached, and the optional
   // dependencies of each one reached that marks some; `null` when a
   // pubspec cannot be read.
   static Future<({Set<String> reachable, Map<String, Set<String>> optional})?>
-  _dependencyGraph(BuildStep buildStep) async {
-    final direct = await directDependencies(buildStep);
+  _dependencyGraph(
+    BuildStep buildStep, {
+    String? root,
+    bool followOptional = false,
+  }) async {
+    final direct = await directDependencies(buildStep, root: root);
     if (direct == null) {
       return null;
     }
@@ -2502,7 +2561,8 @@ class SpringBuilder implements Builder {
         }
         pending.addAll([
           for (final dependency in pubspec.dependencies)
-            if (!pubspec.optional.contains(dependency)) dependency,
+            if (followOptional || !pubspec.optional.contains(dependency))
+              dependency,
         ]);
       }
     }
@@ -3060,6 +3120,7 @@ final class ModuleReach {
       found
         ..proxies.addAll(own.proxies)
         ..definitions.addAll(own.definitions)
+        ..resources.addAll(own.resources)
         ..scans.addAll(own.scans);
       pending.addAll(own._reads);
     }
@@ -3094,6 +3155,7 @@ final class ModuleReach {
     contents
       ..proxies.addAll([for (final proxy in visitor.found) proxy.source])
       ..definitions.addAll(visitor.definitions)
+      ..resources.addAll(visitor.resources)
       .._reads.addAll(visitor.reads);
     return contents;
   }
@@ -3111,6 +3173,10 @@ final class ModuleContents {
   /// `#`), and the one it is written in, as URIs.
   final definitions = <({String name, String file})>{};
 
+  /// The paths of the files the module embeds (`BeanModule(resources:)`),
+  /// as far as they are constants: a starter's own that are in its code.
+  final resources = <String>{};
+
   /// The `@ComponentScan` variables read. Each one's generated module
   /// holds the beans of the files below its directory, those of a nested
   /// scan through its import.
@@ -3119,12 +3185,13 @@ final class ModuleContents {
   final _reads = <Element>{};
 }
 
-// The deferred proxies and the bean definitions of a declaration, and the
-// top-level getters and variables it reads and the functions making beans
-// it calls.
+// The deferred proxies, the bean definitions and the embedded files of a
+// declaration, and the top-level getters and variables it reads and the
+// functions making beans it calls.
 class _ModuleReferences extends _DeferredProxies {
   final reads = <Element>{};
   final definitions = <({String name, String file})>{};
+  final resources = <String>{};
 
   @override
   void visitSimpleIdentifier(SimpleIdentifier node) {
@@ -3139,6 +3206,17 @@ class _ModuleReferences extends _DeferredProxies {
     }
   }
 
+  // The text of the constant [expression]: a literal, or a name.
+  static String? _constant(AstNode expression) => switch (expression) {
+    StringLiteral(:final stringValue) => stringValue,
+    SimpleIdentifier(element: GetterElement(:final variable)) ||
+    PrefixedIdentifier(element: GetterElement(:final variable)) ||
+    PropertyAccess(
+      propertyName: SimpleIdentifier(element: GetterElement(:final variable)),
+    ) => variable.computeConstantValue()?.toStringValue(),
+    _ => null,
+  };
+
   // Whether [type] holds bean definitions: a `BeanDefinition`, a
   // `BeanModule`, or a type of them (`List<BeanDefinition<Object>>`), what
   // a function returns that makes a module's beans. Other functions are
@@ -3152,7 +3230,8 @@ class _ModuleReferences extends _DeferredProxies {
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
     super.visitInstanceCreationExpression(node);
     final type = node.staticType;
-    if (type is! InterfaceType || type.element.name != 'BeanDefinition') {
+    if (type is! InterfaceType ||
+        !const {'BeanDefinition', 'BeanModule'}.contains(type.element.name)) {
       return;
     }
     final arguments = {
@@ -3160,6 +3239,15 @@ class _ModuleReferences extends _DeferredProxies {
         if (argument is NamedArgument)
           argument.name.lexeme: argument.argumentExpression,
     };
+    if (type.element.name == 'BeanModule') {
+      if (arguments['resources'] case SetOrMapLiteral(:final elements)) {
+        resources.addAll([
+          for (final element in elements)
+            if (element is MapLiteralEntry) ?_constant(element.key),
+        ]);
+      }
+      return;
+    }
     final name = switch (arguments['name']) {
       StringLiteral(:final stringValue?) => stringValue,
       _ => null,

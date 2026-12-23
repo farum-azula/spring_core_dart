@@ -1137,19 +1137,24 @@ Among the checks:
 - **Resource locations.** Every property of type `ResourceLocation`, of
   any package the application uses (listed as `locations` in its
   `spring_metadata.json`), is checked in the configuration without a
-  profile and in every profile: a `resources:` location or a plain path
-  is a file of a resources directory, an `asset:` location is a Flutter
-  asset that exists and is declared under `flutter: assets:` of its
+  profile and with every profile: a `resources:` location or a plain path
+  is a file of the application or of a package it depends on, an `asset:`
+  location of a Flutter app is an asset that exists and is declared in its
   package's `pubspec.yaml` (`asset:packages/<package>/<path>` in that
   package's), a `github:` location has the form
-  `github:owner/repo/path@ref`, an `http://` address has
-  `spring.remote.allow-insecure`, a `sha256` is 64 hexadecimal digits.
-  The themes of `spring.flutter.theme.*` are checked the same way by the
-  keys builder: every image (`background.image`, the screens' and the
-  splash's backgrounds, `splash.logo.source`, an image token, a
-  `fallback`), whose path without a prefix is an asset, and the file of a
-  theme (`location`), whose path without a prefix is in `lib/resources/`.
-  Every problem comes in one report
+  `github:owner/repo/path@ref`, an `http://` address is allowed by a
+  configuration file (`spring.remote.allow-insecure: true`, or
+  `${ALLOW_INSECURE:false}` when the environment decides), a `sha256` is
+  64 hexadecimal digits. The locations of the themes
+  (`spring.flutter.theme.*`) are checked by the keys builder: every image
+  (`background.image`, the screens' and the splash's backgrounds,
+  `splash.logo.source`, an image token, a `fallback`), whose path without
+  a prefix is an asset, and the file of a theme (`location`), whose path
+  without a prefix is in `lib/resources/`. A placeholder the files do not
+  define (any placeholder, in a theme) and the prefix of a
+  `ProtocolResolver` bean are left to the start; a package with a
+  `hook/build.dart`, which may make an asset, is only warned. Every
+  problem comes in one report
   ([Resource locations](https://farum-azula.org/docs/resource-locations)).
 - **AOP.** Every advice and `@Pointcut` expression is parsed with the
   runtime's own parser, so a pointcut accepted here is accepted at

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:spring_web_dart/src/http_headers.dart';
+import 'package:spring_web_dart/src/http_secrets.dart';
 import 'package:spring_web_dart/src/websocket/platform_web_socket_stub.dart'
     if (dart.library.io) 'package:spring_web_dart/src/websocket/platform_web_socket_io.dart'
     if (dart.library.js_interop) 'package:spring_web_dart/src/websocket/platform_web_socket_web.dart'
@@ -230,9 +231,15 @@ class WebSocketException implements Exception {
   /// `connect`.
   final bool isTimeout;
 
+  /// The [message] and the [url], whose password and secret query
+  /// parameters (a token a browser sends there) are masked by
+  /// [HttpSecrets.maskedUrl].
   @override
-  String toString() =>
-      'WebSocketException: $message${url == null ? '' : ' ($url)'}';
+  String toString() {
+    final url = this.url;
+    return 'WebSocketException: $message'
+        '${url == null ? '' : ' (${HttpSecrets.maskedUrl(url)})'}';
+  }
 }
 
 /// Why a WebSocket connection closed: the numeric code and optional

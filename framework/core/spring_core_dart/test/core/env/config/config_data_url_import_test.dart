@@ -381,6 +381,22 @@ void main() {
       expectNoSecretLogged();
     });
 
+    test('an import no loader reads, one of an unknown charset, and one '
+        'whose address does not parse', () async {
+      for (final location in [
+        plain('/app.toml'),
+        '${imported('/app.properties')}[encoding=klingon]',
+        'http://ada:#$password@127.0.0.1/app.yml?token=$token',
+      ]) {
+        await expectLater(
+          process(env({'spring.config.import': location})),
+          throwsA(isA<Object>().having((e) => '$e', 'message', noSecret)),
+          reason: location,
+        );
+      }
+      expectNoSecretLogged();
+    });
+
     test('an optional import that is missing, and one that loads', () async {
       final environment = env({
         'spring.config.import': [

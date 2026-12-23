@@ -392,8 +392,11 @@ a location without a pin). Every feature reads one through the
 starter, the headers of the HTTP service group whose base URL the address
 starts with), the pin, `spring.remote.allow-insecure` (an `http://`
 address stops the start unless it is `true`) and `spring.remote.max-size`
-(64 MB: a larger file fails, an address as soon as that is known). `check`
-reports every location that cannot be read at once.
+(64 MB, `-1` for no limit: a larger file fails, an address as soon as that
+is known). `check` reports every location that cannot be read at once.
+`evict` forgets the copy a cache keeps of an address (the Flutter starter
+keeps what it downloads): call it when what was read is no file of its kind,
+so that the next read asks the server.
 
 ```yaml
 app:

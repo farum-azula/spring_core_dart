@@ -49,8 +49,9 @@ abstract final class SpringMetadata {
 
   /// The metadata of [package] as a JSON-ready map.
   ///
-  /// [locations] are the properties whose value is a `ResourceLocation`
-  /// (left out when there are none).
+  /// [locations] are the properties whose value is a `ResourceLocation`,
+  /// each with the name of the class that reads it (left out when there are
+  /// none).
   /// [autoConfigurations] are an application's: the modules of its
   /// dependencies its build keeps; `null` leaves the key out.
   /// [starters] are the entries of the packages' parts
@@ -62,7 +63,7 @@ abstract final class SpringMetadata {
     required List<Map<String, Object?>> hints,
     required List<Map<String, Object?>> beans,
     required Iterable<String> profiles,
-    Iterable<String> locations = const [],
+    Map<String, String> locations = const {},
     List<String>? autoConfigurations,
     Map<String, Object?> starters = const {},
   }) {
@@ -93,7 +94,11 @@ abstract final class SpringMetadata {
           ),
       ],
       'profiles': profiles.toSet().toList()..sort(),
-      if (locations.isNotEmpty) 'locations': locations.toSet().toList()..sort(),
+      if (locations.isNotEmpty)
+        'locations': [
+          for (final name in locations.keys.toList()..sort())
+            {'name': name, 'class': locations[name]},
+        ],
       if (autoConfigurations != null)
         'autoConfigurations': autoConfigurations.toSet().toList()..sort(),
       ...starters,

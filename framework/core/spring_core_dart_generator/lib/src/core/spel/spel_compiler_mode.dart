@@ -35,16 +35,14 @@ enum SpelCompilerMode {
 
   static final _modes = Expando<SpelCompilerMode>('SpEL compiler mode');
 
-  /// The mode the configuration [resources] (the module's files by path
-  /// below `lib/resources/`) sets, read once for them. Throws an
-  /// [InvalidGenerationSource] for a value that is no mode (Spring's
+  /// The mode the configuration of [keys] sets, read once for them. Throws
+  /// an [InvalidGenerationSource] for a value that is no mode (Spring's
   /// `immediate` included: a compiled expression here always leaves a
   /// failure to the interpreter).
-  static SpelCompilerMode of(Map<String, String> resources) =>
-      _modes[resources] ??= _read(resources);
+  static SpelCompilerMode of(BuildKeys keys) => _modes[keys] ??= _read(keys);
 
-  static SpelCompilerMode _read(Map<String, String> resources) {
-    final value = BuildKeys(() => resources).property(spelCompilerModeKey);
+  static SpelCompilerMode _read(BuildKeys keys) {
+    final value = keys.property(spelCompilerModeKey);
     if (value == null) {
       return mixed;
     }

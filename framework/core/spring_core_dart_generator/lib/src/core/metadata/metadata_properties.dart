@@ -63,8 +63,10 @@ final class PropertyScanner {
 
   /// The properties whose value is a `ResourceLocation` of
   /// `spring_boot_dart` (a location and its `sha256`), or a class that
-  /// implements it: `spring.ffi.modules.*`. The build checks their values.
-  final locations = <String>{};
+  /// implements it (`spring.ffi.modules.*`), each with the name of the
+  /// `@ConfigurationProperties` class that reads it. The build of an
+  /// application checks their values.
+  final locations = <String, String>{};
 
   // Past this many levels a nested class is not followed any further.
   static const _maxDepth = 8;
@@ -117,13 +119,12 @@ final class PropertyScanner {
     final isCollection = !isMap && elementType != type;
     final inner = isMap ? _mapValue(type) : elementType;
     if (isResourceLocation(inner)) {
-      locations.add(
-        isMap
-            ? '$name.*'
-            : isCollection
-            ? '$name[*]'
-            : name,
-      );
+      final location = isMap
+          ? '$name.*'
+          : isCollection
+          ? '$name[*]'
+          : name;
+      locations[location] = path.first.displayName;
     }
     // A class of the same package with nothing to bind (a value such as
     // `DataSize` declared beside the properties) is a value, not a group.
@@ -245,10 +246,11 @@ final class PropertyScanner {
 
   // The bound members of [element]: the parameters of the one public
   // constructor with parameters (constructor binding), else the writable
-  // fields and the setters of the class and its superclasses, else (an
-  // immutable class of several constructors, such as a value with named
-  // ones) the parameters of the constructor its introspection makes it
-  // with: the `@JsonCreator` one, else the unnamed one.
+  // fields and the setters of the class and its superclasses. A class of
+  // several constructors with none of these (an immutable value with named
+  // ones) is made with the constructor of its introspection, the
+  // `@JsonCreator` one, else the unnamed one: its parameters, or the final
+  // collections the binder fills when it has none.
   Future<List<_Member>> _members(ClassElement element) async {
     final constructors = [
       for (final c in element.constructors)
@@ -258,7 +260,7 @@ final class PropertyScanner {
       return _parametersOf(element, constructors.single);
     }
     final result = await _writable(element);
-    if (result.isEmpty) {
+    if (result.every((member) => member.filled)) {
       final made =
           constructors.where(_jsonCreator.hasAnnotationOf).firstOrNull ??
           constructors.where((c) => (c.name ?? 'new') == 'new').firstOrNull;
@@ -297,7 +299,8 @@ final class PropertyScanner {
           ),
   ];
 
-  // The writable fields and the setters of [element] and its superclasses.
+  // The fields the binder sets, or fills (a final map, list or set), and
+  // the setters of [element] and its superclasses.
   Future<List<_Member>> _writable(ClassElement element) async {
     final result = <_Member>[];
     final seen = <String>{};
@@ -308,7 +311,7 @@ final class PropertyScanner {
             name.startsWith('_') ||
             field.isStatic ||
             !field.isOriginDeclaration ||
-            (field.isFinal && !field.isLate)) {
+            (field.isFinal && !field.isLate && !_isCollection(field.type))) {
           continue;
         }
         if (seen.add(name)) {
@@ -320,6 +323,7 @@ final class PropertyScanner {
               field,
               await _initializer(field),
               annotated: [field],
+              filled: field.isFinal && !field.isLate,
             ),
           );
         }
@@ -463,6 +467,10 @@ final class PropertyScanner {
 
   static bool _isMap(DartType type) =>
       type is InterfaceType && type.isDartCoreMap;
+
+  static bool _isCollection(DartType type) =>
+      _isMap(type) ||
+      type is InterfaceType && (type.isDartCoreList || type.isDartCoreSet);
 
   static DartType _mapValue(DartType type) =>
       (type as InterfaceType).typeArguments.length == 2
@@ -611,10 +619,15 @@ class _Member {
     this.documented,
     this.defaultValue, {
     required this.annotated,
+    this.filled = false,
   });
 
   /// The elements whose annotations count (a parameter and its field).
   final List<Element> annotated;
+
+  /// Whether it is a final map, list or set, which the binder fills instead
+  /// of setting it.
+  final bool filled;
 
   final String name;
   final DartType type;

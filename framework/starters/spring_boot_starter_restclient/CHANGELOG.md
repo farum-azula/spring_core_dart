@@ -1,7 +1,7 @@
 ## Unreleased
 
 - **Added:** the `urlFetcher` bean (`RestClientUrlFetcher`): the application context reads its addresses (a location of the configuration, `@Value`, `spring.config.import` after the start) with the client of the HTTP service group whose `base-url` the address starts with (its `default-header`, timeouts, redirects, the `RestClientHttpServiceGroupConfigurer` interceptors), else with a client of the `RestClientBuilder` setup. The host of an address written in the configuration is allowed by itself; private networks and loopback stay denied unless `spring.http.clients.allowed-addresses` opens them. With `spring.remote.allow-insecure`, an `https://` address with a certificate that is not valid is read by a transport that accepts it, under the same allow list. The exchanger's API and properties do not change.
-- **Added:** the `urlFetcher` bean reads a body as it arrives (`toEntityStream`): one larger than the request's limit (`spring.remote.max-size`, or a feature's own) stops the download as soon as its `Content-Length` or the bytes read show it. Every status is still the answer, and the body of an error status is not read.
+- **Added:** the `urlFetcher` bean stops a body at the request's limit (`spring.remote.max-size`, or a feature's own) as soon as its `Content-Length` or the bytes read show it (`HttpRequest.maxResponseBytes`). It is an ordinary call of the client: its interceptors see the body, its read timeout covers it, and it is logged. Every status is still the answer; the body of an error status is read up to the limit and dropped.
 
 ## 0.12.4
 

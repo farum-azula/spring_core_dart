@@ -851,6 +851,39 @@ void main() {
       );
       expect(server.requests, isEmpty);
     });
+
+    test('one that passes in an interceptor sends nothing either', () async {
+      server.when(HttpMethod.post, '/v1/orders').respond(204);
+      final slow = rest
+          .mutate()
+          .requestInterceptor(
+            ClientHttpRequestInterceptor.of((request, body, execution) async {
+              await Future<void>.delayed(const Duration(milliseconds: 60));
+              return await execution.execute(request, body);
+            }),
+          )
+          .build();
+      final passed = throwsA(
+        isA<ResourceAccessException>().having(
+          (e) => e.cause,
+          'cause',
+          isA<RequestDeadlineExceededException>(),
+        ),
+      );
+      await RequestDeadline.run(const Duration(milliseconds: 20), () async {
+        await expectLater(
+          slow.post().uri('/orders').retrieve().toBodilessEntity(),
+          passed,
+        );
+      });
+      await RequestDeadline.run(const Duration(milliseconds: 20), () async {
+        await expectLater(
+          slow.post().uri('/orders').retrieve().toEntityStream(),
+          passed,
+        );
+      });
+      expect(server.requests, isEmpty);
+    });
   });
 
   test('sensitive headers and parameters are never logged', () async {
@@ -885,6 +918,28 @@ void main() {
       expect(log, isNot(contains(secret)));
     }
   });
+
+  test(
+    'the log shows an address without its password, and any query',
+    () async {
+      final lines = <String>[];
+      final stop = SpringLog.listen((record) => lines.add(record.message));
+      SpringLog.setLevel('web.client.RestClient', SpringLogLevel.debug);
+      addTearDown(() {
+        stop();
+        SpringLog.setLevel('web.client.RestClient', null);
+      });
+      server.when(HttpMethod.get, '/latin.yml').respond(200, body: 'a: 1');
+      // %E9 is no UTF-8.
+      final url = Uri.parse('https://ada:pa55w0rd@cdn.test/latin.yml?name=%E9');
+      final text = await rest.get().uri(url).retrieve().body<String>();
+      expect(text, 'a: 1');
+      expect(
+        lines.first,
+        '---> GET https://ada:***@cdn.test/latin.yml?name=%E9',
+      );
+    },
+  );
 
   group('streams', () {
     test('server-sent events as objects, through the interceptors', () async {

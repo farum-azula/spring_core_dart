@@ -15,9 +15,10 @@ import 'package:spring_core_dart/src/core/secret_names.dart';
 /// equivalent; it opens a `java.net.URLConnection` directly.
 abstract final class UrlAccess {
   /// The answer to [request], whatever its status: the body read for a
-  /// `GET` below 300, drained otherwise, redirects followed as
-  /// [UrlRedirects] says. Throws the [IOException] of a server that gives
-  /// no answer, or none within [timeout].
+  /// `GET` below 300, left unread otherwise (the connection is closed),
+  /// redirects followed as [UrlRedirects] says. Throws the [IOException]
+  /// of a server that gives no answer, or none within [timeout], naming
+  /// the URL with its password and secret query parameters masked.
   static Future<UrlAnswer> exchange(
     UrlRequest request, {
     required Duration timeout,
@@ -26,15 +27,16 @@ abstract final class UrlAccess {
     if (request.allowInsecure) {
       client.badCertificateCallback = (_, _, _) => true;
     }
+    final shown = SecretNames.maskedUrl('${request.url}');
     try {
       final answer = await _exchange(client, request).timeout(
         timeout,
-        onTimeout: () => throw HttpException(
-          'Cannot read URL [${SecretNames.maskedUrl('${request.url}')}]: '
-          'no answer within $timeout',
-        ),
+        onTimeout: () => throw HttpException('no answer within $timeout'),
       );
       return answer;
+    } on HttpException catch (error) {
+      // Its own text would end with the URL, secrets and all.
+      throw HttpException('Cannot read URL [$shown]: ${error.message}');
     } finally {
       client.close(force: true);
     }
@@ -66,13 +68,13 @@ abstract final class UrlAccess {
         allowInsecure: request.allowInsecure,
       );
       if (next != null) {
-        await response.drain<void>();
+        // Not read: a body that stalls would hold the read up.
+        response.listen(null).cancel().ignore();
         sent = UrlRedirects.headers(url, next, sent);
         url = next;
         continue;
       }
       if (request.method != 'GET' || status >= 300) {
-        await response.drain<void>();
         return UrlAnswer(status: status, headers: headers);
       }
       final plain =

@@ -1,10 +1,8 @@
 import 'package:build/build.dart';
-import 'package:spring_core_dart/core.dart' show StandardEnvironment;
-import 'package:spring_core_dart_generator/src/core/builder/build_environment.dart';
 import 'package:spring_core_dart_generator/src/flutter/spring_key_files.dart';
-import 'package:spring_core_dart_generator/src/flutter/theme_references.dart';
 import 'package:spring_core_dart_generator/src/flutter/typed_theme_keys.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_loader_zoom.dart';
+import 'package:spring_core_dart_generator/src/flutter/web_page_configuration.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_head.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_loader.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_part.dart';
@@ -17,42 +15,38 @@ import 'package:spring_core_dart_generator/src/packages.dart';
 /// The policy allows an inline script by the hash of exactly the text
 /// between its tags ([WebPageHead.hashOf]), so the page and the policy must
 /// agree to the byte. The development server's policy and the one the
-/// build writes into `web/_headers` both take [sources], so they allow the
+/// build writes into `web/_headers` both take [ofPage], so they allow the
 /// same scripts.
 abstract final class WebPageScripts {
   /// The `'sha256-...'` hashes and origins the scripts of the page of
-  /// [buildStep]'s app need, from the config files [texts] of
-  /// `lib/resources/` read as the page's builder reads them (with the
-  /// files they import from the dependencies, the profile files after the
-  /// files without one, as in a browser): the page
-  /// loader's script when the app has a splash, with the lock of
-  /// `spring.flutter.web.loader.zoom` or without it (or the script of
-  /// `wasm-allow-list` without one), the swipe block's with
-  /// `spring.flutter.web.page.swipe-to-close: false` (or a page part that
-  /// keeps the page open), the pixel ratio block's with `max-pixel-ratio`,
-  /// and what the packages' page parts need (Telegram's script and its
-  /// early script). None for an app without `spring_boot_starter_flutter`.
+  /// [buildStep]'s app need, whose own files of `lib/resources/` are [own],
+  /// by path: those of the page's configuration ([ofPage]). None for an app
+  /// without `spring_boot_starter_flutter`.
   static Future<List<String>> sources(
     BuildStep buildStep,
-    Map<String, String> texts,
+    Map<String, String> own,
   ) async {
     if (!await SpringKeyFiles.usesFlutterStarter(buildStep)) {
       return const [];
     }
-    // With the files the config imports from the dependencies (a library's
-    // theme), as the page's builder reads them.
-    final all = await SpringKeyFiles.withImports(buildStep, texts);
-    final diagnostics = KeysDiagnostics();
-    final set = ThemeSet.read(
-      SpringKeyFiles.readProperties(all, diagnostics, profilesLast: true),
-      diagnostics,
-    );
-    StandardEnvironment? environment;
-    try {
-      environment = readPlatformEnvironment(all, profiles: const ['web']);
-    } on Exception {
-      environment = null; // the config's own reading reports it
-    }
+    final configuration = await WebPageConfiguration.of(buildStep, own);
+    return await ofPage(buildStep, configuration);
+  }
+
+  /// The `'sha256-...'` hashes and origins the scripts of the page made from
+  /// [configuration] need: the page loader's script when the app has a
+  /// splash, with the lock of `spring.flutter.web.loader.zoom` or without it
+  /// (or the script of `wasm-allow-list` without one), the swipe block's with
+  /// `spring.flutter.web.page.swipe-to-close: false` (or a page part that
+  /// keeps the page open), the pixel ratio block's with `max-pixel-ratio`,
+  /// and what the packages' page parts need (Telegram's script and its
+  /// early script).
+  static Future<List<String>> ofPage(
+    BuildStep buildStep,
+    WebPageConfiguration configuration,
+  ) async {
+    final set = configuration.themes(KeysDiagnostics());
+    final environment = configuration.environment;
     String? page(String key) {
       try {
         final value = environment

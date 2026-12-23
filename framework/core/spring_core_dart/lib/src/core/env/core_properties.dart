@@ -102,8 +102,8 @@ class RemoteProperties {
 
   /// The most a location outside the build may hold (a theme, an image, a
   /// WebAssembly module, a 3D model, an A2UI catalog), unless the feature
-  /// has a smaller limit of its own: a larger one fails as soon as that is
-  /// known, from its `Content-Length` or from the bytes read, so a server
-  /// cannot fill the memory.
+  /// has a smaller limit of its own; `-1` for no limit. A larger one fails
+  /// as soon as that is known, from its `Content-Length` or from the bytes
+  /// read, so a server cannot fill the memory.
   DataSize maxSize = DataSize.ofMegabytes(64);
 }

@@ -405,6 +405,7 @@ final class DefaultRestClient implements RestClient {
 
   /// Sends [request] whole (the terminal of a normal call).
   Future<HttpResponse> send(HttpRequest request, List<int>? body) async {
+    checkDeadline(request);
     final sent = prepared(request, body);
     final watch = _logRequest(sent);
     try {
@@ -412,7 +413,36 @@ final class DefaultRestClient implements RestClient {
       _logResponse(response.statusCode, watch);
       return response;
     } on HttpTransportException catch (error) {
-      _logFailure(error, watch);
+      _logFailure(error.message, watch);
+      throw accessFailure(sent, error);
+    } on DataBufferLimitException catch (error) {
+      _logFailure(error.message, watch);
+      rethrow;
+    }
+  }
+
+  /// Sends [request] (the terminal of a streamed call): a 2xx answer once
+  /// its headers are there, its body still coming; any other one read
+  /// whole, as [send] reads it.
+  Future<StreamedAnswer> connect(HttpRequest request, List<int>? body) async {
+    checkDeadline(request);
+    final sent = prepared(request, body);
+    final watch = _logRequest(sent);
+    try {
+      final answer = await transport.stream(sent);
+      _logResponse(answer.statusCode, watch);
+      if (!answer.isSuccess) {
+        final whole = await answer.read();
+        return StreamedAnswer(whole);
+      }
+      final head = HttpResponse(
+        answer.statusCode,
+        headers: answer.headers,
+        request: answer.request ?? sent,
+      );
+      return StreamedAnswer(head, live: answer);
+    } on HttpTransportException catch (error) {
+      _logFailure(error.message, watch);
       throw accessFailure(sent, error);
     }
   }
@@ -421,7 +451,8 @@ final class DefaultRestClient implements RestClient {
     if (!_log.isEnabled(SpringLogLevel.debug)) {
       return null;
     }
-    _log.debug('---> ${request.method.value} ${_maskedUrl(request.url)}');
+    final shown = HttpSecrets.maskedUrl(request.url, mask: '***');
+    _log.debug('---> ${request.method.value} $shown');
     if (_log.isEnabled(SpringLogLevel.trace)) {
       final lines = <String>[];
       request.headers.forEach((name, values) {
@@ -446,34 +477,23 @@ final class DefaultRestClient implements RestClient {
     }
   }
 
-  void _logFailure(HttpTransportException error, Stopwatch? watch) {
+  void _logFailure(String message, Stopwatch? watch) {
     if (watch != null) {
-      _log.debug(
-        '<--- ERROR ${error.message} (${watch.elapsedMilliseconds} ms)',
-      );
+      _log.debug('<--- ERROR $message (${watch.elapsedMilliseconds} ms)');
     }
   }
+}
 
-  // The URL with the values of credential query parameters as `***`.
-  static String _maskedUrl(Uri url) {
-    if (!url.hasQuery ||
-        !url.queryParametersAll.keys.any(HttpSecrets.isSensitiveParameter)) {
-      return '$url';
-    }
-    final masked = url.query
-        .split('&')
-        .map((pair) {
-          final equals = pair.indexOf('=');
-          final name = Uri.decodeQueryComponent(
-            equals < 0 ? pair : pair.substring(0, equals),
-          );
-          return equals >= 0 && HttpSecrets.isSensitiveParameter(name)
-              ? '${pair.substring(0, equals)}=***'
-              : pair;
-        })
-        .join('&');
-    return url.replace(query: masked).toString();
-  }
+/// The answer to a streamed call ([DefaultRestClient.connect]).
+final class StreamedAnswer {
+  /// The answer the interceptors see as [response].
+  StreamedAnswer(this.response, {this.live});
+
+  /// The status and headers, and the whole body when it was read.
+  final HttpResponse response;
+
+  /// The answer whose body is still coming, or `null` when it was read.
+  final StreamedHttpResponse? live;
 }
 
 final class _Chain implements ClientHttpRequestExecution {
@@ -835,7 +855,9 @@ final class _ResponseSpec implements ResponseSpec {
 
   // One streamed request through the interceptors: the interceptors see
   // the status and headers (and the whole body of an error), the stream
-  // gets the body.
+  // gets the body. An interceptor may send the request again, or fail: an
+  // answer that is not the one returned is closed, also one that comes
+  // after it (the slower of two requests sent at once).
   Future<StreamedHttpResponse> _connect(
     _Cancellation cancellation, {
     Map<String, String>? extra,
@@ -846,34 +868,33 @@ final class _ResponseSpec implements ResponseSpec {
       throw const _StreamCancelled();
     }
     client.checkDeadline(request);
-    StreamedHttpResponse? streamed;
-    late final HttpResponse placeholder;
-    final response = await client.intercepted(request, (request, body) async {
-      final sent = client.prepared(request, body);
-      final StreamedHttpResponse answer;
-      try {
-        answer = await client.transport.stream(sent);
-      } on HttpTransportException catch (error) {
-        throw client.accessFailure(sent, error);
-      }
-      if (!answer.isSuccess) {
-        return await answer.read();
-      }
-      streamed = answer;
-      return placeholder = HttpResponse(
-        answer.statusCode,
-        headers: answer.headers,
-        request: answer.request ?? sent,
-      );
-    });
-    final live = streamed;
-    if (live != null && identical(response, placeholder)) {
-      return live;
+    final live = Map<HttpResponse, StreamedHttpResponse>.identity();
+    var settled = false;
+    final HttpResponse response;
+    try {
+      response = await client.intercepted(request, (request, body) async {
+        final answer = await client.connect(request, body);
+        if (answer.live case final streamed?) {
+          if (settled) {
+            _close(streamed);
+          } else {
+            live[answer.response] = streamed;
+          }
+        }
+        return answer.response;
+      });
+    } on Object {
+      live.values.forEach(_close);
+      rethrow;
+    } finally {
+      settled = true;
+    }
+    final returned = live.remove(response);
+    live.values.forEach(_close);
+    if (returned != null) {
+      return returned;
     }
     // An interceptor answered by itself: its response is the stream.
-    if (live != null) {
-      unawaited(live.discard());
-    }
     if (!response.isSuccess) {
       await _applyStatusHandlers(response.request ?? request, response);
       // A handler let the status through: an entity keeps it (a 304 for a
@@ -899,6 +920,9 @@ final class _ResponseSpec implements ResponseSpec {
       request: response.request ?? request,
     );
   }
+
+  static void _close(StreamedHttpResponse response) =>
+      response.discard().ignore();
 
   @override
   EventStream<T> eventStream<T>({TypeInfo<T>? type, SseReconnect? reconnect}) {

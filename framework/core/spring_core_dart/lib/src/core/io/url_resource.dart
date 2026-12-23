@@ -52,13 +52,14 @@ class UrlResource extends AbstractResource {
   /// says that the address comes from the application's configuration or
   /// code, [allowInsecure] that `spring.remote.allow-insecure` allows a
   /// certificate that is not valid, [maxBytes] the most of it that is read
-  /// (see [UrlRequest]).
+  /// (see [UrlRequest]), [sha256] the digest its content is pinned to.
   const UrlResource(
     this.url, {
     this._fetcher = const PlatformUrlFetcher(),
     this.configured = false,
     this.allowInsecure = false,
     this.maxBytes,
+    this.sha256,
   });
 
   /// The URL that is requested.
@@ -72,22 +73,34 @@ class UrlResource extends AbstractResource {
   final bool allowInsecure;
 
   /// The most bytes read of it (`spring.remote.max-size` for a location of
-  /// the configuration); `null` for no limit.
+  /// the configuration); `null` or a negative number for no limit.
   final int? maxBytes;
+
+  /// The SHA-256 its content is pinned to, in lowercase hexadecimal (the
+  /// `sha256` of a location of the configuration), or `null`. A cache gives
+  /// no kept copy with another one: the file at the address and its pin
+  /// change together, in a new version of the application. Reading does not
+  /// check it; `ResourceLocations` does.
+  final String? sha256;
 
   final UrlFetcher _fetcher;
 
   /// The same resource marked as an address of the application's
   /// configuration or code; [allowInsecure] when insecure connections are
-  /// allowed, [maxBytes] the most of it that is read.
-  UrlResource asConfigured({bool allowInsecure = false, int? maxBytes}) =>
-      UrlResource(
-        url,
-        fetcher: _fetcher,
-        configured: true,
-        allowInsecure: allowInsecure,
-        maxBytes: maxBytes,
-      );
+  /// allowed, [maxBytes] the most of it that is read, [sha256] the digest
+  /// it is pinned to.
+  UrlResource asConfigured({
+    bool allowInsecure = false,
+    int? maxBytes,
+    String? sha256,
+  }) => UrlResource(
+    url,
+    fetcher: _fetcher,
+    configured: true,
+    allowInsecure: allowInsecure,
+    maxBytes: maxBytes,
+    sha256: sha256,
+  );
 
   /// Always `true`, because the server cannot be asked synchronously; use
   /// [existsAsync] to find out.
@@ -113,6 +126,9 @@ class UrlResource extends AbstractResource {
         answer = await _fetcher.fetch(_request('GET'));
       }
       return answer.status != 404 && answer.status != 410;
+    } on DataBufferLimitException {
+      // Too large to read, so it is there.
+      return true;
     } on Exception {
       return false;
     }
@@ -147,12 +163,13 @@ class UrlResource extends AbstractResource {
     Map<String, String> headers = const {},
     int? maxBytes,
   }) async {
-    final answer = await _fetcher.fetch(
-      _request('GET', maxBytes: maxBytes).withHeaders(headers),
-    );
+    final request = _request('GET', maxBytes: maxBytes).withHeaders(headers);
+    final answer = await _fetcher.fetch(request);
     if (answer.status >= 300 && answer.status != 304) {
       throw UrlAccess.failure(url, answer.status);
     }
+    // For a fetcher that does not know the limit.
+    request.checkSize(answer.bytes.length);
     return answer;
   }
 
@@ -182,6 +199,11 @@ class UrlResource extends AbstractResource {
     return answer.bytes;
   }
 
+  /// Forgets the copy a cache keeps of the file, so that the next read asks
+  /// the server. This one keeps none; the Flutter starter's, which it does,
+  /// removes it.
+  Future<void> evict() async {}
+
   /// The resource at [relativePath] resolved against this URL, such as a
   /// profile variant next to a config file. A leading `/` is ignored, as
   /// in Spring, so the path stays relative to this URL's directory.
@@ -201,9 +223,14 @@ class UrlResource extends AbstractResource {
     method: method,
     configured: configured,
     allowInsecure: allowInsecure,
-    maxBytes: switch ((maxBytes, this.maxBytes)) {
-      (final int given, final int own) => given < own ? given : own,
-      (final given, final own) => given ?? own,
-    },
+    maxBytes: _smaller(maxBytes, this.maxBytes),
   );
+
+  // The smaller of two limits; one that is `null` or negative limits
+  // nothing.
+  static int? _smaller(int? a, int? b) => switch ((a, b)) {
+    (final int a, final int b) when a >= 0 && b >= 0 => a < b ? a : b,
+    (final int a, _) when a >= 0 => a,
+    _ => b,
+  };
 }

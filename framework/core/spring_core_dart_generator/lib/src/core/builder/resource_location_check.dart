@@ -4,10 +4,11 @@ import 'package:build/build.dart' hide Resource;
 import 'package:path/path.dart' as p;
 import 'package:source_gen/source_gen.dart';
 import 'package:spring_core_dart/core.dart';
-import 'package:spring_core_dart_generator/src/core/builder/build_download.dart';
-import 'package:spring_core_dart_generator/src/core/builder/build_environment.dart';
 import 'package:spring_core_dart_generator/src/core/builder/build_inclusion.dart';
+import 'package:spring_core_dart_generator/src/core/builder/config_files.dart';
+import 'package:spring_core_dart_generator/src/core/builder/config_reading.dart';
 import 'package:spring_core_dart_generator/src/core/builder/flutter_assets.dart';
+import 'package:spring_core_dart_generator/src/core/builder/location_rules.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
 import 'package:spring_core_dart_generator/src/core/builder/spring_builder.dart';
 
@@ -15,188 +16,326 @@ import 'package:spring_core_dart_generator/src/core/builder/spring_builder.dart'
 /// names: every value of a property of type `ResourceLocation` (the
 /// `locations` of the `spring_metadata.json` of each package it reaches:
 /// `spring.ffi.modules.*`, `spring.ai.a2ui.catalogs[*]`,
-/// `spring.flutter.scene.models.*`, its own), in the configuration without
-/// a profile and with each of its profiles. A `resources:` file (or a path
-/// without a prefix) that is not in `lib/resources/`, an `asset:` that is
-/// missing or not declared in its package's `pubspec.yaml`
-/// (`asset:packages/<package>/<path>` in that package's), a `github:` location
-/// without an owner, a repository and a path, an `http://` address while
-/// `spring.remote.allow-insecure` is off, a `sha256` that is not 64
-/// hexadecimal digits: the build fails, naming all of them at once. A
-/// prefix of an application's own `ProtocolResolver` is left to the
-/// start, which knows its beans.
+/// `spring.flutter.scene.models.*`, its own), as the application's files
+/// give it by themselves and with each of their profiles ([ConfigReading]).
+///
+/// It fails the build, naming all of them at once, for what the start would
+/// refuse or not find:
+///
+/// - a `resources:` file (or a path without a prefix) that neither the
+///   application nor a package it reaches has;
+/// - in a Flutter app, an `asset:` that is missing or not declared
+///   ([FlutterAssets]);
+/// - a `github:` location without an owner, a repository and a path;
+/// - an `http://` address that no file of the configuration allows
+///   (`spring.remote.allow-insecure`), or that a profile forbids itself;
+/// - a `sha256` that is not 64 hexadecimal digits.
+///
+/// What only the start knows is left to it: a value with a placeholder the
+/// files do not define, whatever its default, and the prefix of a
+/// `ProtocolResolver` bean. The locations of a feature whose
+/// auto-configuration the build leaves out are not read, so not checked.
 Future<void> checkResourceLocations(ModuleBuild build) async {
   if (!build.application || build.resources.isEmpty) {
     return;
   }
-  final patterns = await _locationPatterns(build.buildStep);
-  if (patterns.isEmpty) {
+  final properties = await _LocationProperty.reachedBy(build.buildStep);
+  if (properties.isEmpty) {
     return;
   }
-  final files = build.resources;
-  final problems = <String>{};
-  final readings = <String, StandardEnvironment>{};
-  try {
-    readings['the configuration'] = readPlatformEnvironment(
-      BuildKeys.baseConfiguration(files).files,
-      profiles: const [],
-    );
-    for (final profile in BuildKeys.profileNames(files)) {
-      readings['the profile $profile'] = readPlatformEnvironment(
-        files,
-        profiles: [profile],
-      );
-    }
-  } on Exception {
-    return;
-  }
-  for (final MapEntry(key: where, value: environment) in readings.entries) {
-    final blocks = <String, ({String? location, String? sha256})>{};
-    for (final source in environment.propertySources) {
-      if (source is! EnumerablePropertySource) {
-        continue;
-      }
-      for (final name in source.propertyNames) {
-        for (final pattern in patterns) {
-          final match = pattern.firstMatch(name);
-          if (match == null) {
-            continue;
-          }
-          final block = match[1]!;
-          final value = environment.getProperty(name)?.trim();
-          final found = blocks[block] ?? (location: null, sha256: null);
-          blocks[block] = switch (match[2]) {
-            '.sha256' => (location: found.location, sha256: value),
-            _ => (location: value, sha256: found.sha256),
-          };
-        }
-      }
-    }
-    final allowInsecure =
-        environment
-            .getProperty(RemoteAddressPolicy.property)
-            ?.trim()
-            .toLowerCase() ==
-        'true';
-    for (final MapEntry(key: property, value: (:location, :sha256))
-        in blocks.entries) {
-      for (final problem in await _problems(
-        build,
-        property,
-        location,
-        sha256,
-        allowInsecure: allowInsecure,
-      )) {
-        problems.add('$problem ($where)');
-      }
-    }
-  }
+  final problems = await _ResourceLocationCheck(build).run(properties);
   if (problems.isEmpty) {
     return;
   }
   build.collectErrors(
     () => throw InvalidGenerationSource(
-      'The locations of the configuration cannot be read:\n'
-      '${[for (final problem in problems) '  - $problem'].join('\n')}',
+      [
+        'The locations of the configuration cannot be read:',
+        for (final problem in problems) '  - $problem',
+      ].join('\n'),
     ),
   );
 }
 
-Future<List<String>> _problems(
-  ModuleBuild build,
-  String property,
-  String? location,
-  String? sha256, {
-  required bool allowInsecure,
-}) async {
-  final problems = <String>[];
-  if (sha256 != null &&
-      sha256.isNotEmpty &&
-      !RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(sha256)) {
-    problems.add(
-      '$property.sha256 is not a SHA-256 in hexadecimal (64 digits 0-9 and '
-      'a-f)',
-    );
-  }
-  if (location == null || location.isEmpty) {
-    return problems;
-  }
-  const asset = 'asset:';
-  if (location.startsWith(asset)) {
-    final problem = await FlutterAssets(
-      build.buildStep,
-      build.packageDirectories,
-    ).problem(location.substring(asset.length));
-    if (problem != null) {
-      problems.add('$property: $problem');
-    }
-    return problems;
-  }
-  const resources = 'resources:';
-  if (location.startsWith(resources) || !location.contains(':')) {
-    final path = location.startsWith(resources)
-        ? location.substring(resources.length)
-        : location;
-    final relative = path.replaceFirst(RegExp('^/+'), '');
-    final step = build.buildStep;
-    final directories = SpringBuilder.resourceDirectories(
-      p.url.dirname(step.inputId.path),
-    );
-    for (final directory in directories) {
-      if (await step.canRead(
-        AssetId(step.inputId.package, '$directory$relative'),
-      )) {
-        return problems;
-      }
-    }
-    problems.add(
-      '$property names $location, which is not in '
-      '${directories.reversed.join(', ')}',
-    );
-    return problems;
-  }
-  if (BuildDownload.isAddress(location)) {
-    final Uri address;
-    try {
-      address = BuildDownload.address(location, property: property);
-    } on ArgumentError catch (error) {
-      problems.add('${error.message} ($location)');
-      return problems;
-    }
-    if (RemoteAddressPolicy.insecure(address) && !allowInsecure) {
-      problems.add(
-        'the connection to $property ($address) is not secure: use https, '
-        'or set ${RemoteAddressPolicy.property}=true',
-      );
-    }
-  }
-  return problems;
-}
+// A property that names a location (`spring.ffi.modules.*`), of the package
+// [package]: [modules] are the auto-configuration modules with the bean of
+// the `@ConfigurationProperties` class that reads it, none when it is not in
+// one (an application's own).
+final class _LocationProperty {
+  const _LocationProperty(this.package, this.name, this.modules);
 
-Future<List<RegExp>> _locationPatterns(BuildStep buildStep) async {
-  final packages = await SpringBuilder.reachablePackages(buildStep);
-  final names = <String>{};
-  for (final package in {...?packages, buildStep.inputId.package}) {
+  final String package;
+
+  final String name;
+
+  final Set<String> modules;
+
+  // Those of the packages [buildStep]'s input reaches, its own among them.
+  static Future<List<_LocationProperty>> reachedBy(BuildStep buildStep) async {
+    final reached = await SpringBuilder.reachablePackages(buildStep);
+    return [
+      for (final package in {...?reached, buildStep.inputId.package})
+        ...await _of(buildStep, package),
+    ];
+  }
+
+  static Future<List<_LocationProperty>> _of(
+    BuildStep buildStep,
+    String package,
+  ) async {
     final id = AssetId(package, 'lib/spring_gen/spring_metadata.json');
     if (!await buildStep.canRead(id)) {
-      continue;
+      return const [];
     }
+    final Object? metadata;
     try {
-      final json = jsonDecode(await buildStep.readAsString(id));
-      if (json case {'locations': final List<Object?> locations}) {
-        names.addAll(locations.whereType<String>());
-      }
+      metadata = jsonDecode(await buildStep.readAsString(id));
     } on FormatException {
-      continue;
+      return const [];
     }
+    if (metadata is! Map || metadata['locations'] is! List) {
+      return const [];
+    }
+    return [
+      for (final location in metadata['locations'] as List)
+        if (location case {'name': final String name, 'class': final String of})
+          _LocationProperty(package, name, {
+            if (metadata['beans'] case final List<Object?> beans)
+              for (final bean in beans)
+                if (bean
+                    case {
+                      'type': final String type,
+                      'modules': final List<Object?> modules,
+                    }
+                    when type == of)
+                  ...modules.whereType<String>(),
+          }),
+    ];
   }
-  return [for (final name in names) _pattern(name)];
 }
 
-RegExp _pattern(String name) {
-  const any = r'[^.\[\]]+';
-  final block = [
-    for (final part in name.split('*')) RegExp.escape(part),
-  ].join(any).replaceAll('\\[$any\\]', r'\[\d+\]');
-  return RegExp('^($block)(\\.location|\\.sha256)?\$');
+final class _ResourceLocationCheck {
+  _ResourceLocationCheck(this._build);
+
+  final ModuleBuild _build;
+
+  ConfigFiles get _files => _build.configuration;
+
+  BuildStep get _step => _build.buildStep;
+
+  late final List<ConfigReading> _readings = ConfigReading.all(
+    _files.documents,
+  );
+
+  late final Future<Set<String>?> _reached = SpringBuilder.reachablePackages(
+    _step,
+  );
+
+  // `asset:` is a prefix of the Flutter starter; elsewhere it can only be
+  // one of the application's own `ProtocolResolver`.
+  late final Future<FlutterAssets?> _assets = () async {
+    final reached = await _reached;
+    return reached != null && reached.contains('spring_boot_starter_flutter')
+        ? await FlutterAssets.ofModule(_build)
+        : null;
+  }();
+
+  // The auto-configuration modules in the build.
+  late final Future<List<AutoConfigurationModuleVariable>> _modules = () async {
+    final modules = await SpringBuilder.autoConfigurationModules(
+      _step,
+      includeOwn: SpringBuilder.isExample(_step.inputId),
+    );
+    final keys = BuildKeys(_files.ofEveryProfile, warn: false);
+    return [
+      for (final module in modules)
+        if (_isBuilt(module, keys)) module,
+    ];
+  }();
+
+  static bool _isBuilt(
+    AutoConfigurationModuleVariable module,
+    BuildKeys keys,
+  ) {
+    try {
+      return SpringBuilder.moduleInclusion(module, keys) !=
+          BuildInclusion.never;
+    } on InvalidGenerationSourceError {
+      return true; // the build reports the key it cannot read
+    }
+  }
+
+  // The problems of the values of [properties], each once, with the
+  // readings it is in.
+  Future<List<String>> run(List<_LocationProperty> properties) async {
+    final found = <(String, String), List<ConfigReading>>{};
+    for (final property in properties) {
+      final nodes = [
+        for (final reading in _readings)
+          for (final node in reading.find(property.name)) (reading, node),
+      ];
+      if (nodes.isEmpty || !await _isRead(property)) {
+        continue;
+      }
+      for (final (reading, node) in nodes) {
+        for (final (name, problem) in await _problems(node, reading)) {
+          found.putIfAbsent((name, problem), () => []).add(reading);
+        }
+      }
+    }
+    return [
+      for (final MapEntry(key: (name, problem), value: readings)
+          in found.entries)
+        '$name (${_shown(readings)}): $problem',
+    ];
+  }
+
+  static String _shown(List<ConfigReading> readings) {
+    final profiles = [for (final reading in readings) reading.profile];
+    return profiles.contains(null)
+        ? 'the configuration'
+        : '${profiles.length == 1 ? 'the profile' : 'the profiles'} '
+              '${profiles.join(', ')}';
+  }
+
+  // Whether the application has the bean that reads [property]: it leaves
+  // the build with its auto-configuration.
+  Future<bool> _isRead(_LocationProperty property) async {
+    if (property.modules.isEmpty ||
+        property.package == _step.inputId.package &&
+            !SpringBuilder.isExample(_step.inputId)) {
+      return true;
+    }
+    final modules = await _modules;
+    return modules.any(
+      (module) =>
+          module.package == property.package &&
+          property.modules.contains(module.variable.name),
+    );
+  }
+
+  // The problems of the location [node] in [reading], by the name of the
+  // property. As the binder reads it, a plain text is the location, and
+  // what stands below the property is then not read.
+  Future<List<(String, String)>> _problems(
+    ConfigNode node,
+    ConfigReading reading,
+  ) async {
+    final plain = node.text ?? '';
+    final isPlain = plain.trim().isNotEmpty;
+    String? valueOf(String? text) {
+      final value = text == null ? null : reading.known(text);
+      return value == null || value.isEmpty ? null : value;
+    }
+
+    final location = valueOf(isPlain ? plain : node['location']);
+    final sha256 = valueOf(isPlain ? null : node['sha256']);
+    return [
+      if (location != null)
+        if (await _locationProblem('$node', location, reading)
+            case final problem?)
+          ('$node', problem),
+      if (sha256 != null)
+        if (LocationRules.sha256(sha256) case final problem?)
+          ('$node.sha256', problem),
+    ];
+  }
+
+  Future<String?> _locationProblem(
+    String property,
+    String location,
+    ConfigReading reading,
+  ) async {
+    const asset = 'asset:';
+    if (location.startsWith(asset)) {
+      final assets = await _assets;
+      final problem = await assets?.problem(location.substring(asset.length));
+      if (problem != null && !problem.certain) {
+        log.warning('$property: ${problem.message}.');
+        return null;
+      }
+      return problem?.message;
+    }
+    if (location.startsWith(Resources.prefix)) {
+      return await _resourceProblem(
+        location.substring(Resources.prefix.length),
+      );
+    }
+    if (!location.contains(':')) {
+      return await _resourceProblem(location);
+    }
+    return LocationRules.address(
+      location,
+      property: property,
+      insecureAllowed: _allowsInsecure(reading),
+    );
+  }
+
+  // Whether an address without TLS may be read with [reading]: when some
+  // start allows it ([ConfigFiles.allowsInsecure]), unless the profile of
+  // the reading is the one that turns it off.
+  bool _allowsInsecure(ConfigReading reading) {
+    final base = _readings.where((reading) => reading.profile == null);
+    final turnedOff =
+        _saysInsecure(reading) == false &&
+        base.every((reading) => _saysInsecure(reading) ?? true);
+    return !turnedOff && _files.allowsInsecure;
+  }
+
+  static bool? _saysInsecure(ConfigReading reading) {
+    final text = reading.property(RemoteAddressPolicy.property);
+    return text == null || text.trim().isEmpty
+        ? null
+        : LocationRules.allowsInsecure(reading.known(text) ?? text);
+  }
+
+  Future<String?> _resourceProblem(String path) async {
+    final file = Resources.normalize(path);
+    if (path.endsWith('/') || file != null && await _hasResource(file)) {
+      return null;
+    }
+    final directories = SpringBuilder.resourceDirectories(_entryDirectory);
+    return 'there is no file $path in ${directories.reversed.join(', ')} or '
+        'in lib/resources/ of a package the application depends on';
+  }
+
+  String get _entryDirectory => p.url.dirname(_step.inputId.path);
+
+  // Whether `resources:[path]` is found at run time: a file of the
+  // application or of a package it reaches, embedded or on disk, or one
+  // that the code of an auto-configuration module embeds.
+  Future<bool> _hasResource(String path) async {
+    if (_files.texts.containsKey(path)) {
+      return true;
+    }
+    final own = _step.inputId.package;
+    final reached = await _reached;
+    final places = [
+      for (final directory in SpringBuilder.resourceDirectories(
+        _entryDirectory,
+      ))
+        AssetId(own, '$directory$path'),
+      // The tests' own files, which `springBootTest` puts first.
+      if (_step.inputId.pathSegments.first == 'test')
+        AssetId(own, 'test/resources/$path'),
+      for (final package in {...?reached}..remove(own))
+        AssetId(package, 'lib/resources/$path'),
+    ];
+    for (final place in places) {
+      if (await _step.canRead(place) || _build.packageDirectories.has(place)) {
+        return true;
+      }
+    }
+    if (reached == null) {
+      return true; // a package the build does not know may have it
+    }
+    final reach = ModuleReach(_step.resolver);
+    for (final module in await _modules) {
+      final contents = await reach.of(module.variable);
+      if (contents.resources.contains(path)) {
+        return true;
+      }
+    }
+    return false;
+  }
 }

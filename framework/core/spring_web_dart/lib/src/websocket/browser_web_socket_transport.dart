@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:js_interop';
 import 'dart:typed_data';
 
+import 'package:spring_core_dart/core.dart' show SecretNames;
 import 'package:spring_web_dart/src/http_headers.dart';
 import 'package:spring_web_dart/src/websocket/web_socket_transport.dart';
 
@@ -62,7 +63,7 @@ class BrowserWebSocketTransport implements WebSocketTransport {
       )..binaryType = 'arraybuffer'.toJS;
     } catch (error) {
       throw WebSocketException(
-        'cannot connect: $error',
+        'cannot connect: ${SecretNames.maskedUrlsIn('$error')}',
         url: url,
         cause: error,
       );

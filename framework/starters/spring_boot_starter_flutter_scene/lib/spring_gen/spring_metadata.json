@@ -1740,6 +1740,9 @@
   ],
   "profiles": [],
   "locations": [
-    "spring.flutter.scene.models.*"
+    {
+      "name": "spring.flutter.scene.models.*",
+      "class": "SceneProperties"
+    }
   ]
 }

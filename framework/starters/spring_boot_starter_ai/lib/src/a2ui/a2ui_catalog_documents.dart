@@ -92,6 +92,8 @@ final class A2uiCatalogDocuments implements InitializingBean {
           (jsonDecode(utf8.decode(bytes)) as Map<Object?, Object?>).cast(),
         );
       } on Object catch (error) {
+        // The next start asks the server, not the copy a cache kept.
+        await _resources.evict(location);
         throw StateError(
           'The A2UI catalog $location of $name is no A2UI catalog '
           "document: ${'$error'.split('\n').first}",

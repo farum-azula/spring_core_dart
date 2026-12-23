@@ -2,6 +2,7 @@ import 'package:dart_spring_language_server/src/config/config_editor.dart';
 import 'package:dart_spring_language_server/src/data_model.dart';
 import 'package:dart_spring_language_server/src/derived_queries.dart';
 import 'package:dart_spring_language_server/src/diagnostics/dart_problems.dart';
+import 'package:dart_spring_language_server/src/index/asset_index.dart';
 import 'package:dart_spring_language_server/src/index/bean_index.dart';
 import 'package:dart_spring_language_server/src/index/class_index.dart';
 import 'package:dart_spring_language_server/src/index/code_key_index.dart';
@@ -12,7 +13,6 @@ import 'package:dart_spring_language_server/src/index/package_layout.dart';
 import 'package:dart_spring_language_server/src/index/pointcut_index.dart';
 import 'package:dart_spring_language_server/src/index/project_files.dart';
 import 'package:dart_spring_language_server/src/index/property_index.dart';
-import 'package:dart_spring_language_server/src/index/pubspec_assets.dart';
 import 'package:dart_spring_language_server/src/index/schema_index.dart';
 import 'package:dart_spring_language_server/src/index/screen_index.dart';
 import 'package:dart_spring_language_server/src/index/source_beans.dart';
@@ -91,8 +91,8 @@ final class ProjectModel {
   /// The screens of the navigation.
   late final screens = ScreenIndex(classes, packages, metadata);
 
-  /// The asset entries of the pubspecs.
-  late final assets = PubspecAssets();
+  /// The assets the pubspecs declare.
+  late final assets = AssetIndex();
 
   /// The entities and repositories of the data layer.
   late final data = DataModel(this);

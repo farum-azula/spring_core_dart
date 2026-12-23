@@ -13,8 +13,9 @@ import 'package:spring_boot_starter_telegram/src/client/telegram_api.dart';
 /// `attach://`).
 ///
 /// The token is in the group's base URL. The RestClient shows it in its
-/// debug log only (what debugging needs); a connection error, whose text
-/// would show it at any level, is thrown again with `bot***` instead.
+/// debug log only (what debugging needs); an error whose text would show it
+/// at any level (no connection, an answer that is not JSON, one over the size
+/// limit) is thrown again with `bot***` instead.
 final class HttpBotApiTransport implements BotApiTransport {
   /// Calls through [api] for [token]; [baseUrl] and [testEnvironment]
   /// make the address of a file to download.
@@ -76,7 +77,8 @@ final class HttpBotApiTransport implements BotApiTransport {
     );
   }
 
-  // [call], a connection error thrown again without the token.
+  // [call], an error that names the address (no connection, a gateway's HTML
+  // page, an answer over the size limit) thrown again without the token.
   Future<T> _masked<T>(Future<T> Function() call) async {
     try {
       return await call();
@@ -92,6 +94,10 @@ final class HttpBotApiTransport implements BotApiTransport {
               )
             : null,
       );
+    } on RestClientException catch (error) {
+      throw RestClientException(_hide(error.message));
+    } on DataBufferLimitException catch (error) {
+      throw DataBufferLimitException(_hide(error.message), limit: error.limit);
     }
   }
 

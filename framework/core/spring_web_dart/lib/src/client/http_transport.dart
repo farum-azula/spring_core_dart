@@ -59,7 +59,9 @@ abstract interface class HttpTransport {
   /// Every status code, `4xx` and `5xx` included, completes normally with
   /// an [HttpResponse]. The future fails with an [HttpTransportException]
   /// only when there is no response: the connection could not be opened
-  /// or broke, or the request's `timeout` or `readTimeout` ran out.
+  /// or broke, or the request's `timeout` or `readTimeout` ran out; and
+  /// with a `DataBufferLimitException` when a 2xx response is larger than
+  /// the request's `maxResponseBytes`.
   Future<HttpResponse> send(HttpRequest request);
 
   /// Sends [request] and completes as soon as the status and headers have

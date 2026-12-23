@@ -144,6 +144,15 @@ void main() {
       expect('${factory.expand('/books')}', 'https://api.neon.books/books');
     });
 
+    test('its text masks the password and the token of the base URL', () {
+      const factory = UriBuilderFactory('https://ada:s3cr3t@h/v1?token=t0k');
+      expect(
+        '$factory',
+        'UriBuilderFactory(https://ada:******@h/v1?token=******)',
+      );
+      expect('${const UriBuilderFactory()}', 'UriBuilderFactory()');
+    });
+
     test('a URI it expands is sent as it is by the RestClient', () async {
       server.when(HttpMethod.get, '/books').respond(200, body: 'ok');
       await rest

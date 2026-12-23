@@ -400,7 +400,7 @@ final class SpelExpressionCheck {
   /// error, and the build goes on as with the default.
   late final bool compiles = () {
     var mode = SpelCompilerMode.mixed;
-    build.collectErrors(() => mode = SpelCompilerMode.of(build.resources));
+    build.collectErrors(() => mode = SpelCompilerMode.of(build.keys));
     return mode.compiles;
   }();
 

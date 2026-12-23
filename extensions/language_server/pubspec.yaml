@@ -16,8 +16,9 @@ dependencies:
   analyzer: ">=14.0.0 <15.0.0"
   spring_boot_dart: ^0.12.4
   spring_core_dart: ^0.12.4
-  # Only lib/query_syntax.dart: the SQL lexer, the derived query grammar,
-  # the @PostgrestQuery parser and the schema of the migrations.
+  # Only lib/query_syntax.dart (the SQL lexer, the derived query grammar,
+  # the @PostgrestQuery parser and the schema of the migrations) and
+  # lib/pubspec_assets.dart (the assets a pubspec.yaml declares).
   spring_core_dart_generator: ^0.12.4
   yaml: ^3.1.0
 

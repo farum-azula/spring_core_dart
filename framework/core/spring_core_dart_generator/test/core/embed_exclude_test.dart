@@ -22,6 +22,18 @@ Future<(String, List<String>)> _module(
   String pubspec, {
   Map<String, String> resources = const {},
 }) async {
+  final (result, logs) = await _build(pubspec, resources: resources);
+  expect(result.errors, isEmpty);
+  return (
+    moduleText(result, AssetId('pkg', 'lib/spring_gen/main.spring.dart')),
+    logs,
+  );
+}
+
+Future<(TestBuilderResult, List<String>)> _build(
+  String pubspec, {
+  Map<String, String> resources = const {},
+}) async {
   final readerWriter = TestReaderWriter(
     rootPackage: 'pkg',
     flattenOutput: true,
@@ -51,11 +63,7 @@ spring:
     flattenOutput: true,
     onLog: (record) => logs.add(record.message),
   );
-  expect(result.errors, isEmpty);
-  return (
-    moduleText(result, AssetId('pkg', 'lib/spring_gen/main.spring.dart')),
-    logs,
-  );
+  return (result, logs);
 }
 
 void main() {
@@ -67,6 +75,36 @@ void main() {
     // '*.yml' cannot leave the configuration out.
     expect(module, contains("r'application.yml'"));
     expect(module, contains("r'messages.properties'"));
+  });
+
+  test('a glob of the list may have alternatives with a comma', () async {
+    final (module, _) = await _module(
+      'name: pkg\n',
+      resources: {
+        'application.yml':
+            'spring.resources.embed.exclude: ["images/*.{png,jpg}"]\n',
+        'images/a.png': 'A',
+        'images/b.jpg': 'B',
+        'images/c.svg': 'C',
+      },
+    );
+    expect(module, isNot(contains("r'images/a.png'")));
+    expect(module, isNot(contains("r'images/b.jpg'")));
+    expect(module, contains("r'images/c.svg'"));
+  });
+
+  test('a glob the build cannot know fails it: the files it keeps out would '
+      'get into the program', () async {
+    final (result, _) = await _build(
+      'name: pkg\n',
+      resources: {
+        'application.yml':
+            r'spring.resources.embed.exclude: [private/*, "${app.drafts}"]',
+        'private/prices.txt': 'PRICES',
+      },
+    );
+    expect(result.succeeded, isFalse);
+    expect(result.errors.join('\n'), contains('app.drafts'));
   });
 
   test('a file left out that is no Flutter asset is reported', () async {

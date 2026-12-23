@@ -6,9 +6,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:source_gen/source_gen.dart';
-import 'package:spring_core_dart/core.dart';
-import 'package:spring_core_dart_generator/src/core/builder/build_environment.dart';
-import 'package:spring_core_dart_generator/src/core/builder/build_inclusion.dart';
+import 'package:spring_core_dart_generator/src/core/builder/config_files.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
 import 'package:spring_core_dart_generator/src/ffi/ffi_exchange_model.dart';
 
@@ -271,7 +269,8 @@ final class FfiExchangeScanner {
   /// In an application, the build knows the modules its configuration
   /// files name (`spring.ffi.modules.<name>`, in any profile): an
   /// interface naming another fails the build. A configuration that names
-  /// none (its modules come from the environment, or a test's properties)
+  /// none (its modules come from the environment, or a test's properties),
+  /// or imports a file the build does not see ([ConfigFiles.complete]),
   /// leaves the check to the start, where the interface's bean asks for
   /// its module.
   static void checkModules(ModuleBuild build) {
@@ -279,8 +278,8 @@ final class FfiExchangeScanner {
     if (!build.application || exchanges.isEmpty) {
       return;
     }
-    final known = _configuredModules(build.resources);
-    if (known.isEmpty) {
+    final known = build.configuration.keysOf('spring.ffi.modules');
+    if (known.isEmpty || !build.configuration.complete) {
       return;
     }
     final names = known.toList()..sort();
@@ -299,27 +298,6 @@ final class FfiExchangeScanner {
         ),
       );
     }
-  }
-
-  static Set<String> _configuredModules(Map<String, String> files) {
-    const prefix = 'spring.ffi.modules.';
-    final environments = [
-      readPlatformEnvironment(
-        BuildKeys.baseConfiguration(files).files,
-        profiles: const [],
-      ),
-      for (final profile in BuildKeys.profileNames(files))
-        readPlatformEnvironment(files, profiles: [profile]),
-    ];
-    return {
-      for (final environment in environments)
-        for (final source in environment.propertySources)
-          if (source is EnumerablePropertySource)
-            for (final name in source.propertyNames)
-              if (name.startsWith(prefix) &&
-                  name.indexOf('.', prefix.length) > prefix.length)
-                name.substring(prefix.length, name.indexOf('.', prefix.length)),
-    };
   }
 }
 

@@ -1,3 +1,7 @@
+## Unreleased
+
+- **Fixed:** the log line of a request whose handler failed shows its address without the credentials of its query (`token`, `code`).
+
 ## 0.12.4
 
 - No changes of its own; released with the family version 0.12.4.

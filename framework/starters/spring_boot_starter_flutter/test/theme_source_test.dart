@@ -508,6 +508,73 @@ void main() {
       loader.dispose();
     });
 
+    test('the same content sent whole is only confirmed', () async {
+      server.handler = (_) => _ok(_ocean, etag: '"v1"');
+      var (themes, loader) = await start(refreshing);
+      loader.dispose();
+
+      now = now.add(const Duration(hours: 3));
+      server.handler = (_) => _ok(_ocean, etag: '"v2"');
+      (themes, loader) = await start(refreshing);
+      var notified = 0;
+      themes.addListener(() => notified++);
+      await loader.idle;
+      expect(notified, 0);
+      loader.dispose();
+      // Confirmed now, with the new validator.
+      server.requests.clear();
+      (themes, loader) = await start(refreshing);
+      expect(server.requests, isEmpty);
+      loader.dispose();
+      now = now.add(const Duration(hours: 3));
+      (themes, loader) = await start(refreshing);
+      await loader.idle;
+      expect(server.requests.single.headers['If-None-Match'], '"v2"');
+      loader.dispose();
+    });
+
+    test('each of the themes of one file gets its new values, whichever '
+        'reads it first', () async {
+      String file(String day, String night) =>
+          '''
+spring.flutter.theme.themes:
+  day: { colors.primary: '$day' }
+  night: { colors.primary: '$night' }
+''';
+      for (final validators in [true, false]) {
+        var version = 1;
+        server.handler = (request) {
+          final etag = '"v$version"';
+          return validators && request.headers['If-None-Match'] == etag
+              ? UrlAnswer(status: 304)
+              : _ok(
+                  version == 1
+                      ? file('#110000', '#001100')
+                      : file('#220000', '#002200'),
+                  etag: validators ? etag : null,
+                );
+        };
+        final (themes, loader) = await start({
+          'active': 'day',
+          'themes.day.location': _url,
+          'themes.day.refresh': '10ms',
+          'themes.night.location': _url,
+          'themes.night.refresh': '150ms',
+        });
+        expect(_primary(themes, 'night'), const Color(0xFF001100));
+        version = 2;
+        final watch = Stopwatch()..start();
+        while (_primary(themes, 'night') != const Color(0xFF002200)) {
+          expect(watch.elapsed, lessThan(const Duration(seconds: 20)));
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+        expect(_primary(themes, 'day'), const Color(0xFF220000));
+        loader.dispose();
+        await loader.idle;
+        await files.delete(ThemeSource.cacheRoot);
+      }
+    });
+
     test('an error on refresh keeps the cache shown', () async {
       server.handler = (_) => _ok(_ocean);
       var (themes, loader) = await start(refreshing);
@@ -636,6 +703,30 @@ void main() {
       server.handler = (_) => _ok(_ocean, type: 'text/plain; charset=utf-8');
       final (loaded, _) = await start(once);
       expect(_primary(loaded, 'ocean'), const Color(0xFFFF0000));
+    });
+
+    test('the log shows an address without its password and token', () async {
+      final lines = <String>[];
+      addTearDown(SpringLog.listen((record) => lines.add(record.message)));
+      const secret = {
+        'themes.ocean.location':
+            'https://ada:pa55w0rd@cdn.example.com/ocean.yml?token=s3cr3t',
+      };
+      server.handler = (_) => UrlAnswer(status: 503);
+      await start({...once, ...secret});
+      server.handler = (_) => _ok('$_ocean\nport: 8080\n');
+      await start({...once, ...secret});
+      final log = lines.join('\n');
+      const shown = 'https://ada:******@cdn.example.com/ocean.yml?token=******';
+      for (final line in [
+        '$shown could not be loaded',
+        'loaded from $shown',
+        '$shown has keys that are not a theme\'s, ignored: port',
+      ]) {
+        expect(log, contains(line));
+      }
+      expect(log, isNot(contains('pa55w0rd')));
+      expect(log, isNot(contains('s3cr3t')));
     });
 
     test('a redirect the client did not follow is no theme: the files\' '

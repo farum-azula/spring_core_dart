@@ -10,7 +10,7 @@ import 'dart:io';
 
 import 'package:dart_spring_language_server/src/config/theme_loaders.dart';
 import 'package:dart_spring_language_server/src/config/yaml_entries.dart';
-import 'package:dart_spring_language_server/src/flutter_assets.dart';
+import 'package:dart_spring_language_server/src/index/asset_index.dart';
 import 'package:dart_spring_language_server/src/index/confined_files.dart';
 import 'package:dart_spring_language_server/src/project_model.dart';
 import 'package:dart_spring_language_server/src/protocol/language_server.dart';
@@ -218,8 +218,8 @@ void main() {
       expect(parseYamlProperties('application.yaml', text), isEmpty);
     });
 
-    test('a deeply nested pubspec gives no assets', () {
-      expect(flutterAssets('${'[' * 50000}${']' * 50000}\n'), isEmpty);
+    test('a deeply nested pubspec says nothing of its assets', () {
+      expect(AssetIndex.parse('${'[' * 50000}${']' * 50000}\n'), isNull);
     });
   });
 

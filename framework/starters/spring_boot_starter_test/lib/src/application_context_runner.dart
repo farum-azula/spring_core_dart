@@ -395,6 +395,12 @@ final class ApplicationContextRunner {
     for (final initializer in initializers) {
       initializer.initialize(context);
     }
+    // After the initializers, whose properties it follows too.
+    context.beanFactory.registerSingleton(
+      ResourceLocations.beanName,
+      ResourceLocations.of(context, context.environment),
+      types: const [ResourceLocations],
+    );
   }
 
   AnnotationConfigApplicationContext _create() {
@@ -434,19 +440,13 @@ final class ApplicationContextRunner {
     if (context.beanFactory case final DefaultListableBeanFactory factory) {
       factory.allowBeanDefinitionOverriding = allowBeanDefinitionOverriding;
     }
-    context.beanFactory
-      ..registerSingleton(
-        ResourceLocations.beanName,
-        ResourceLocations.of(context, environment),
-        types: const [ResourceLocations],
-      )
-      ..addBeanPostProcessor(
-        ConfigurationPropertiesBinder(
-          environment,
-          context.introspector,
-          beanFactory: context.beanFactory,
-        ),
-      );
+    context.beanFactory.addBeanPostProcessor(
+      ConfigurationPropertiesBinder(
+        environment,
+        context.introspector,
+        beanFactory: context.beanFactory,
+      ),
+    );
     if (overrides.isNotEmpty) {
       context.addBeanFactoryPostProcessor(BeanOverrideProcessor(overrides));
     }

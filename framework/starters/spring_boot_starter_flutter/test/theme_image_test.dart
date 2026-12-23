@@ -104,6 +104,17 @@ void main() {
       }
     });
 
+    test('a leading / of an asset is dropped, as `asset:` resources drop '
+        'it', () {
+      for (final image in [
+        ThemeImage(location: '/assets/bg.jpg'),
+        ThemeImage(location: 'asset:/assets/bg.jpg'),
+        ThemeImage(location: _url, fallback: '/assets/bg.jpg'),
+      ]) {
+        expect((image.provider! as AssetImage).assetName, 'assets/bg.jpg');
+      }
+    });
+
     test('the keys of an image read from a location', () {
       final image = parse({
         'refresh': '1d',
@@ -280,12 +291,81 @@ void main() {
       },
     );
 
+    test("a web page in the image's place: the fallback, and it is not "
+        'kept', () async {
+      final props = _props({'fallback': 'assets/bg.jpg'});
+      server.handler = (r) => UrlAnswer(
+        status: 200,
+        headers: const {'content-type': 'text/html; charset=utf-8'},
+        bytes: _bytes('<p>Not here yet</p>'),
+      );
+      var (_, loader, image) = await start(props);
+      await loader.idle;
+      expect((image.provider! as AssetImage).assetName, 'assets/bg.jpg');
+      loader.dispose();
+
+      // A script that sends a picture with its default type.
+      server.handler = (r) => UrlAnswer(
+        status: 200,
+        headers: const {'content-type': 'text/html; charset=utf-8'},
+        bytes: _bytes('the picture'),
+      );
+      (_, loader, image) = await start(props);
+      await loader.idle;
+      expect(_shown(image), _bytes('the picture'));
+      loader.dispose();
+    });
+
+    test('a web page that an earlier version kept is downloaded '
+        'anew', () async {
+      server.handler = (r) => _ok('the picture', etag: 'v1');
+      var (_, loader, image) = await start(_props());
+      await loader.idle;
+      loader.dispose();
+      final page = _bytes('<!DOCTYPE html><p>Sign in</p>');
+      final metaPath = '${image.cacheFolder}/meta.json';
+      final metaText = await files.read<String>(metaPath);
+      final meta = jsonDecode(metaText!) as Map<String, Object?>;
+      await files.write('${image.cacheFolder}/image', page);
+      await files.write(
+        metaPath,
+        jsonEncode({...meta, 'sha256': sha256Hex(page)}),
+      );
+
+      (_, loader, image) = await start(_props());
+      await loader.idle;
+      expect(_shown(image), _bytes('the picture'));
+      expect(server.requests, hasLength(2));
+      expect(server.requests.last.headers, isNot(contains('If-None-Match')));
+      loader.dispose();
+    });
+
     test('without a cache or a fallback the provider is null', () async {
       server.handler = (r) => UrlAnswer(status: 500);
       final (_, loader, image) = await start(_props());
       await loader.idle;
       expect(image.provider, isNull);
       loader.dispose();
+    });
+
+    test('the log shows an address without its password and token', () async {
+      final lines = <String>[];
+      addTearDown(SpringLog.listen((record) => lines.add(record.message)));
+      final secret = _props({
+        'location': 'https://ada:pa55w0rd@cdn.example.com/bg.jpg?token=s3cr3t',
+      });
+      for (final status in [503, 200]) {
+        server.handler = (r) => UrlAnswer(status: status, bytes: _bytes('a'));
+        final (_, loader, _) = await start(secret);
+        await loader.idle;
+        loader.dispose();
+      }
+      final log = lines.join('\n');
+      const shown = 'https://ada:******@cdn.example.com/bg.jpg?token=******';
+      expect(log, contains('image $shown could not be loaded'));
+      expect(log, contains('image $shown loaded'));
+      expect(log, isNot(contains('pa55w0rd')));
+      expect(log, isNot(contains('s3cr3t')));
     });
 
     test('a redirect the client did not follow shows nothing', () async {

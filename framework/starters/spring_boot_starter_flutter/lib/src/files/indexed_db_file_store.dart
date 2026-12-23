@@ -31,10 +31,14 @@ extension type _Database._(JSObject _) implements JSObject {
 }
 
 extension type _Transaction._(JSObject _) implements JSObject {
+  external JSAny? get error;
+  external set oncomplete(JSFunction? handler);
+  external set onabort(JSFunction? handler);
   external _Store objectStore(String name);
 }
 
 extension type _Store._(JSObject _) implements JSObject {
+  external _Transaction get transaction;
   external _Request get(String key);
   external _Request put(JSAny value, String key);
   external _Request delete(String key);
@@ -53,6 +57,19 @@ Future<JSAny?> _done(_Request request) {
     ..onsuccess = ((JSAny _) => completer.complete(request.result)).toJS
     ..onerror = ((JSAny _) => completer.completeError(
       StateError('IndexedDB failed: ${request.error}'),
+    )).toJS;
+  return completer.future;
+}
+
+// Ends when the browser has kept what [store] was just asked to change. Past
+// its quota it refuses the whole transaction, after the request succeeded.
+Future<void> _kept(_Store store) {
+  final completer = Completer<void>();
+  final transaction = store.transaction;
+  transaction
+    ..oncomplete = ((JSAny _) => completer.complete()).toJS
+    ..onabort = ((JSAny _) => completer.completeError(
+      StateError('IndexedDB failed: ${transaction.error}'),
     )).toJS;
   return completer.future;
 }
@@ -115,7 +132,8 @@ class IndexedDbFileStore implements FileStore {
       data: data,
       modified: DateTime.now().millisecondsSinceEpoch.toDouble(),
     );
-    await _done(store.put(record, key));
+    store.put(record, key);
+    await _kept(store);
   }
 
   Future<_Record?> _record(_Store store, String key) async =>
@@ -155,7 +173,8 @@ class IndexedDbFileStore implements FileStore {
     var deleted = false;
     for (final candidate in await _keys()) {
       if (candidate == key || candidate.startsWith('$key/')) {
-        await _done((await _store(true))!.delete(candidate));
+        final store = (await _store(true))!..delete(candidate);
+        await _kept(store);
         deleted = true;
       }
     }

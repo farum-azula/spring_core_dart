@@ -1,4 +1,5 @@
 import 'package:build/build.dart' hide Resource;
+import 'package:spring_core_dart_generator/src/core/builder/config_files.dart';
 import 'package:spring_core_dart_generator/src/core/builder/dart_format.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_directory.dart';
 import 'package:spring_core_dart_generator/src/core/builder/parts_owner_library.dart';
@@ -74,24 +75,29 @@ final class FlutterKeysBuilder implements Builder {
       return;
     }
     final resources = await SpringBuilder.resources(buildStep, warn: false);
-    final texts = await SpringKeyFiles.withImports(buildStep, {
-      for (final MapEntry(:key, value: (:text, base64: _)) in resources.entries)
-        key: ?text,
-    });
+    final files = await ConfigFiles.of(
+      buildStep,
+      SpringBuilder.textsOf(resources),
+      directories: _packageDirectories,
+      root: 'lib',
+    );
     final diagnostics = KeysDiagnostics();
     final locations = await ThemeLocationCheck.problems(
       buildStep,
-      SpringKeyFiles.readProperties(texts, KeysDiagnostics()),
+      files,
       directories: _packageDirectories,
     );
-    if (locations.isNotEmpty) {
+    diagnostics.warnings.addAll(locations.warnings);
+    if (locations.errors.isNotEmpty) {
       diagnostics.errors.add(
-        'The locations of the themes cannot be read:\n'
-        '${[for (final problem in locations) '  - $problem'].join('\n')}',
+        [
+          'The locations of the themes cannot be read:',
+          for (final problem in locations.errors) '  - $problem',
+        ].join('\n'),
       );
     }
     final parts = SpringKeyFiles.generate(
-      texts,
+      files.texts,
       diagnostics,
       loaderKinds: await SpringKeyFiles.loaderKinds(buildStep),
     );

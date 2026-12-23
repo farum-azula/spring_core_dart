@@ -52,7 +52,7 @@ final class SignalsGeneration extends PackageGeneration {
 
   @override
   Future<void> prepareModule(ModuleBuild build) async {
-    final keys = BuildKeys(() => build.resources);
+    final keys = build.keys;
     final debugModules = await moduleBuildSwitches(build.buildStep, package);
     build.module.packageModel(SignalsModuleModel.new)
       ..allowAdvice =

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_boot_starter_flutter/src/files/conditional_request.dart';
 
 /// A file read from a location of the themes (a theme's `location`, an
 /// image's): its [bytes] and, for an address, the [headers] of the
@@ -24,8 +25,9 @@ final class LocationDownload {
   /// Reads [location], the value of [property], through [locations]: the
   /// prefixes of the application context, its `UrlFetcher` and
   /// `spring.remote.allow-insecure`. An address is asked with a `GET`
-  /// carrying [headers] (`Accept`, the validators of a cache): `null`
-  /// stands for a `304 Not Modified`. Any other location is read whole.
+  /// carrying [headers] (`Accept`) and the [validators] of a cache
+  /// ([askWithValidators]): `null` stands for a `304 Not Modified`. Any
+  /// other location is read whole.
   ///
   /// Throws a [ResourceLocationException] for a location that cannot be
   /// read or content that is not the one pinned by its `sha256`, a
@@ -39,13 +41,17 @@ final class LocationDownload {
     required String property,
     required int maxBytes,
     Map<String, String> headers = const {},
+    Map<String, String> validators = const {},
   }) async {
     final resource = locations.resource(location, property: property);
     final LocationDownload download;
     if (resource is UrlResource) {
-      final answer = await resource.fetch(
-        headers: headers,
-        maxBytes: maxBytes,
+      final answer = await askWithValidators(
+        validators,
+        (validators) => resource.fetch(
+          headers: {...headers, ...validators},
+          maxBytes: maxBytes,
+        ),
       );
       if (answer.status == 304) {
         return null;

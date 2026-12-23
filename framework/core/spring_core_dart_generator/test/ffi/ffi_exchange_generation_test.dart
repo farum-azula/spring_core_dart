@@ -59,8 +59,12 @@ Future<String> _errors(String source) async {
 }
 
 // The build of an application declaring [source], with [config] as its
-// `application.yml`.
-Future<TestBuilderResult> _application(String source, {String? config}) async {
+// `application.yml` and [files] beside it.
+Future<TestBuilderResult> _application(
+  String source, {
+  String? config,
+  Map<String, String> files = const {},
+}) async {
   final readerWriter = TestReaderWriter(
     rootPackage: 'pkg',
     flattenOutput: true,
@@ -81,6 +85,7 @@ $source
 void main(List<String> args) => runApplication(args);
 ''',
       'pkg|lib/resources/application.yml': ?config,
+      for (final MapEntry(:key, :value) in files.entries) 'pkg|$key': value,
     },
     rootPackage: 'pkg',
     readerWriter: readerWriter,
@@ -297,6 +302,47 @@ spring:
       expect(result.errors, isEmpty);
     });
 
+    test('a module of an imported file for a profile counts', () async {
+      final result = await _application(
+        effects,
+        config: 'spring.config.import: ffi.yml\n',
+        files: {
+          'lib/resources/ffi.yml':
+              'spring.ffi.modules.codec.location: resources:codec.wasm\n',
+          'lib/resources/ffi-prod.yml':
+              'spring.ffi.modules.effects.location: resources:effects.wasm\n',
+          'lib/resources/codec.wasm': 'wasm',
+          'lib/resources/effects.wasm': 'wasm',
+        },
+      );
+      expect(result.errors, isEmpty);
+    });
+
+    test('a module given as a plain location counts', () async {
+      final result = await _application(
+        effects,
+        config: 'spring.ffi.modules.effects: resources:modules/effects.wasm\n',
+        files: {'lib/resources/modules/effects.wasm': 'wasm'},
+      );
+      expect(result.errors, isEmpty);
+    });
+
+    test('a file the build does not see may name the module', () async {
+      final result = await _application(
+        effects,
+        config: '''
+spring:
+  config:
+    import: optional:file:/etc/app/modules.yml
+  ffi:
+    modules:
+      codec:
+        location: https://example.com/codec.wasm
+''',
+      );
+      expect(result.errors, isEmpty);
+    });
+
     test(
       'spring.ffi.enabled: false leaves the part out of the build',
       () async {
@@ -317,6 +363,24 @@ spring:
         expect(module, isNot(contains('FfiTemplate')));
       },
     );
+
+    test('a profile alone does not, even one the files activate', () async {
+      final result = await _application(
+        effects,
+        config:
+            'spring.profiles.active: debug\nspring.config.import: ffi.yml\n',
+        files: {
+          'lib/resources/ffi.yml': 'app.title: demo\n',
+          'lib/resources/ffi-debug.yml': 'spring.ffi.enabled: false\n',
+        },
+      );
+      expect(result.errors, isEmpty);
+      final module = moduleText(
+        result,
+        AssetId('pkg', 'bin/spring_gen/main.spring.dart'),
+      );
+      expect(module, contains('FfiTemplate'));
+    });
 
     test(
       'a configuration that names no module leaves it to the start',

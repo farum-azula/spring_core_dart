@@ -1,8 +1,10 @@
 import 'dart:async';
-import 'dart:typed_data';
 
+import 'package:spring_web_dart/src/client/body_reading.dart';
 import 'package:spring_web_dart/src/client/http_request.dart';
 import 'package:spring_web_dart/src/client/http_response.dart';
+import 'package:spring_web_dart/src/client/http_transport.dart';
+import 'package:spring_web_dart/src/client/response_body.dart';
 import 'package:spring_web_dart/src/client/response_status.dart';
 import 'package:spring_web_dart/src/http_headers.dart';
 import 'package:spring_web_dart/src/http_status.dart';
@@ -76,15 +78,26 @@ final class StreamedHttpResponse {
   /// [HttpResponse]. Use it when the body turns out to be short after
   /// all, typically an error message to decode. It listens to [body], so
   /// the body cannot be read again afterwards.
+  ///
+  /// It reads as `HttpTransport.send` does: at most the request's
+  /// `maxResponseBytes`, and with an [HttpTransportException] when no data
+  /// comes for its `readTimeout`. The connection is then closed.
   Future<HttpResponse> read() async {
-    final bytes = await body.fold<BytesBuilder>(
-      BytesBuilder(copy: false),
-      (builder, chunk) => builder..add(chunk),
+    final whole = ResponseBody(request, statusCode);
+    await BodyReading().read(
+      body,
+      whole.add,
+      readTimeout: request?.readTimeout,
+      onTimeout: (readTimeout) => HttpTransportException(
+        'no data within ${readTimeout.inMilliseconds} ms (read timeout)',
+        request: request,
+        isTimeout: true,
+      ),
     );
     return HttpResponse(
       statusCode,
       headers: headers,
-      body: bytes.takeBytes(),
+      body: whole.takeBytes(),
       request: request,
     );
   }

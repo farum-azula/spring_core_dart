@@ -8,6 +8,7 @@ import 'package:spring_boot_starter_flutter/src/files/download_meta.dart';
 import 'package:spring_boot_starter_flutter/src/files/file_template.dart';
 import 'package:spring_boot_starter_flutter/src/files/location_download.dart';
 import 'package:spring_boot_starter_flutter/src/files/sha256.dart';
+import 'package:spring_boot_starter_flutter/src/files/web_page.dart';
 import 'package:spring_boot_starter_flutter/src/theme/spring_themes.dart';
 import 'package:spring_boot_starter_flutter/src/theme/theme_config.dart';
 import 'package:spring_boot_starter_flutter/src/theme/theme_reader.dart';
@@ -134,13 +135,17 @@ final class ThemeImage implements ResourceLocation {
   final String property;
 
   /// The asset to paint, for a path without a prefix or an `asset:`
-  /// location; `null` for a location read through the application
-  /// context.
+  /// location, without a leading `/`; `null` for a location read through
+  /// the application context.
   String? get asset => location.startsWith(assetPrefix)
-      ? location.substring(assetPrefix.length)
+      ? _assetKey(location.substring(assetPrefix.length))
       : _prefixed.hasMatch(location)
       ? null
-      : location;
+      : _assetKey(location);
+
+  // No asset's key starts with `/`: AssetResource drops it as well.
+  static String _assetKey(String path) =>
+      path.startsWith('/') ? path.substring(1) : path;
 
   /// How old the cache may get before it is read again in the background;
   /// `null`: never, the first download is kept for ever.
@@ -173,7 +178,7 @@ final class ThemeImage implements ResourceLocation {
 
   ImageProvider? _initial() => switch ((asset, fallback)) {
     (final asset?, _) => AssetImage(asset),
-    (null, final fallback?) => AssetImage(fallback),
+    (null, final fallback?) => AssetImage(_assetKey(fallback)),
     (null, null) => null,
   };
 
@@ -381,6 +386,10 @@ final class ThemeImageLoader implements ApplicationRunner {
     }
   }
 
+  // The address of [image] without its password and token.
+  static String _shown(ThemeImage image) =>
+      SecretNames.maskedUrl(image.location);
+
   Future<void> _start(_Entry entry) async {
     try {
       final cached = await _readCache(entry.image);
@@ -392,7 +401,7 @@ final class ThemeImageLoader implements ApplicationRunner {
         return;
       }
     } on Object catch (error) {
-      _log.warning(() => 'image ${entry.image.location}: $error');
+      _log.warning(() => 'image ${_shown(entry.image)}: $error');
     }
     // The first download: in the background, the start goes on.
     unawaited(_refresh(entry));
@@ -432,7 +441,7 @@ final class ThemeImageLoader implements ApplicationRunner {
     } on Object catch (error) {
       _log.warning(
         () =>
-            'image ${image.location} could not be loaded ($error); what is '
+            'image ${_shown(image)} could not be loaded ($error); what is '
             'shown stays${kIsWeb ? '. On the web the server must allow '
                       'this origin with CORS headers '
                       '(Access-Control-Allow-Origin)' : ''}',
@@ -465,10 +474,8 @@ final class ThemeImageLoader implements ApplicationRunner {
       image,
       property: image.property,
       maxBytes: maxBytes,
-      headers: {
-        HttpHeaders.acceptHeader: 'image/*',
-        ...?meta?.conditionalHeaders,
-      },
+      headers: const {HttpHeaders.acceptHeader: 'image/*'},
+      validators: meta?.conditionalHeaders ?? const {},
     );
     final now = _clock();
     if (download == null) {
@@ -484,7 +491,15 @@ final class ThemeImageLoader implements ApplicationRunner {
     if (bytes.isEmpty) {
       throw StateError('the answer is empty');
     }
-    final digest = sha256Hex(bytes);
+    final contentType = download.header(HttpHeaders.contentTypeHeader);
+    if (isWebPage(contentType, bytes)) {
+      throw StateError(
+        'the server answered with a web page (Content-Type $contentType, '
+        '${bytes.length} bytes), not an image: a sign-in portal, or the '
+        "host's page for a path it does not have",
+      );
+    }
+    final digest = await sha256HexOfFile(bytes);
     await files.write('${image.cacheFolder}/image', bytes);
     await _writeMeta(
       image,
@@ -496,7 +511,7 @@ final class ThemeImageLoader implements ApplicationRunner {
         lastModified: download.header(HttpHeaders.lastModifiedHeader),
       ),
     );
-    _log.info(() => 'image ${image.location} loaded');
+    _log.info(() => 'image ${_shown(image)} loaded');
     if (cached == null || cached.meta.sha256 != digest) {
       _show(entry, bytes);
     }
@@ -511,18 +526,19 @@ final class ThemeImageLoader implements ApplicationRunner {
       final metaText = await files.read<String>(
         '${image.cacheFolder}/meta.json',
       );
-      if (bytes == null || metaText == null) {
+      // A page in the image's place was kept before 0.13.
+      if (bytes == null || metaText == null || beginsAsWebPage(bytes)) {
         return null;
       }
       final meta = DownloadMeta.fromJson(jsonDecode(metaText));
-      final digest = sha256Hex(bytes);
+      final digest = await sha256HexOfFile(bytes);
       if (meta.location != image.location || meta.sha256 != digest) {
         return null;
       }
       if (image.sha256 != null && image.sha256 != digest) {
         _log.warning(
           () =>
-              'image ${image.location}: the cached file does not match '
+              'image ${_shown(image)}: the cached file does not match '
               '${image.property}.sha256; dropped',
         );
         await files.delete(image.cacheFolder);
@@ -530,7 +546,7 @@ final class ThemeImageLoader implements ApplicationRunner {
       }
       return (bytes: bytes, meta: meta);
     } on Object catch (error) {
-      _log.debug(() => 'image ${image.location}: no usable cache ($error)');
+      _log.debug(() => 'image ${_shown(image)}: no usable cache ($error)');
       return null;
     }
   }

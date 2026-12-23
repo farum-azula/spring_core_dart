@@ -1,6 +1,20 @@
 ## Unreleased
 
+- **Added:** `HttpRequest.maxResponseBytes`, the most bytes of a response `HttpTransport.send` reads into memory: a larger 2xx response fails with a `DataBufferLimitException` as soon as its `Content-Length` or the bytes read show it, the body of any other status is cut there, and the connection is closed. It is a request attribute (`HttpRequest.maxResponseBytesAttribute`), so a `RestClient` call sets it with `attribute(...)`, to an `int` or a `DataSize`. `IoHttpTransport`, `FetchHttpTransport`, `MockHttpTransport` and `StreamedHttpResponse.read` keep to it; without it, or with a negative one, there is no limit.
 - **Added:** `ResponseSpec.toEntityStream()`, the status and headers of an answer with its body as it arrives (`ResponseEntity<Stream<List<int>>>`): a large download that needs an `ETag` or a `304`. An error status fails it as `toEntity` does; a status an `onStatus` handler lets through is the entity's. Spring (Java): `WebClient`'s `retrieve().toEntityFlux(DataBuffer.class)`.
+- **Fixed:** a streamed call (`bodyStream`, `eventStream`) whose interceptor sent the request again after a success failed with a `LateInitializationError`, and an answer an interceptor refused or replaced kept its connection open. The caller gets the answer the interceptors return, and every other one is closed, also the slower of two requests sent at once.
+- **Fixed:** the body of an error status of a streamed call is read within the request's `readTimeout` (`StreamedHttpResponse.read`); a server that stalled in the middle of it held the call for ever.
+- **Fixed:** the logger `web.client.RestClient` writes the streamed calls too, as every other call, and at debug no longer fails a call whose query is not UTF-8 (`?name=%E9`).
+- **Fixed:** `IoHttpTransport` waited for the body of a redirect it follows, whatever the `readTimeout`: a server that stalled in it held the call. It reads a short one, so that the connection serves the next call, for a second at most.
+- **Fixed:** `FetchHttpTransport` sends the user and password of an address (`https://user:password@host/`) as Basic authentication, as the Dart VM does; `fetch` refused such an address.
+- **Added:** `HttpSecrets.maskedUrl`, an address, whole or relative, as messages and log lines show it: its password and the credential parameters of its query masked.
+- **Changed:** no message shows a secret of the address: `HttpRequest.toString()` and the lines of the `web.client.RestClient` log mask its password and secret query parameters, the signature of a signed address among them (`sig`, `X-Amz-Signature`), as does `WebSocketException.toString()`, and an `HttpTransportException` no longer repeats the URL the platform puts into its own error.
+- **Fixed:** `IoHttpTransport` sends nothing for a request its caller has been told has failed: one whose `timeout` ran out while its connection was being opened was sent when it opened, and its streamed answer kept the connection. A connection that opens after the `connectTimeout` is closed.
+- **Fixed:** a header value HTTP does not carry (`José`, a non-breaking space after a token) fails the call with an `HttpTransportException` that names the header; it was a `FormatException` that showed the value, and the connection stayed open.
+- **Fixed:** a timeout of the source of a streamed upload (`stream.timeout(...)`) on a request without a `timeout` is that failure; it was a `Null check operator used on a null value`.
+- **Fixed:** a redirect to an absolute address of the same origin keeps the user and password of the first one, as one to a path does.
+- **Fixed:** a `RequestDeadline` that passes while an interceptor works (a token is fetched, an attempt repeated) sends nothing any more: it is checked before every attempt, not only before the call.
+- **Fixed:** `FetchHttpTransport.stream` waits for its reader: a body passed on to something slower was read into memory at the network's speed.
 
 ## 0.12.4
 

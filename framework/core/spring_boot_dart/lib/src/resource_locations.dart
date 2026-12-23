@@ -90,6 +90,8 @@ final class ResourceLocations {
 
   static final _digest = RegExp(r'^[0-9a-f]{64}$');
 
+  static const _log = SpringLog('spring_boot_dart.ResourceLocations');
+
   final ResourceLoader _loader;
 
   /// Whether insecure connections are allowed.
@@ -127,9 +129,9 @@ final class ResourceLocations {
   ///
   /// A location outside the build is read up to `spring.remote.max-size`
   /// ([RemoteAddressPolicy.maxBytes]), or to [maxBytes] when that is
-  /// smaller, the value of the feature's [maxSizeProperty]: an address
-  /// fails as soon as its answer is known to be larger, any other location
-  /// once read.
+  /// smaller (a negative one is none), the value of the feature's
+  /// [maxSizeProperty]: an address fails as soon as its answer is known to
+  /// be larger, any other location once read.
   Future<Uint8List> readAsBytes(
     ResourceLocation location, {
     required String property,
@@ -138,20 +140,34 @@ final class ResourceLocations {
     String? maxSizeProperty,
   }) async {
     final found = resource(location, property: property);
-    final own = maxBytes != null && maxBytes < policy.maxBytes;
-    final limit = own ? maxBytes : policy.maxBytes;
+    final most = policy.maxBytes;
+    final own =
+        maxBytes != null && maxBytes >= 0 && (most == null || maxBytes < most);
+    final limit = own ? maxBytes : most;
     final limitProperty = own
         ? maxSizeProperty ?? property
         : RemoteAddressPolicy.maxSizeProperty;
+    // Read as any other resource, so an address a cache keeps comes from it.
+    final limited = found is UrlResource
+        ? found.asConfigured(
+            allowInsecure: policy.allowInsecure,
+            maxBytes: limit,
+            sha256: _pin(location),
+          )
+        : found;
     final Uint8List bytes;
     try {
-      bytes = await _read(found, maxBytes);
-    } on DataBufferLimitException {
+      bytes = await limited.readAsBytes();
+    } on DataBufferLimitException catch (error) {
+      // A client may have a smaller limit of its own.
+      final allowing = error.limit == limit ? limitProperty : 'its client';
       throw ResourceLocationException([
-        _tooLarge(location, property, limit, limitProperty),
+        _tooLarge(location, property, error.limit, allowing),
       ]);
     }
-    if (bytes.length > limit && !isInTheBuild(location.location)) {
+    if (limit != null &&
+        bytes.length > limit &&
+        !isInTheBuild(location.location)) {
       throw ResourceLocationException([
         _tooLarge(location, property, limit, limitProperty),
       ]);
@@ -160,23 +176,26 @@ final class ResourceLocations {
     return bytes;
   }
 
-  static Future<Uint8List> _read(Resource resource, int? maxBytes) async {
-    if (resource is UrlResource) {
-      final answer = await resource.fetch(maxBytes: maxBytes);
-      return answer.bytes;
-    }
-    final bytes = await resource.readAsBytes();
-    return bytes;
-  }
+  // The digest [location] is pinned to, `null` without one.
+  static String? _pin(ResourceLocation location) =>
+      switch (location.sha256?.trim().toLowerCase()) {
+        null || '' => null,
+        final digest => digest,
+      };
 
   static String _tooLarge(
     ResourceLocation location,
     String property,
     int limit,
-    String limitProperty,
+    String allowing,
   ) =>
-      '$property (${location.location}) is larger than $limit bytes, the '
-      'most $limitProperty allows';
+      '$property (${_shown(location)}) is larger than $limit bytes, the '
+      'most $allowing allows';
+
+  // The location as a message shows it: the password and the secret query
+  // parameters of an address masked.
+  static String _shown(ResourceLocation location) =>
+      SecretNames.maskedUrl(location.location.trim());
 
   /// [readAsBytes] decoded with [encoding].
   Future<String> readAsString(
@@ -197,6 +216,40 @@ final class ResourceLocations {
     return encoding.decode(bytes);
   }
 
+  /// Forgets the copy a cache keeps of [location] (the Flutter starter keeps
+  /// an address it has read), so that the next read asks the server.
+  ///
+  /// Call it when the content turns out to be no file of its kind: a host
+  /// that once answers 200 with an error would otherwise give that error for
+  /// as long as the copy is kept. It does nothing for a location that is
+  /// pinned, whose content is the one its `sha256` names, nor for one that no
+  /// cache keeps. A copy that cannot be removed is logged.
+  ///
+  /// ```dart
+  /// final text = await locations.readAsString(rates, property: 'app.rates');
+  /// try {
+  ///   return Rates.parse(text);
+  /// } on FormatException {
+  ///   await locations.evict(rates);
+  ///   rethrow;
+  /// }
+  /// ```
+  Future<void> evict(ResourceLocation location) async {
+    if (_pin(location) != null) {
+      return;
+    }
+    try {
+      final resource = _loader.getResource(location.location.trim());
+      if (resource is UrlResource) {
+        await resource.evict();
+      }
+    } on Object catch (error) {
+      _log.warning(
+        () => 'The copy of ${_shown(location)} was not removed: $error',
+      );
+    }
+  }
+
   /// Checks [bytes] read from [location], the value of [property], against
   /// its `sha256`: a [ResourceLocationException] when they differ, or,
   /// with [pinned], when a location outside the build has none (it names
@@ -207,11 +260,11 @@ final class ResourceLocations {
     required String property,
     bool pinned = false,
   }) {
-    final expected = location.sha256?.trim().toLowerCase();
-    if (expected == null || expected.isEmpty) {
+    final expected = _pin(location);
+    if (expected == null) {
       if (pinned && !isInTheBuild(location.location)) {
         final problem =
-            '$property comes from outside the build (${location.location}) '
+            '$property comes from outside the build (${_shown(location)}) '
             'without a sha256: set $property.sha256 to ${digest(bytes)} '
             'after checking that this is the file you expect';
         throw ResourceLocationException([problem]);
@@ -221,7 +274,7 @@ final class ResourceLocations {
     final actual = digest(bytes);
     if (actual != expected) {
       final problem =
-          '$property (${location.location}) has the SHA-256 $actual, not the '
+          '$property (${_shown(location)}) has the SHA-256 $actual, not the '
           '$expected of $property.sha256';
       throw ResourceLocationException([problem]);
     }
@@ -281,24 +334,37 @@ final class ResourceLocations {
         '$property has no location: set $property.location',
       ]);
     }
-    final sha256 = location.sha256?.trim().toLowerCase();
-    if (sha256 != null && sha256.isNotEmpty && !_digest.hasMatch(sha256)) {
+    final sha256 = _pin(location);
+    if (sha256 != null && !_digest.hasMatch(sha256)) {
       problems.add(
         '$property.sha256 is not a SHA-256 in hexadecimal (64 digits '
         '0-9 and a-f)',
       );
     }
-    if (pinned && (sha256 == null || sha256.isEmpty) && !isInTheBuild(path)) {
+    if (pinned && sha256 == null && !isInTheBuild(path)) {
       problems.add(
-        '$property comes from outside the build ($path) without a sha256: '
-        'set $property.sha256 to the SHA-256 of the file you expect',
+        '$property comes from outside the build (${_shown(location)}) '
+        'without a sha256: set $property.sha256 to the SHA-256 of the file '
+        'you expect',
       );
     }
-    var resource = _loader.getResource(path);
+    Resource resource;
+    try {
+      resource = _loader.getResource(path);
+    } on FormatException catch (error) {
+      // Its text quotes the address, password and all.
+      problems.add(
+        '$property (${_shown(location)}) is not a valid address: '
+        '${error.message}. Percent-encode a #, /, ? or @ of its user or '
+        'password',
+      );
+      return _Resolved(null, problems);
+    }
     if (resource is DescriptiveResource) {
       problems.add(
-        'nothing reads $property ($path): ${resource.description}. A '
-        'ProtocolResolver bean serves a prefix of your own',
+        'nothing reads $property (${_shown(location)}): '
+        '${resource.description}. A ProtocolResolver bean serves a prefix of '
+        'your own',
       );
       return _Resolved(null, problems);
     }
@@ -307,7 +373,8 @@ final class ResourceLocations {
           !policy.allowInsecure &&
           RemoteAddressPolicy.insecure(resource.url)) {
         problems.add(
-          'the connection to $property (${resource.url}) is not secure: use '
+          'the connection to $property '
+          '(${SecretNames.maskedUrl('${resource.url}')}) is not secure: use '
           'https, or set ${RemoteAddressPolicy.property}=true to allow '
           'insecure connections',
         );
@@ -315,6 +382,7 @@ final class ResourceLocations {
       resource = resource.asConfigured(
         allowInsecure: policy.allowInsecure,
         maxBytes: policy.maxBytes,
+        sha256: sha256,
       );
     }
     return _Resolved(resource, problems);

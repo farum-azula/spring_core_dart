@@ -1163,11 +1163,6 @@ class SpringApplication {
         factories,
         types: const [SpringFactories],
       )
-      ..registerSingleton(
-        ResourceLocations.beanName,
-        ResourceLocations.of(context, environment),
-        types: const [ResourceLocations],
-      )
       ..addBeanPostProcessor(
         ConfigurationPropertiesBinder(
           environment,
@@ -1215,6 +1210,12 @@ class SpringApplication {
     for (final initializer in OrderComparator.sort(initializers)) {
       initializer.initialize(context);
     }
+    // After the initializers, whose properties it follows too.
+    context.beanFactory.registerSingleton(
+      ResourceLocations.beanName,
+      ResourceLocations.of(context, environment),
+      types: const [ResourceLocations],
+    );
     run
       ..contextPrepared(context)
       ..contextLoaded(context);

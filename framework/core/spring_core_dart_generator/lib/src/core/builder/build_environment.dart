@@ -27,7 +27,7 @@ StandardEnvironment readPlatformEnvironment(
     texts,
     binary,
     StaticBuildConfig(texts, binary),
-    profiles,
+    profiles: profiles,
   );
   final environment = reading.read();
   reading.warnings.forEach(log.warning);
@@ -36,7 +36,7 @@ StandardEnvironment readPlatformEnvironment(
 
 /// The keys of the Flutter web dev server, `spring.flutter.web.dev-server.*`.
 /// The reading was made for its `web_dev_config.yaml` first, which is why
-/// the reading itself watches them and its messages name them.
+/// the reading itself watches them.
 const webDevServerPrefix = 'spring.flutter.web.dev-server';
 
 /// The file the Flutter web dev server reads, `web_dev_config.yaml`.
@@ -100,9 +100,7 @@ final class _BrowserResources implements ProtocolResolver {
     for (final prefix in ['memory:', Resources.prefix]) {
       if (location.startsWith(prefix)) {
         // InMemoryProtocolResolver's path cleaning.
-        final path = FileSystemResource(
-          location.substring(prefix.length),
-        ).path.replaceFirst(RegExp('^/'), '');
+        final path = Resources.normalize(location.substring(prefix.length));
         if (_binary[path] case final bytes?) {
           return ByteArrayResource(
             bytes,
@@ -154,15 +152,25 @@ final class _BrowserResources implements ProtocolResolver {
   }
 }
 
+/// The path below lib/resources/ of the config file the property source
+/// [sourceName] is of (named `Config resource
+/// 'memory:/application-web.yaml'`, or `'resources:...'` when imported, as
+/// the import wrote it: `themes/../palette.yml` is `palette.yml`); `null`
+/// for another source.
+String? configSourcePath(String sourceName) => switch (RegExp(
+  "'(?:memory|resources):([^']+)'",
+).firstMatch(sourceName)?[1]) {
+  final path? => Resources.normalize(path),
+  null => null,
+};
+
 /// ` (in lib/resources/application-web.yaml)` for the property source of
-/// a config file of lib/resources/ (named `Config resource
-/// 'memory:/application-web.yaml'`, or `'resources:...'` when imported).
-String configSourceOrigin(String sourceName) {
-  final match = RegExp(
-    "'(?:memory|resources):/?([^']+)'",
-  ).firstMatch(sourceName);
-  return match == null ? '' : ' (in lib/resources/${match[1]})';
-}
+/// a config file of lib/resources/ ([configSourcePath]).
+String configSourceOrigin(String sourceName) =>
+    switch (configSourcePath(sourceName)) {
+      final path? => ' (in lib/resources/$path)',
+      null => '',
+    };
 
 /// What the config files of lib/resources/ say without being loaded as the
 /// app loads them: whether any of them sets a spring.flutter.web.* key or
@@ -445,13 +453,18 @@ typedef _Hinted = (String, PropertySourceLoader, Encoding?);
 final class BuildConfigReading {
   /// A reading of the config files of lib/resources/ (and the binary ones
   /// an import names) that a [StaticBuildConfig] scanned, for the platform
-  /// of the profiles given (the browser's, `web`, by default).
+  /// of the `profiles` given (the browser's, `web`, by default).
+  /// `activeProfile` is `spring.profiles.active` as given to the start from
+  /// outside, which wins over the files' own. The messages of a reading
+  /// `forDevServer` name the dev server's file and keys.
   BuildConfigReading(
     this._files,
     this._binary,
-    this._config, [
+    this._config, {
     this._profiles = const ['web'],
-  ]);
+    this._activeProfile,
+    this._forDevServer = false,
+  });
 
   final Map<String, String> _files;
   final Map<String, Uint8List> _binary;
@@ -460,6 +473,10 @@ final class BuildConfigReading {
   // The platform profiles the app activates where it runs: `web` in a
   // browser, `ios` and `mobile` on an iPhone.
   final List<String> _profiles;
+
+  final String? _activeProfile;
+
+  final bool _forDevServer;
 
   // Placeholders some config file sets, but only in a document that is not
   // read: unknown at build time as well (found when a read fails on
@@ -481,6 +498,8 @@ final class BuildConfigReading {
   final warnings = <String>{};
 
   static const _ignoreNotFoundSource = 'webDevConfigIgnoreNotFound';
+
+  static const _activeProfileSource = 'buildActiveProfile';
 
   /// The environment the config files are read into; throws
   /// [BuildConfigException] when they cannot be.
@@ -534,9 +553,9 @@ final class BuildConfigReading {
     return true;
   }
 
-  static BuildConfigException _cannotRead(Object e) => BuildConfigException(
-    'The config files of lib/resources/ cannot be read for the '
-    '$webDevServerPrefix.* properties: $e',
+  BuildConfigException _cannotRead(Object e) => BuildConfigException(
+    'The config files of lib/resources/ cannot be read'
+    '${_forDevServer ? ' for the $webDevServerPrefix.* properties' : ''}: $e',
   );
 
   // A location with a placeholder that was not resolved (lenient, as an
@@ -559,6 +578,13 @@ final class BuildConfigReading {
   // removed again afterwards).
   StandardEnvironment _load({required bool ignoreNotFound}) {
     final environment = StandardEnvironment(systemEnvironment: const {});
+    if (_activeProfile case final profile?) {
+      environment.propertySources.addFirst(
+        MapPropertySource(_activeProfileSource, {
+          StandardEnvironment.activeProfilesPropertyName: profile,
+        }),
+      );
+    }
     if (ignoreNotFound) {
       environment.propertySources.addFirst(
         const MapPropertySource(_ignoreNotFoundSource, {
@@ -805,7 +831,9 @@ final class BuildConfigReading {
     return parts..add(text.substring(last));
   }
 
-  static String _warning(
+  // An address in the values may have a password or a token, which a log
+  // must not show.
+  String _warning(
     String key,
     String sourceName,
     String value,
@@ -815,7 +843,9 @@ final class BuildConfigReading {
     String kept,
   ) {
     final names = unknown.toSet().map((name) => '\${$name}').join(', ');
-    final quoted = dropped.map((item) => "'$item'").join(', ');
+    final quoted = [
+      for (final item in dropped) "'${SecretNames.maskedUrlsIn(item)}'",
+    ].join(', ');
     final consequence = switch (decisive) {
       _Decisive.guard => 'the document is skipped',
       _Decisive.import when kept.isEmpty =>
@@ -833,12 +863,12 @@ final class BuildConfigReading {
       _Decisive.value => 'it is read as if it were not set',
     };
     final origin = configSourceOrigin(sourceName);
-    return "$key$origin: '$value' cannot be resolved at build time: only the "
-        'running app knows $names (an environment variable or a '
-        '--dart-define, which $webDevConfigFileName cannot depend '
+    final reader = _forDevServer ? webDevConfigFileName : 'the build';
+    return "$key$origin: '${SecretNames.maskedUrlsIn(value)}' cannot be "
+        'resolved at build time: only the running app knows $names (an '
+        'environment variable or a --dart-define, which $reader cannot depend '
         'on), so $consequence. Give it a default in the config files '
-        "('\${${unknown.first}:...}') to have "
-        '$webDevConfigFileName use that.';
+        "('\${${unknown.first}:...}') to have $reader use that.";
   }
 
   // The `${...}` placeholders of [text] outside nested ones, as (start,

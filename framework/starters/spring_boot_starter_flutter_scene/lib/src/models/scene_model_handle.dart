@@ -31,7 +31,8 @@ enum SceneModelState {
 /// it in a scene.
 final class SceneModelHandle extends ChangeNotifier {
   /// Model [name] read from [resource], which the app named as
-  /// [location].
+  /// [location]; `evict` forgets the copy a cache keeps of the file, when it
+  /// cannot be imported.
   SceneModelHandle({
     required this.name,
     required this.location,
@@ -40,6 +41,7 @@ final class SceneModelHandle extends ChangeNotifier {
     required this.engine,
     required this.importer,
     required this.events,
+    this._evict,
   });
 
   /// The model's name.
@@ -50,6 +52,9 @@ final class SceneModelHandle extends ChangeNotifier {
 
   /// Its file.
   final Resource resource;
+
+  // Forgets the kept copy of the file (`ResourceLocations.evict`).
+  final Future<void> Function()? _evict;
 
   /// Whether it is loaded with the splash.
   final bool eager;
@@ -139,13 +144,20 @@ final class SceneModelHandle extends ChangeNotifier {
       final Uint8List bytes = await resource.readAsBytes();
       _bytes = bytes.length;
       _readTook = watch.elapsed;
-      final template = await importer.import(bytes, name: name);
+      final Node template;
+      try {
+        template = await importer.import(bytes, name: name);
+      } on Object {
+        // The next load asks the server, not the copy a cache kept.
+        await _evict?.call();
+        rethrow;
+      }
       _importTook = watch.elapsed - _readTook!;
       _template = template;
     } on Object catch (error, stackTrace) {
       _failure = error;
       _log.warning(
-        'The model "$name" ($location) did not load',
+        'The model "$name" (${SecretNames.maskedUrl(location)}) did not load',
         error: error,
         stackTrace: stackTrace,
       );

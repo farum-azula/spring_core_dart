@@ -1,13 +1,16 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 import 'dart:typed_data';
 
+import 'package:spring_core_dart/spring_core_dart.dart';
 import 'package:spring_web_dart/src/client/address/allowed_addresses.dart';
 import 'package:spring_web_dart/src/client/http_redirects.dart';
 import 'package:spring_web_dart/src/client/http_request.dart';
 import 'package:spring_web_dart/src/client/http_response.dart';
 import 'package:spring_web_dart/src/client/http_transport.dart';
+import 'package:spring_web_dart/src/client/response_body.dart';
 import 'package:spring_web_dart/src/client/streamed_http_response.dart';
 import 'package:spring_web_dart/src/client/streaming_body.dart';
 import 'package:spring_web_dart/src/http_headers.dart';
@@ -25,6 +28,9 @@ import 'package:spring_web_dart/src/http_method.dart';
 /// How it treats an [HttpRequest]:
 ///
 /// - Several values of one header are sent joined with `, `.
+/// - The user and password of the address (`https://user:password@host/`)
+///   are sent as Basic authentication, unless the request has an
+///   `Authorization` header.
 /// - A `streamingBody` goes to `fetch` as a `ReadableStream` (with
 ///   `duplex: 'half'`) where the platform takes one, which the transport
 ///   finds out by trying the feature once, never by the browser's name:
@@ -59,6 +65,9 @@ import 'package:spring_web_dart/src/http_method.dart';
 /// - When `abort` completes before the status and headers arrive, the
 ///   request is aborted the same way and an [HttpTransportException] is
 ///   thrown.
+/// - [send] reads at most `maxResponseBytes` of the body and then aborts
+///   the request: a larger 2xx response fails with a
+///   [DataBufferLimitException], the body of any other status is cut.
 /// - With [allowedAddresses], the URL is checked before `fetch` is
 ///   called: its host by name, an address literal by address (`fetch`
 ///   cannot resolve names, see [AllowedAddresses]). In a server runtime
@@ -107,39 +116,47 @@ class FetchHttpTransport implements HttpTransport {
     // The read timeout: the longest wait for each chunk of the body.
     final idle = _Deadline(request.readTimeout, () => abort.abort());
     try {
-      final Uint8List body;
-      // Reading chunk by chunk restarts the read timeout.
-      final reader = request.readTimeout == null
+      final body = ResponseBody(request, response.status);
+      if (body.refusal(_contentLength(headers)) case final tooLarge?) {
+        throw tooLarge;
+      }
+      // Reading chunk by chunk restarts the read timeout and stops at the
+      // size limit.
+      final reader =
+          request.readTimeout == null && request.maxResponseBytes == null
           ? null
           : response.body?.getReader();
       if (reader == null) {
-        body = (await response.arrayBuffer().toDart).toDart.asUint8List();
+        final whole = await response.arrayBuffer().toDart;
+        body.add(whole.toDart.asUint8List());
       } else {
-        final bytes = BytesBuilder(copy: false);
         while (true) {
           final chunk = await reader.read().toDart;
           if (chunk.done) {
             break;
           }
           idle.restart();
-          if (chunk.value case final value?) {
-            bytes.add(value.toDart);
+          if (chunk.value case final value? when !body.add(value.toDart)) {
+            abort.abort();
+            break;
           }
         }
-        body = bytes.takeBytes();
       }
       return HttpResponse(
         response.status,
         headers: headers,
-        body: body,
+        body: body.takeBytes(),
         request: request,
       );
+    } on DataBufferLimitException {
+      abort.abort();
+      rethrow;
     } catch (error) {
       throw HttpTransportException(
         idle.timedOut
             ? 'no data within ${request.readTimeout!.inMilliseconds} ms '
                   '(read timeout)'
-            : 'request failed: $error',
+            : 'request failed: ${SecretNames.maskedUrlsIn('$error')}',
         request: request,
         cause: error,
         isTimeout: timer.timedOut || idle.timedOut,
@@ -157,11 +174,22 @@ class FetchHttpTransport implements HttpTransport {
     timer.cancel();
     final reader = response.body?.getReader();
     var cancelled = false;
+    Completer<void>? paused;
+    void goOn() {
+      paused?.complete();
+      paused = null;
+    }
+
     late final StreamController<List<int>> body;
     body = StreamController<List<int>>(
+      onResume: goOn,
       onListen: () async {
         try {
           while (reader != null && !cancelled) {
+            if (body.isPaused) {
+              await (paused ??= Completer<void>()).future;
+              continue;
+            }
             final chunk = await reader.read().toDart;
             if (chunk.done) {
               break;
@@ -175,7 +203,7 @@ class FetchHttpTransport implements HttpTransport {
           if (!cancelled) {
             body.addError(
               HttpTransportException(
-                'response broke: $error',
+                'response broke: ${SecretNames.maskedUrlsIn('$error')}',
                 request: request,
                 cause: error,
               ),
@@ -188,6 +216,7 @@ class FetchHttpTransport implements HttpTransport {
       },
       onCancel: () {
         cancelled = true;
+        goOn();
         abort.abort();
       },
     );
@@ -198,6 +227,13 @@ class FetchHttpTransport implements HttpTransport {
       request: request,
     );
   }
+
+  // The bytes the body has, when the server says so: the length of a
+  // compressed one is that of what it sends, not of what is read.
+  static int? _contentLength(HttpHeaders headers) =>
+      headers.contains('content-encoding')
+      ? null
+      : int.tryParse(headers['content-length'] ?? '');
 
   // Starts [request]; returns when the status and headers have arrived.
   Future<(_Response, HttpHeaders, _Deadline, _AbortController)> _fetchResponse(
@@ -219,7 +255,10 @@ class FetchHttpTransport implements HttpTransport {
       }),
     );
     try {
-      final followsItself = _followsItself(request);
+      final followsItself = _followsItself(
+        request,
+        _withCredentials(request.headers, request.url),
+      );
       var method = request.method;
       var url = request.url;
       var body = request.body;
@@ -237,12 +276,15 @@ class FetchHttpTransport implements HttpTransport {
             body = await streaming.toBytes();
           }
         }
+        // `fetch` refuses an address that carries credentials.
+        final headers = _withCredentials(sent, url);
+        final address = url.userInfo.isEmpty ? url : url.replace(userInfo: '');
         try {
           response = await _fetch(
-            url.toString().toJS,
+            address.toString().toJS,
             _init(
               method,
-              sent,
+              headers,
               source?.readable ?? _bytes(body),
               controller.signal,
               followsItself,
@@ -261,8 +303,14 @@ class FetchHttpTransport implements HttpTransport {
           }
           body = await streaming!.toBytes();
           response = await _fetch(
-            url.toString().toJS,
-            _init(method, sent, _bytes(body), controller.signal, followsItself),
+            address.toString().toJS,
+            _init(
+              method,
+              headers,
+              _bytes(body),
+              controller.signal,
+              followsItself,
+            ),
           ).toDart;
           _collectedOrigins.add(_origin(url));
         }
@@ -273,7 +321,7 @@ class FetchHttpTransport implements HttpTransport {
           throw HttpTransportException(
             'redirect not followed: the browser hides its target, and the '
             'request carries the credential headers '
-            '${HttpRedirects.credentialHeaders(sent, request).join(', ')}',
+            '${HttpRedirects.credentialHeaders(headers, request).join(', ')}',
             request: request,
             isRetryable: false,
           );
@@ -295,7 +343,7 @@ class FetchHttpTransport implements HttpTransport {
                 !streaming.isRepeatable)) {
           break;
         }
-        unawaited(response.body?.cancel().toDart);
+        response.body?.cancel().toDart.ignore();
         wait.restart();
         HttpRedirects.applyHop(sent, request, url, next.url);
         if (!keepsBody) {
@@ -337,7 +385,7 @@ class FetchHttpTransport implements HttpTransport {
                   '(read timeout)'
             : aborted
             ? 'request aborted'
-            : 'request failed: $error',
+            : 'request failed: ${SecretNames.maskedUrlsIn('$error')}',
         request: request,
         cause: error,
         isTimeout: timer.timedOut || wait.timedOut,
@@ -345,9 +393,23 @@ class FetchHttpTransport implements HttpTransport {
     }
   }
 
-  // Whether `fetch` may follow the redirects of [request] by its own rules:
-  // nothing to protect, or a browser that protects all of it.
-  bool _followsItself(HttpRequest request) {
+  // The headers of a request to [url]: [sent], and the user and password of
+  // the address as Basic authentication, as `dart:io`'s client sends them,
+  // unless the request has an `Authorization` of its own.
+  static HttpHeaders _withCredentials(HttpHeaders sent, Uri url) {
+    if (url.userInfo.isEmpty || sent.contains('authorization')) {
+      return sent;
+    }
+    final credentials = base64Encode(utf8.encode(url.userInfo));
+    return HttpHeaders()
+      ..addHeaders(sent)
+      ..set('authorization', 'Basic $credentials');
+  }
+
+  // Whether `fetch` may follow the redirects of [request], sent with
+  // [headers], by its own rules: nothing to protect, or a browser that
+  // protects all of it.
+  bool _followsItself(HttpRequest request, HttpHeaders headers) {
     if (!request.followRedirects) {
       return false;
     }
@@ -355,10 +417,7 @@ class FetchHttpTransport implements HttpTransport {
     if (allowedAddresses != null && !_guardsForbiddenHeaders) {
       return false;
     }
-    final credentials = HttpRedirects.credentialHeaders(
-      request.headers,
-      request,
-    );
+    final credentials = HttpRedirects.credentialHeaders(headers, request);
     return credentials.isEmpty ||
         (_guardsForbiddenHeaders &&
             credentials.every(

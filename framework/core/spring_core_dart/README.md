@@ -1498,13 +1498,14 @@ class VaultFiles implements ProtocolResolver {
 `RemoteAddressPolicy` checks the addresses of the configuration one way:
 an insecure one stops the start with `InsecureConnectionException`,
 naming it and its property, unless `spring.remote.allow-insecure=true`,
-which logs a warning listing them. A location outside the build is read
-up to `spring.remote.max-size` (64 MB unless set): a larger one fails as
-soon as its `Content-Length` or the bytes read show it
-(`DataBufferLimitException`), and the connection is closed.
-spring_boot_dart's `ResourceLocations`
-reads every location a feature's configuration names this way, with its
-`sha256` pin ([Resource locations](https://farum-azula.org/docs/resource-locations)).
+which logs a warning listing them. spring_boot_dart's `ResourceLocations`
+reads every location a feature's configuration names, checks its `sha256`
+pin and reads one outside the build up to `spring.remote.max-size` (64 MB
+unless set, `-1` for no limit): a larger one fails as soon as its
+`Content-Length` or the bytes read show it, and the connection is closed
+([Resource locations](https://farum-azula.org/docs/resource-locations)).
+A `Resource` of `@Value` or `getResource` has no limit of its own;
+`UrlResource.fetch(maxBytes:)` reads one with a limit.
 
 **Why `lib/resources/`**, and not `bin/` or the project root: `lib/` is
 the only part of a Dart package that other packages can use. A starter

@@ -662,12 +662,14 @@ jobs:
   # an `int` at run time: their tests also run compiled to JavaScript, on
   # node. So does the AI starter's session of Supabase.ai (JS interop),
   # compiled to JavaScript and to WebAssembly, and spring_ffi_core's
-  # modules in node's WebAssembly engine, and the test starter's preparing
-  # of node. And the server guide runs, also minified.
+  # modules in node's WebAssembly engine, the test starter's preparing of
+  # node, and what reads with `fetch`: URL resources, the HTTP transport,
+  # the RestClient starter's addresses. And the server guide runs, also
+  # minified.
   web:
     name: Node and the server guide
     needs: changes
-    if: needs.changes.outputs.core == 'true' || needs.changes.outputs.server_guide == 'true' || contains(needs.changes.outputs.packages, 'spring_boot_starter_ai') || contains(needs.changes.outputs.packages, 'spring_ffi_core') || contains(needs.changes.outputs.packages, 'spring_boot_starter_test')
+    if: needs.changes.outputs.core == 'true' || needs.changes.outputs.server_guide == 'true' || contains(needs.changes.outputs.packages, 'spring_boot_starter_ai') || contains(needs.changes.outputs.packages, 'spring_ffi_core') || contains(needs.changes.outputs.packages, 'spring_boot_starter_test') || contains(needs.changes.outputs.packages, 'spring_web_dart') || contains(needs.changes.outputs.packages, 'spring_boot_starter_restclient')
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -695,7 +697,20 @@ jobs:
       - name: URL resources on node
         if: needs.changes.outputs.core == 'true'
         working-directory: framework/core/spring_core_dart
-        run: dart test -p node -c dart2js,dart2wasm test/core/io/url_resource_platforms_test.dart
+        run: dart test -p node -c dart2js,dart2wasm test/core/io/url_resource_platforms_test.dart test/core/io/url_refused_length_test.dart test/core/io/url_broken_answer_test.dart
+
+      # The size limit of FetchHttpTransport, the credentials of an address
+      # and a body read no faster than its reader, and a location read
+      # through the RestClient starter whose connection breaks.
+      - name: The HTTP transport on node
+        if: contains(needs.changes.outputs.packages, 'spring_web_dart')
+        working-directory: framework/core/spring_web_dart
+        run: dart test -p node -c dart2js,dart2wasm test/client/response_limit_test.dart test/client/url_credentials_test.dart test/client/streamed_body_pause_test.dart
+
+      - name: The RestClient starter's addresses on node
+        if: contains(needs.changes.outputs.packages, 'spring_boot_starter_restclient')
+        working-directory: framework/starters/spring_boot_starter_restclient
+        run: dart test -p node test/url_fetcher_broken_body_test.dart
 
       - name: The Supabase embedding model's session on node
         if: contains(needs.changes.outputs.packages, 'spring_boot_starter_ai')
@@ -875,11 +890,12 @@ jobs:
       # FileTemplate's IndexedDB store and the URLs of AssetResource's
       # nativeLocation() (document.baseURI, the engine's asset manager) in a
       # real browser (dart:js_interop; the runner has Chrome). The run above
-      # skips them: @TestOn('browser').
+      # skips them: @TestOn('browser'). And a kept file asked for again when
+      # its host refuses the preflight, which only a browser sends.
       - name: Tests of spring_boot_starter_flutter in Chrome
         if: needs.changes.outputs.flutter_starter == 'true'
         working-directory: framework/starters/spring_boot_starter_flutter
-        run: flutter test --platform chrome test/file_template_web_test.dart test/asset_location_web_test.dart
+        run: flutter test --platform chrome test/file_template_web_test.dart test/asset_location_web_test.dart test/conditional_request_test.dart
 
       # The page loader's zoom lock (spring.flutter.web.loader.zoom), the
       # generator's script, in a real browser: the browser's own wheel, key,

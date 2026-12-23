@@ -102,7 +102,8 @@ When a download ends, the new image fades in (for a background, over its
   image on screen stays. A cached file that does not match is dropped with a
   warning.
 - **Limits.** A file may be 20 MiB at most; an empty answer is an error.
-- **Failures.** Offline, a timeout, a wrong digest or a file that is too big
+- **Failures.** Offline, a timeout, a wrong digest, a web page in the image's
+  place (a sign-in portal, a host's index page) or a file that is too big
   keep what is shown, and write a warning to the log.
 - **Redirects** are the `UrlFetcher`'s to follow; an answer it did not follow
   (a `3xx`) is no image, and what is shown stays.
@@ -144,19 +145,23 @@ same image without the generator.
 The build checks the images first, with the typed keys: an asset path (or
 `asset:`) whose file is missing or not declared under `flutter: assets:` of
 its package's `pubspec.yaml` (`packages/<package>/<path>` in that
-package's), a `fallback` with a prefix, an `http://` address without
-`spring.remote.allow-insecure`, a malformed `github:` location or a `sha256`
-that is not 64 hexadecimal digits fails `build_runner`, every one in one
-report that names the property and its file:
+package's), a `fallback` with a prefix, an `http://` address no
+configuration file allows (`spring.remote.allow-insecure`), a malformed
+`github:` location or a `sha256` that is not 64 hexadecimal digits fails
+`build_runner`, every one in one report that names the property and its
+file:
 
 ```
 The locations of the themes cannot be read:
   - spring.flutter.theme.themes.neon.background.image.location (lib/resources/themes/neon.yml): there is no file assets/image/bg.jpg in the package neon_ui
 ```
 
-A value with a placeholder (`${...}`), a `$` reference, a prefix of a
-`ProtocolResolver` bean and the images of a theme read from an address are
-known only at the start.
+A value with a placeholder (`${...}`), a prefix of a `ProtocolResolver`
+bean and the images of a theme read from an address are known only at the
+start. A package that ships a theme names its own images
+`packages/<package>/<path>`; an image without that prefix is one of the
+application's, and the build of the package only warns when it has a file
+of that path itself.
 
 A wrong value stops the start and names the property, for example
 `tokens.neon.hero.sha256` with "must be 64 hexadecimal digits". The

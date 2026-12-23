@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:spring_core_dart/spring_core_dart.dart';
 import 'package:test/test.dart';
 
@@ -149,6 +151,69 @@ void main() {
         'https://cdn.example.com/dir/b.txt',
       );
       expect(fetcher.requests.single.configured, isTrue);
+    });
+
+    test('a fetcher that ignores the limit is caught once the body is '
+        'read', () async {
+      final resource = UrlResource(
+        Uri.parse('https://cdn.example.com/a.txt?token=s3cr3t'),
+        fetcher: _Recorder((_) => _ok('hello')),
+        maxBytes: 4,
+      );
+      await expectLater(
+        resource.readAsString(),
+        throwsA(
+          isA<DataBufferLimitException>().having(
+            (e) => e.message,
+            'message',
+            'Cannot read URL [https://cdn.example.com/a.txt?token=******]: '
+                'more than 4 bytes',
+          ),
+        ),
+      );
+    });
+
+    test('a body past the limit fails on the fake clock of a widget test, '
+        'which waits for nothing outside it', () {
+      final request = UrlRequest(
+        Uri.parse('https://cdn.example.com/a.txt'),
+        maxBytes: 4,
+      );
+      fakeAsync((async) {
+        Object? failure;
+        unawaited(
+          request
+              .readBody(Stream.value(utf8.encode('hello')))
+              .then<void>((_) {}, onError: (Object error) => failure = error),
+        );
+        async.flushMicrotasks();
+        expect(failure, isA<DataBufferLimitException>());
+      });
+    });
+
+    test('of two limits the smaller holds, a negative one is none', () async {
+      Future<int?> limitOf({int? own, int? given}) async {
+        final fetcher = _Recorder((_) => _ok('a file'));
+        final resource = UrlResource(
+          Uri.parse('https://cdn.example.com/a.txt'),
+          fetcher: fetcher,
+          maxBytes: own,
+        );
+        final answer = await resource.fetch(maxBytes: given);
+        expect(answer.bytes, hasLength(6));
+        return fetcher.requests.single.maxBytes;
+      }
+
+      expect(await limitOf(own: 100, given: 10), 10);
+      expect(await limitOf(own: 10, given: 100), 10);
+      expect(await limitOf(own: 10, given: -1), 10);
+      expect(await limitOf(own: -1, given: 10), 10);
+      expect(await limitOf(own: 10), 10);
+      expect(await limitOf(given: 10), 10);
+      // No limit, though the body is larger than -1 bytes.
+      await limitOf(own: -1);
+      await limitOf(given: -1);
+      expect(await limitOf(), isNull);
     });
 
     test('the answer headers are read whatever their case', () {

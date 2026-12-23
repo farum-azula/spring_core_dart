@@ -2,10 +2,34 @@
 // row with their events, a failure that the others survive; their
 // locations read through ResourceLocations (checked at once, pinned,
 // http refused, the app's UrlFetcher).
+import 'dart:typed_data';
+
+import 'package:flutter_scene/scene.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spring_boot_starter_flutter_scene/spring_boot_starter_flutter_scene.dart';
 
 import 'support/fakes.dart';
+
+// A host whose file may be another one tomorrow.
+final class _Host implements UrlFetcher {
+  List<int> file = const [];
+  int requests = 0;
+
+  @override
+  Future<UrlAnswer> fetch(UrlRequest request) async {
+    requests++;
+    return UrlAnswer(status: 200, bytes: Uint8List.fromList(file));
+  }
+}
+
+// Reads the file `[7, 7]` only.
+final class _GlbImporter implements SceneModelImporter {
+  @override
+  Future<Node> import(Uint8List bytes, {required String name}) async =>
+      bytes.first == 7
+      ? Node(name: name)
+      : throw const FormatException('not a model');
+}
 
 void main() {
   late RecordingEvents events;
@@ -297,6 +321,49 @@ void main() {
       )['crate'];
       await right.load();
       expect(right.state, SceneModelState.ready);
+    });
+
+    test('a file that is no model is not kept: loaded again it is '
+        'downloaded', () async {
+      final host = _Host()..file = [0, 0];
+      final cache = ResourceCache(store: InMemoryCacheStore(), fetcher: host);
+      SceneModelHandle crate({String? sha256}) => SceneModels(
+        properties: SceneProperties(
+          models: {
+            'crate': SceneModelProperties(
+              location: 'https://cdn.example.com/crate.glb',
+              sha256: sha256,
+            ),
+          },
+        ),
+        locations: ResourceLocations(
+          DefaultResourceLoader(
+            protocolResolvers: [
+              FunctionProtocolResolver(
+                (location, _) => cache.resource(Uri.parse(location)),
+              ),
+            ],
+          ),
+        ),
+        engine: SceneEngine(backend: backend, events: events),
+        importer: _GlbImporter(),
+        events: events,
+      )['crate'];
+
+      final model = crate();
+      await expectLater(model.load(), throwsFormatException);
+      host.file = [7, 7];
+      await model.reload();
+      expect(model.state, SceneModelState.ready);
+      expect(host.requests, 2);
+      // A model is kept, and so is a file its pin has proved right.
+      await crate().load();
+      expect(host.requests, 2);
+      host.file = [0, 0];
+      final pinned = crate(sha256: ResourceLocations.digest(host.file));
+      await expectLater(pinned.load(), throwsFormatException);
+      await expectLater(pinned.reload(), throwsFormatException);
+      expect(host.requests, 3);
     });
 
     test('a status that is not a success fails the load', () async {

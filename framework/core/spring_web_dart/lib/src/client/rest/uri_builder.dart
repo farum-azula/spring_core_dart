@@ -1,3 +1,4 @@
+import 'package:spring_core_dart/core.dart' show SecretNames;
 import 'package:spring_web_dart/src/client/rest/uri_template.dart';
 
 /// Builds the URI of a `RestClient` call piece by piece: the path, query
@@ -338,5 +339,5 @@ final class UriBuilderFactory {
   }
 
   @override
-  String toString() => 'UriBuilderFactory($baseUrl)';
+  String toString() => 'UriBuilderFactory(${SecretNames.maskedUrl(baseUrl)})';
 }

@@ -141,6 +141,102 @@ void main() {
     });
   });
 
+  test('the locations are listed with the class that reads them', () async {
+    final run = await runMetadataBuilder({
+      'lib/shop.dart':
+          '''
+$metadataHeader
+class ModelProperties implements ResourceLocation {
+  @override
+  String location = '';
+
+  @override
+  String? sha256;
+
+  Duration timeout = const Duration(seconds: 1);
+}
+
+class Catalogs {
+  List<ResourceLocation> remote = [];
+}
+
+@ConfigurationProperties('app.shop')
+class ShopProperties {
+  ResourceLocation? logo;
+  Map<String, ModelProperties> models = {};
+  Catalogs catalogs = Catalogs();
+  String location = '';
+}
+''',
+    });
+    expect(run.json!['locations'], [
+      {'name': 'app.shop.catalogs.remote[*]', 'class': 'ShopProperties'},
+      {'name': 'app.shop.logo', 'class': 'ShopProperties'},
+      {'name': 'app.shop.models.*', 'class': 'ShopProperties'},
+    ]);
+  });
+
+  test('an immutable class with a final collection has the parameters of its '
+      'constructor', () async {
+    final run = await runMetadataBuilder({
+      'lib/shop.dart':
+          '''
+$metadataHeader
+class Server {
+  const Server({this.host = 'localhost', this.port = 80, this.tags = const []});
+  const Server.local() : this(host: 'localhost');
+  final String host;
+  final int port;
+  final List<String> tags;
+}
+
+@ConfigurationProperties('app.shop')
+class ShopProperties {
+  Server server = const Server();
+}
+''',
+    });
+    expect(
+      [
+        for (final property in entriesOf(run.json!, 'properties'))
+          property['name'],
+      ],
+      ['app.shop.server.host', 'app.shop.server.port', 'app.shop.server.tags'],
+    );
+  });
+
+  test('a final collection is a property: the binder fills it', () async {
+    final run = await runMetadataBuilder({
+      'lib/shop.dart':
+          '''
+$metadataHeader
+class Registry {
+  final Map<String, String> entries = {};
+  final List<String> names = [];
+  final String id = 'x';
+}
+
+@ConfigurationProperties('app.shop')
+class ShopProperties {
+  Registry registry = Registry();
+  final Set<String> tags = {};
+  final int size = 1;
+}
+''',
+    });
+    expect(
+      [
+        for (final property in entriesOf(run.json!, 'properties'))
+          property['name'],
+      ],
+      [
+        'app.shop.registry.entries.*',
+        'app.shop.registry.names',
+        'app.shop.tags',
+      ],
+    );
+  });
+
   group('beans', () {
     const beans =
         '''

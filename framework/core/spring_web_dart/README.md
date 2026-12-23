@@ -515,6 +515,14 @@ token, with an `ArgumentError`, whatever the transport.
 into every request; a call made under a `RequestDeadline` is not sent
 when the deadline has passed and is given up when it passes.
 
+**Size limits.** `attribute(HttpRequest.maxResponseBytesAttribute, bytes)`
+on a call (or in `defaultRequest`, for every call) is the most the client
+reads into memory: a larger success fails with a
+`DataBufferLimitException` as soon as its `Content-Length` or the bytes
+read show it, the body of an error is cut there. There is none by
+default, and none for `bodyStream()` and `toEntityStream()`, which hold
+one chunk at a time.
+
 **Logging.** The logger `web.client.RestClient` writes each request
 and its status at debug level, the headers at trace level; credential
 headers (`HttpSecrets`, the builder's `sensitiveHeaders`) and credential

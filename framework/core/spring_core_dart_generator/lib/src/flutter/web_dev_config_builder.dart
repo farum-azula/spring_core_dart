@@ -518,7 +518,12 @@ final class WebDevServerSettings {
     if (!sets && !(generated && config.unparsed.isNotEmpty)) {
       return null;
     }
-    final reading = BuildConfigReading(files, binary, config);
+    final reading = BuildConfigReading(
+      files,
+      binary,
+      config,
+      forDevServer: true,
+    );
     final StandardEnvironment environment;
     try {
       environment = reading.read();

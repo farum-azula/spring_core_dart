@@ -70,6 +70,13 @@ final class PartsOwnerLibrary {
     return result;
   }
 
+  /// Whether the package of [buildStep] is an application: a library of
+  /// its `lib/` has a `@SpringBootApplication`.
+  static Future<bool> hasApplication(BuildStep buildStep) async {
+    final scanLibraries = await scanLibrariesOf(buildStep);
+    return scanLibraries.any((library) => library.boot);
+  }
+
   /// The owner of the parts among [scanLibraries]: the
   /// `@SpringBootApplication` library if there is one, else the outermost
   /// `@ComponentScan` (the one whose directory holds the others, as nested

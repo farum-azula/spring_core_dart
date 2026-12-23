@@ -185,7 +185,8 @@ final class SceneMaterialHandle extends ChangeNotifier {
     } on Object catch (error, stackTrace) {
       _failure = error;
       _log.warning(
-        'The material "$name" ($location) did not load',
+        'The material "$name" (${SecretNames.maskedUrl(location)}) did not '
+        'load',
         error: error,
         stackTrace: stackTrace,
       );

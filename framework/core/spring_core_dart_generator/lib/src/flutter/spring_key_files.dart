@@ -4,8 +4,10 @@ import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:build/build.dart' hide Resource;
 import 'package:glob/glob.dart';
-import 'package:spring_core_dart/core.dart';
+import 'package:spring_core_dart_generator/src/core/builder/config_files.dart';
+import 'package:spring_core_dart_generator/src/core/builder/config_properties.dart';
 import 'package:spring_core_dart_generator/src/core/builder/generated_path.dart';
+import 'package:spring_core_dart_generator/src/core/builder/spring_builder.dart';
 import 'package:spring_core_dart_generator/src/flutter/theme_references.dart';
 import 'package:spring_core_dart_generator/src/flutter/typed_message_keys.dart';
 import 'package:spring_core_dart_generator/src/flutter/typed_theme_keys.dart';
@@ -86,7 +88,8 @@ extension SpringMessageKeys on BuildContext {
   /// The loader kinds the keys know: the `@ThemeLoaderKind` classes of
   /// the package's own `lib/` (found in the source text:
   /// [scanLoaderKinds]) and the `loaderKinds` of the
-  /// `spring_metadata.json` of the packages it depends on.
+  /// `spring_metadata.json` of the packages it reaches, whose themes it may
+  /// import ([SpringBuilder.resourcePackages]).
   static Future<LoaderKinds> loaderKinds(BuildStep buildStep) async {
     final package = buildStep.inputId.package;
     final own = <String, ({String name, String className})>{};
@@ -106,27 +109,16 @@ extension SpringMessageKeys on BuildContext {
       }
     }
     final foreign = <String, String>{};
-    final pubspecId = AssetId(package, 'pubspec.yaml');
-    if (await buildStep.canRead(pubspecId)) {
-      try {
-        final pubspec = loadYaml(await buildStep.readAsString(pubspecId));
-        final dependencies = pubspec is YamlMap
-            ? pubspec['dependencies']
-            : null;
-        if (dependencies is YamlMap) {
-          for (final name in dependencies.keys) {
-            final id = AssetId('$name', 'lib/spring_gen/spring_metadata.json');
-            if (!await buildStep.canRead(id)) {
-              continue;
-            }
-            final kinds = _kindsOfMetadata(await buildStep.readAsString(id));
-            for (final kind in kinds) {
-              foreign.putIfAbsent(canonicalName(kind), () => kind);
-            }
-          }
-        }
-      } on YamlException {
-        // The pubspec is the build's concern, not ours.
+    for (final name in await SpringBuilder.resourcePackages(
+      buildStep,
+      root: 'lib',
+    )) {
+      final id = AssetId(name, 'lib/spring_gen/spring_metadata.json');
+      if (!await buildStep.canRead(id)) {
+        continue;
+      }
+      for (final kind in _kindsOfMetadata(await buildStep.readAsString(id))) {
+        foreign.putIfAbsent(canonicalName(kind), () => kind);
       }
     }
     return LoaderKinds(own: own, foreign: foreign);
@@ -208,165 +200,35 @@ extension SpringMessageKeys on BuildContext {
     return false;
   }
 
-  /// The files `spring.config.import` names with `resources:` that are not
-  /// in [texts] (the package's own `lib/resources/`): a theme a library
-  /// ships, imported as `resources:themes/neon.yml`. They are looked for in
-  /// `lib/resources/` of the packages in `dependencies` of the pubspec (a
-  /// library embeds its resources in its auto-configuration, so the
-  /// application finds them at run time) and added to the result, keyed by
-  /// the path as written. What they import goes on the same way. A file
-  /// nobody has is skipped here: the application stops on it at start.
+  /// The files [texts] of the package's own `lib/resources/` with those they
+  /// import from the packages it depends on ([ConfigFiles]): a theme a
+  /// library ships, imported as `resources:themes/neon.yml`. A file nobody
+  /// has is skipped here: the application stops on it at start.
   static Future<Map<String, String>> withImports(
     BuildStep buildStep,
     Map<String, String> texts,
   ) async {
-    final result = {...texts};
-    final pending = importedResourcePaths(result, KeysDiagnostics());
-    if (pending.isEmpty) {
-      return result;
-    }
-    final packages = await dependencyPackages(buildStep);
-    final seen = <String>{};
-    while (pending.isNotEmpty) {
-      final path = pending.removeAt(0);
-      if (!seen.add(path)) {
-        continue;
-      }
-      for (final package in packages) {
-        final id = AssetId(package, 'lib/resources/$path');
-        if (await buildStep.canRead(id)) {
-          result[path] = await buildStep.readAsString(id);
-          pending.addAll(importedResourcePaths(result, KeysDiagnostics()));
-          break;
-        }
-      }
-    }
-    return result;
+    final files = await ConfigFiles.of(buildStep, texts, root: 'lib');
+    return files.texts;
   }
-
-  /// The packages in `dependencies` of the pubspec of [buildStep]'s
-  /// package, as written; empty when it has none or does not parse (the
-  /// pubspec is the build's concern, not ours).
-  static Future<List<String>> dependencyPackages(BuildStep buildStep) async {
-    final pubspecId = AssetId(buildStep.inputId.package, 'pubspec.yaml');
-    if (!await buildStep.canRead(pubspecId)) {
-      return const [];
-    }
-    try {
-      final pubspec = loadYaml(await buildStep.readAsString(pubspecId));
-      if (pubspec is YamlMap && pubspec['dependencies'] is YamlMap) {
-        return [
-          for (final name in (pubspec['dependencies'] as YamlMap).keys) '$name',
-        ];
-      }
-    } on YamlException {
-      return const [];
-    }
-    return const [];
-  }
-
-  /// The paths below `lib/resources/` that `spring.config.import` of [texts]
-  /// names with the `resources:` prefix (`optional:` allowed, a `[hint]`
-  /// dropped) and that [texts] does not hold. Globs (`*`) and other
-  /// prefixes are not followed.
-  static List<String> importedResourcePaths(
-    Map<String, String> texts,
-    KeysDiagnostics diagnostics,
-  ) {
-    final result = <String>[];
-    for (final property in readProperties(texts, diagnostics)) {
-      if (property.name != 'spring.config.import' &&
-          !property.name.startsWith('spring.config.import[')) {
-        continue;
-      }
-      for (var item in property.value.split(',')) {
-        item = item.trim();
-        if (item.startsWith('optional:')) {
-          item = item.substring('optional:'.length);
-        }
-        if (!item.startsWith('resources:')) {
-          continue;
-        }
-        var path = item.substring('resources:'.length);
-        final hint = path.indexOf('[');
-        if (hint != -1) {
-          path = path.substring(0, hint);
-        }
-        path = path.replaceFirst(RegExp('^/+'), '');
-        if (path.isEmpty ||
-            path.contains('*') ||
-            path.endsWith('/') ||
-            texts.containsKey(path) ||
-            result.contains(path)) {
-          continue;
-        }
-        result.add(path);
-      }
-    }
-    return result;
-  }
-
-  static const List<PropertySourceLoader> _loaders = [
-    PropertiesPropertySourceLoader(),
-    YamlPropertySourceLoader(),
-  ];
 
   /// Every property of the `.properties`, `.yml` and `.yaml` files in
-  /// [texts], in the order of the files (sorted by path), whatever their
-  /// profile. A file that does not parse is a warning and is skipped.
+  /// [texts], by path ([ConfigProperties.read]). A file that does not parse
+  /// is a warning and is skipped.
   static List<ConfigProperty> readProperties(
     Map<String, String> texts,
-    KeysDiagnostics diagnostics, {
-    bool profilesLast = false,
-  }) {
-    final result = <ConfigProperty>[];
-    // With [profilesLast], a profile's file (`application-web.yml`) comes
-    // after the files without one, so its value is the later one, as in
-    // the app; else by path.
-    int rank(String path) =>
-        profilesLast &&
-            RegExp(r'(^|/)application-[^./]+\.[^./]+$').hasMatch(path)
-        ? 1
-        : 0;
-    final paths = texts.keys.toList()
-      ..sort((a, b) {
-        final byRank = rank(a) - rank(b);
-        return byRank != 0 ? byRank : a.compareTo(b);
-      });
-    for (final path in paths) {
-      final dot = path.lastIndexOf('.');
-      final extension = dot == -1 ? '' : path.substring(dot + 1);
-      final loader = _loaders
-          .where((loader) => loader.fileExtensions.contains(extension))
-          .firstOrNull;
-      if (loader == null) {
-        continue;
+    KeysDiagnostics diagnostics,
+  ) => ConfigProperties.read(
+    texts,
+    onError: (path, error) {
+      if (!_isMessageFile(path)) {
+        diagnostics.warnings.add(
+          'lib/resources/$path does not parse (${error.message}): its keys '
+          'are not typed.',
+        );
       }
-      final List<AbstractPropertySource<Object>> sources;
-      try {
-        sources = loader.load(path, texts[path]!);
-      } on FormatException catch (e) {
-        if (!_isMessageFile(path)) {
-          diagnostics.warnings.add(
-            'lib/resources/$path does not parse (${e.message}): its keys '
-            'are not typed.',
-          );
-        }
-        continue;
-      }
-      for (final source in sources) {
-        if (source is! EnumerablePropertySource<Object>) {
-          continue;
-        }
-        for (final name in source.propertyNames) {
-          if (source.getProperty(name) case final value?) {
-            result.add((file: path, name: name, value: '$value'));
-          }
-        }
-      }
-    }
-    return result;
-  }
+    },
+  );
 
   // Message files are read as properties too, but only for their keys.
   static bool _isMessageFile(String path) =>

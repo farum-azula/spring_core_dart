@@ -1,3 +1,8 @@
+## Unreleased
+
+- **Fixed:** no error shows the bot's token: that of an answer that is not JSON (a gateway's `502` page, a body cut short) and that of a download larger than the limit name the address with `bot***`, as a connection error does. Long polling logged the first one as a warning.
+- **Fixed:** `TelegramClient.download` of a file whose server answers with an error status throws a `TelegramApiException` with that status; it gave the body of the error as the file.
+
 ## 0.12.4
 
 - **Changed:** A2UI 0.11 (a2ui_core ^0.11.0, a test dependency); the catalog of a Telegram message is unchanged for applications.

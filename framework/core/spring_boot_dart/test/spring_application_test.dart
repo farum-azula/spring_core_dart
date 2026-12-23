@@ -132,6 +132,29 @@ void main() {
     );
     expect(text, 'name: ocean');
   });
+
+  test('the resourceLocations bean follows the spring.remote.* properties an '
+      'initializer sets', () {
+    final context = SpringApplication(
+      const [],
+      initializers: [
+        ApplicationContextInitializer.of(
+          (context) => context.environment.propertySources.addFirst(
+            const MapPropertySource('remote', {
+              'spring.remote.allow-insecure': 'true',
+              'spring.remote.max-size': '1KB',
+            }),
+          ),
+        ),
+      ],
+      bannerMode: BannerMode.off,
+    ).run(const [], systemEnvironment: const {});
+    addTearDown(context.close);
+    final policy = context.getBean<ResourceLocations>().policy;
+    expect(policy.allowInsecure, isTrue);
+    expect(policy.maxBytes, 1024);
+  });
+
   final lines = <String>[];
   // INFO records of SpringApplication (the startup info).
   final logs = <String>[];

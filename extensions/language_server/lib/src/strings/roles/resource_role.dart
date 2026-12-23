@@ -1,12 +1,12 @@
 import 'dart:io';
 
 import 'package:dart_spring_language_server/src/diagnostics/problem.dart';
-import 'package:dart_spring_language_server/src/flutter_assets.dart';
 import 'package:dart_spring_language_server/src/handled.dart';
 import 'package:dart_spring_language_server/src/project_model.dart';
 import 'package:dart_spring_language_server/src/strings/string_context.dart';
 import 'package:dart_spring_language_server/src/strings/string_role.dart';
 import 'package:dart_spring_language_server/src/symbols/target.dart';
+import 'package:spring_core_dart_generator/pubspec_assets.dart';
 
 final _location = RegExp(r'^(?:optional:)?(resources\*?|file|asset):(.+)$');
 
@@ -17,10 +17,13 @@ final _location = RegExp(r'^(?:optional:)?(resources\*?|file|asset):(.+)$');
 /// package directory (where the app is run), `asset:` keys
 /// (spring_boot_starter_flutter) to the asset.
 ///
-/// An `asset:` location of `@Value` is checked as the generator checks it:
-/// the file must exist and be declared under `flutter: assets:` in
-/// `pubspec.yaml`. Keys with placeholders or SpEL and other packages'
-/// assets (`packages/...`) are not followed.
+/// An `asset:` location of `@Value` is checked by the rules of the build
+/// ([PubspecAssets]): the file must exist and be declared in
+/// `pubspec.yaml`. What the build only warns about or leaves alone is no
+/// problem here: a package with a build hook, which may make the file, and
+/// a key in the `lib/` of a starter, which names an asset of its
+/// application. Keys with placeholders or SpEL and other packages' assets
+/// (`packages/...`) are not followed.
 final class ResourceRole extends StringRole {
   /// The role, over [model].
   const ResourceRole(this.model);
@@ -89,30 +92,65 @@ final class ResourceRole extends StringRole {
     final key = value
         .substring('asset:'.length)
         .replaceFirst(RegExp('^/+'), '');
-    if (key.isEmpty || key.startsWith('packages/')) {
+    if (key.isEmpty ||
+        key.startsWith('packages/') ||
+        PubspecAssets.isAddedByFlutter(key)) {
       return;
     }
     final package = model.packages.packageRootOf(string.path);
+    if (_isLeftToTheApp(package, string.path)) {
+      return;
+    }
     final range = model.locations.rangeOf(
       string.file,
       string.contentStart,
       string.contentEnd,
     );
-    if (!File('$package/$key').existsSync()) {
+    final folder = key.endsWith('/');
+    if (!folder && !File('$package/$key').existsSync()) {
       problems.add(Problem(range, 'No file $key in this package'));
       return;
     }
-    if (!declaredAsset(model.assets.of(package), key)) {
-      final directory = key.contains('/')
-          ? '${key.substring(0, key.lastIndexOf('/'))}/'
-          : key;
+    final assets = model.assets.of(package);
+    final declared =
+        assets == null ||
+        (folder ? assets.declaresBelow(key) : assets.declares(key));
+    if (!declared) {
       problems.add(
         Problem(
           range,
           '$key is not declared in pubspec.yaml, so the app would not '
-          'contain it: add `- $directory` under `flutter: assets:`',
+          'contain it: add `- ${PubspecAssets.entryFor(key)}` under '
+          '`flutter: assets:`',
         ),
       );
     }
   }
+
+  // Whether the build is not sure of an asset the file at [path] names: a
+  // build hook of the [package] may make it, or the application of a
+  // starter has it.
+  bool _isLeftToTheApp(String package, String path) {
+    bool inLib(String file) =>
+        file.replaceAll(r'\', '/').startsWith('$package/lib/');
+    if (File('$package/hook/build.dart').existsSync()) {
+      return true;
+    }
+    if (!inLib(path)) {
+      return false;
+    }
+    final scans = {
+      for (final file in model.files.dartFiles)
+        if (inLib(file.path))
+          for (final match in _scan.allMatches(file.text)) match[1],
+    };
+    return !scans.contains('SpringBootApplication') &&
+        (scans.isNotEmpty ||
+            File('$package/lib/spring_auto_configuration.dart').existsSync());
+  }
+
+  static final _scan = RegExp(
+    r'^\s*@(ComponentScan|SpringBootApplication)\b',
+    multiLine: true,
+  );
 }

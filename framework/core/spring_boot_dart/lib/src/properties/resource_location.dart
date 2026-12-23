@@ -59,6 +59,8 @@ class ResourceLocation {
   @override
   int get hashCode => Object.hash(location, sha256);
 
+  /// The [location], the password and the secret query parameters of an
+  /// address masked: it is part of messages.
   @override
-  String toString() => location;
+  String toString() => SecretNames.maskedUrl(location);
 }

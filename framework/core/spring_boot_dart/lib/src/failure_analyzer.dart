@@ -215,16 +215,22 @@ FailureAnalysis? _analyze(Object error, List<Object> chain) => switch (error) {
   // Boot's ConfigDataNotFoundFailureAnalyzer.
   ConfigDataResourceNotFoundException(:final location, :final description) =>
     FailureAnalysis(
-      "Config data resource '$description' via location '$location' does "
-          'not exist',
-      "Check that the value '$location' is correct, or prefix it with "
-          "'optional:'",
+      SecretNames.maskedUrlsIn(
+        "Config data resource '$description' via location '$location' does "
+        'not exist',
+      ),
+      SecretNames.maskedUrlsIn(
+        "Check that the value '$location' is correct, or prefix it with "
+        "'optional:'",
+      ),
       error,
     ),
   ConfigDataLocationNotFoundException(:final location) => FailureAnalysis(
-    "Config data location '$location' does not exist",
-    "Check that the value '$location' is correct, or prefix it with "
-        "'optional:'",
+    SecretNames.maskedUrlsIn("Config data location '$location' does not exist"),
+    SecretNames.maskedUrlsIn(
+      "Check that the value '$location' is correct, or prefix it with "
+      "'optional:'",
+    ),
     error,
   ),
   // Boot's InvalidConfigurationPropertyNameFailureAnalyzer.

@@ -86,6 +86,7 @@ final class SceneModels {
           name: name,
           location: model.location,
           resource: _ModelFile(locations, model, property: '$prefix.$name'),
+          evict: () => locations.evict(model),
           eager: (model.preload ?? properties.preload) == SceneLoad.eager,
           engine: engine,
           importer: importer,

@@ -12,6 +12,7 @@ import 'package:build/build.dart';
 import 'package:build_test/build_test.dart';
 import 'package:crypto/crypto.dart';
 import 'package:spring_core_dart_generator/src/core/builder/build_download.dart';
+import 'package:spring_core_dart_generator/src/core/builder/package_directory.dart';
 import 'package:spring_core_dart_generator/src/flutter/spring_key_files.dart';
 import 'package:spring_core_dart_generator/src/flutter/theme_references.dart';
 import 'package:spring_core_dart_generator/src/flutter/typed_theme_keys.dart';
@@ -19,6 +20,8 @@ import 'package:spring_core_dart_generator/src/flutter/web_page_head.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_loader.dart';
 import 'package:spring_core_dart_generator/src/flutter/web_page_loader_builder.dart';
 import 'package:test/test.dart';
+
+import '../support/package_directories.dart';
 
 const _page = '''
 <!DOCTYPE html>
@@ -536,11 +539,13 @@ spring.flutter.theme:
   group('the builder', () {
     Future<(String?, List<String>)> run({
       required String? page,
-      required String yaml,
+      String? yaml,
       Map<String, String> web = const {},
+      Map<String, String> packages = const {},
       String pubspec =
           'name: app\ndependencies:\n  spring_boot_starter_flutter: any\n',
       BuildFetch? fetch,
+      PackageDirectories? directories,
     }) async {
       final files = _Files({
         'web/index.html': ?page,
@@ -548,11 +553,16 @@ spring.flutter.theme:
       });
       final logs = <String>[];
       await testBuilder(
-        WebPageLoaderBuilder(files: files, fetch: fetch),
+        WebPageLoaderBuilder(
+          files: files,
+          fetch: fetch,
+          packageDirectories: directories,
+        ),
         {
           'app|pubspec.yaml': pubspec,
           'app|lib/app.dart': 'void main() {}',
-          'app|lib/resources/application.yaml': yaml,
+          'app|lib/resources/application.yaml': ?yaml,
+          ...packages,
         },
         rootPackage: 'app',
         onLog: (record) => logs.add('${record.level.name}: ${record.message}'),
@@ -752,6 +762,417 @@ spring.flutter.theme:
       expect(logs.where((l) => l.startsWith('WARNING')), isEmpty);
     });
 
+    test('the web file may be of the package that ships the theme, which '
+        'the app has through another one', () async {
+      final (written, logs) = await run(
+        page: _page,
+        yaml: 'spring.config.import: resources:themes/neon.yml\n',
+        pubspec:
+            'name: app\ndependencies:\n  spring_boot_starter_flutter: any\n'
+            '  brand: any\n',
+        packages: {
+          'brand|pubspec.yaml': 'name: brand\ndependencies:\n  neon: any\n',
+          'neon|pubspec.yaml': 'name: neon\n',
+          'neon|lib/resources/themes/neon.yml':
+              'spring.flutter.theme:\n'
+              '  loaders: { l: { kind: doors, web: loaders/l.html } }\n'
+              '  splash: { loader: l }\n',
+          'neon|lib/resources/loaders/l.html': '<p class="neon"></p>',
+        },
+      );
+      expect(written, contains('<p class="neon"></p>'));
+      expect(logs.where((l) => l.startsWith('WARNING')), isEmpty);
+    });
+
+    group("the page has the look a browser's start gives it:", () {
+      // The page and `web/_headers` of an app with [own] files in
+      // lib/resources/ and the package `kit` of [files], which every start
+      // reads the `application` files of when it is [autoConfigured].
+      Future<({String page, String headers})> pageOf(
+        Map<String, String> own,
+        Map<String, String> files, {
+        bool autoConfigured = false,
+      }) async {
+        final kit = {
+          'pubspec.yaml': 'name: kit\n',
+          'lib/kit.dart': '',
+          for (final MapEntry(key: path, value: text) in files.entries)
+            'lib/resources/$path': text,
+          if (autoConfigured) 'lib/spring_auto_configuration.dart': '',
+        };
+        final web = {'web/index.html': _page};
+        await testBuilder(
+          WebPageLoaderBuilder(
+            files: _Files(web),
+            packageDirectories: packagesOnDisk({'app': const {}, 'kit': kit}),
+          ),
+          {
+            'app|pubspec.yaml':
+                'name: app\ndependencies:\n'
+                '  spring_boot_starter_flutter: any\n  kit: any\n',
+            'app|lib/app.dart': 'void main() {}',
+            for (final MapEntry(key: path, value: text) in own.entries)
+              'app|lib/resources/$path': text,
+            for (final MapEntry(key: path, value: text) in kit.entries)
+              'kit|$path': text,
+          },
+          rootPackage: 'app',
+          onLog: (_) {},
+        );
+        return (
+          page: web['web/index.html']!,
+          headers: web['web/_headers'] ?? '',
+        );
+      }
+
+      const policy = {
+        'application-web.properties':
+            "spring.flutter.web.content-security-policy=script-src 'self'\n",
+      };
+      const splash =
+          'spring.flutter.theme:\n'
+          '  colors: { primary: "#fafafa" }\n'
+          '  loaders: { gate: { kind: doors, web: loaders/gate.html } }\n'
+          '  splash: { loader: gate }\n';
+      const theme = {
+        'themes/neon.yml': 'spring.flutter.theme.colors.primary: "#101010"\n',
+        'themes/neon-light.yml': splash,
+        'loaders/gate.html': '<p class="gate"></p>',
+      };
+      const themeColor = '<meta name="theme-color" content=';
+
+      test("a theme beside the package's one that the app imports is not "
+          'taken', () async {
+        final (:page, :headers) = await pageOf({
+          'application.yml':
+              'spring.config.import: resources:themes/neon.yml\n',
+          ...policy,
+        }, theme);
+        expect(page, contains('$themeColor"#101010"'));
+        expect(page, isNot(contains('#fafafa')));
+        expect(page, isNot(contains(WebPageLoader.startMarker)));
+        expect(headers, isNot(contains('sha256-')));
+      });
+
+      test('nor when a profile of the app names it, which no browser '
+          'starts with', () async {
+        final (:page, :headers) = await pageOf({
+          'application.yml':
+              'spring.config.import: resources:themes/neon.yml\n',
+          'application-light.yml': 'app.a: 1\n',
+          ...policy,
+        }, theme);
+        expect(page, contains('$themeColor"#101010"'));
+        expect(page, isNot(contains(WebPageLoader.startMarker)));
+        expect(headers, isNot(contains('sha256-')));
+      });
+
+      test('it is when the app switches the profile on', () async {
+        final (:page, :headers) = await pageOf({
+          'application.yml':
+              'spring.config.import: resources:themes/neon.yml\n'
+              'spring.profiles.include: light\n',
+          ...policy,
+        }, theme);
+        expect(page, contains('$themeColor"#fafafa"'));
+        expect(page, contains('class="gate"'));
+        expect(headers, contains('sha256-'));
+      });
+
+      test('of the files it reads the one that wins is taken, whatever their '
+          'names, and none wins that it does not read', () async {
+        String color(String value) =>
+            'spring.flutter.theme.colors.primary: "$value"\n';
+        for (final own in [
+          {
+            'themes/neon.yml': color('#202020'),
+            'themes/neon-web.yml': color('#101010'),
+          },
+          {
+            'themes/neon.yml': color('#101010'),
+            'themes/neon-light.yml': color('#202020'),
+            'themes/ocean.yml': color('#303030'),
+          },
+          {
+            'themes/neon.yml': color('#202020'),
+            'application-web.yml': color('#101010'),
+            'application-windows.yml': color('#303030'),
+          },
+        ]) {
+          final (:page, headers: _) = await pageOf({
+            'application.yml': 'spring.config.import: themes/neon.yml\n',
+            ...policy,
+            ...own,
+          }, const {});
+          expect(page, contains('$themeColor"#101010"'), reason: '${own.keys}');
+        }
+      });
+
+      test('a document takes its colors from what it imports, and a later '
+          'one wins over both', () async {
+        String color(String value) =>
+            'spring.flutter.theme.colors.primary: "$value"\n';
+        String import(String location) => 'spring.config.import: $location\n';
+        String of(String profile) =>
+            'spring.config.activate.on-profile: "$profile"\n';
+        final light = color('#fafafa');
+        final dark = color('#101010');
+        for (final MapEntry(key: reason, value: own) in {
+          'a path with dots': {
+            'application.yml': import('./themes/neon.yml') + light,
+            'themes/neon.yml': import('../palette.yml') + light,
+            'palette.yml': dark,
+          },
+          'a location with dots': {
+            'application.yml': import('resources:./themes//neon.yml') + light,
+            'themes/neon.yml': dark,
+          },
+          'a later document': {
+            'application.yml': '${import('themes/neon.yml')}---\n$dark',
+            'themes/neon.yml': light,
+          },
+          'an import of a later document': {
+            'application.yml': '$light---\n${import('app.yml')}',
+            'app.yml': dark,
+          },
+          'the last of two imports': {
+            'application.yml': import('b.yml, a.yml'),
+            'a.yml': dark,
+            'b.yml': light,
+          },
+          'an import for the released app': {
+            'application.yml': light,
+            'application-release.yml': import('app.yml'),
+            'application-web.yml': light,
+            'app.yml': dark,
+          },
+          'a document for the released app': {
+            'application.yml':
+                '$light---\n${of('web & release')}${import('app.yml')}',
+            'app.yml': dark,
+          },
+          'an import for a profile of the app': {
+            'application.yml': light,
+            'application-prod.yml': import('app.yml'),
+            'app.yml': dark,
+          },
+          "the web's variant of what a profile of the app imports": {
+            'application.yml': light,
+            'application-prod.yml': import('themes/neon.yml') + light,
+            'themes/neon.yml': light,
+            'themes/neon-web.yml': dark,
+          },
+          'web over a profile of the app': {
+            'application.yml': light,
+            'application-windows.yml': import('app.yml'),
+            'application-web.yml': dark,
+            'app.yml': light,
+          },
+          'a document for any profile but one of the app': {
+            'application.yml': '$light---\n${of('!dev')}$dark',
+            'application-dev.yml': 'app.a: 1\n',
+          },
+          'a document for any other profile over that of a profile': {
+            'application.yml':
+                'app.a: 1\n---\n${of('dev')}$light---\n${of('!dev')}$dark',
+            'application-dev.yml': light,
+          },
+          'what is imported for any other profile': {
+            'application.yml':
+                '${of('dev')}${import('zz.yml')}---\n'
+                '${of('!dev')}${import('app.yml')}',
+            'app.yml': dark,
+            'zz.yml': light,
+          },
+          'no import for another platform': {
+            'application.yml': import('app.yml'),
+            'application-ios.yml': import('zz.yml') + light,
+            'app.yml': dark,
+            'zz.yml': light,
+          },
+          'no document for another platform or build mode': {
+            'application.yml':
+                '$dark---\n${of('mobile | desktop | debug')}'
+                '${import('zz.yml')}$light',
+            'zz.yml': light,
+          },
+          'a profile the files switch on over the released app': {
+            'application.yml': 'spring.profiles.active: staging\n$light',
+            'application-release.yml': light,
+            'application-staging.yml': dark,
+          },
+          'a profile of the group of web over it': {
+            'application.yml': 'spring.profiles.group.web: wide\n$light',
+            'application-web.yml': light,
+            'application-wide.yml': dark,
+          },
+          'the released app over a profile of the app': {
+            'application.yml': light,
+            'application-prod.yml': light,
+            'application-release.yml': dark,
+          },
+          'the released app over a profile of the app, whatever profile the '
+              'files switch on': {
+            'application.yml': 'spring.profiles.include: common\n$light',
+            'application-common.yml': 'app.a: 1\n',
+            'application-dev.yml': light,
+            'application-release.yml': dark,
+          },
+          'a profile of the app over a document for any other profile': {
+            'application.yml': 'app.a: 1\n---\n${of('!dev')}$light',
+            'application-dev.yml': 'app.a: 1\n',
+            'application-prod.yml': dark,
+          },
+          'a theme file of the app for a profile of it': {
+            'application.yml': import('themes/neon.yml') + light,
+            'application-prod.yml': 'app.a: 1\n',
+            'themes/neon.yml': light,
+            'themes/neon-prod.yml': dark,
+          },
+          'a document that wants two profiles of the app': {
+            'application.yml':
+                '$light---\n${of('eu & prod')}${import('app.yml')}',
+            'app.yml': dark,
+          },
+          'a profile that a document of the app is for': {
+            'application.yml': '$light---\n${of('eu')}${import('app.yml')}',
+            'app.yml': dark,
+          },
+          'no document that is not for the released app': {
+            'application.yml': '$dark---\n${of('!release')}$light',
+          },
+          'the last of the profiles, when the files of one are broken': {
+            'application.yml': light,
+            'application-dev.yml': import('broken.yml'),
+            'application-eu.yml': light,
+            'application-prod.yml': import('app.yml'),
+            'app.yml': dark,
+            'broken.yml': 'spring: [\n',
+          },
+          'by the names, when no start can read the files': {
+            'application.yml': import('broken.yml') + light,
+            'application-web.yml': dark,
+            'broken.yml': 'spring: [\n',
+            'zz.yml': light,
+          },
+          'no file above the root, which no start finds': {
+            'application.yml': '${import('"optional:../app.yml"')}$dark',
+            'app.yml': light,
+          },
+        }.entries) {
+          final (:page, headers: _) = await pageOf({
+            ...policy,
+            ...own,
+          }, const {});
+          expect(page, contains('$themeColor"#101010"'), reason: reason);
+        }
+      });
+
+      test("a package's theme that a profile of the app imports by its name is "
+          'taken, though it is beside another one', () async {
+        final (:page, headers: _) = await pageOf({
+          'application.yml':
+              'spring.config.import: resources:themes/neon.yml\n',
+          'application-prod.yml':
+              'spring.config.import: resources:themes/neon-light.yml\n',
+        }, theme);
+        expect(page, contains('$themeColor"#fafafa"'));
+        expect(page, contains('class="gate"'));
+      });
+
+      test("a package's theme that a profile of an app imports, which says "
+          'nothing else, is on the page', () async {
+        final (:page, headers: _) = await pageOf({
+          'application-prod.yml':
+              'spring.config.import: resources:themes/neon-light.yml\n',
+        }, theme);
+        expect(page, contains('$themeColor"#fafafa"'));
+        expect(page, contains('class="gate"'));
+      });
+
+      test(
+        "a package's theme that only a released app imports has its splash "
+        'on the page, and its script in the headers',
+        () async {
+          for (final own in [
+            {
+              'application-release.yml':
+                  'spring.config.import: resources:themes/neon-light.yml\n',
+            },
+            {
+              'application.yml':
+                  'spring.config.activate.on-profile: release\n'
+                  'spring.config.import: ./themes/neon-light.yml\n',
+            },
+          ]) {
+            final (:page, :headers) = await pageOf({...policy, ...own}, theme);
+            expect(page, contains('$themeColor"#fafafa"'), reason: '$own');
+            expect(page, contains('class="gate"'), reason: '$own');
+            expect(headers, contains('sha256-'), reason: '$own');
+          }
+        },
+      );
+
+      test("a package's file for another profile is not taken", () async {
+        final (:page, headers: _) = await pageOf(
+          {
+            'application.yml':
+                'spring.flutter.theme.colors.primary: "#101010"\n',
+            ...policy,
+          },
+          {
+            'application.yml': 'kit.timeout: 5s\n',
+            'application-dev.yml':
+                'spring.flutter.theme.colors.primary: "#fafafa"\n',
+          },
+          autoConfigured: true,
+        );
+        expect(page, contains('$themeColor"#101010"'));
+        expect(page, isNot(contains('#fafafa')));
+      });
+
+      test("a package's theme that a profile of the app imports has its file "
+          'for the web too, and no document for a profile the app does not '
+          'name', () async {
+        const light = 'spring.flutter.theme.colors.primary: "#fafafa"\n';
+        const dark = 'spring.flutter.theme.colors.primary: "#101010"\n';
+        for (final theme in [
+          {'themes/kit.yml': light, 'themes/kit-web.yml': dark},
+          {
+            'themes/kit.yml':
+                '$dark---\nspring.config.activate.on-profile: lab\n$light',
+          },
+        ]) {
+          final (:page, headers: _) = await pageOf({
+            'application.yml': light,
+            'application-prod.yml':
+                'spring.config.import: resources:themes/kit.yml\n',
+            ...policy,
+          }, theme);
+          expect(page, contains('$themeColor"#101010"'), reason: '$theme');
+        }
+      });
+
+      test("the app's properties win over a package's YAML", () async {
+        final (:page, headers: _) = await pageOf(
+          {
+            'application.properties':
+                'spring.flutter.app.title=Mine\n'
+                'spring.flutter.theme.colors.primary=#101010\n',
+            ...policy,
+          },
+          {
+            'application.yml':
+                'spring.flutter.app.title: Kit\n'
+                'spring.flutter.theme.colors.primary: "#fafafa"\n',
+          },
+          autoConfigured: true,
+        );
+        expect(page, contains('<title>Mine</title>'));
+        expect(page, contains('$themeColor"#101010"'));
+      });
+    });
+
     group('a web: address, downloaded at build time', () {
       String yamlOf(String web, [String? pin]) =>
           '''
@@ -823,13 +1244,26 @@ ${pin == null ? '' : "      sha256: '$pin'"}
           logs.where((l) => l.startsWith('SEVERE')).join('\n'),
           allOf(contains('not secure'), contains(web)),
         );
+        for (final value in ['true', 'on', 'yes', '"1"']) {
+          (written, logs) = await run(
+            page: _page,
+            yaml: 'spring.remote.allow-insecure: $value\n${yamlOf(web)}',
+            fetch: (_) async => html,
+          );
+          expect(written, contains(html), reason: value);
+          expect(logs.where((l) => l.startsWith('SEVERE')), isEmpty);
+        }
+        // The build reads the address: what the environment says of the
+        // start does not allow it.
         (written, logs) = await run(
           page: _page,
-          yaml: 'spring.remote.allow-insecure: true\n${yamlOf(web)}',
+          yaml:
+              'spring.remote.allow-insecure: \${ALLOW_INSECURE:true}\n'
+              '${yamlOf(web)}',
           fetch: (_) async => html,
         );
-        expect(written, contains(html));
-        expect(logs.where((l) => l.startsWith('SEVERE')), isEmpty);
+        expect(written, isNot(contains(html)));
+        expect(logs.join('\n'), contains('not secure'));
       });
 
       test('offline: the copy of an earlier build', () async {

@@ -8,7 +8,6 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:build/build.dart';
 import 'package:source_gen/source_gen.dart';
 import 'package:spring_core_dart_generator/src/core/beans/bean_model.dart';
-import 'package:spring_core_dart_generator/src/core/builder/build_inclusion.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
 import 'package:spring_core_dart_generator/src/core/builder/spring_builder.dart';
 import 'package:spring_core_dart_generator/src/core/metadata/spring_metadata_builder.dart';
@@ -150,10 +149,9 @@ final class SupabaseGeneration extends PackageGeneration {
   // texts, and the schemas of the package's Supabase project.
   @override
   Future<void> prepareModule(ModuleBuild build) async {
-    final keys = BuildKeys(() => build.resources);
     String? mode;
     try {
-      mode = keys.property('spring.supabase.scheduling.mode');
+      mode = build.keys.property('spring.supabase.scheduling.mode');
     } on Object {
       mode = null; // the main build reports a configuration that fails
     }
@@ -333,14 +331,13 @@ final class SupabaseGeneration extends PackageGeneration {
   // reports it), are left to the start and the starter's `schedules`
   // command.
   static Future<void> _checkDependencySchedules(ModuleBuild build) async {
-    final keys = BuildKeys(() => build.resources);
     final kept = <String, Set<String>>{};
     try {
       for (final module in await SpringBuilder.autoConfigurationModules(
         build.buildStep,
         includeOwn: SpringBuilder.isExample(build.buildStep.inputId),
       )) {
-        if (SpringBuilder.moduleInclusion(module, keys) !=
+        if (SpringBuilder.moduleInclusion(module, build.keys) !=
             BuildInclusion.never) {
           (kept[module.package] ??= {}).add(module.variable.name!);
         }

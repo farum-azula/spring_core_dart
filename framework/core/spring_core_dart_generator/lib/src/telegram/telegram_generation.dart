@@ -9,7 +9,6 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:code_builder/code_builder.dart' show Expression, Spec;
 import 'package:source_gen/source_gen.dart';
 import 'package:spring_core_dart_generator/src/core/beans/module_emitter.dart';
-import 'package:spring_core_dart_generator/src/core/builder/build_inclusion.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
 import 'package:spring_core_dart_generator/src/messaging/messaging_generation.dart';
 import 'package:spring_core_dart_generator/src/telegram/telegram_flutter_glue.dart';
@@ -195,10 +194,9 @@ final class TelegramGeneration extends PackageGeneration {
 
   @override
   Future<void> prepareModule(ModuleBuild build) async {
-    final keys = BuildKeys(() => build.resources);
     String? property(String key) {
       try {
-        return keys.property(key);
+        return build.keys.property(key);
       } on Object {
         return null;
       }

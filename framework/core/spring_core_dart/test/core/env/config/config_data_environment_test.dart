@@ -115,6 +115,25 @@ a=2
       expect(e.getProperty('base'), '1');
       expect(e.getProperty('a'), '2');
     });
+
+    test('so does one of a file at the root that climbs above it, where '
+        'there is nothing', () {
+      final e = env();
+      ConfigDataEnvironment(
+        e,
+        resourceLoader: DefaultResourceLoader(
+          protocolResolvers: [
+            InMemoryProtocolResolver('memory:', const {
+              'application.properties':
+                  'spring.config.import=optional:../application.properties\n'
+                  'base=1\n',
+            }),
+          ],
+        ),
+        defaultLocations: const ['memory:/'],
+      ).processAndApplySync();
+      expect(e.getProperty('base'), '1');
+    });
   });
 
   test('no files: nothing changes', () {

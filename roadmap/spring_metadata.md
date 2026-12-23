@@ -131,10 +131,13 @@ compares the class with the reader.
   `provider`. The annotations are in `spring_core_dart`, check nothing at
   run time and are exported by `spring_boot_dart` too.
 - `locations` (optional): the properties whose type is `ResourceLocation`
-  or a class implementing it (`spring.ffi.modules.*`,
-  `spring.ai.a2ui.catalogs[*]`), in the form of `properties[].name`. Left
-  out when there are none. An application's build reads those of every
-  package it uses and checks their values in its configuration.
+  or a class implementing it, sorted by name: `name`
+  (`spring.ffi.modules.*`, `spring.ai.a2ui.catalogs[*]`) in the form of
+  `properties[].name`, and `class`, the `@ConfigurationProperties` class
+  that reads it. Left out when there are none. An application's build
+  reads those of every package it uses and checks their values in its
+  configuration, but for a class whose bean's modules (`beans[].modules`)
+  the build leaves out.
 - `beans`: every registered bean (components, `@Bean` methods,
   auto-configurations) with types, scope, primary, qualifiers, profiles,
   conditions, source location, injection points, and the members SpEL
