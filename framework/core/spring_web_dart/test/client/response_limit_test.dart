@@ -113,9 +113,11 @@ void main() {
     String path, {
     Object? limit = 1000,
     HttpMethod method = HttpMethod.get,
+    HttpHeaders? headers,
   }) => HttpRequest(
     method: method,
     url: base.resolve(path),
+    headers: headers,
     readTimeout: const Duration(seconds: 5),
     attributes: {HttpRequest.maxResponseBytesAttribute: ?limit},
   );
@@ -185,7 +187,22 @@ void main() {
           .send(request(path))
           .timeout(const Duration(seconds: 4));
       expect(response.bodyBytes, hasLength(1000));
-      expect(await events.next, path, reason: 'its connection is closed');
+    });
+
+    // One without credentials is followed by the `fetch` of node, which
+    // keeps the connection of an endless one open before node 26.
+    test('its connection is closed when the transport follows it: '
+        '$path', () async {
+      final response = await transport
+          .send(
+            request(
+              path,
+              headers: HttpHeaders({'Authorization': 'Bearer s3cr3t'}),
+            ),
+          )
+          .timeout(const Duration(seconds: 4));
+      expect(response.bodyBytes, hasLength(1000));
+      expect(await events.next, path);
     });
   }
 
