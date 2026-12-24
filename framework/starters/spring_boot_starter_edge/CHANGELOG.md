@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.5
 
 - **Added:** a Cloudflare Worker's build bundles the application's compiled modules: every `lib/resources/**/*.wasm` is copied to `modules/` and `modules.js` imports them as modules of the Worker, compiled by wrangler at deploy, and registers them by their sha256 under `Symbol.for("spring.wasm.modules")` (`wasmModulesScript`); `worker.mjs` imports it before the application. `spring_ffi_core` runs such a module, where a Worker may not compile one at run time. Tested in workerd (`wrangler dev`) with the JavaScript and the WebAssembly target.
 

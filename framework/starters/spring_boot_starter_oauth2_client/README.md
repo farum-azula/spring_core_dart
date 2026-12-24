@@ -63,11 +63,11 @@ Spring Security 7's `OAuth2ClientHttpRequestInterceptor` and
 
 ```yaml
 dependencies:
-  spring_boot_starter_oauth2_client: ^0.12.4
+  spring_boot_starter_oauth2_client: ^0.12.5
 
 dev_dependencies:
   build_runner: ^2.17.0
-  spring_core_dart_generator: ^0.12.4
+  spring_core_dart_generator: ^0.12.5
 ```
 
 ```bash

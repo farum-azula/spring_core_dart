@@ -26,7 +26,7 @@ const optionalDependenciesKey = 'optional_dependencies';
 ///
 /// ```yaml
 /// dependencies:
-///   spring_boot_starter_ai: ^0.12.4
+///   spring_boot_starter_ai: ^0.12.5
 ///
 /// spring:
 ///   optional_dependencies:

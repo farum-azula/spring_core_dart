@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.5
 
 - **Changed:** the repository is now `farum-azula/spring_dart`; the package's `repository` and the links of its README point there. Nothing in the code changed.
 

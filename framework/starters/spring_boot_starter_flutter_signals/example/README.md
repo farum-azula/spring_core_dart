@@ -15,7 +15,7 @@ A Flutter app with reactive state in its beans.
 
 ```yaml
 dependencies:
-  spring_boot_starter_flutter_signals: ^0.12.4
+  spring_boot_starter_flutter_signals: ^0.12.5
 ```
 
 The package's tests run this app as generated

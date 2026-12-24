@@ -124,12 +124,12 @@ class BookController {
 
 ```yaml
 dependencies:
-  spring_boot_starter_web: ^0.12.4
+  spring_boot_starter_web: ^0.12.5
 
 dev_dependencies:
   build_runner: ^2.17.0
-  spring_core_dart_generator: ^0.12.4   # required: describes the controllers
-  spring_boot_starter_test: ^0.12.4     # MockMvc, springBootTest
+  spring_core_dart_generator: ^0.12.5   # required: describes the controllers
+  spring_boot_starter_test: ^0.12.5     # MockMvc, springBootTest
   test: ^1.25.0
 ```
 

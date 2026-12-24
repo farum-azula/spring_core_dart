@@ -27,11 +27,11 @@ The guide to the annotations themselves is the
 
 ```yaml
 dependencies:
-  spring_core_dart: ^0.12.4
+  spring_core_dart: ^0.12.5
 
 dev_dependencies:
   build_runner: ^2.17.0
-  spring_core_dart_generator: ^0.12.4
+  spring_core_dart_generator: ^0.12.5
 ```
 
 Mark a scan root: a top-level variable with `@ComponentScan()`. Every

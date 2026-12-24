@@ -40,11 +40,11 @@ are read and written as JSON through the `ObjectMapper` of
 
 ```yaml
 dependencies:
-  spring_boot_starter_websocket: ^0.12.4
+  spring_boot_starter_websocket: ^0.12.5
 
 dev_dependencies:
   build_runner: ^2.17.0
-  spring_core_dart_generator: ^0.12.4   # required: writes the client implementations
+  spring_core_dart_generator: ^0.12.5   # required: writes the client implementations
 ```
 
 ```bash
@@ -513,8 +513,8 @@ authenticates it like any other, before the endpoint takes it.
 
 ```yaml
 dependencies:
-  spring_boot_starter_web: ^0.12.4
-  spring_boot_starter_websocket: ^0.12.4
+  spring_boot_starter_web: ^0.12.5
+  spring_boot_starter_websocket: ^0.12.5
 ```
 
 ### `@WebSocketEndpoint`

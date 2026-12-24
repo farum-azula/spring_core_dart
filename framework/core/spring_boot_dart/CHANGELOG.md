@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.5
 
 - **Breaking:** `SpringApplication(addressResolvers:)` and `SpringApplication.remoteAddresses` are removed: a prefix of your own is a `ProtocolResolver` bean (or one of `resourceLoader: DefaultResourceLoader(protocolResolvers: [...])` for the configuration imports read before any bean).
 - **Added:** `ResourceLocation` (`location`, `sha256`), the type of a property that names a file to read, and the `resourceLocations` bean (`ResourceLocations`) every feature reads one through: the context's prefixes (`resources:`, `file:`, `https://`, `github:`, a `ProtocolResolver` bean's), the context's `UrlFetcher` (with the RestClient starter, the headers, timeouts and interceptors of the HTTP service group whose base URL the address starts with), the pin (content of another SHA-256 is refused; `pinned: true`, for code, refuses a location outside the build without one) and `spring.remote.allow-insecure`. `check` reports every location that cannot be read at once (`ResourceLocationException`); a plain value of such a property is a location without a pin.

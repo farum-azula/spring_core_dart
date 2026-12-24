@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.5
 
 The first version on pub.dev. The package was reworked as the reference module of the framework: Dart 3.14 (primary constructors), one public type per file, and extension points that are asked once at start instead of once per message.
 

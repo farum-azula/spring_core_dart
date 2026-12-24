@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.5
 
 - **Fixed:** `Random.secure()` in tests on node (`dart test -p node`, dart2js): `package:test` runs them with a `self` made by `Object.create(globalThis)`, whose `crypto` node 26's getter refuses with a `TypeError`. `springBootTest`, the generated `runSpringTests` and `ApplicationContextRunner` now make `crypto` a plain property of `globalThis` before the first context; the new `prepareTestPlatform()` does the same for a test that starts no context. Nothing changes on the Dart VM, in a browser, Deno or Workers.
 - **Added:** `ApplicationContextRunner` registers the `resourceLocations` bean as `SpringApplication` does, under the context's `spring.remote.*` properties (an initializer's too; a malformed one is a context that failed to start), so a starter that reads a location (FFI modules, A2UI catalogs, themes, 3D models) runs in a runner's context without a stand-in.

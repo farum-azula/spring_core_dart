@@ -25,13 +25,13 @@ The app's dependencies:
 
 ```yaml
 dependencies:
-  spring_boot_starter_flutter_cupertino: ^0.12.4
+  spring_boot_starter_flutter_cupertino: ^0.12.5
   # Cupertino's widgets, which the page itself uses.
   cupertino_ui: ^1.1.6
 
 dev_dependencies:
   build_runner: ^2.17.0
-  spring_core_dart_generator: ^0.12.4
+  spring_core_dart_generator: ^0.12.5
 ```
 
 To run it, make an app around it:
