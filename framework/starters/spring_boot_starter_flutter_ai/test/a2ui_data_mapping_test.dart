@@ -7,6 +7,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spring_boot_starter_ai/testing.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
 
 import 'app/library_app.dart';
@@ -126,6 +128,8 @@ void main() {
         introspector: Introspector(introspections: $application.introspections),
       ),
       id: 'shelf:a2ui/v1',
+      basicWidgets: const A2uiMaterialWidgets(),
+      replyFormat: const A2uiAgentReplyFormat(),
     );
     SurfaceModel<ComponentImplementation>? surface;
     final errors = <String>[];
@@ -196,6 +200,8 @@ void main() {
         introspector: Introspector(introspections: $application.introspections),
       ),
       id: 'own:a2ui/v1',
+      basicWidgets: const A2uiMaterialWidgets(),
+      replyFormat: const A2uiAgentReplyFormat(),
     );
     SurfaceModel<ComponentImplementation>? surface;
     final processor = processorOf(

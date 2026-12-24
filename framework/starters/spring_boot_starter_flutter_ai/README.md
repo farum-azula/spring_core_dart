@@ -97,21 +97,30 @@ This one import gives you the starter's API (`A2uiComponent`,
 `Media`, the sessions, the providers' options), the Flutter starter
 (`SpringApplicationWidget`, `SpringStatelessWidget`, the bean
 annotations, validation and JSON), and the A2UI types the API takes and
-returns: `InferenceFormatFactory`, `ExpressFormatFactory` and
-`DirectJsonFormatFactory` from `a2ui_agent`; `A2uiError`,
-`A2uiErrorDetail`, `A2uiRendererAction`, `A2uiRendererError`,
-`A2uiValidationError`, `MessageProcessor`, `OpenUrlCallback`,
-`RendererToAgentMessage` and `SurfaceModel` from `a2ui_core`;
-`A2uiSurface`, `CatalogImplementation` and `ComponentImplementation` from
-`a2ui_flutter`. Anything else of A2UI is imported from its own package,
-which the app then lists itself.
+returns: `A2uiError`, `A2uiErrorDetail`, `A2uiRendererAction`,
+`A2uiRendererError`, `A2uiValidationError`, `AgentToRendererMessage`,
+`MessageProcessor`, `OpenUrlCallback`, `RendererToAgentMessage` and
+`SurfaceModel` from `a2ui_core`; `A2uiSurface`, `CatalogImplementation`,
+`ChildWidgetBuilder`, `ComponentImplementation`, `ComponentProps` and
+`ComponentWidgetBuilder` from `a2ui_flutter`. Anything else of A2UI is
+imported from its own package, which the app then lists itself.
+
+An app whose catalog is the starter's `a2uiCatalog` bean needs no other
+import. Two more libraries are for a catalog you build in code
+([The two parts of a catalog built in code](#the-two-parts-of-a-catalog-built-in-code)):
+
+| Library | What is in it |
+|---|---|
+| `package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart` | `A2uiMaterialWidgets`: the widgets of A2UI's basic catalog |
+| `package:spring_boot_starter_flutter_ai/a2ui_agent.dart` | `A2uiAgentReplyFormat`: the formats a model writes its surfaces in, with `ExpressFormatFactory`, `DirectJsonFormatFactory` and `InferenceFormatFactory` of `a2ui_agent`; and the `A2uiAgent` of a server |
 
 The parts of A2UI that need no widget come from the AI starter:
 - the schema of a component (`A2uiComponentSchema`) and of the catalog
   (`A2uiCatalogSchema`), with their checks;
 - `A2uiAction`, `A2uiBinding`, `A2uiActionHandler`, `A2uiFunction` and
   `@A2uiFunctionMapping`;
-- the agent of a server (`A2uiAgent`) and its client (`A2uiAgentClient`);
+- the client of an agent on a server (`A2uiAgentClient`); the agent
+  itself (`A2uiAgent`) is in the library `a2ui_agent.dart`;
 - the `spring.ai.a2ui.*` properties.
 
 This starter adds what draws: the widgets of the components, the
@@ -430,6 +439,8 @@ builds the catalog and the conversation itself. `WeatherCard` stays an
 ```dart
 // lib/main.dart
 import 'package:material_ui/material_ui.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
 
 import 'spring_gen/main.spring.dart';
@@ -493,6 +504,8 @@ class _WeatherPageState extends SpringState<WeatherPage, (ChatModel,)> {
       introspector: Introspector(introspections: $applicationIntrospections),
     ),
     id: 'weather:a2ui/v1',
+    basicWidgets: const A2uiMaterialWidgets(),
+    replyFormat: const A2uiAgentReplyFormat(),
   );
 
   late final A2uiConversation conversation;
@@ -646,6 +659,8 @@ Programmatic: the same components in a catalog you build yourself.
 ```dart
 // lib/library/library_catalog.dart
 import 'package:material_ui/material_ui.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
 
 import '../spring_gen/main.spring.introspection.dart';
@@ -666,6 +681,8 @@ A2uiCatalog libraryCatalog() => A2uiCatalog(
     introspector: Introspector(introspections: $applicationIntrospections),
   ),
   id: 'library:a2ui/v1',
+  basicWidgets: const A2uiMaterialWidgets(),
+  replyFormat: const A2uiAgentReplyFormat(),
 );
 ```
 
@@ -731,6 +748,8 @@ from such a package (this bean in place of `bookCard`):
 ```dart
 // lib/library/shared_book_card.dart
 import 'package:material_ui/material_ui.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
 
 import 'book_card.dart';
@@ -741,7 +760,7 @@ const bookCardSchema = A2uiComponentSchema<BookCard>(
 );
 
 @Configuration()
-class SharedBookCard {
+class SharedComponents {
   // Declarative: the schema drawn by a widget, a bean.
   @Bean()
   A2uiComponent<BookCard> sharedBookCard() => A2uiComponent.of(
@@ -751,12 +770,18 @@ class SharedBookCard {
 }
 
 // Programmatic: the same component in a catalog built in code.
-A2uiCatalog sharedBookCatalog(ObjectMapper mapper) => A2uiCatalog([
-  A2uiComponent<BookCard>.of(
-    bookCardSchema,
-    (book, ui) => ListTile(title: Text(book.title), subtitle: Text(book.author)),
-  ),
-], mapper);
+A2uiCatalog sharedBookCatalog(ObjectMapper mapper) => A2uiCatalog(
+  [
+    A2uiComponent<BookCard>.of(
+      bookCardSchema,
+      (book, ui) =>
+          ListTile(title: Text(book.title), subtitle: Text(book.author)),
+    ),
+  ],
+  mapper,
+  basicWidgets: const A2uiMaterialWidgets(),
+  replyFormat: const A2uiAgentReplyFormat(),
+);
 ```
 
 A schema bean with no `A2uiComponent` (an `A2uiComponentSchema<T>` bean
@@ -974,6 +999,12 @@ With the starter, the catalog is a bean named `a2uiCatalog`, made of:
 - the `ObjectMapper` bean, which reads the components' data;
 - the `BeanValidator` bean, which checks it (or a validator of the
   mapper's introspection when there is none);
+- the `a2uiBasicWidgets` bean, which draws A2UI's basic catalog
+  (`A2uiMaterialWidgets`; an `A2uiBasicWidgets` bean of yours replaces
+  it);
+- the `a2uiReplyFormat` bean, how the model writes its surfaces
+  (`A2uiAgentReplyFormat`; an `A2uiReplyFormat` bean of yours replaces
+  it);
 - the properties below.
 
 ```yaml
@@ -1012,10 +1043,10 @@ the [Quick start](#quick-start).
 An `A2uiCatalog` bean of the application replaces the starter's
 `a2uiCatalog`. Declare one for the constructor's options that have no
 property: `openUrl:` and `locale:`. Your bean then passes the
-components, the handlers, the functions, the validator and the id
-itself, and the `spring.ai.a2ui.*` properties no longer apply. The
-`@A2uiFunctionMapping` methods are not added to it: its functions are
-the `A2uiFunction` beans it passes.
+components, the handlers, the functions, the validator, the basic
+widgets, the reply format and the id itself, and the `spring.ai.a2ui.*`
+properties no longer apply. The `@A2uiFunctionMapping` methods are not
+added to it: its functions are the `A2uiFunction` beans it passes.
 
 Here the basic catalog's `openUrl` function opens the model's links with
 the [url_launcher](https://pub.dev/packages/url_launcher) package (add it
@@ -1036,12 +1067,16 @@ class LibraryCatalogConfiguration {
     List<A2uiFunction<Object, Object?>>? functions,
     ObjectMapper mapper,
     BeanValidator? validator,
+    A2uiBasicWidgets basicWidgets,
+    A2uiReplyFormat replyFormat,
   ) => A2uiCatalog(
     components,
     mapper,
     handlers: handlers ?? const [],
     functions: functions ?? const [],
     validator: validator,
+    basicWidgets: basicWidgets,
+    replyFormat: replyFormat,
     id: 'library:a2ui/v1',
     locale: 'en-GB',
     openUrl: (url) => launchUrl(url),
@@ -1060,9 +1095,72 @@ class LibraryCatalogConfiguration {
 | `handlers` | none | The `A2uiActionHandler` of each action context class |
 | `functions` | none | The app's functions (see [Functions](#functions)) |
 | `validator` | a `BeanValidator` of the mapper's introspector | What checks the components' data, the written bindings and the actions' contexts |
+| `basicWidgets` | none: the catalog draws nothing and says so | What draws A2UI's basic catalog: `const A2uiMaterialWidgets()` (see [below](#the-two-parts-of-a-catalog-built-in-code)) |
+| `replyFormat` | none: a conversation with a `ChatClient` says so | How the model writes its surfaces: `const A2uiAgentReplyFormat()` (see [below](#the-two-parts-of-a-catalog-built-in-code)) |
 | `openUrl` | none: the basic catalog's `openUrl` fails | Opens a link of the basic catalog's `openUrl` function. Only for a model you trust |
 | `locale` | `en-US` | The basic catalog's locale |
 | `allowedMediaOrigins` | none: no media | The https origins the media components may load (see [Media](#media)) |
+
+### The two parts of a catalog built in code
+
+The widgets of A2UI's basic catalog and the reader of the model's replies
+are in libraries of their own, so that the starter itself is a package of
+every platform and of WebAssembly on pub.dev: the first bring the
+`video_player` plugin, which has no Windows and no Linux, the second the
+`antlr4` parser. The `a2uiCatalog` bean has both. A catalog you build is
+given them:
+
+```dart
+// lib/library/plain_catalog.dart
+import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart';
+import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
+
+A2uiCatalog plainCatalog(
+  List<A2uiComponent<Object>> components,
+  ObjectMapper mapper,
+) => A2uiCatalog(
+  components,
+  mapper,
+  basicWidgets: const A2uiMaterialWidgets(),
+  replyFormat: const A2uiAgentReplyFormat(),
+);
+```
+
+| Without | What throws a `StateError` that names the import |
+|---|---|
+| `basicWidgets` | `processor`, `basic`, and every `A2uiConversation` when it is made; the catalog still gives its `document()` and schemas |
+| `replyFormat` | An `A2uiConversation` with a `ChatClient` when it is made, unless it has a `format:` of its own; `A2uiConversation.remote` needs none |
+
+A conversation that needs both names both in one error. In an application
+a class of yours is given them by the container: the beans
+`A2uiBasicWidgets` and `A2uiReplyFormat`, as in
+[Your own catalog bean](#your-own-catalog-bean).
+
+Widgets of your own for the basic catalog are an `A2uiBasicWidgets`: a
+builder for each component, by its name. A bean of it replaces the
+starter's; a catalog built in code takes it as `basicWidgets:`. Here the
+`Divider` is a gap, and the rest A2UI's:
+
+```dart
+// lib/library/quiet_widgets.dart
+import 'package:flutter/widgets.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart';
+import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
+
+@Component()
+class QuietWidgets implements A2uiBasicWidgets {
+  @override
+  Map<String, ComponentWidgetBuilder> get builders => {
+    ...const A2uiMaterialWidgets().builders,
+    'Divider': (context, node, props, buildChild) => const SizedBox(height: 16),
+  };
+}
+```
+
+A component left out, or a name the basic catalog has not, is a
+`StateError` that names it. The components' schemas and the basic
+catalog's functions stay the ones the model is told of.
 
 ### What it holds
 
@@ -1222,6 +1320,8 @@ Programmatic, the mapper of a catalog you build:
 
 ```dart
 // lib/library/snake_case_catalog.dart
+import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
 
 import '../spring_gen/main.spring.introspection.dart';
@@ -1233,6 +1333,8 @@ A2uiCatalog snakeCaseCatalog(List<A2uiComponent<Object>> components) =>
         introspector: Introspector(introspections: $applicationIntrospections),
         namingStrategy: PropertyNamingStrategy.snakeCase,
       ),
+      basicWidgets: const A2uiMaterialWidgets(),
+      replyFormat: const A2uiAgentReplyFormat(),
     );
 ```
 
@@ -1449,6 +1551,8 @@ Programmatic: the handlers of a catalog you build.
 
 ```dart
 // lib/library/library_catalog.dart
+import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
 
 import '../spring_gen/main.spring.introspection.dart';
@@ -1472,6 +1576,8 @@ A2uiCatalog libraryCatalog(
       }
     }),
   ],
+  basicWidgets: const A2uiMaterialWidgets(),
+  replyFormat: const A2uiAgentReplyFormat(),
 );
 ```
 
@@ -2154,7 +2260,7 @@ client an advisor, as example/ai_chat's `SettingsAdvisor` does.
 | `chat` (positional) | required | The model's `ChatClient` |
 | `catalog` (positional) | required | The components the model may use |
 | `instructions` | `A2uiConversation.defaultInstructions` | How the model is told to answer, before the catalog's prompt |
-| `format` | JSON, or Express for a small window | The format the model writes surfaces in (see [Small models](#small-models)) |
+| `format` | the catalog's `replyFormat`: JSON, or Express for a small window | The format the model writes surfaces in, an `A2uiReplyFormat` (see [Small models](#small-models)) |
 | `capabilities` | none | A `contextWindow` under 32000 tokens makes the format Express |
 | `components` | every component | The names of the components the model may use (see [Pruning](#pruning-the-components-the-model-may-use)) |
 | `sessions`, `sessionId` | none: the history in memory | The Spring AI session that keeps the history (see [Sessions and history](#sessions-and-history)) |
@@ -2182,11 +2288,10 @@ show it in an `A2uiConversationView`, which listens by itself.
 run one at a time, and `busy` is `true` while one runs or waits.
 
 The request's system text is the instructions, then the catalog's prompt
-(A2UI's, from `a2ui_agent`): the components, their schemas, and the
+(that of its `replyFormat`): the components, their schemas, and the
 format with its rules; then `A2uiAgent.dataModelInstructions`. The
-history follows, then the user's message. The
-data model of the surfaces that send it goes with that latest message
-only.
+history follows, then the user's message. The data model of the surfaces
+that send it goes with that latest message only.
 
 The reply streams. Its text goes into one model entry that grows as it
 comes; each surface becomes a surface entry as soon as its first message
@@ -2970,8 +3075,8 @@ catalog, and an example in the instructions.
 ### Formats: JSON and Express
 
 A model writes its surfaces in one of A2UI's two formats, inside its
-reply. **JSON** is the default (`A2uiConversation.defaultFormat`, which
-also shows the `text` and `label` values as they stream):
+reply. **JSON** is the default (`A2uiAgent.defaultFormat`, which also
+shows the `text` and `label` values as they stream):
 
 ```a2ui
 Here is a book for a rainy evening.
@@ -3029,6 +3134,7 @@ JSON otherwise. `format:` chooses one whatever the window:
 
 ```dart
 // lib/library/formats.dart
+import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
 
 /// Express, because the window is under 32k tokens.
@@ -3041,8 +3147,36 @@ A2uiConversation byWindow(ChatClient chat, A2uiCatalog catalog) =>
 
 /// Express, chosen outright.
 A2uiConversation express(ChatClient chat, A2uiCatalog catalog) =>
-    A2uiConversation(chat, catalog, format: const ExpressFormatFactory());
+    A2uiConversation(
+      chat,
+      catalog,
+      format: const A2uiAgentReplyFormat(ExpressFormatFactory()),
+    );
 ```
+
+For every conversation of the application, the format is a bean, which
+replaces the starter's `a2uiReplyFormat`:
+
+```dart
+// lib/library/express_configuration.dart
+import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
+import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
+
+@Configuration()
+class ExpressConfiguration {
+  @Bean()
+  A2uiReplyFormat expressFormat() =>
+      const A2uiAgentReplyFormat(ExpressFormatFactory());
+}
+```
+
+A notation of your own is given the same way: a subclass of
+`InferenceFormatFactory`, which makes the format's prompt and its parser
+(`InferenceFormat`, `PromptGenerator` and `Parser` of
+[`a2ui_agent`](https://pub.dev/packages/a2ui_agent), which the app then
+lists itself), in `A2uiAgentReplyFormat(MyFormatFactory())`. The starter
+still checks each reply against the catalog. Implement `A2uiReplyFormat`
+itself only to do without A2UI's agent package.
 
 The conversation does not ask the model for its window: you pass it. On
 Ollama the window is `spring.ai.ollama.chat.num-ctx`. Pass it on with
@@ -3138,6 +3272,8 @@ Programmatic, a catalog you build:
 
 ```dart
 // lib/library/media_catalog.dart
+import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
 
 A2uiCatalog mediaCatalog(
@@ -3147,6 +3283,8 @@ A2uiCatalog mediaCatalog(
   components,
   mapper,
   allowedMediaOrigins: ['https://covers.example.org'],
+  basicWidgets: const A2uiMaterialWidgets(),
+  replyFormat: const A2uiAgentReplyFormat(),
 );
 ```
 
@@ -3168,6 +3306,13 @@ listed: `https`, the same host and the same port. With
 
 A `Video` is drawn only when its `url` and its `posterUrl` both are of
 allowed origins.
+
+`Video` and `AudioPlayer` play on Android, iOS, macOS and the web
+(compiled to JavaScript or to WebAssembly), where the `video_player`
+plugin has a player. On Windows and Linux they draw their fallback, the
+sign of a media that cannot be played, and the rest of the surface as
+anywhere; a package that registers a `video_player` implementation for
+those platforms makes them play there too. `Image` is drawn everywhere.
 
 ### What fails at start
 
@@ -3234,6 +3379,7 @@ spring:
 
 ```dart
 // lib/library/remote_assistant.dart
+import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
 
 // Declarative: the conversation of the A2uiAgentClient and A2uiCatalog
@@ -3679,6 +3825,8 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spring_boot_starter_ai/testing.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
 import 'package:weather_app/spring_gen/main.spring.introspection.dart';
 import 'package:weather_app/weather_card.dart';
@@ -3693,6 +3841,8 @@ void main() {
         introspector: Introspector(introspections: $applicationIntrospections),
       ),
       id: 'weather:a2ui/v1',
+      basicWidgets: const A2uiMaterialWidgets(),
+      replyFormat: const A2uiAgentReplyFormat(),
     );
     final surface = {
       'version': '1.0',

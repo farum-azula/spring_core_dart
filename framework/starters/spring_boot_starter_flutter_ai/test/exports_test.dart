@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart' as ai;
+import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
 
 void main() {
@@ -24,6 +26,8 @@ void main() {
       const [],
       ObjectMapper(),
       openUrl: openUrl,
+      basicWidgets: const A2uiMaterialWidgets(),
+      replyFormat: const A2uiAgentReplyFormat(),
     ).basic;
     expect([express, json, error.code, basic.id], hasLength(4));
   });

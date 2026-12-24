@@ -6,6 +6,8 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spring_boot_starter_ai/testing.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
 
 import 'support/library.dart';
@@ -80,6 +82,8 @@ void main() {
       withHandlers.components,
       withHandlers.mapper,
       id: withHandlers.id,
+      basicWidgets: const A2uiMaterialWidgets(),
+      replyFormat: const A2uiAgentReplyFormat(),
     );
     final model = MockChatModel()
       ..respondStream([

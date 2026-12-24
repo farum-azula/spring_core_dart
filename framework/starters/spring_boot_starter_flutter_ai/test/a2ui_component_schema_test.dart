@@ -4,6 +4,8 @@
 // logs it once.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart'
     show captureLogs;
@@ -19,6 +21,8 @@ A2uiCatalog _catalog() => A2uiCatalog(
   ),
   schemas: const [A2uiComponentSchema<ShelfNotice>()],
   id: 'shelf:a2ui/v1',
+  basicWidgets: const A2uiMaterialWidgets(),
+  replyFormat: const A2uiAgentReplyFormat(),
 );
 
 void main() {

@@ -4,6 +4,7 @@
 // build_runner build`), the starter makes them its catalog, and a
 // controller of its own streams the agent's reply as server-sent events.
 import 'package:spring_boot_starter_ai/a2ui.dart';
+import 'package:spring_boot_starter_ai/a2ui_agent.dart';
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
 
 import '../../spring_gen/a2ui/app/a2ui_app.spring.dart';

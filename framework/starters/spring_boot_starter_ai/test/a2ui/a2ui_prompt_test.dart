@@ -5,6 +5,7 @@
 import 'dart:convert';
 
 import 'package:spring_boot_starter_ai/a2ui.dart';
+import 'package:spring_boot_starter_ai/a2ui_agent.dart';
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
 import 'package:spring_boot_starter_ai/testing.dart';
 import 'package:test/test.dart';

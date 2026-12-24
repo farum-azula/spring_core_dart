@@ -8,11 +8,12 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:a2ui_agent/a2ui_agent.dart' as agent;
 import 'package:a2ui_core/a2ui_core.dart' show FunctionCall;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_auto_configuration.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
 import 'package:spring_boot_starter_ai/testing.dart';
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart'
@@ -152,6 +153,8 @@ void main() {
       withHandlers.components,
       withHandlers.mapper,
       id: withHandlers.id,
+      basicWidgets: const A2uiMaterialWidgets(),
+      replyFormat: const A2uiAgentReplyFormat(),
     );
     final model = MockChatModel();
     final reply = _reply(catalog.id);
@@ -312,7 +315,7 @@ void main() {
   for (final (name, format, reply, drawn) in [
     (
       'JSON',
-      A2uiConversation.defaultFormat,
+      const A2uiAgentReplyFormat(A2uiAgent.defaultFormat),
       _block('A book.', [
         {
           'version': '1.0',
@@ -347,7 +350,9 @@ void main() {
     ),
     (
       'Express',
-      const agent.ExpressFormatFactory(progressiveKeys: {'format'}),
+      const A2uiAgentReplyFormat(
+        ExpressFormatFactory(progressiveKeys: {'format'}),
+      ),
       'A book.\n<a2ui>\nsurface("library")\n'
           'root = BookCard(title="Dune", author="Frank Herbert", year=1965, '
           'editions=[BookEdition(format="Hardcover"), '

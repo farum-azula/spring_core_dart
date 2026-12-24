@@ -1,3 +1,31 @@
+## Unreleased
+
+- **Fixed:** pub.dev lists the package for every platform (Android, iOS, Linux, macOS, web, Windows) and for WebAssembly, on which it already ran. Its main library no longer imports the two libraries that cost it the tags: A2UI's agent package (`antlr4`) and the `video_player` plugin. They are behind two libraries of their own, `a2ui_agent.dart` and `a2ui_basic_widgets.dart`, and the `a2uiCatalog` bean has both, so an application that uses that bean changes nothing. On Windows and Linux, which `video_player` has no player for, `Video` and `AudioPlayer` draw their fallback.
+- **Breaking:** an `A2uiCatalog` built in code is given the widgets of A2UI's basic catalog and the format the model writes its surfaces in. The old call still compiles: an `A2uiConversation` of that catalog throws a `StateError` when it is made, which names each part missing and its import (`A2uiConversation.remote` and a conversation with its own `format:` need the widgets only, a catalog used for its `document()` neither).
+
+  ```dart
+  // before
+  A2uiCatalog(components, mapper);
+
+  // after
+  import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
+  import 'package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart';
+
+  A2uiCatalog(
+    components,
+    mapper,
+    basicWidgets: const A2uiMaterialWidgets(),
+    replyFormat: const A2uiAgentReplyFormat(),
+  );
+  ```
+
+  An `A2uiCatalog` `@Bean` method of the application takes the starter's two beans as parameters, without an import: `A2uiBasicWidgets basicWidgets, A2uiReplyFormat replyFormat`, passed on as `basicWidgets: basicWidgets, replyFormat: replyFormat`.
+- **Breaking:** the `format` of an `A2uiConversation` is an `A2uiReplyFormat`: `format: const ExpressFormatFactory()` becomes `format: const A2uiAgentReplyFormat(ExpressFormatFactory())`, with `import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';`.
+- **Breaking:** `A2uiAgent`, `InferenceFormatFactory`, `ExpressFormatFactory`, `DirectJsonFormatFactory` and `CatalogConfig` are exported by `package:spring_boot_starter_flutter_ai/a2ui_agent.dart`, not by the main library.
+- **Breaking:** `A2uiConversation.defaultFormat` is removed: it is `A2uiAgent.defaultFormat`, `format: const A2uiAgentReplyFormat(A2uiAgent.defaultFormat)`.
+- **Added:** `A2uiBasicWidgets`, what builds each component of the basic catalog, by its name: a bean of yours replaces the starter's `a2uiBasicWidgets` (`A2uiMaterialWidgets`), to draw the basic catalog in another design. One that leaves a component out, or names one the basic catalog has not, is a `StateError` that names it.
+- **Added:** `A2uiReplyFormat`: a bean of yours replaces the starter's `a2uiReplyFormat` for every conversation, such as `A2uiAgentReplyFormat(ExpressFormatFactory())`. A notation of your own is an `InferenceFormatFactory` of `a2ui_agent` in the same class, `A2uiAgentReplyFormat(MyFormatFactory())`.
+
 ## 0.12.5
 
 - **Changed:** the repository is now `farum-azula/spring_dart`; the package's `repository` and the links of its README point there. Nothing in the code changed.

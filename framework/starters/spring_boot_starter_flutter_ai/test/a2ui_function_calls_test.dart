@@ -3,9 +3,9 @@
 // catalog, the renderer's alone, is refused when the model asks for it.
 // The application's functions the model may call, and a call of the
 // renderer's nested in their arguments: a2ui_functions_test.dart.
-import 'package:a2ui_agent/a2ui_agent.dart' as agent;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spring_boot_starter_ai/testing.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
 
 import 'support/library.dart';
@@ -72,7 +72,7 @@ void main() {
     final conversation = A2uiConversation(
       ChatClient.builder(model).build(),
       catalog,
-      format: const agent.ExpressFormatFactory(),
+      format: const A2uiAgentReplyFormat(ExpressFormatFactory()),
     );
     addTearDown(conversation.dispose);
     await tester.runAsync(() => conversation.send('A book'));

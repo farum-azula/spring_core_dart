@@ -1,12 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:a2ui_agent/a2ui_agent.dart' as agent;
 import 'package:a2ui_core/a2ui_core.dart';
 import 'package:a2ui_flutter/a2ui_flutter.dart' show ComponentImplementation;
 import 'package:flutter/foundation.dart' show ChangeNotifier;
 import 'package:spring_boot_starter_ai/a2ui.dart'
-    show A2uiAgent, A2uiAgentEvent, A2uiAgentEventKind, A2uiClientMessage;
+    show A2uiAgentEvent, A2uiAgentEventKind, A2uiClientMessage;
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart'
     show
         AssistantMessage,
@@ -17,7 +16,13 @@ import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart'
         SessionEvent,
         SessionService,
         UserMessage;
+// What this conversation and the AI starter's A2uiAgent share. A2uiAgent's
+// constants are the public names, in a library this file may not import (its
+// a2ui_agent costs the package its WebAssembly tag).
+// ignore: implementation_imports
+import 'package:spring_boot_starter_ai/src/a2ui/a2ui_dialogue.dart';
 import 'package:spring_boot_starter_flutter_ai/src/a2ui_catalog.dart';
+import 'package:spring_boot_starter_flutter_ai/src/a2ui_reply_format.dart';
 
 /// What an [A2uiEntry] of a conversation is: the user's text, the model's
 /// text, a surface the model made, what was sent back to it, an error it
@@ -103,11 +108,11 @@ typedef _Met = ({
 ///
 /// Each turn, the user's text (and media, such as a photo) and the
 /// history go to [chat] with a system text of the conversation's own:
-/// [instructions], then the catalog's prompt (A2UI's, from `a2ui_agent`:
-/// the components, their schemas, the format and its rules). That text
-/// replaces the client's `defaultSystem`. The reply is read as it
-/// streams: its text and its surfaces are added to [entries] as they
-/// come. The conversation also sends turns of its own, a user message of
+/// [instructions], then the catalog's prompt (that of its
+/// [A2uiCatalog.replyFormat]: the components, their schemas, the format
+/// and its rules). That text replaces the client's `defaultSystem`. The
+/// reply is read as it streams: its text and its surfaces are added to
+/// [entries] as they come. The conversation also sends turns of its own, a user message of
 /// JSON whose `a2ui` holds the renderer's messages: for an action that no
 /// handler of the application handled, for the errors the surfaces met
 /// (at most [maxErrorTurns] such turns in a row), and for a function call
@@ -211,10 +216,13 @@ final class A2uiConversation extends ChangeNotifier {
   /// - [instructions]: how the model is told to answer, before the
   ///   catalog's prompt; [defaultInstructions] by default. Add to them
   ///   rather than replace them.
-  /// - [format]: the format the model writes its surfaces in. By default
-  ///   A2UI's compact Express (`ExpressFormatFactory`) when [capabilities]
-  ///   give a `contextWindow` under [smallWindow] tokens, and
-  ///   [defaultFormat], A2UI's JSON, otherwise.
+  /// - [format]: how the model writes its surfaces, the catalog's
+  ///   [A2uiCatalog.replyFormat] by default. The starter's is A2UI's
+  ///   compact Express when [capabilities] give a `contextWindow` under
+  ///   [smallWindow] tokens, and A2UI's JSON otherwise;
+  ///   `A2uiAgentReplyFormat(ExpressFormatFactory())`, of
+  ///   `package:spring_boot_starter_flutter_ai/a2ui_agent.dart`, is
+  ///   Express whatever the window.
   /// - [capabilities]: what the model can do; only its `contextWindow` is
   ///   read. The conversation does not ask the model for it.
   /// - [components]: the names of the components the model may use, of
@@ -222,11 +230,15 @@ final class A2uiConversation extends ChangeNotifier {
   /// - [sessions] and [sessionId]: the Spring AI session that keeps the
   ///   history; the history is kept in memory without both.
   /// - [maxErrorTurns]: the most error turns in a row, 2 by default.
+  ///
+  /// Throws a [StateError] for a [catalog] that has no `basicWidgets`, or no
+  /// `replyFormat` when no [format] is given: a catalog built in code is
+  /// given both. The error names each one missing, with its import.
   A2uiConversation(
     ChatClient chat,
     this.catalog, {
     this.instructions = defaultInstructions,
-    agent.InferenceFormatFactory? format,
+    A2uiReplyFormat? format,
     ModelCapabilities? capabilities,
     Set<String>? components,
     this.sessions,
@@ -234,19 +246,13 @@ final class A2uiConversation extends ChangeNotifier {
     this.maxErrorTurns = 2,
   }) : _chat = chat,
        _reply = null,
-       _agent = agent.A2uiGenerator(
-         catalogs: A2uiAgent.catalogsOf(
-           catalog.schema,
-           components: components,
-         ),
-         inferenceFormatFactory:
-             format ??
-             (switch (capabilities?.contextWindow) {
-               final window? when window < smallWindow =>
-                 const agent.ExpressFormatFactory(),
-               _ => defaultFormat,
-             }),
-       ).createProcessor(_capabilitiesOf(catalog)) {
+       _session = catalog
+           .conversationFormat(format)
+           .open(
+             catalog.schema,
+             capabilities: capabilities,
+             components: components,
+           ) {
     _start();
   }
 
@@ -286,7 +292,8 @@ final class A2uiConversation extends ChangeNotifier {
   /// }
   ///
   /// // Programmatic: the agent in the same process (a test, or a desktop
-  /// // app that runs its server inside).
+  /// // app that runs its server inside). A2uiAgent is of
+  /// // package:spring_boot_starter_flutter_ai/a2ui_agent.dart.
   /// A2uiConversation localAgent(A2uiAgent agent, A2uiCatalog catalog) =>
   ///     A2uiConversation.remote(agent.reply, catalog);
   /// ```
@@ -297,7 +304,7 @@ final class A2uiConversation extends ChangeNotifier {
     this.maxErrorTurns = 2,
   }) : _chat = null,
        _reply = reply,
-       _agent = null,
+       _session = null,
        instructions = '',
        sessions = null,
        sessionId = null {
@@ -318,7 +325,7 @@ final class A2uiConversation extends ChangeNotifier {
     processor.model.onSurfaceDeleted.subscribe(_removeSurface);
   }
 
-  /// The default [instructions], those of an agent on a server
+  /// The default [instructions], those of an agent on a server too
   /// (`A2uiAgent.defaultInstructions`): answer in a sentence or two, and
   /// show forms, choices, lists and cards as surfaces of the app's
   /// catalog; a new `surfaceId` for each new surface; a user turn of JSON
@@ -337,19 +344,14 @@ final class A2uiConversation extends ChangeNotifier {
   /// You are the assistant of a small town library.
   /// ''';
   /// ```
-  static const defaultInstructions = A2uiAgent.defaultInstructions;
-
-  /// The format of a conversation whose window is not small: A2UI's JSON,
-  /// written in the reply (`DirectJsonFormatFactory`), its `text` and
-  /// `label` values drawn as they stream.
-  static const agent.InferenceFormatFactory defaultFormat =
-      A2uiAgent.defaultFormat;
+  static const String defaultInstructions = A2uiDialogue.defaultInstructions;
 
   static final String _version = A2uiProtocolVersion.v1_0.jsonValue;
 
   /// The context window, in tokens, under which a conversation's format is
-  /// Express, unless the constructor's `format` says otherwise.
-  static const smallWindow = A2uiAgent.smallWindow;
+  /// Express, unless the constructor's `format` (or the catalog's
+  /// `replyFormat`) names one.
+  static const int smallWindow = A2uiDialogue.smallWindow;
 
   // The catalogs the app draws, as A2UI's renderer capabilities.
   static A2uiRendererCapabilities _capabilitiesOf(A2uiCatalog catalog) =>
@@ -416,11 +418,12 @@ final class A2uiConversation extends ChangeNotifier {
   /// model it gives (`getRendererDataModel()`) with the next turn.
   late final MessageProcessor<ComponentImplementation> processor;
 
-  final agent.A2uiRequestProcessor? _agent;
-  late final agent.RendererState? _state = _agent?.createState();
+  // What the model is told and what its replies are read with; `null` for
+  // a remote conversation, whose agent does both.
+  final A2uiReplySession? _session;
   late final String _system =
-      '$instructions\n${_agent!.promptSnippet}\n\n'
-      '${A2uiAgent.dataModelInstructions}';
+      '$instructions\n${_session!.prompt}\n\n'
+      '${A2uiDialogue.dataModelInstructions}';
 
   /// What the conversation shows, in order: the texts, the surfaces, the
   /// diagnostics and the failures. The conversation adds to it (and
@@ -562,9 +565,7 @@ final class A2uiConversation extends ChangeNotifier {
     _touched.clear();
     _created.clear();
     _replying = true;
-    agent.ContinuingResponseStream? stream = _agent!.openContinuingStream(
-      state: _state!,
-    );
+    final reader = _session!.read();
     final reply = StringBuffer();
     final ending = _ending = Completer<_Ending>();
     void failed(Object error) {
@@ -588,7 +589,7 @@ final class A2uiConversation extends ChangeNotifier {
                 return;
               }
               reply.write(chunk);
-              stream = _read(stream, (s) => s.feed(chunk));
+              reader.add(chunk).forEach(_part);
               _notify();
             },
             onError: failed,
@@ -614,14 +615,9 @@ final class A2uiConversation extends ChangeNotifier {
       }
       return;
     }
+    final rest = reader.close();
     if (end == _Ending.complete) {
-      _read(stream, (s) => s.close());
-    } else {
-      try {
-        stream?.close();
-      } on Object {
-        // The stream is dropped with the failed or cancelled turn.
-      }
+      rest.forEach(_part);
     }
     // The history first: the reply is the conversation's however it is
     // settled.
@@ -696,36 +692,14 @@ final class A2uiConversation extends ChangeNotifier {
   // to meanwhile.
   static const _appendAttempts = 3;
 
-  agent.ContinuingResponseStream? _read(
-    agent.ContinuingResponseStream? stream,
-    List<agent.StreamPart> Function(agent.ContinuingResponseStream stream) read,
-  ) {
-    if (stream == null) {
-      return null;
-    }
-    try {
-      read(stream).forEach(_part);
-      return stream;
-    } on Object catch (error) {
-      // The stream ended; what the failing chunk made ready was applied
-      // to the state, so the renderer gets it too.
-      if (error is A2uiError) {
-        error.partialResults.forEach(_part);
-      }
-      _failure(error, '');
-      return null;
-    }
-  }
-
-  void _part(agent.StreamPart part) {
+  void _part(A2uiReplyPart part) {
     switch (part) {
-      case agent.TextPart(:final text):
+      case A2uiReplyText(:final text):
         (_modelText ??= _entry(A2uiEntryKind.model)).text += text;
-      case agent.A2uiPart(:final a2ui):
-        a2ui.forEach(_process);
-      case agent.ErrorPart(:final error):
-        // A block the state refused: the stream goes on after it.
-        _failure(error, error.surfaceId ?? '');
+      case A2uiReplyMessages(:final messages):
+        messages.forEach(_process);
+      case A2uiReplyError(:final error, :final surfaceId):
+        _failure(error, surfaceId);
     }
   }
 
@@ -831,18 +805,8 @@ final class A2uiConversation extends ChangeNotifier {
     if (correcting.isEmpty) {
       return;
     }
-    final parser = _agent!.parser;
-    final state = _state!;
-    for (final part in parser.unwrap(reply)) {
-      if (part is! agent.RawA2uiPart) {
-        continue;
-      }
-      final List<AgentToRendererMessage> messages;
-      try {
-        messages = parser.compile(part.a2uiRaw);
-      } on Object {
-        continue;
-      }
+    final session = _session!;
+    for (final messages in session.blocksOf(reply)) {
       final index = messages.indexWhere(
         (message) =>
             message is CreateSurfaceMessage &&
@@ -860,7 +824,7 @@ final class A2uiConversation extends ChangeNotifier {
         ...messages.skip(index),
       ];
       try {
-        state.transaction(() => state.checkTopology(state.apply(again)));
+        session.apply(again);
       } on Object catch (error) {
         _failure(error, surfaceId);
         continue;
@@ -1040,7 +1004,7 @@ final class A2uiConversation extends ChangeNotifier {
       case A2uiAgentEventKind.error:
         _entry(A2uiEntryKind.error, text);
       case A2uiAgentEventKind.failure:
-        if (text == A2uiAgent.unknownConversation) {
+        if (text == A2uiDialogue.unknownConversation) {
           _conversationId = null;
         }
         _entry(A2uiEntryKind.failure, text);
@@ -1170,7 +1134,7 @@ final class A2uiConversation extends ChangeNotifier {
     _disposed = true;
     _stop();
     processor.dispose();
-    _state?.dispose();
+    _session?.dispose();
     super.dispose();
   }
 }

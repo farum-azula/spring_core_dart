@@ -61,9 +61,10 @@ dev_dependencies:
 `package:spring_boot_starter_ai/spring_boot_starter_ai.dart` exports the
 starter together with `spring_boot_dart`, `spring_core_dart`,
 `spring_web_dart` and the logging starter. The test support is
-`package:spring_boot_starter_ai/testing.dart`, A2UI is
-`package:spring_boot_starter_ai/a2ui.dart`. After every change to your
-beans or to `application.yml`, run the generator:
+`package:spring_boot_starter_ai/testing.dart`; A2UI is
+`package:spring_boot_starter_ai/a2ui.dart`, and its agent
+`package:spring_boot_starter_ai/a2ui_agent.dart`. After every change to
+your beans or to `application.yml`, run the generator:
 
 ```sh
 dart run build_runner build
@@ -651,6 +652,7 @@ surface against the catalog and streams the accepted messages back.
 
 ```dart
 import 'package:spring_boot_starter_ai/a2ui.dart';
+import 'package:spring_boot_starter_ai/a2ui_agent.dart';
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart';
 
 @Introspected()
@@ -675,6 +677,11 @@ class WeatherComponents {
 A2uiAgent weatherAgent(ChatModel model, A2uiCatalogSchema catalog) =>
     A2uiAgent(ChatClient.create(model), catalog);
 ```
+
+`a2ui_agent.dart` has the agent and the formats a model writes its
+surfaces in (`ExpressFormatFactory`, `DirectJsonFormatFactory`), which
+need A2UI's agent package; the catalog, the actions, the functions, the
+messages and the client of an agent are `a2ui.dart`.
 
 Your controller streams `agent.reply(message, owner: ...)`; the starter
 imposes no endpoint. Closed by default: media and link URLs need an

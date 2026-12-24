@@ -139,6 +139,8 @@ class A2uiAction {
 ///       }
 ///     }),
 ///   ],
+///   basicWidgets: const A2uiMaterialWidgets(),
+///   replyFormat: const A2uiAgentReplyFormat(),
 /// );
 /// ```
 ///

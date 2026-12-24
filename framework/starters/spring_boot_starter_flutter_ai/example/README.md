@@ -239,11 +239,15 @@ newest entry) with a field to ask.
 Without beans: the page builds the catalog and the conversation itself.
 The `ObjectMapper` that reads the model's data into `WeatherCard` is
 made from the generated introspection (`$applicationIntrospections`),
-and the model is the `ChatModel` bean of `spring.ai.*`.
+and the model is the `ChatModel` bean of `spring.ai.*`. The widgets of
+A2UI's basic catalog and the format the model writes its surfaces in,
+which the starter's bean has, come from two libraries of their own.
 
 ```dart
 // lib/main.dart
 import 'package:material_ui/material_ui.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
 
 import 'spring_gen/main.spring.dart';
@@ -303,6 +307,8 @@ class _WeatherPageState extends SpringState<WeatherPage, (ChatModel,)> {
       introspector: Introspector(introspections: $applicationIntrospections),
     ),
     id: 'weather:a2ui/v1',
+    basicWidgets: const A2uiMaterialWidgets(),
+    replyFormat: const A2uiAgentReplyFormat(),
   );
 
   late final A2uiConversation conversation;

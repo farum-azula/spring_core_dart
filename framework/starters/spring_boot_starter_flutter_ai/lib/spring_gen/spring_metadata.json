@@ -5,6 +5,33 @@
   "hints": [],
   "beans": [
     {
+      "name": "a2uiBasicWidgets",
+      "type": "A2uiBasicWidgets",
+      "types": [
+        "A2uiBasicWidgets"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnMissingBean(A2uiBasicWidgets)"
+      ],
+      "modules": [
+        "springBootStarterFlutterAiAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_flutter_ai/spring_auto_configuration.dart",
+      "line": 108,
+      "injects": [],
+      "members": [
+        {
+          "name": "builders",
+          "kind": "getter",
+          "type": "Map<String, Widget Function(BuildContext, ComponentNode<ComponentImplementation>, ComponentProps, Widget Function(ComponentNode<ComponentImplementation>))>"
+        }
+      ]
+    },
+    {
       "name": "a2uiCatalog",
       "type": "A2uiCatalog",
       "types": [
@@ -21,7 +48,7 @@
         "springBootStarterFlutterAiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_ai/spring_auto_configuration.dart",
-      "line": 56,
+      "line": 63,
       "injects": [],
       "members": [
         {
@@ -51,6 +78,14 @@
           "name": "components",
           "kind": "field",
           "type": "List<A2uiComponent<Object>>"
+        },
+        {
+          "name": "conversationFormat",
+          "kind": "method",
+          "type": "A2uiReplyFormat",
+          "parameters": [
+            "A2uiReplyFormat? format"
+          ]
         },
         {
           "name": "document",
@@ -113,6 +148,11 @@
           ]
         },
         {
+          "name": "replyFormat",
+          "kind": "getter",
+          "type": "A2uiReplyFormat"
+        },
+        {
           "name": "schema",
           "kind": "field",
           "type": "A2uiCatalogSchema"
@@ -157,7 +197,7 @@
         "springBootStarterFlutterAiAutoConfiguration"
       ],
       "source": "package:spring_boot_starter_flutter_ai/spring_auto_configuration.dart",
-      "line": 87,
+      "line": 96,
       "injects": [],
       "members": [
         {
@@ -346,6 +386,38 @@
           "type": "bool",
           "parameters": [
             "Object data"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a2uiReplyFormat",
+      "type": "A2uiReplyFormat",
+      "types": [
+        "A2uiReplyFormat"
+      ],
+      "scope": "singleton",
+      "primary": false,
+      "qualifiers": [],
+      "profiles": [],
+      "conditions": [
+        "@ConditionalOnMissingBean(A2uiReplyFormat)"
+      ],
+      "modules": [
+        "springBootStarterFlutterAiAutoConfiguration"
+      ],
+      "source": "package:spring_boot_starter_flutter_ai/spring_auto_configuration.dart",
+      "line": 120,
+      "injects": [],
+      "members": [
+        {
+          "name": "open",
+          "kind": "method",
+          "type": "A2uiReplySession",
+          "parameters": [
+            "A2uiCatalogSchema catalog",
+            "{ModelCapabilities? capabilities}",
+            "{Set<String>? components}"
           ]
         }
       ]

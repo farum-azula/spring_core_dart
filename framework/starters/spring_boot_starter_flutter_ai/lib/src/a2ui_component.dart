@@ -86,6 +86,8 @@ import 'package:spring_boot_starter_ai/a2ui.dart'
 ///   ],
 ///   mapper,
 ///   id: 'library:a2ui/v1',
+///   basicWidgets: const A2uiMaterialWidgets(),
+///   replyFormat: const A2uiAgentReplyFormat(),
 /// );
 /// ```
 ///

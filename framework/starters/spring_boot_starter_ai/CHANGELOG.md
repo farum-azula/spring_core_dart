@@ -1,3 +1,8 @@
+## Unreleased
+
+- **Breaking:** `A2uiAgent` and the formats a model writes its surfaces in (`InferenceFormatFactory`, `ExpressFormatFactory`, `DirectJsonFormatFactory`, `CatalogConfig`) moved from `package:spring_boot_starter_ai/a2ui.dart` to a library of their own: add `import 'package:spring_boot_starter_ai/a2ui_agent.dart';`. The rest of A2UI (the catalog's schema, the actions, the functions, the messages, the agent's client, the properties) stays in `a2ui.dart`, which has nothing of `a2ui_agent` and `antlr4` behind it any more, so a package over it is one for WebAssembly on pub.dev.
+- **Added:** `A2uiAgent.formatFor(capabilities)`: the format of a model by its window.
+
 ## 0.12.5
 
 - **Fixed:** an `@A2uiFunctionMapping` method of a bean behind a proxy of its interfaces only (a `final` or `sealed` class, or a build with `aop_proxies: interfaces`) is not called past the advice of that proxy, which was skipped for a method an interface declares: the call fails with an `AopConfigException` that says what to change. A `@Tool` method and an MCP handler of such a bean, which failed with a `TypeError`, are called on the bean when the proxy advises nothing of them. Advice that matches such a method none of the interfaces declares, which the proxy has no member for, fails the build, or the start when the build cannot read it.

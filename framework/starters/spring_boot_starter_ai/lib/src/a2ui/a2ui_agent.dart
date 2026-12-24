@@ -6,6 +6,7 @@ import 'package:a2ui_agent/a2ui_agent.dart' as agent;
 import 'package:a2ui_core/a2ui_core.dart';
 import 'package:spring_boot_dart/spring_boot_dart.dart' show SpringLog;
 import 'package:spring_boot_starter_ai/src/a2ui/a2ui_catalog_schema.dart';
+import 'package:spring_boot_starter_ai/src/a2ui/a2ui_dialogue.dart';
 import 'package:spring_boot_starter_ai/src/a2ui_protocol/a2ui_messages.dart';
 import 'package:spring_boot_starter_ai/src/chat/client/chat_client.dart';
 import 'package:spring_boot_starter_ai/src/chat/messages/message.dart';
@@ -154,13 +155,7 @@ final class A2uiAgent {
     this.maxHistoryTurns = 10,
     this.maxConversations = 1000,
     this.maxConversationTurns = 20,
-  }) : _format =
-           format ??
-           switch (capabilities?.contextWindow) {
-             final window? when window < smallWindow =>
-               const agent.ExpressFormatFactory(),
-             _ => defaultFormat,
-           },
+  }) : _format = format ?? formatFor(capabilities),
        _registered = [
          ...catalogsOf(catalog, components: components),
          for (final other in catalogs) agent.CatalogConfig(other),
@@ -195,20 +190,7 @@ final class A2uiAgent {
   /// You answer questions about the weather.
   /// ''';
   /// ```
-  static const defaultInstructions = '''
-You are the assistant of an app that renders A2UI. Answer in a sentence or
-two, and show forms, choices, lists and cards as A2UI surfaces of the app's
-catalog.
-- Give each new surface a new surfaceId.
-- When the user acts on a surface, the next user turn is JSON whose "a2ui"
-  holds the renderer's messages: an action with its name and context, or an
-  error the renderer met. Answer an action by updating its surface or with a
-  new one.
-- Answer an error by correcting the surface it names, under the same
-  surfaceId: send updateComponents for that surfaceId with the corrected
-  components, or send the whole surface again, which replaces it. Do not
-  give the corrected surface a new surfaceId.
-''';
+  static const String defaultInstructions = A2uiDialogue.defaultInstructions;
 
   /// What follows the catalogs' prompt whatever the [instructions] say,
   /// since neither format's prompt teaches it: `sendDataModel` on a
@@ -217,22 +199,8 @@ catalog.
   /// where the user's values come back (the turn's
   /// `metadata.a2uiRendererDataModel`), as A2UI's specification has the
   /// renderer send them.
-  static const dataModelInstructions = r'''
-## The data model of a surface
-
-- Set sendDataModel to true on a surface with inputs (text fields, choices,
-  sliders), so the user's values come back to you: "sendDataModel": true in
-  the createSurface of A2UI's JSON, surface("id", sendDataModel=true) in the
-  compact format.
-- Bind each input to a path of the surface's data model ({"@path": "/form/city"}
-  in A2UI's JSON, $/form/city in the compact format), and give it a first
-  value there.
-- The renderer then sends the data model of those surfaces with each user
-  turn, after the user's text or in the JSON of an action, as
-  {"metadata": {"a2uiRendererDataModel": {"version": "1.0", "surfaces":
-  {"<surfaceId>": {...}}}}}. Read the user's values there; an action's
-  context may also carry them, by the same paths.
-''';
+  static const String dataModelInstructions =
+      A2uiDialogue.dataModelInstructions;
 
   /// The format of an agent whose model's window is not small: A2UI's
   /// JSON, written in the reply (`DirectJsonFormatFactory`), its `text`
@@ -240,15 +208,24 @@ catalog.
   static const agent.InferenceFormatFactory defaultFormat =
       agent.DirectJsonFormatFactory(progressiveKeys: {'text', 'label'});
 
+  /// The format for a model of [capabilities] when none is named: A2UI's
+  /// compact Express under [smallWindow] tokens of `contextWindow`, and
+  /// [defaultFormat] otherwise.
+  static agent.InferenceFormatFactory formatFor(
+    ModelCapabilities? capabilities,
+  ) => switch (capabilities?.contextWindow) {
+    final window? when window < smallWindow =>
+      const agent.ExpressFormatFactory(),
+    _ => defaultFormat,
+  };
+
   /// The context window, in tokens, under which an agent's format is
   /// Express, unless the constructor's `format` says otherwise.
-  static const smallWindow = 32000;
+  static const int smallWindow = A2uiDialogue.smallWindow;
 
   /// The text of the [A2uiAgentEventKind.failure] event of a turn in a
   /// conversation the agent did not issue, or issued to another owner.
-  static const unknownConversation =
-      'The conversation is unknown: start a new one without a '
-      'conversationId.';
+  static const String unknownConversation = A2uiDialogue.unknownConversation;
 
   /// The text of the [A2uiAgentEventKind.failure] event of a turn whose
   /// conversation could not be read or made (its [sessions] failed). The
@@ -364,9 +341,7 @@ catalog.
         ),
       agent.CatalogConfig(
         catalog.implementation,
-        transformers: [
-          if (components != null) _CatalogPruning(components),
-        ],
+        transformers: [if (components != null) _CatalogPruning(components)],
       ),
     ];
   }
@@ -1147,9 +1122,8 @@ final class _CatalogPruning extends agent.CatalogTransformer {
   Catalog<C, F> transform<C extends ComponentApi, F extends FunctionApi>(
     Catalog<C, F> catalog,
   ) {
-    final pruned = agent.ComponentPruningTransformer(
-      components,
-    ).transform(catalog);
+    final pruned = agent.ComponentPruningTransformer(components)
+        .transform(catalog);
     final instructions = catalog.instructions;
     final dropped = {
       for (final name in catalog.components.keys)
@@ -1212,10 +1186,9 @@ final class _CatalogPruning extends agent.CatalogTransformer {
   }
 
   // The level of a markdown heading (a line of its own), or `null`.
-  static int? _level(String block) => switch (RegExp(
-    r'^(#+)\s',
-  ).firstMatch(block)) {
-    final match? when !block.contains('\n') => match[1]!.length,
-    _ => null,
-  };
+  static int? _level(String block) =>
+      switch (RegExp(r'^(#+)\s').firstMatch(block)) {
+        final match? when !block.contains('\n') => match[1]!.length,
+        _ => null,
+      };
 }

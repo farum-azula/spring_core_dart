@@ -66,9 +66,18 @@
 /// The whole app, with its configuration and a local model: the README's
 /// "Quick start".
 ///
-/// The catalog without widgets, the actions, bindings and functions, and
-/// the agent of a server (`A2uiCatalogSchema`, `A2uiAgent`) are the AI
-/// starter's, so a server and an app share one catalog.
+/// Two more libraries hold what the `a2uiCatalog` bean has already and a
+/// catalog built in code is given: the widgets of A2UI's basic catalog,
+/// `A2uiMaterialWidgets` (an [A2uiBasicWidgets]), in
+/// `package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart`, and
+/// the formats a model writes its surfaces in, `A2uiAgentReplyFormat` (an
+/// [A2uiReplyFormat]), in
+/// `package:spring_boot_starter_flutter_ai/a2ui_agent.dart`, with the
+/// `A2uiAgent` of a server.
+///
+/// The catalog without widgets, the actions, bindings and functions
+/// (`A2uiCatalogSchema`) are the AI starter's, so a server and an app
+/// share one catalog.
 ///
 /// This library also exports the AI starter (`spring_boot_starter_ai`, and
 /// its A2UI library `package:spring_boot_starter_ai/a2ui.dart`),
@@ -80,13 +89,25 @@
 /// AOP `Advisor` (`Advisor` here is Spring AI's).
 library;
 
-// Of the A2UI packages, the Flutter types this package's API takes and
-// returns (the others come with the AI starter): an app lists this package
-// alone.
+// Nothing here, nor behind it, may import a2ui_agent (antlr4) or
+// a2ui_flutter's basic_catalog.dart (video_player): pub.dev takes the
+// package's platforms and its WebAssembly tag from this library's imports.
+// They are behind a2ui_agent.dart and a2ui_basic_widgets.dart, and the
+// auto-configuration (test/library_graph_test.dart).
+
+// Of the A2UI packages, the types this package's API takes and returns
+// (the others come with the AI starter): an app lists this package alone.
+export 'package:a2ui_core/a2ui_core.dart' show AgentToRendererMessage;
 export 'package:a2ui_flutter/a2ui_flutter.dart'
-    show A2uiSurface, CatalogImplementation, ComponentImplementation;
+    show
+        A2uiSurface,
+        CatalogImplementation,
+        ChildWidgetBuilder,
+        ComponentImplementation,
+        ComponentProps,
+        ComponentWidgetBuilder;
 // The AI starter's A2UI without widgets (the catalog's schema, the actions,
-// bindings and functions, the agent and its client) and the A2UI types
+// bindings and functions, an agent's client) and the A2UI types
 // its API takes and returns: a library of its own in the AI starter.
 export 'package:spring_boot_starter_ai/a2ui.dart';
 // The AI starter's `Image` (a generated image) and `TextInput` (a decision
@@ -103,7 +124,9 @@ export 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart'
 export 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart'
     hide Advisor;
 
+export 'src/a2ui_basic_widgets.dart';
 export 'src/a2ui_catalog.dart';
 export 'src/a2ui_component.dart';
 export 'src/a2ui_conversation.dart';
 export 'src/a2ui_conversation_view.dart';
+export 'src/a2ui_reply_format.dart';

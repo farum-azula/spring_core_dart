@@ -106,7 +106,7 @@ model.
 | | Declarative | Programmatic |
 |---|---|---|
 | The chat client | `ChatService` gets the `ChatClientBuilder` bean, set up from `spring.ai.*` | `GenerativeUi` builds one in code: `ChatClient.builder(chatModel)` |
-| An A2UI component | `@Bean() A2uiComponent<WeatherCard> weatherCard()` in `ComponentBeans`; the starter's `a2uiCatalog` bean gathers them | `A2uiCatalog([A2uiComponent<WeatherCard>(...)], mapper)` in `test/programmatic_catalog_test.dart`, with no application at all |
+| An A2UI component | `@Bean() A2uiComponent<WeatherCard> weatherCard()` in `ComponentBeans`; the starter's `a2uiCatalog` bean gathers them | `A2uiCatalog([A2uiComponent<WeatherCard>(...)], mapper, basicWidgets: const A2uiMaterialWidgets(), replyFormat: const A2uiAgentReplyFormat())` in `test/programmatic_catalog_test.dart`, with no application at all |
 | An action | an `A2uiActionHandler<ReserveEdition>` bean | `A2uiCatalog(..., handlers: [...])` |
 | A function | `@A2uiFunctionMapping()` on `Reservations.reservationOf` | an `A2uiFunction<Celsius, String>` bean, `fahrenheit`, in `FunctionBeans` (or `A2uiCatalog(..., functions: [...])`) |
 

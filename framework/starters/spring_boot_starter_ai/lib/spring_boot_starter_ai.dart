@@ -2,9 +2,9 @@
 /// models and messages, tools, and every provider's model on an HTTP
 /// service client of a group of its own.
 ///
-/// Spring AI 2.1's API; see the README. A2UI is
-/// `package:spring_boot_starter_ai/a2ui.dart`, a library of its own (its
-/// agent package does not compile to JavaScript).
+/// Spring AI 2.1's API; see the README. A2UI has libraries of its own:
+/// `package:spring_boot_starter_ai/a2ui.dart`, and its agent
+/// `package:spring_boot_starter_ai/a2ui_agent.dart`.
 library;
 
 // The core's AOP `Advisor` is hidden: `Advisor` here is Spring AI's, of

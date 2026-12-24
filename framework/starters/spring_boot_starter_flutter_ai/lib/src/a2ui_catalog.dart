@@ -1,6 +1,5 @@
 import 'package:a2ui_core/a2ui_core.dart';
 import 'package:a2ui_flutter/a2ui_flutter.dart';
-import 'package:a2ui_flutter/basic_catalog.dart' show basicCatalog;
 import 'package:flutter/foundation.dart'
     show ErrorDescription, FlutterError, FlutterErrorDetails, internal;
 import 'package:flutter/widgets.dart' show BuildContext, SizedBox, Widget;
@@ -12,7 +11,9 @@ import 'package:spring_boot_starter_ai/a2ui.dart'
         A2uiCatalogSchema,
         A2uiComponentSchema,
         A2uiFunction;
+import 'package:spring_boot_starter_flutter_ai/src/a2ui_basic_widgets.dart';
 import 'package:spring_boot_starter_flutter_ai/src/a2ui_component.dart';
+import 'package:spring_boot_starter_flutter_ai/src/a2ui_reply_format.dart';
 
 /// The application's A2UI catalog: its [components], and A2UI's basic
 /// catalog beside them (`Row`, `Column`, `List`, `Card`, `Text`,
@@ -63,7 +64,9 @@ import 'package:spring_boot_starter_flutter_ai/src/a2ui_component.dart';
 /// the `BeanValidator` bean when there is one, its id
 /// `spring.ai.a2ui.catalog-id` (by default `spring.ai.a2ui.catalog-url`,
 /// else `<spring.application.name>:a2ui/v1`, `app:a2ui/v1` without a
-/// name) and its media origins `spring.ai.a2ui.media.allowed-origins`. Its
+/// name) and its media origins `spring.ai.a2ui.media.allowed-origins`. The
+/// `A2uiBasicWidgets` bean draws its basic catalog, and the
+/// `A2uiReplyFormat` bean is its [replyFormat]. Its
 /// [schema] is the `a2uiCatalogSchema` bean. An `A2uiCatalog` bean of the
 /// application replaces it, for the constructor's options that have no
 /// property (`openUrl`, `locale`); the `spring.ai.a2ui.*` properties then
@@ -80,12 +83,16 @@ import 'package:spring_boot_starter_flutter_ai/src/a2ui_component.dart';
 ///     List<A2uiFunction<Object, Object?>>? functions,
 ///     ObjectMapper mapper,
 ///     BeanValidator? validator,
+///     A2uiBasicWidgets basicWidgets,
+///     A2uiReplyFormat replyFormat,
 ///   ) => A2uiCatalog(
 ///     components,
 ///     mapper,
 ///     handlers: handlers ?? const [],
 ///     functions: functions ?? const [],
 ///     validator: validator,
+///     basicWidgets: basicWidgets,
+///     replyFormat: replyFormat,
 ///     id: 'library:a2ui/v1',
 ///     locale: 'en-GB',
 ///   );
@@ -93,14 +100,46 @@ import 'package:spring_boot_starter_flutter_ai/src/a2ui_component.dart';
 /// ```
 ///
 /// Built in code, a catalog needs no application, only a mapper that
-/// knows the data classes (see [A2uiComponent]). More: the README's "The
-/// catalog".
+/// knows the data classes (see [A2uiComponent]), and the two parts that
+/// are in libraries apart: the widgets of the basic catalog, to draw
+/// surfaces, and the reply format, for a conversation that asks the model
+/// itself. A catalog asked for one it was not given throws a `StateError`
+/// that names the import (a conversation, every one it lacks at once):
+///
+/// ```dart
+/// import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
+/// import 'package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart';
+/// import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
+///
+/// A2uiCatalog weatherCatalog(
+///   List<A2uiComponent<Object>> components,
+///   ObjectMapper mapper,
+/// ) => A2uiCatalog(
+///   components,
+///   mapper,
+///   basicWidgets: const A2uiMaterialWidgets(),
+///   replyFormat: const A2uiAgentReplyFormat(),
+/// );
+/// ```
+///
+/// More: the README's "The catalog".
 final class A2uiCatalog {
   /// The catalog [id] of [components], their data read with [mapper],
   /// which must know their classes (an introspector with them).
   ///
   /// - [id]: the catalog's id, which the model names in each surface;
   ///   `app:a2ui/v1` by default.
+  /// - `basicWidgets`: what the basic catalog's components are drawn with
+  ///   (`A2uiMaterialWidgets`, of
+  ///   `package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart`).
+  ///   Without them the catalog describes itself ([document], [schemaOf])
+  ///   and draws nothing: [basic], [processor] and an `A2uiConversation`
+  ///   throw a `StateError`.
+  /// - `replyFormat`: how a model asked by the app itself writes its
+  ///   surfaces (`A2uiAgentReplyFormat`, of
+  ///   `package:spring_boot_starter_flutter_ai/a2ui_agent.dart`). Without
+  ///   it, an `A2uiConversation` with a `ChatClient` and no `format` of its
+  ///   own throws a `StateError`.
   /// - [schemas]: components the model may use that the app has no widget
   ///   of (each drawn as nothing, and logged once).
   /// - [handlers]: the `A2uiActionHandler` of each action context class.
@@ -138,6 +177,8 @@ final class A2uiCatalog {
     List<A2uiComponent<Object>> components,
     ObjectMapper mapper, {
     String id = 'app:a2ui/v1',
+    this._basicWidgets,
+    this._replyFormat,
     List<A2uiComponentSchema<Object>> schemas = const [],
     List<A2uiActionHandler<Object>> handlers = const [],
     List<A2uiFunction<Object, Object?>> functions = const [],
@@ -158,7 +199,6 @@ final class A2uiCatalog {
          allowedMediaOrigins: allowedMediaOrigins,
          reportFailure: _reportFailure,
        ) {
-    basic = _guardingMedia(basicCatalog(openUrl: openUrl, locale: locale));
     final widgets = {
       for (final component in components) schema.nameOf(component): component,
     };
@@ -200,9 +240,39 @@ final class A2uiCatalog {
   /// (unmodifiable).
   final List<A2uiComponent<Object>> components;
 
-  /// A2UI's basic catalog, its media components drawn only for the URLs
-  /// of [allowedMediaOrigins].
-  late final CatalogImplementation basic;
+  /// A2UI's basic catalog: the [schema]'s, which the model is told of, drawn
+  /// by the constructor's `basicWidgets`, its media components only for the
+  /// URLs of [allowedMediaOrigins]. Throws a [StateError] for a catalog
+  /// without `basicWidgets`, or whose `basicWidgets` leave out one of its
+  /// components or draw one it has not.
+  late final CatalogImplementation basic = _drawnBasic(
+    _basicWidgets ?? (throw _builtWithout(const [_CatalogPart.basicWidgets])),
+  );
+
+  final A2uiBasicWidgets? _basicWidgets;
+  final A2uiReplyFormat? _replyFormat;
+
+  /// How a model the app asks itself writes its surfaces, for an
+  /// `A2uiConversation` that names no `format`. Throws a [StateError] for a
+  /// catalog without one.
+  A2uiReplyFormat get replyFormat =>
+      _replyFormat ?? (throw _builtWithout(const [_CatalogPart.replyFormat]));
+
+  /// The format of a conversation that asks the model itself: its own
+  /// [format], else [replyFormat]. Throws a [StateError] that names every
+  /// part such a conversation needs and the catalog has not, the widgets
+  /// too, so that they are added in one go.
+  @internal
+  A2uiReplyFormat conversationFormat(A2uiReplyFormat? format) {
+    final missing = [
+      if (_basicWidgets == null) _CatalogPart.basicWidgets,
+      if ((format ?? _replyFormat) == null) _CatalogPart.replyFormat,
+    ];
+    if (missing.isNotEmpty) {
+      throw _builtWithout(missing);
+    }
+    return format ?? replyFormat;
+  }
 
   /// The application's catalog as A2UI's `CatalogImplementation`: each
   /// component of the [schema] with its builder (one of [components], or
@@ -427,37 +497,84 @@ final class A2uiCatalog {
         return const SizedBox.shrink();
       };
 
-  // The basic catalog [catalog] with its media components drawn only for
-  // the URLs of the allowed origins.
-  CatalogImplementation _guardingMedia(CatalogImplementation catalog) =>
-      CatalogImplementation(
-        id: catalog.id,
-        components: [
-          for (final component in catalog.components.values)
-            if (mediaComponents.contains(component.name))
-              ComponentImplementation(
-                name: component.name,
-                schema: component.schema,
-                allowedParents: component.allowedParents,
-                allowedChildren: component.allowedChildren,
-                builder: (context, node, props, buildChild) =>
-                    schema.mayDraw(component.name, props)
-                    ? component.builder(context, node, props, buildChild)
-                    : const SizedBox.shrink(),
-              )
-            else
-              component,
-        ],
-        functions: catalog.functions.values.toList(),
-        themeSchema: catalog.themeSchema,
-        schemaId: catalog.schemaId,
-        title: catalog.title,
-        description: catalog.description,
-        protocolVersion: catalog.protocolVersion,
-        instructions: catalog.instructions,
-        schemaDialect: catalog.schemaDialect,
-        definitions: catalog.definitions,
+  // The schema's basic catalog with the builders of [widgets]: its id, its
+  // functions and its components' schemas are those the model is told of,
+  // whatever draws them. A component without a widget would be a surface
+  // drawn with a hole, and a widget of no component one never drawn.
+  CatalogImplementation _drawnBasic(A2uiBasicWidgets widgets) {
+    final basic = schema.basic;
+    final builders = widgets.builders;
+    final missing = basic.components.keys.where(
+      (name) => !builders.containsKey(name),
+    );
+    final unknown = builders.keys.where(
+      (name) => !basic.components.containsKey(name),
+    );
+    if (missing.isNotEmpty || unknown.isNotEmpty) {
+      throw StateError(
+        [
+          'The basicWidgets of the A2uiCatalog $id (${widgets.runtimeType}) '
+              "are not those of A2UI's basic catalog.",
+          if (missing.isNotEmpty)
+            'They have no builder of ${missing.join(', ')}, which the model '
+                'is told of.',
+          if (unknown.isNotEmpty)
+            'The basic catalog has no ${unknown.join(', ')}: a component of '
+                'your own is an A2uiComponent.',
+        ].join(' '),
       );
+    }
+    return CatalogImplementation(
+      id: basic.id,
+      components: [
+        for (final api in basic.components.values)
+          ComponentImplementation(
+            name: api.name,
+            schema: api.schema,
+            allowedParents: api.allowedParents,
+            allowedChildren: api.allowedChildren,
+            builder: _guardingMedia(api.name, builders[api.name]!),
+          ),
+      ],
+      functions: basic.functions.values.toList(),
+      themeSchema: basic.themeSchema,
+      schemaId: basic.schemaId,
+      title: basic.title,
+      description: basic.description,
+      protocolVersion: basic.protocolVersion,
+      instructions: basic.instructions,
+      schemaDialect: basic.schemaDialect,
+      definitions: basic.definitions,
+    );
+  }
+
+  // The [builder] of the basic component [name]; of a media component, only
+  // for the URLs of the allowed origins.
+  ComponentWidgetBuilder _guardingMedia(
+    String name,
+    ComponentWidgetBuilder builder,
+  ) => mediaComponents.contains(name)
+      ? (context, node, props, buildChild) => schema.mayDraw(name, props)
+            ? builder(context, node, props, buildChild)
+            : const SizedBox.shrink()
+      : builder;
+
+  // The error of a catalog asked for the [parts] it was built without: what
+  // each is, and the code that gives them.
+  StateError _builtWithout(List<_CatalogPart> parts) => StateError(
+    [
+      'The A2uiCatalog $id was built without '
+          '${parts.map((part) => '${part.name} (${part.what})').join(' and ')}. '
+          'A catalog built in code is given them:',
+      for (final part in parts)
+        "import 'package:spring_boot_starter_flutter_ai/${part.library}';",
+      'A2uiCatalog(..., '
+          '${parts.map((part) => '${part.name}: ${part.value}').join(', ')})',
+      'An A2uiCatalog @Bean method is given the beans as its parameters '
+          '(${parts.map((part) => '${part.type} ${part.name}').join(', ')}), '
+          'and the a2uiCatalog bean of the starter has them.',
+    ].join('\n'),
+  );
 
   // A failure of an application's function or action handler, as Flutter
   // reports errors.
@@ -470,4 +587,33 @@ final class A2uiCatalog {
           context: ErrorDescription(context),
         ),
       );
+}
+
+// A part of a catalog that is in a library apart: the constructor's
+// argument of its name, and where the starter's own is.
+enum _CatalogPart {
+  basicWidgets(
+    what: "what draws the components of A2UI's basic catalog",
+    type: 'A2uiBasicWidgets',
+    library: 'a2ui_basic_widgets.dart',
+    value: 'const A2uiMaterialWidgets()',
+  ),
+  replyFormat(
+    what: 'how the model of an A2uiConversation writes its surfaces',
+    type: 'A2uiReplyFormat',
+    library: 'a2ui_agent.dart',
+    value: 'const A2uiAgentReplyFormat()',
+  );
+
+  const _CatalogPart({
+    required this.what,
+    required this.type,
+    required this.library,
+    required this.value,
+  });
+
+  final String what;
+  final String type;
+  final String library;
+  final String value;
 }

@@ -1,7 +1,10 @@
 /// The beans the A2UI starter adds to an application: `a2uiCatalog`, the
 /// catalog of its `A2uiComponent`, `A2uiActionHandler` and `A2uiFunction`
 /// beans and its beans' `@A2uiFunctionMapping` methods, and
-/// `a2uiCatalogSchema`, that catalog without its widgets.
+/// `a2uiCatalogSchema`, that catalog without its widgets; and what the
+/// catalog draws and converses with, from the libraries the starter's main
+/// one does not import: `a2uiBasicWidgets`, the widgets of A2UI's basic
+/// catalog, and `a2uiReplyFormat`, how the model writes its surfaces.
 ///
 /// The generator finds this library in every dependency that has one and
 /// registers its module (marked `@AutoConfigurationModule()`). A test
@@ -19,8 +22,12 @@ import 'package:spring_boot_starter_ai/a2ui.dart'
         A2uiProperties;
 import 'package:spring_boot_starter_ai/spring_auto_configuration.dart'
     show a2uiBeans, a2uiFunctionMethods;
+import 'package:spring_boot_starter_flutter_ai/src/a2ui_agent_reply_format.dart';
+import 'package:spring_boot_starter_flutter_ai/src/a2ui_basic_widgets.dart';
 import 'package:spring_boot_starter_flutter_ai/src/a2ui_catalog.dart';
 import 'package:spring_boot_starter_flutter_ai/src/a2ui_component.dart';
+import 'package:spring_boot_starter_flutter_ai/src/a2ui_material_widgets.dart';
+import 'package:spring_boot_starter_flutter_ai/src/a2ui_reply_format.dart';
 
 export 'package:spring_boot_starter_ai/spring_auto_configuration.dart';
 export 'package:spring_boot_starter_flutter/spring_auto_configuration.dart';
@@ -78,6 +85,8 @@ final BeanModule springBootStarterFlutterAiAutoConfiguration = BeanModule(
           ...a2uiFunctionMethods(r),
         ],
         validator: r.optionalDependency<BeanValidator>(),
+        basicWidgets: r.dependency<A2uiBasicWidgets>(),
+        replyFormat: r.dependency<A2uiReplyFormat>(),
         id: r.dependency<A2uiProperties>().catalogIdOf(
           r.dependency<Environment>().getProperty('spring.application.name'),
         ),
@@ -95,6 +104,30 @@ final BeanModule springBootStarterFlutterAiAutoConfiguration = BeanModule(
         ]),
       ],
       create: (r) => r.dependency<A2uiCatalog>().schema,
+    ),
+    BeanDefinition<A2uiBasicWidgets>(
+      name: 'a2uiBasicWidgets',
+      types: const [A2uiBasicWidgets],
+      source: _source,
+      // The application's own widgets replace them.
+      conditions: const [
+        ConditionGroup('$_source.a2uiBasicWidgets', [
+          ConditionalOnMissingBean(A2uiBasicWidgets),
+        ]),
+      ],
+      create: (r) => const A2uiMaterialWidgets(),
+    ),
+    BeanDefinition<A2uiReplyFormat>(
+      name: 'a2uiReplyFormat',
+      types: const [A2uiReplyFormat],
+      source: _source,
+      // The application's own format replaces it.
+      conditions: const [
+        ConditionGroup('$_source.a2uiReplyFormat', [
+          ConditionalOnMissingBean(A2uiReplyFormat),
+        ]),
+      ],
+      create: (r) => const A2uiAgentReplyFormat(),
     ),
   ],
   imports: [a2uiBeans],

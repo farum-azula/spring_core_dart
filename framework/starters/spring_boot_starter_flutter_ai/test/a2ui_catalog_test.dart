@@ -6,6 +6,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_auto_configuration.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart'
     show ApplicationContextRunner;
@@ -201,7 +203,13 @@ void main() {
   test(
     "the application's own A2uiCatalog bean replaces the starter's",
     () async {
-      final own = A2uiCatalog(const [], ObjectMapper(), id: 'own:a2ui/v1');
+      final own = A2uiCatalog(
+        const [],
+        ObjectMapper(),
+        id: 'own:a2ui/v1',
+        basicWidgets: const A2uiMaterialWidgets(),
+        replyFormat: const A2uiAgentReplyFormat(),
+      );
       await const ApplicationContextRunner()
           .withAutoConfiguration(springBootAutoConfiguration)
           .withAutoConfiguration(springBootStarterFlutterAiAutoConfiguration)
@@ -344,6 +352,8 @@ void main() {
       catalog.components,
       catalog.mapper,
       id: catalog.id,
+      basicWidgets: const A2uiMaterialWidgets(),
+      replyFormat: const A2uiAgentReplyFormat(),
     );
     final unhandled = <String>[];
     final processor = bare.processor(

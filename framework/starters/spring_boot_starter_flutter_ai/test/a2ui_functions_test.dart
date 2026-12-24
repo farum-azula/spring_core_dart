@@ -5,10 +5,11 @@
 // values and bindings; the model calls them through callRendererFunction
 // and gets their value, or an error that carries no stack trace; the
 // prompts name them; a catalog of misused functions fails at start.
-import 'package:a2ui_agent/a2ui_agent.dart' as agent;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spring_boot_starter_ai/testing.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
 
 import 'app/library_app.dart';
@@ -20,7 +21,13 @@ ObjectMapper _mapper() => ObjectMapper(
 );
 
 A2uiCatalog _catalogOf(List<A2uiFunction<Object, Object?>> functions) =>
-    A2uiCatalog(const [], _mapper(), functions: functions);
+    A2uiCatalog(
+      const [],
+      _mapper(),
+      functions: functions,
+      basicWidgets: const A2uiMaterialWidgets(),
+      replyFormat: const A2uiAgentReplyFormat(),
+    );
 
 Map<String, Object?> _functionOf(A2uiCatalog catalog, String name) {
   final functions = catalog.document()['functions'];
@@ -564,7 +571,7 @@ void main() {
       final conversation = A2uiConversation(
         ChatClient.builder(model).build(),
         catalog,
-        format: const agent.ExpressFormatFactory(),
+        format: const A2uiAgentReplyFormat(ExpressFormatFactory()),
       );
       addTearDown(conversation.dispose);
       await tester.runAsync(() => conversation.send('The fee'));

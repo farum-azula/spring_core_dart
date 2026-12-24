@@ -14,6 +14,8 @@ import 'package:a2ui_core/a2ui_core.dart'
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spring_boot_starter_ai/testing.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
 
 import 'support/library.dart';
@@ -344,6 +346,8 @@ void main() {
       catalog.components,
       catalog.mapper,
       id: catalog.id,
+      basicWidgets: const A2uiMaterialWidgets(),
+      replyFormat: const A2uiAgentReplyFormat(),
     );
     final (forwarded, unhandled) = await tap(
       withoutHandlers,

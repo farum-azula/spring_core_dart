@@ -7,6 +7,8 @@
 import 'package:a2ui_core/a2ui_core.dart' show Catalog;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
 
 import 'app/library_app.dart';
@@ -72,6 +74,8 @@ void main() {
           ),
         ),
       ],
+      basicWidgets: const A2uiMaterialWidgets(),
+      replyFormat: const A2uiAgentReplyFormat(),
     );
   });
 
@@ -91,6 +95,8 @@ void main() {
     final named = A2uiCatalog(
       [A2uiComponent<Rating>((rating, ui) => const SizedBox(), name: 'Stars')],
       catalog.mapper,
+      basicWidgets: const A2uiMaterialWidgets(),
+      replyFormat: const A2uiAgentReplyFormat(),
     );
     expect(named.nameOf(named.components.single), 'Stars');
   });

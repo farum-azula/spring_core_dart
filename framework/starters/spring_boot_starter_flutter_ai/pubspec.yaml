@@ -14,6 +14,21 @@ environment:
   sdk: ^3.14.0
   flutter: '>=3.50.0'
 
+# Every platform, stated. pub.dev would find the six by itself, since the
+# main library does not import video_player (through a2ui_flutter's basic
+# widgets), which has no Windows and no Linux: there the A2UI media
+# components draw their fallback, and everything else works. The list also
+# keeps the platform tags if a library with fewer platforms comes back into
+# the main library's imports, so it is no check of them:
+# test/library_graph_test.dart is.
+platforms:
+  android:
+  ios:
+  linux:
+  macos:
+  web:
+  windows:
+
 dependencies:
   # The Flutter team's A2UI (labs.flutter.dev): the messages and the
   # surfaces' state, their rendering with the basic catalog, the model's

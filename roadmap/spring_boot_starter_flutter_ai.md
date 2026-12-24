@@ -20,6 +20,15 @@ bindings), `a2ui_flutter` (rendering, the basic catalog), `a2ui_agent`
 (the catalog's prompt, parsing the reply as it streams). Protocol **A2UI
 v1.0**. `genui` is discontinued (replaced by these three) and not used.
 
+pub.dev takes a package's platforms and its WebAssembly tag from what its
+main library imports, and two of these would cost them: `a2ui_agent`
+(`antlr4`) and `a2ui_flutter`'s basic widgets (`video_player`). The main
+library has interfaces, `A2uiReplyFormat` and `A2uiBasicWidgets`; their
+implementations are the libraries `a2ui_agent.dart` and
+`a2ui_basic_widgets.dart`, which the auto-configuration gives the
+catalog. `test/library_graph_test.dart` keeps it so. The AI starter is
+split the same way: `a2ui.dart`, and `a2ui_agent.dart` for `A2uiAgent`.
+
 ## Components are beans over introspected data
 
 The owner prefers beans to an annotation on the widget (28 November
@@ -125,7 +134,8 @@ owner for now; it would generate the same bean).
 
 All `A2uiComponent` beans and the basic catalog, as an
 `a2ui_core` `CatalogImplementation` registered with the renderer
-(`MessageProcessor`) and the prompt (`A2uiGenerator`). Its id is
+(`MessageProcessor`) and the prompt (`A2uiGenerator`, behind the
+catalog's `A2uiReplyFormat`). Its id is
 automatic, from the application's package (`snap_cards:a2ui/v1`); a
 property may set another. The build also writes its document to the
 resources (`a2ui/catalog.json`) for an agent elsewhere.

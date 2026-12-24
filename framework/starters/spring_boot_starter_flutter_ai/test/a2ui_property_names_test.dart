@@ -9,6 +9,8 @@
 import 'package:a2ui_core/a2ui_core.dart' show Catalog;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_agent.dart';
+import 'package:spring_boot_starter_flutter_ai/a2ui_basic_widgets.dart';
 import 'package:spring_boot_starter_flutter_ai/spring_boot_starter_flutter_ai.dart';
 
 import 'app/library_app.dart';
@@ -63,6 +65,8 @@ void main() {
       [notice],
       library.mapper,
       id: 'names:a2ui/v1',
+      basicWidgets: const A2uiMaterialWidgets(),
+      replyFormat: const A2uiAgentReplyFormat(),
     );
     final schema = catalog.schemaOf(notice);
     expect(_names(schema), ['display_label']);
@@ -115,6 +119,8 @@ void main() {
               renewals.add('${renew.extraDays} ${renew.readerNote}'),
         ),
       ],
+      basicWidgets: const A2uiMaterialWidgets(),
+      replyFormat: const A2uiAgentReplyFormat(),
     );
     final schema = catalog.schemaOf(slip);
     expect(_names(schema), ['reader_name', 'due_in_days', 'on_renew']);
@@ -204,6 +210,8 @@ void main() {
                 renewals.add('${renew.extraDays} ${renew.readerNote}'),
           ),
         ],
+        basicWidgets: const A2uiMaterialWidgets(),
+        replyFormat: const A2uiAgentReplyFormat(),
       );
       final schema = catalog.schemaOf(hold);
       expect(_names(schema), [desk, renew]);
@@ -285,6 +293,8 @@ void main() {
       ],
       library.mapper,
       id: 'names:a2ui/v1',
+      basicWidgets: const A2uiMaterialWidgets(),
+      replyFormat: const A2uiAgentReplyFormat(),
     );
     expect(Catalog.fromJson(renamed.document()).components.keys, [
       'ShelfNotice',
@@ -321,7 +331,13 @@ void main() {
       final slip = A2uiComponent<LoanSlip>(
         (slip, ui) => Text('slip ${slip.readerName}'),
       );
-      final catalog = A2uiCatalog([slip], mapper, id: 'names:a2ui/v1');
+      final catalog = A2uiCatalog(
+        [slip],
+        mapper,
+        id: 'names:a2ui/v1',
+        basicWidgets: const A2uiMaterialWidgets(),
+        replyFormat: const A2uiAgentReplyFormat(),
+      );
       expect(Catalog.fromJson(catalog.document()).components.keys, [
         'LoanSlip',
       ]);
