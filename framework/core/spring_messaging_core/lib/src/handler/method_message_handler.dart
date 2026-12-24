@@ -231,7 +231,7 @@ final class MethodMessageHandler({
       }
       // A future of this call: one shared by every message would keep the
       // zone of the first message that no route took.
-      return Future.value(false);
+      return Future.syncValue(false);
     } on Object catch (error, stackTrace) {
       return Future.error(error, stackTrace);
     }
