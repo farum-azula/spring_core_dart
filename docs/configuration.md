@@ -3448,8 +3448,9 @@ defaults: [Markdown and code](flutter/theme/styles-and-states.md#markdown-and-co
 What the code of a language is made of comes from the theme's
 `syntax.<language>` (rules of regular expressions and kinds, keywords,
 types, aliases); the starter has no language of its own. Take Dart, Java,
-YAML, properties, shell and JSON for every theme from the themes
-repository:
+YAML, properties, shell, JSON, XML, Rust, TOML, HTTP requests, SQL,
+Markdown, GLSL, PowerShell, nginx and JavaScript for every theme from the
+themes repository:
 
 ```yaml
 spring:

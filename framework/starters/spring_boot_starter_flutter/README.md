@@ -1063,8 +1063,9 @@ style, colored by `styles.code` (`background`, `text`, `keyword`,
 color scheme) and the block's `padding`, `radius`, `border` and
 `border-width`. The starter knows no language of code by itself: a
 fenced block is colored by the theme's `syntax.<language>` (rules of
-regular expressions; Dart, Java, YAML, properties, shell and JSON are in
-[farum-azula/themes](https://github.com/farum-azula/themes),
+regular expressions; Dart, Java, YAML, properties, shell, JSON, XML, Rust,
+TOML, HTTP requests, SQL, Markdown, GLSL, PowerShell, nginx and JavaScript
+are in [farum-azula/themes](https://github.com/farum-azula/themes),
 `location: github:farum-azula/themes/themes/code.yml@<tag>`), and a block in
 a language no theme has is plain text. HTML written in the Markdown is
 shown as text, and a front matter is left out.
