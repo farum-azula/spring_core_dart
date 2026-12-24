@@ -45,6 +45,8 @@ workspace:
   - extensions/language_server
 
 dev_dependencies:
+  # tool/trailing_commas.dart reads the sources it adds commas to.
+  analyzer: ">=14.3.0 <15.0.0"
   lints: ^6.0.0
   melos: ^8.9.0
   # tool/ and its tests (tool/test/).
