@@ -147,7 +147,7 @@ void main() {
             (e) => e.message,
             'message',
             contains(
-              '_Bot.odd returns Stream<int>, which no return value handler '
+              '_Bot.odd: returns Stream<int>, which no return value handler '
               'takes',
             ),
           ),

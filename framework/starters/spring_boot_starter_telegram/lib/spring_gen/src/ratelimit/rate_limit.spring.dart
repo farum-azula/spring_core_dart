@@ -22,7 +22,8 @@ import 'package:spring_boot_starter_telegram/src/ratelimit/rate_limit_configurat
     as _i1;
 import 'package:spring_boot_starter_telegram/src/security/telegram_security_interceptor.dart'
     as _i9;
-import 'package:spring_messaging_core/src/handler_contracts.dart' as _i10;
+import 'package:spring_messaging_core/src/handler/message_handler_interceptor.dart'
+    as _i10;
 import 'package:spring_security_core/src/method/expression_handler.dart' as _i8;
 
 /// `TelegramRateLimitConfiguration` whose `@Bean` methods return the beans of
@@ -139,42 +140,12 @@ get $telegramRateLimitBeans => _i2.BeanModule(r'telegramRateLimitBeans', [
     aopProxy: const _i2.AopProxyFactory.deferred(
       signatures: [
         _i2.MethodSignature.of(
-          r'check',
+          r'bind',
           _$target0,
           declaringType: r'MessageHandlerInterceptor',
-          returnType: r'void',
+          returnType: r'MessageInterception',
           parameterTypes: [r'MessageEndpoint', r'List'],
           parameterNames: [r'endpoint', r'problems'],
-        ),
-        _i2.MethodSignature.of(
-          r'preHandle',
-          _$target0,
-          declaringType: r'MessageHandlerInterceptor',
-          returnType: r'FutureOr',
-          parameterTypes: [r'GenericMessage', r'MessageEndpoint'],
-          parameterNames: [r'message', r'endpoint'],
-        ),
-        _i2.MethodSignature.of(
-          r'postHandle',
-          _$target0,
-          declaringType: r'MessageHandlerInterceptor',
-          returnType: r'FutureOr',
-          parameterTypes: [r'GenericMessage', r'MessageEndpoint', r'Object'],
-          parameterNames: [r'message', r'endpoint', r'result'],
-          implementingTypes: [r'MessageHandlerInterceptor'],
-          implementingTypeAnnotations: [],
-          implementingTypeAnnotationTypes: [],
-        ),
-        _i2.MethodSignature.of(
-          r'afterCompletion',
-          _$target0,
-          declaringType: r'MessageHandlerInterceptor',
-          returnType: r'FutureOr',
-          parameterTypes: [r'GenericMessage', r'MessageEndpoint', r'Object'],
-          parameterNames: [r'message', r'endpoint', r'error'],
-          implementingTypes: [r'MessageHandlerInterceptor'],
-          implementingTypeAnnotations: [],
-          implementingTypeAnnotationTypes: [],
         ),
       ],
     ),

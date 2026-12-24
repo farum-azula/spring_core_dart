@@ -174,7 +174,7 @@ void main() {
       ),
       [
         contains(
-          "BotRouter.command('/odd') returns Object, which no return value "
+          "BotRouter.command('/odd'): returns Object, which no return value "
           'handler takes',
         ),
         contains("BotRouter.callback('a:*:{id}'): * is only allowed"),
@@ -215,7 +215,7 @@ void main() {
       ),
       [
         contains(
-          "BotRouter.command('/odd') returns Stream<Object>, which no "
+          "BotRouter.command('/odd'): returns Stream<Object>, which no "
           'return value handler takes',
         ),
       ],

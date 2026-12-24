@@ -292,7 +292,7 @@ void main() {
       ),
       [
         contains(
-          "_Bot.export has @RateLimiter, but the bot's rate limiting is "
+          "_Bot.export: has @RateLimiter, but the bot's rate limiting is "
           'out of the build (spring.telegram.bot.rate-limit.enabled: false)',
         ),
       ],

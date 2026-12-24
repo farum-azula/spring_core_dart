@@ -86,7 +86,9 @@ final class TelegramSecurityInterceptor implements UpdateInterceptor, Ordered {
 /// Answers a press of an inline button whose handler was denied
 /// (`AccessDeniedException`) with an alert, before the empty answer of
 /// the presses no handler answered.
-final class AccessDeniedAnswer with MessageHandlerInterceptor {
+final class AccessDeniedAnswer
+    with MessageInterception
+    implements MessageHandlerInterceptor {
   /// The interceptor; [text] is the alert.
   const AccessDeniedAnswer([this.text = 'Access denied']);
 
@@ -94,9 +96,12 @@ final class AccessDeniedAnswer with MessageHandlerInterceptor {
   final String text;
 
   @override
+  MessageInterception bind(MessageEndpoint endpoint, List<String> problems) =>
+      this;
+
+  @override
   Future<void> afterCompletion(
     GenericMessage<Object?> message,
-    MessageEndpoint endpoint,
     Object? error,
   ) async {
     final context = BotContext.of(message);

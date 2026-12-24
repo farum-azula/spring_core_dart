@@ -122,7 +122,7 @@ final class ExpressionRateLimitKey implements BotRateLimitKeyResolver {
     final expressions = this.expressions;
     if (expressions == null) {
       throw StateError(
-        '${endpoint.description}: @RateLimiter(key: $key) needs the '
+        '@RateLimiter(key: $key) needs the '
         "bot's security (spring.telegram.bot.security.enabled)",
       );
     }

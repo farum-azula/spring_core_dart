@@ -48,6 +48,104 @@ class Config {
 }
 """;
 
+    test('a generic annotation keeps its type argument', () async {
+      final output = await generateModule('''
+@BeanMethodAnnotation()
+class Handles<T extends Object> {
+  const Handles();
+}
+
+@Component()
+class Poller {
+  @Handles<FormatException>()
+  void malformed() {}
+
+  @Handles<List<StateError>>()
+  void closed() {}
+}
+''');
+      expect(output, hasCode('annotations: [Handles<FormatException>()]'));
+      expect(output, hasCode('annotations: [Handles<List<StateError>>()]'));
+    });
+
+    test('a private type argument of an annotation fails the build', () async {
+      await expectBuildError(
+        '''
+@BeanMethodAnnotation()
+class Handles<T extends Object> {
+  const Handles();
+}
+
+class _Hidden {}
+
+@Component()
+class Poller {
+  @Handles<List<_Hidden>>()
+  void hidden() {}
+}
+''',
+        'Cannot re-create the constant Handles<List<_Hidden>>: its type '
+            'argument List<_Hidden> is private, so the generated code cannot '
+            'name it. Make the type public.',
+      );
+    });
+
+    test(
+      'a private type argument Dart infers back is left for it to infer',
+      () async {
+        final output = await generateModule('''
+@BeanMethodAnnotation()
+class Audit<T> {
+  const Audit(this.level);
+  final T level;
+}
+
+@BeanMethodAnnotation()
+class Marker<T extends _Level> {
+  const Marker();
+}
+
+class _Level {
+  const _Level(this.rank);
+  final int rank;
+}
+
+const high = _Level(3);
+
+@Component()
+class Reports {
+  @Audit(high)
+  void audited() {}
+
+  @Marker()
+  void marked() {}
+}
+''');
+        expect(output, hasCode('annotations: [Audit(high)]'));
+        expect(output, hasCode('annotations: [Marker()]'));
+      },
+    );
+
+    test('dynamic and Never among the type arguments are written', () async {
+      final output = await generateModule('''
+@BeanMethodAnnotation()
+class Converts<S, T> {
+  const Converts();
+}
+
+@Component()
+class Poller {
+  @Converts<dynamic, int>()
+  void loose() {}
+
+  @Converts<Never, String>()
+  void never() {}
+}
+''');
+      expect(output, hasCode('annotations: [Converts<dynamic, int>()]'));
+      expect(output, hasCode('annotations: [Converts<Never, String>()]'));
+    });
+
     test('marked methods become BeanDefinition.annotatedMethods', () async {
       final output = await generateModule(source);
       // A constant, called directly through a top-level function (an

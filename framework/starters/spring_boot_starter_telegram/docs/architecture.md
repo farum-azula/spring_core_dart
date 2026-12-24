@@ -97,12 +97,13 @@ application writes against), `testing.dart`, `spring_auto_configuration.dart`.
 | `GenericMessage<T>` | a payload and its `MessageHeaders` (a read-only map; `destination`, `destinationVariables`) | `org.springframework.messaging.Message`, `GenericMessage` |
 | `@MessageMapping(destinations, …)` | the base mapping annotation; the bot's mappings extend it, as `@GetMapping` extends the web's `Mapping` | `@MessageMapping` |
 | `@Payload()`, `@DestinationVariable('name')`, `@Header('name')`, `@Headers()` | parameter roles | same names |
-| `@MessageExceptionHandler(types)` | an exception handler method | same name |
+| `@MessageExceptionHandler<T>()` | an exception handler method; the type argument names the exceptions it takes, with their subtypes | `@MessageExceptionHandler(types)` |
 | `DestinationPattern` | `{name}`, `{name:regex}`, `*` over a destination with a separator (`:` for callback data), read into segments once as `PathPatternParser` does, matched a segment at a time (a variable within its segment) | `AntPathMatcher` / `PathPatternRouteMatcher` |
-| `MessageArgumentResolver` | `supportsParameter(IntrospectedParameter)` once at start, `resolveArgument(parameter, message)` per message | `HandlerMethodArgumentResolver` (messaging) |
-| `MessageReturnValueHandler` | `supportsReturnType(MessageReturnType)` once, `handleReturnValue(value, returnType, message)` | `HandlerMethodReturnValueHandler` |
-| `MessageEndpoint` | what a route calls: a bean's method (`MessageHandlerMethod`) or a router's function; `bind(resolvers)` once at start gives the call of each message | `HandlerMethod` |
-| `MessageHandlerRegistration` | a mapping and its endpoint: what an annotated method becomes and what a router registers | `RouterFunction`'s routes |
+| `MessageArgumentResolver` | `bind(parameter, problems)` once at start: the `MessageArgument` that reads the parameter from each message, or `null` when it is not its own | `HandlerMethodArgumentResolver` (messaging) |
+| `MessageReturnValueHandler` | `bind(returnType, problems)` once at start: the `MessageReturnValueAction` done with each result, or `null` | `HandlerMethodReturnValueHandler` |
+| `MessageEndpoint` | what a route calls: a bean's method (`BeanMethodEndpoint`) or a router's function; `bind(arguments)` once at start gives the call of each message | `HandlerMethod` |
+| `MessageHandlerInterceptor` | `bind(endpoint, problems)` once at start: the `MessageInterception` that runs around the calls of that endpoint (`preHandle`, `postHandle`, `afterCompletion`), or `null` when they are not its concern | `HandlerInterceptor` (Spring MVC) |
+| `MessageEndpointRegistration` | a mapping and its endpoint: what an annotated method becomes and what a router registers | `RouterFunction`'s routes |
 | `MethodMessageHandler` | in `afterPropertiesSet()`, turns the `annotatedMethods` of the `@Controller` beans into registrations, adds the routers', asks the route compilers for each mapping, binds every endpoint, binds every result type to a handler, indexes the routes by their routing keys (a bot's: the kinds of update), stops the start with the whole list of problems; per message it asks only the routes of its key, and awaits only the steps that answer later | `AbstractMethodMessageHandler` |
 
 The parameter and result types come from the generated
@@ -115,7 +116,7 @@ The bot's mapping annotations extend `MessageMapping`: `CommandMapping`,
 `CallbackMapping`, `TextMapping`, `InlineQueryMapping`,
 `WidgetQueryMapping` and `UpdateMapping` (routes by type and the
 fallback). `@BotController` extends `Controller`;
-`@BotControllerAdvice` extends `ControllerAdvice` and implements `ProtocolAdvice` (the bot's handler names it in `adviceKinds`, so no other handler reads it).
+`@BotControllerAdvice` extends `ControllerAdvice` and implements `ProtocolAdvice` (the bot's handler names it in `protocolAdviceTypes`, so no other handler reads it).
 
 How a mapping becomes a route is not in the message handler: a
 **`MessageRouteCompiler`** chain (the application's beans first) turns
@@ -147,7 +148,7 @@ the commands and their descriptions (the menu), the routes (metrics).
 
 `BotRouter` (programmatic routes, BOT-6) is the base: each of its
 methods makes a mapping object (the same class the annotation is) and a
-function endpoint, a `MessageHandlerRegistration`. The annotated methods
+function endpoint, a `MessageEndpointRegistration`. The annotated methods
 become registrations too (the mapping found on the method, the method as
 the endpoint), so one table holds both and one path compiles them; an
 application's own kind of mapping is its own `MessageRouteCompiler` bean.
@@ -155,7 +156,9 @@ application's own kind of mapping is its own `MessageRouteCompiler` bean.
 ## `bot/`: arguments, results, errors, interceptors
 
 - **`BotArgumentResolver`** (extends `MessageArgumentResolver`): the
-  application's beans first, then the built-in ones, one class each:
+  messaging base's own first (the message, its headers, `@Header()`,
+  `@DestinationVariable()`), then the application's beans, then the
+  bot's built-in ones, one class each:
   `Update`, the payload by type, `Chat` and `User`,
   `@AuthenticationPrincipal()`, `@Payload()` (through the
   `ConversionService`, `@Valid` through the `Validator`),
@@ -178,13 +181,15 @@ application's own kind of mapping is its own `MessageRouteCompiler` bean.
   then of the `@BotControllerAdvice` beans by `@Order`, chosen by the
   nearest exception type and cached per type, as the web router does;
   their results go through the same return value handlers.
-- **`MessageHandlerInterceptor`** (`check` at the start for each
-  endpoint, `preHandle`, `postHandle`, `afterCompletion`), the built-in
-  ones as beans like any other: the empty `answerCallbackQuery` when a
-  callback's handler gave none, the rate limits (`BotRateLimitInterceptor`
-  reads `@RateLimiter` on the endpoint and its class, its `check` stops
-  the start for a limit or a key that cannot work; without it,
-  `UnreadRateLimits` stops the start for any `@RateLimiter`).
+- **`MessageHandlerInterceptor`** (`bind` at the start for each
+  endpoint gives the `MessageInterception` that runs around its calls:
+  `preHandle`, `postHandle`, `afterCompletion`; `null` leaves the
+  endpoint alone), the built-in ones as beans like any other: the empty
+  `answerCallbackQuery` when a callback's handler gave none, the rate
+  limits (`BotRateLimitInterceptor` reads `@RateLimiter` on the endpoint
+  and its class once, in `bind`, which stops the start for a limit or a
+  key that cannot work; without it, `UnreadRateLimits` stops the start
+  for any `@RateLimiter`).
 - **`UpdateInterceptor`** around each update: the security context, and
   the update's observation (`TelegramUpdateObservation`, first).
 

@@ -14,7 +14,6 @@ final class RouteFilters {
   factory RouteFilters.of(
     BotController? controller,
     BotMapping mapping,
-    MessageEndpoint endpoint,
     List<String> problems,
   ) {
     Set<T> narrowed<T>(List<T> outer, List<T> inner, String what) {
@@ -22,10 +21,7 @@ final class RouteFilters {
       if (outer.isEmpty) return {...inner};
       final both = outer.toSet().intersection(inner.toSet());
       if (both.isEmpty) {
-        problems.add(
-          '${endpoint.description}: its $what ($inner) are none of its '
-          "class's ($outer)",
-        );
+        problems.add("its $what ($inner) are none of its class's ($outer)");
       }
       return both;
     }
@@ -192,12 +188,12 @@ final class _ChannelsFactory implements RouteConditionFactory {
       try {
         reference = placeholders(channel).trim();
       } on Object catch (error) {
-        problems.add('${endpoint.description}: "$channel": $error');
+        problems.add('"$channel": $error');
         continue;
       }
       if (int.tryParse(reference) == null && !reference.startsWith('@')) {
         problems.add(
-          '${endpoint.description}: "$reference" is no channel: give its '
+          '"$reference" is no channel: give its '
           'id (-100...) or its @username',
         );
         continue;
@@ -304,7 +300,7 @@ final class BotRoute implements MessageRoute {
   matcher;
 
   @override
-  Object get key => (
+  Object get ambiguityKey => (
     kindKey,
     {for (final condition in conditions) condition.key}.join('|'),
   );
@@ -397,10 +393,10 @@ abstract base class _BotRouteCompiler<A extends BotMapping>
     final controller = endpoint.classAnnotations
         .whereType<BotController>()
         .firstOrNull;
-    final filters = RouteFilters.of(controller, mapping, endpoint, problems);
+    final filters = RouteFilters.of(controller, mapping, problems);
     if (!hasSender && filters.from.isNotEmpty) {
       problems.add(
-        '${endpoint.description}: a channel post has no sender, so from: '
+        'a channel post has no sender, so from: '
         '(${filters.from.join(', ')}) cannot hold',
       );
       return null;
@@ -425,7 +421,6 @@ abstract base class _BotRouteCompiler<A extends BotMapping>
         built.kinds.isNotEmpty &&
         built.kinds.every((k) => chatlessPayloads.contains(k.payloadType))) {
       problems.add(
-        '${endpoint.description}: '
         '${built.kinds.map((k) => k.apiName).join(' and ')} updates come '
         "from no chat, so its filters on chats (its own or its class's) "
         'never hold; put them on the routes that have a chat',
@@ -458,7 +453,7 @@ abstract base class _BotRouteCompiler<A extends BotMapping>
           !parameter.type.nullable &&
           !onlyInComments(filters)) {
         problems.add(
-          '${endpoint.description}: @LinkedChannel() ${parameter.name} has '
+          '@LinkedChannel() ${parameter.name} has '
           'no channel outside comments: run the route only in comments '
           '(chats: [ChatType.discussion] or channels:) or take a Chat?',
         );
@@ -495,7 +490,7 @@ final class CommandRouteCompiler extends _BotRouteCompiler<CommandMapping> {
     final name = mapping.destination ?? '';
     if (!_syntax.hasMatch(name)) {
       problems.add(
-        '${endpoint.description}: "$name" is no command: a / and 1 to 32 '
+        '"$name" is no command: a / and 1 to 32 '
         'of a-z, 0-9 and _',
       );
       return null;
@@ -558,20 +553,20 @@ final class CallbackRouteCompiler extends _BotRouteCompiler<CallbackMapping> {
     try {
       pattern = DestinationPattern.parse(text, separator: ':');
     } on FormatException catch (error) {
-      problems.add('${endpoint.description}: ${error.message} in "$text"');
+      problems.add('${error.message} in "$text"');
       return null;
     }
     if (pattern.literalLength > 64) {
       problems.add(
-        '${endpoint.description}: "$text" cannot fit in callback_data, '
+        '"$text" cannot fit in callback_data, '
         'which holds 64 bytes',
       );
       return null;
     }
     return BotRoute(
       order: BotRouteOrder.callback,
-      specificity: pattern.literalLength,
-      kindKey: ('callback', text),
+      specificity: pattern.specificity,
+      kindKey: ('callback', pattern.shape),
       description: "@CallbackMapping('$text')",
       kinds: {UpdateKind.callbackQuery},
       conditions: conditions,
@@ -631,13 +626,13 @@ final class QueryRouteCompiler<A extends BotMapping>
     try {
       pattern = DestinationPattern.parse(text, separator: separator);
     } on FormatException catch (error) {
-      problems.add('${endpoint.description}: ${error.message} in "$text"');
+      problems.add('${error.message} in "$text"');
       return null;
     }
     return BotRoute(
       order: BotRouteOrder.query,
-      specificity: pattern.literalLength + 1,
-      kindKey: (name, text),
+      specificity: pattern.specificity + 1,
+      kindKey: (name, pattern.shape),
       description: "$name('$text')",
       kinds: {kind},
       conditions: conditions,
@@ -670,7 +665,7 @@ final class TextRouteCompiler extends _BotRouteCompiler<TextMapping> {
     try {
       expression = pattern == null ? null : RegExp('^(?:$pattern)\$');
     } on FormatException catch (error) {
-      problems.add(_noExpression(endpoint, pattern!, error));
+      problems.add(_noExpression(pattern!, error));
       return null;
     }
     return BotRoute(
@@ -730,7 +725,7 @@ final class UpdateRouteCompiler extends _BotRouteCompiler<UpdateMapping> {
         final update = mapping.update;
         if (update != null && !kinds.contains(update)) {
           problems.add(
-            '${endpoint.description}: update: ${update.apiName} brings no '
+            'update: ${update.apiName} brings no '
             '$type (${kinds.map((k) => k.apiName).join(', ')} do)',
           );
           return null;
@@ -747,7 +742,7 @@ final class UpdateRouteCompiler extends _BotRouteCompiler<UpdateMapping> {
         );
       }
       if (type == MediaGroup) {
-        final kind = _messageKind(mapping, endpoint, type, problems);
+        final kind = _messageKind(mapping, type, problems);
         if (kind == null) {
           return null;
         }
@@ -765,7 +760,7 @@ final class UpdateRouteCompiler extends _BotRouteCompiler<UpdateMapping> {
       }
       final content = messageContents[type];
       if (content != null || type == String) {
-        final kind = _messageKind(mapping, endpoint, type, problems);
+        final kind = _messageKind(mapping, type, problems);
         if (kind == null) {
           return null;
         }
@@ -788,7 +783,7 @@ final class UpdateRouteCompiler extends _BotRouteCompiler<UpdateMapping> {
       }
     }
     problems.add(
-      '${endpoint.description}: @UpdateMapping() needs a parameter of an '
+      '@UpdateMapping() needs a parameter of an '
       "update's type (CallbackQuery, PollAnswer, ...) or of a message's "
       'content (Contact, Location, List<PhotoSize>, String, ...), or a '
       'MediaGroup',
@@ -801,7 +796,6 @@ final class UpdateRouteCompiler extends _BotRouteCompiler<UpdateMapping> {
 // (one whose payload is a message), else `message`.
 UpdateKind? _messageKind(
   UpdateMapping mapping,
-  MessageEndpoint endpoint,
   Type content,
   List<String> problems,
 ) {
@@ -814,20 +808,15 @@ UpdateKind? _messageKind(
       if (kind.payloadType == Message) kind.apiName,
   ];
   problems.add(
-    '${endpoint.description}: update: ${kind.apiName} brings no message, '
-    'so no $content; a message comes in ${messages.join(', ')}',
+    'update: ${kind.apiName} brings no message, so no $content; a message '
+    'comes in ${messages.join(', ')}',
   );
   return null;
 }
 
 // A pattern that is no regular expression.
-String _noExpression(
-  MessageEndpoint endpoint,
-  String pattern,
-  FormatException error,
-) =>
-    '${endpoint.description}: "$pattern" is no regular expression '
-    '(${error.message})';
+String _noExpression(String pattern, FormatException error) =>
+    '"$pattern" is no regular expression (${error.message})';
 
 /// `@ChannelPostMapping`: a post (or an edited one) of a channel.
 final class ChannelPostRouteCompiler
@@ -853,7 +842,7 @@ final class ChannelPostRouteCompiler
     final chats = controller?.chats ?? const [];
     if (chats.isNotEmpty) {
       problems.add(
-        '${endpoint.description}: a channel post comes from no chat of '
+        'a channel post comes from no chat of '
         "$chats (its class's chats)",
       );
       return null;
@@ -864,7 +853,7 @@ final class ChannelPostRouteCompiler
     try {
       expression = pattern == null ? null : RegExp(pattern);
     } on FormatException catch (error) {
-      problems.add(_noExpression(endpoint, pattern!, error));
+      problems.add(_noExpression(pattern!, error));
       return null;
     }
     return BotRoute(

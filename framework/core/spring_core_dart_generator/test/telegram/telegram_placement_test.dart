@@ -113,8 +113,8 @@ void main() {
     );
     _fails(
       'an exception handler of a service',
-      '@Service() class Notes { @MessageExceptionHandler() String failed() '
-          "=> ''; }",
+      '@Service() class Notes { @MessageExceptionHandler<StateError>() '
+          "String failed() => ''; }",
       ['Notes is no @BotController or @BotControllerAdvice'],
     );
     _fails(
@@ -138,7 +138,7 @@ class Notes {
   String done(@DestinationVariable() int id) => '$id';
 
   @MessageExceptionHandler()
-  String failed() => 'Failed';
+  String failed(StateError error) => 'Failed';
 
   @CallbackMapping.game('tetris')
   void play() {}
@@ -161,7 +161,7 @@ class Comments {
 
 @BotControllerAdvice()
 class Failures {
-  @MessageExceptionHandler()
+  @MessageExceptionHandler<StateError>()
   String failed() => 'Failed';
 }
 ''');
@@ -245,6 +245,13 @@ class Payments {
           "@BotController() class Others { @CommandMapping('/note') String "
           "b() => ''; }",
       ["take the same updates (@CommandMapping('/note'))"],
+    );
+    _fails(
+      'two presses that differ only in the names of their variables',
+      '@BotController() class Notes { '
+          "@CallbackMapping('open:{id}') String a() => ''; "
+          "@CallbackMapping('open:{note}') String b() => ''; }",
+      ["take the same updates (@CallbackMapping('open:{}'))"],
     );
     test("one command with filters of the application's own builds; "
         'with the same ones, it fails', () async {
@@ -389,6 +396,12 @@ class Note {
   final String text;
 }
 
+class Draft {
+  Draft(this.text);
+  @NotBlank()
+  final String text;
+}
+
 class Reply {
   Reply(this.text);
   final String text;
@@ -398,12 +411,19 @@ class Reply {
 class Notes {
   @CommandMapping('/note')
   Reply note(@Payload() @Valid() Note note) => Reply(note.text);
+
+  @CommandMapping('/draft')
+  Reply draft(@Valid() Draft draft) => Reply(draft.text);
 }
 ''');
       expect(result.errors, isEmpty);
       expect(
         result.introspection,
         contains(RegExp(r'Introspection<(\w+\.)?Note>')),
+      );
+      expect(
+        result.introspection,
+        contains(RegExp(r'Introspection<(\w+\.)?Draft>')),
       );
       expect(
         result.introspection,

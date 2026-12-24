@@ -483,7 +483,18 @@ final class CodeWriter {
         (target, name) => target.property(name),
       );
     }
-    final type = refer(source.fragment, url);
+    final type = TypeReference(
+      (t) => t
+        ..symbol = source.fragment
+        ..url = url
+        ..types.addAll(
+          _revivedTypeArguments(
+            value,
+            revivable,
+            element,
+          ),
+        ),
+    );
     final positional = [
       for (final argument in revivable.positionalArguments)
         constant(argument, element),
@@ -496,6 +507,126 @@ final class CodeWriter {
         ? type.constInstance(positional, named)
         : type.constInstanceNamed(revivable.accessor, positional, named);
   }
+
+  /// The type arguments of the revived constant [value], written so that
+  /// it keeps them (`const Handles<TimeoutException>()`, where no argument
+  /// of the constructor says the type). Dart takes all of them or none, so
+  /// none is written when one cannot be named where [element] is (a
+  /// private type, one that cannot be imported): Dart then infers them, as
+  /// it did where the constant was written. A private type argument Dart
+  /// would not infer back fails the build: without it the constant would
+  /// mean another type.
+  List<Reference> _revivedTypeArguments(
+    DartObject value,
+    Revivable revivable,
+    Element element,
+  ) {
+    final type = value.type;
+    if (type is! InterfaceType) {
+      return const [];
+    }
+    final typeArguments = type.typeArguments;
+    final written = [
+      for (final typeArgument in typeArguments)
+        ?_revivedTypeArgument(typeArgument, element),
+    ];
+    if (written.length == typeArguments.length) {
+      return written;
+    }
+    final private = typeArguments.where(_namesPrivateType).firstOrNull;
+    if (private != null && !_infersTypeArguments(type, revivable)) {
+      throw InvalidGenerationSource(
+        'Cannot re-create the constant $type: its type argument '
+        '${private.getDisplayString()} is private, so the generated code '
+        'cannot name it. Make the type public.',
+        element: element,
+      );
+    }
+    return const [];
+  }
+
+  // One type argument of a revived constant as it is written; `null` when
+  // it cannot be named in the generated file. `dynamic` and `Never` are
+  // written too: left out, the argument would be the bound.
+  Reference? _revivedTypeArgument(DartType type, Element element) {
+    if (type is DynamicType || type is NeverType) {
+      return refer(type.getDisplayString());
+    }
+    return _namesPrivateType(type)
+        ? null
+        : collectionTypeArgument(type, element);
+  }
+
+  // Whether Dart gives [type] the same type arguments when none is
+  // written: each is that of an argument the constructor was given, or
+  // what its type parameter is bound to.
+  static bool _infersTypeArguments(InterfaceType type, Revivable revivable) {
+    final element = type.element;
+    final constructor = revivable.accessor.isEmpty
+        ? element.unnamedConstructor
+        : element.getNamedConstructor(revivable.accessor);
+    final givenTypes = <DartType>[];
+    var positionalIndex = 0;
+    final parameters =
+        constructor?.formalParameters ?? const <FormalParameterElement>[];
+    for (final parameter in parameters) {
+      final given = parameter.isNamed
+          ? revivable.namedArguments.containsKey(parameter.name)
+          : positionalIndex++ < revivable.positionalArguments.length;
+      if (given) {
+        givenTypes.add(parameter.type);
+      }
+    }
+    final typeParameters = element.typeParameters;
+    for (var index = 0; index < typeParameters.length; index++) {
+      final typeParameter = typeParameters[index];
+      final bound = typeParameter.bound;
+      final typeArgument = type.typeArguments[index];
+      final isTheBound = bound == null
+          ? typeArgument is DynamicType
+          : typeArgument == bound;
+      if (!isTheBound &&
+          !givenTypes.any((given) => _mentions(given, typeParameter))) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  static bool _mentions(DartType type, TypeParameterElement typeParameter) =>
+      switch (type) {
+        TypeParameterType(:final element) => element == typeParameter,
+        InterfaceType(:final typeArguments) => typeArguments.any(
+          (typeArgument) => _mentions(typeArgument, typeParameter),
+        ),
+        FunctionType() =>
+          _mentions(type.returnType, typeParameter) ||
+              type.formalParameters.any(
+                (parameter) => _mentions(parameter.type, typeParameter),
+              ),
+        RecordType() =>
+          type.positionalFields.any(
+                (field) => _mentions(field.type, typeParameter),
+              ) ||
+              type.namedFields.any(
+                (field) => _mentions(field.type, typeParameter),
+              ),
+        _ => false,
+      };
+
+  static bool _namesPrivateType(DartType type) => switch (type) {
+    InterfaceType() =>
+      type.element.isPrivate || type.typeArguments.any(_namesPrivateType),
+    FunctionType() =>
+      _namesPrivateType(type.returnType) ||
+          type.formalParameters.any(
+            (parameter) => _namesPrivateType(parameter.type),
+          ),
+    RecordType() =>
+      type.positionalFields.any((field) => _namesPrivateType(field.type)) ||
+          type.namedFields.any((field) => _namesPrivateType(field.type)),
+    _ => false,
+  };
 
   /// Writes the initial value of a field (see `InitialValue`): a literal, a
   /// referenced constant, or a `const` collection of those.

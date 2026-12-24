@@ -29,30 +29,39 @@ final class BotSecurityArgumentResolver implements MessageArgumentResolver {
   static const _authenticationTypes = {Authentication, TelegramAuthentication};
 
   @override
-  bool supportsParameter(IntrospectedParameter parameter) =>
-      parameter.annotations.any(
-        (a) => a is AuthenticationPrincipal || a is CurrentSecurityContext,
-      ) ||
-      (parameter.annotations.isEmpty &&
-          _authenticationTypes.contains(parameter.type.type));
-
-  @override
-  Object? resolveArgument(
+  MessageArgument? bind(
     IntrospectedParameter parameter,
-    GenericMessage<Object?> message,
+    List<String> problems,
   ) {
-    final context = SecurityContextHolder.getContext();
     if (parameter.annotations.any((a) => a is CurrentSecurityContext)) {
-      return context;
-    }
-    final authentication = context.authentication;
-    final nullable = parameter.type.nullable;
-    if (authentication == null || trustResolver.isAnonymous(authentication)) {
-      return nullable ? null : throw _noPrincipal(parameter);
+      return _securityContext;
     }
     final principalAnnotation = parameter.annotations
         .whereType<AuthenticationPrincipal>()
         .firstOrNull;
+    final isAuthentication =
+        parameter.annotations.isEmpty &&
+        _authenticationTypes.contains(parameter.type.type);
+    if (principalAnnotation == null && !isAuthentication) {
+      return null;
+    }
+    return (message) => _authenticated(parameter, principalAnnotation);
+  }
+
+  static Object? _securityContext(GenericMessage<Object?> message) =>
+      SecurityContextHolder.getContext();
+
+  // The principal when [parameter] has [principalAnnotation], else the
+  // authentication.
+  Object? _authenticated(
+    IntrospectedParameter parameter,
+    AuthenticationPrincipal? principalAnnotation,
+  ) {
+    final authentication = SecurityContextHolder.getContext().authentication;
+    final nullable = parameter.type.nullable;
+    if (authentication == null || trustResolver.isAnonymous(authentication)) {
+      return nullable ? null : throw _noPrincipal(parameter);
+    }
     final value = principalAnnotation == null
         ? authentication
         : authentication.principal;

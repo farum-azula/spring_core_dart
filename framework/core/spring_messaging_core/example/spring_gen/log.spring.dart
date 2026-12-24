@@ -11,22 +11,24 @@ import 'package:spring_core_dart/spring_core_dart.dart' as _i1;
 
 import '../example.dart' as _i2;
 
-/// `@Log` of [NotesFeed]: the logger 'example', for static code.
-abstract final class NotesFeedLog {
-  static const log = _i1.SpringLog(r'example');
+/// `@Log` of [ChatBot]: the logger 'spring_messaging_core.ChatBot', for static
+/// code.
+abstract final class ChatBotLog {
+  static const log = _i1.SpringLog(r'spring_messaging_core.ChatBot');
 }
 
-/// `@Log` of [NotesFeed]: `log` in its instances, [NotesFeedLog.log].
-extension $NotesFeedLog on _i2.NotesFeed {
-  _i1.SpringLog get log => NotesFeedLog.log;
+/// `@Log` of [ChatBot]: `log` in its instances, [ChatBotLog.log].
+extension $ChatBotLog on _i2.ChatBot {
+  _i1.SpringLog get log => ChatBotLog.log;
 }
 
-/// `@Log` of [NotesTour]: the logger 'example', for static code.
-abstract final class NotesTourLog {
-  static const log = _i1.SpringLog(r'example');
+/// `@Log` of [InMemoryChat]: the logger 'spring_messaging_core.InMemoryChat',
+/// for static code.
+abstract final class InMemoryChatLog {
+  static const log = _i1.SpringLog(r'spring_messaging_core.InMemoryChat');
 }
 
-/// `@Log` of [NotesTour]: `log` in its instances, [NotesTourLog.log].
-extension $NotesTourLog on _i2.NotesTour {
-  _i1.SpringLog get log => NotesTourLog.log;
+/// `@Log` of [InMemoryChat]: `log` in its instances, [InMemoryChatLog.log].
+extension $InMemoryChatLog on _i2.InMemoryChat {
+  _i1.SpringLog get log => InMemoryChatLog.log;
 }

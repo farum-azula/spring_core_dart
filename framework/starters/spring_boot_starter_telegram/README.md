@@ -20,11 +20,10 @@ Serverless comes in the next phase.
 
 ## Install
 
-Not on pub.dev yet; take it from the repository, with the messaging base
-its handlers are built on,
-[`spring_messaging_core`](https://github.com/farum-azula/spring_core_dart/tree/main/framework/core/spring_messaging_core),
-which is not on pub.dev either (the starter asks for it by version, so
-the override gives the repository's):
+Not on pub.dev yet; take it from the repository. The messaging base its
+handlers are built on,
+[`spring_messaging_core`](https://pub.dev/packages/spring_messaging_core),
+comes from pub.dev with the rest of the framework:
 
 ```yaml
 dependencies:
@@ -32,12 +31,6 @@ dependencies:
     git:
       url: https://github.com/farum-azula/spring_core_dart.git
       path: framework/starters/spring_boot_starter_telegram
-
-dependency_overrides:
-  spring_messaging_core:
-    git:
-      url: https://github.com/farum-azula/spring_core_dart.git
-      path: framework/core/spring_messaging_core
 ```
 
 The bot's token, from BotFather, comes from the environment, never from
@@ -205,7 +198,10 @@ them; `void` sends nothing. A press nobody answered is answered empty.
 chat, through the application's `GenericMessagingTemplate` bean: to a
 plain `@MessageMapping` of the application, or another protocol's
 handler ([`spring_messaging_core`](https://github.com/farum-azula/spring_core_dart/tree/main/framework/core/spring_messaging_core)).
-An `async*` handler's elements go one by one, as they come.
+An `async*` handler's elements go one by one, as they come. A `{name}`
+in a destination is the variable of the handler's own route
+(`@CallbackMapping('open:{id}')` with `@SendTo(['audit/{id}'])` sends to
+`audit/7`); a name the route has not stops the build.
 
 ```dart
 @CommandMapping('/note')

@@ -73,14 +73,6 @@ const List<TypeChecker> _securityParameters = [
 const _springBootApplication = TypeChecker.fromUrl(
   'package:spring_boot_dart/src/annotations.dart#SpringBootApplication',
 );
-const _valid = TypeChecker.typeNamedLiterally(
-  'Valid',
-  inPackage: 'spring_core_dart',
-);
-const _validated = TypeChecker.typeNamedLiterally(
-  'Validated',
-  inPackage: 'spring_core_dart',
-);
 
 final RegExp _commandSyntax = RegExp(r'^/[a-z0-9_]{1,32}$');
 
@@ -367,17 +359,11 @@ final class TelegramGeneration extends PackageGeneration {
     return (
       result: IntrospectionNeed.none,
       parameters: [
-        for (final parameter in method.formalParameters) _need(parameter),
+        for (final parameter in method.formalParameters)
+          MessagingGeneration.validationNeed(parameter),
       ],
     );
   }
-
-  static IntrospectionNeed _need(FormalParameterElement parameter) =>
-      _payload.hasAnnotationOf(parameter) &&
-          (_valid.hasAnnotationOf(parameter) ||
-              _validated.hasAnnotationOf(parameter))
-      ? IntrospectionNeed.validate
-      : IntrospectionNeed.none;
 
   static void _checkRoute(
     ClassElement owner,
@@ -446,6 +432,15 @@ final class TelegramGeneration extends PackageGeneration {
         variables,
         onlyInComments,
         model,
+        handler,
+        problems,
+      );
+    }
+    if (variables != null) {
+      MessagingGeneration.checkSendToVariables(
+        owner,
+        method,
+        variables,
         handler,
         problems,
       );
@@ -641,9 +636,14 @@ final class TelegramGeneration extends PackageGeneration {
       what = "@CommandMapping('$destination')";
     } else if (_callbackMapping.isExactlyType(type)) {
       final prefix = controller?.peek('callbackPrefix')?.stringValue;
+      // By its shape: two patterns that differ only in the names of their
+      // variables take the same presses.
+      final shape = MessagingGeneration.destinationShape(
+        [?prefix, destination ?? ''].join(':'),
+      );
       what = switch (mapping.peek('game')?.stringValue) {
         final game? => "@CallbackMapping.game('$game')",
-        null => "@CallbackMapping('${[?prefix, destination ?? ''].join(':')}')",
+        null => "@CallbackMapping('$shape')",
       };
     } else if (_textMapping.isExactlyType(type)) {
       final pattern = mapping.peek('pattern')?.stringValue;

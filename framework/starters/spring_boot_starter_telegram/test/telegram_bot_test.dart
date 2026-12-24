@@ -65,7 +65,7 @@ final class _Feed implements MessageHandler {
 
   @override
   void handleMessage(GenericMessage<Object?> message) =>
-      received.add('${message.headers.destinationValue} ${message.payload}');
+      received.add('${message.headers.destination} ${message.payload}');
 }
 
 const Map<String, Object?> _ada = {
@@ -261,6 +261,43 @@ void main() {
       ]);
       expect(await telegram.handleUpdate(_message('/note milk')), isFalse);
     });
+
+    test(
+      'a command without the number its handler needs is a missing payload, '
+      'one with a word a payload that does not convert',
+      () async {
+        final telegram = handlers([
+          _method(
+            'remind',
+            const CommandMapping('/remind'),
+            parameters: [
+              _parameter<int>('minutes', annotations: [const Payload()]),
+            ],
+          ),
+        ]);
+        await expectLater(
+          telegram.handleUpdate(_message('/remind', command: true)),
+          throwsA(
+            isA<MessageHandlingException>().having(
+              (exception) => exception.message,
+              'message',
+              'No payload for parameter minutes',
+            ),
+          ),
+        );
+        await expectLater(
+          telegram.handleUpdate(_message('/remind soon', command: true)),
+          throwsA(
+            isA<MessageConversionException>().having(
+              (exception) => exception.message,
+              'message',
+              'Cannot convert the payload to int for parameter minutes',
+            ),
+          ),
+        );
+        expect(bot.calls, isEmpty);
+      },
+    );
   });
 
   group('@SendTo', () {
@@ -268,7 +305,7 @@ void main() {
 
     GenericMessagingTemplate template() {
       feed = _Feed();
-      return GenericMessagingTemplate.toChannel(
+      return GenericMessagingTemplate.forChannel(
         ExecutorSubscribableChannel()..subscribe(feed),
       );
     }
@@ -398,7 +435,7 @@ void main() {
           );
         final plain = MethodMessageHandler(
           beanFactory: factory,
-          accepts: (mapping) => mapping.runtimeType == MessageMapping,
+          acceptsMapping: (mapping) => mapping.runtimeType == MessageMapping,
         );
         expect(plain.afterPropertiesSet, returnsNormally);
       },

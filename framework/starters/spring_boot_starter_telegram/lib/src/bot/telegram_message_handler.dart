@@ -46,7 +46,7 @@ final class TelegramMessageHandler implements InitializingBean {
   /// application's `GenericMessagingTemplate` bean; without one, such a
   /// handler stops the start).
   TelegramMessageHandler({
-    required ListableBeanFactory beanFactory,
+    required ConfigurableListableBeanFactory beanFactory,
     required TelegramClient client,
     String? botUsername,
     TelegramChatDirectory? directory,
@@ -82,7 +82,7 @@ final class TelegramMessageHandler implements InitializingBean {
        );
 
   TelegramMessageHandler._({
-    required ListableBeanFactory beanFactory,
+    required ConfigurableListableBeanFactory beanFactory,
     required this.client,
     required this.botUsername,
     required this.directory,
@@ -105,8 +105,8 @@ final class TelegramMessageHandler implements InitializingBean {
            for (final router in routers) ...router.registrations,
          ],
          routingKeyOf: _kindOf,
-         accepts: _isBots,
-         adviceKinds: const [BotControllerAdvice],
+         acceptsMapping: _isBots,
+         protocolAdviceTypes: const [BotControllerAdvice],
          routeCompilers: [
            ...routeCompilers,
            ..._compilers([
@@ -201,7 +201,7 @@ final class TelegramMessageHandler implements InitializingBean {
 
   /// The bot's routes (each with its handler method), in the order they
   /// are asked.
-  List<MappedMessageHandler> get routes => messageHandler.handlerMethods;
+  List<MappedMessageEndpoint> get routes => messageHandler.mappedEndpoints;
 
   /// Whether the bot has a route; without one there is no bot (no
   /// polling, no menu, nothing set at the start).

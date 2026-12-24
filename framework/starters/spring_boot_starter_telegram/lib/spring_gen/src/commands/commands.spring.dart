@@ -121,7 +121,7 @@ _i2.BeanModule get $telegramCommandsBeans =>
           >(r'CommandMenuRegistrar.onApplicationEvent', (bean, event) {
             bean.onApplicationEvent(event);
             return null;
-          }),
+          }, methodName: r'onApplicationEvent'),
         ],
         annotations: const [_i2.Bean()],
         aopProxy: const _i2.AopProxyFactory.deferred(

@@ -74,10 +74,10 @@ final class BotRouter {
   /// A router without routes.
   BotRouter();
 
-  final _registrations = <MessageHandlerRegistration>[];
+  final _registrations = <MessageEndpointRegistration>[];
 
   /// The routes registered, in order.
-  List<MessageHandlerRegistration> get registrations =>
+  List<MessageEndpointRegistration> get registrations =>
       List.unmodifiable(_registrations);
 
   /// A command (`/note`): a message whose first entity is the command;
@@ -354,7 +354,7 @@ final class BotRouter {
     List<CompiledExpression> expressions = const [],
   }) {
     _registrations.add(
-      MessageHandlerRegistration(
+      MessageEndpointRegistration(
         mapping,
         _FunctionEndpoint(
           'BotRouter.$description',
@@ -393,7 +393,7 @@ final class _FunctionEndpoint implements MessageEndpoint {
   _FunctionEndpoint(
     this.description,
     this.annotations,
-    this.resultType,
+    this.returnType,
     this.parameters,
     this._call,
     this._expressions,
@@ -405,7 +405,7 @@ final class _FunctionEndpoint implements MessageEndpoint {
   final String description;
 
   @override
-  final TypeInfo<Object?>? resultType;
+  final TypeInfo<Object?>? returnType;
 
   @override
   final List<IntrospectedParameter> parameters;
@@ -429,19 +429,14 @@ final class _FunctionEndpoint implements MessageEndpoint {
   ) => CompiledExpression.find(_expressions, annotation, attribute, expression);
 
   @override
-  FutureOr<Object?> Function(GenericMessage<Object?> message) bind(
-    List<MessageArgumentResolver> resolvers,
-  ) {
-    if (parameters.isEmpty) {
+  MessageEndpointInvoker bind(List<MessageArgument> arguments) {
+    if (arguments.isEmpty) {
       return (message) => _call(BotContext.of(message), null);
     }
-    final parameter = parameters.single;
-    final resolver = resolvers.firstWhere(
-      (r) => r.supportsParameter(parameter),
-    );
+    final argument = arguments.single;
     return (message) {
       final context = BotContext.of(message);
-      final value = resolver.resolveArgument(parameter, message);
+      final value = argument(message);
       return value is Future<Object?>
           ? value.then((resolved) => _call(context, resolved))
           : _call(context, value);

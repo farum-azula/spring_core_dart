@@ -8,11 +8,12 @@ import 'package:spring_boot_starter_telegram/src/chats/telegram_chat_directory.d
 import 'package:spring_boot_starter_telegram/src/client/telegram_client.dart';
 import 'package:spring_messaging_core/spring_messaging_core.dart';
 
-/// The built-in argument resolvers of the bot, asked before the
-/// messaging base's: the update, its context, the client, its chat and
+/// The built-in argument resolvers of the bot, asked after the messaging
+/// base's own (the message, its headers, a destination variable) and
+/// before the payload: the update, its context, the client, its chat and
 /// sender, its message, its album, its kind's payload, a message's
-/// content, and the
-/// channel of comments ([LinkedChannel]) through [directory].
+/// content, and the channel of comments ([LinkedChannel]) through
+/// [directory].
 List<MessageArgumentResolver> botArgumentResolvers(
   TelegramChatDirectory directory,
 ) => [
@@ -44,14 +45,12 @@ final class _ByType implements MessageArgumentResolver {
   final Object? Function(BotContext context) read;
 
   @override
-  bool supportsParameter(IntrospectedParameter parameter) =>
-      parameter.type.type == type && parameter.annotations.isEmpty;
-
-  @override
-  Object? resolveArgument(
+  MessageArgument? bind(
     IntrospectedParameter parameter,
-    GenericMessage<Object?> message,
-  ) => read(BotContext.of(message));
+    List<String> problems,
+  ) => parameter.type.type == type && parameter.annotations.isEmpty
+      ? (message) => read(BotContext.of(message))
+      : null;
 }
 
 // A parameter of an update kind's payload class (`CallbackQuery`,
@@ -60,17 +59,19 @@ final class _KindPayload implements MessageArgumentResolver {
   const _KindPayload();
 
   @override
-  bool supportsParameter(IntrospectedParameter parameter) =>
-      parameter.annotations.isEmpty &&
-      UpdateKind.values.any((k) => k.payloadType == parameter.type.type);
-
-  @override
-  Object? resolveArgument(
+  MessageArgument? bind(
     IntrospectedParameter parameter,
-    GenericMessage<Object?> message,
+    List<String> problems,
   ) {
-    final payload = BotContext.of(message).payload;
-    return parameter.type.isInstance(payload) ? payload : null;
+    final type = parameter.type;
+    if (parameter.annotations.isNotEmpty ||
+        !UpdateKind.values.any((k) => k.payloadType == type.type)) {
+      return null;
+    }
+    return (message) {
+      final payload = BotContext.of(message).payload;
+      return type.isInstance(payload) ? payload : null;
+    };
   }
 }
 
@@ -80,17 +81,20 @@ final class _MessageContent implements MessageArgumentResolver {
   const _MessageContent();
 
   @override
-  bool supportsParameter(IntrospectedParameter parameter) =>
-      parameter.annotations.isEmpty &&
-      messageContents.containsKey(parameter.type.type);
-
-  @override
-  Object? resolveArgument(
+  MessageArgument? bind(
     IntrospectedParameter parameter,
-    GenericMessage<Object?> message,
+    List<String> problems,
   ) {
-    final read = BotContext.of(message).message;
-    return read == null ? null : messageContents[parameter.type.type]!(read);
+    final content = parameter.annotations.isEmpty
+        ? messageContents[parameter.type.type]
+        : null;
+    if (content == null) {
+      return null;
+    }
+    return (message) {
+      final read = BotContext.of(message).message;
+      return read == null ? null : content(read);
+    };
   }
 }
 
@@ -103,15 +107,16 @@ final class _LinkedChannelArgument implements MessageArgumentResolver {
   final TelegramChatDirectory directory;
 
   @override
-  bool supportsParameter(IntrospectedParameter parameter) =>
-      parameter.type.type == Chat &&
-      parameter.annotations.any((a) => a is LinkedChannel);
-
-  @override
-  Future<Object?> resolveArgument(
+  MessageArgument? bind(
     IntrospectedParameter parameter,
-    GenericMessage<Object?> message,
-  ) async {
+    List<String> problems,
+  ) =>
+      parameter.type.type == Chat &&
+          parameter.annotations.any((a) => a is LinkedChannel)
+      ? _linkedChannelOf
+      : null;
+
+  Future<Object?> _linkedChannelOf(GenericMessage<Object?> message) async {
     final chat = BotContext.of(message).chat;
     if (chat == null || chat.type != 'supergroup') {
       return null;

@@ -62,7 +62,7 @@ final class SenderConditionFactory implements RouteConditionFactory {
     final directory = this.directory;
     if (expressions == null || directory == null) {
       problems.add(
-        '${endpoint.description}: from: (${filters.from.join(', ')}) needs '
+        'from: (${filters.from.join(', ')}) needs '
         "the bot's security, which spring.telegram.bot.security.enabled: "
         'false leaves out of the build',
       );
@@ -72,7 +72,7 @@ final class SenderConditionFactory implements RouteConditionFactory {
       try {
         expressions.parse(text);
       } on Object catch (error) {
-        problems.add('${endpoint.description}: from: "$text": $error');
+        problems.add('from: "$text": $error');
         return null;
       }
     }
@@ -300,43 +300,24 @@ bool _writesAsTheChat(Message? message, Chat chat) =>
 /// whose security expressions (`@PreAuthorize`, `@PostAuthorize`,
 /// `@PreFilter`, `@PostFilter`, on the method or its class) use
 /// `isChatAdmin()`: those are evaluated without waiting.
-final class ChatAdministratorsPreload with MessageHandlerInterceptor {
+final class ChatAdministratorsPreload implements MessageHandlerInterceptor {
   /// The preload of [directory].
-  ChatAdministratorsPreload(this.directory);
+  const ChatAdministratorsPreload(this.directory);
 
   /// Knows the administrators of a chat.
   final TelegramChatDirectory directory;
 
-  final _uses = Expando<bool>();
-
+  /// The preload before the calls of [endpoint] when its security
+  /// expressions use `isChatAdmin()`; the others are left alone.
   @override
-  FutureOr<bool> preHandle(
-    GenericMessage<Object?> message,
-    MessageEndpoint endpoint,
-  ) {
-    final uses = _uses[endpoint] ??= [
+  MessageInterception? bind(MessageEndpoint endpoint, List<String> problems) {
+    final usesChatAdmin = [
       ...endpoint.annotations,
       ...endpoint.classAnnotations,
     ].map(_expressionOf).nonNulls.any(_chatAdmin.hasMatch);
-    if (!uses) {
-      return true;
-    }
-    final chat = _administratorsToLoad(BotContext.of(message), directory);
-    if (chat == null) {
-      return true;
-    }
-    return directory
-        .administrators(chat)
-        .then(
-          (_) => true,
-          onError: (Object error) {
-            _log.warning(
-              '${endpoint.description}: the administrators of chat $chat are '
-              'unknown, isChatAdmin() fails: $error',
-            );
-            return true;
-          },
-        );
+    return usesChatAdmin
+        ? _AdministratorsPreloaded(directory, endpoint.description)
+        : null;
   }
 
   static String? _expressionOf(Object annotation) => switch (annotation) {
@@ -346,4 +327,33 @@ final class ChatAdministratorsPreload with MessageHandlerInterceptor {
     PostFilter(:final value) => value,
     _ => null,
   };
+}
+
+// The administrators of the update's chat, fetched before each call of
+// one endpoint.
+final class _AdministratorsPreloaded with MessageInterception {
+  const _AdministratorsPreloaded(this._directory, this._endpoint);
+
+  final TelegramChatDirectory _directory;
+  final String _endpoint;
+
+  @override
+  FutureOr<bool> preHandle(GenericMessage<Object?> message) {
+    final chat = _administratorsToLoad(BotContext.of(message), _directory);
+    if (chat == null) {
+      return true;
+    }
+    return _directory
+        .administrators(chat)
+        .then(
+          (_) => true,
+          onError: (Object error) {
+            _log.warning(
+              '$_endpoint: the administrators of chat $chat are unknown, '
+              'isChatAdmin() fails: $error',
+            );
+            return true;
+          },
+        );
+  }
 }

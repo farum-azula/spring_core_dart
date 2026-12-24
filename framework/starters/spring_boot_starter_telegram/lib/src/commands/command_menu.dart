@@ -123,7 +123,7 @@ final class CommandMenuRegistrar
   @override
   void afterPropertiesSet() {
     final routes = [...handler.routes]
-      ..sort((a, b) => a.index.compareTo(b.index));
+      ..sort((a, b) => a.declarationIndex.compareTo(b.declarationIndex));
     for (final mapped in routes) {
       if (mapped.route case BotRoute(:final menu?)) {
         if (_entryOf(menu) case final entry?) {

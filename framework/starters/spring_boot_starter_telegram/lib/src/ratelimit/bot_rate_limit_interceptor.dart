@@ -28,7 +28,7 @@ const String rateLimitedMessageCode = 'telegram.bot.rate-limited';
 /// reach refuses the update ([RateLimitStoreFailure.deny], the default)
 /// or lets it through, as the limit's `onStoreFailure` or
 /// `spring.telegram.bot.rate-limit.on-store-failure` says.
-final class BotRateLimitInterceptor with MessageHandlerInterceptor {
+final class BotRateLimitInterceptor implements MessageHandlerInterceptor {
   /// The interceptor of [store]; [keys] tell the subjects, [messages] the
   /// answer's text, [placeholders] resolves the limits' `${...}`.
   BotRateLimitInterceptor(
@@ -54,29 +54,28 @@ final class BotRateLimitInterceptor with MessageHandlerInterceptor {
 
   final String Function(String text) _placeholders;
 
-  final _rules = Expando<List<_Rule>>();
-
   static String _asWritten(String text) => text;
 
-  /// Reads the limits of [endpoint] (once): a limit or a key that cannot
-  /// be read stops the start.
+  /// Reads the limits of [endpoint], once: a limit or a key that cannot
+  /// be read stops the start, and an endpoint without limits is left
+  /// alone.
   @override
-  void check(MessageEndpoint endpoint, List<String> problems) {
+  MessageInterception? bind(MessageEndpoint endpoint, List<String> problems) {
+    final List<_Rule> rules;
     try {
-      _rulesOf(endpoint);
-    } on StateError catch (error) {
-      problems.add(error.message);
-    }
-  }
-
-  List<_Rule> _rulesOf(MessageEndpoint endpoint) =>
-      _rules[endpoint] ??= List.unmodifiable([
+      rules = [
         for (final limiter
             in endpoint.classAnnotations.whereType<RateLimiter>())
           _rule(limiter, endpoint, _className(endpoint)),
         for (final limiter in endpoint.annotations.whereType<RateLimiter>())
           _rule(limiter, endpoint, endpoint.description),
-      ]);
+      ];
+    } on StateError catch (error) {
+      problems.add(error.message);
+      return null;
+    }
+    return rules.isEmpty ? null : _RateLimited(this, rules);
+  }
 
   static String _className(MessageEndpoint endpoint) {
     final dot = endpoint.description.indexOf('.');
@@ -90,8 +89,8 @@ final class BotRateLimitInterceptor with MessageHandlerInterceptor {
     final resolver = keys.firstWhere(
       (resolver) => resolver.supports(key),
       orElse: () => throw StateError(
-        '${endpoint.description}: @RateLimiter(key: $key) is no key of a '
-        "bot's handler (user, chat, #{...}, or a BotRateLimitKeyResolver's)",
+        "@RateLimiter(key: $key) is no key of a bot's handler (user, chat, "
+        "#{...}, or a BotRateLimitKeyResolver's)",
       ),
     )..validate(key, endpoint);
     final RateLimit limit;
@@ -101,15 +100,9 @@ final class BotRateLimitInterceptor with MessageHandlerInterceptor {
         burst: limiter.burst,
       )..requireValid();
     } on FormatException catch (error) {
-      throw StateError(
-        '${endpoint.description}: @RateLimiter(${limiter.limit}): '
-        '${error.message}',
-      );
+      throw StateError('@RateLimiter(${limiter.limit}): ${error.message}');
     } on ArgumentError catch (error) {
-      throw StateError(
-        '${endpoint.description}: @RateLimiter(${limiter.limit}): '
-        '${error.message}',
-      );
+      throw StateError('@RateLimiter(${limiter.limit}): ${error.message}');
     }
     return _Rule(
       limiter.name ?? name,
@@ -143,15 +136,6 @@ final class BotRateLimitInterceptor with MessageHandlerInterceptor {
       }
     }
     return (context) => resolver.resolve(key, context);
-  }
-
-  @override
-  FutureOr<bool> preHandle(
-    GenericMessage<Object?> message,
-    MessageEndpoint endpoint,
-  ) {
-    final rules = _rulesOf(endpoint);
-    return rules.isEmpty ? true : _acquire(rules, BotContext.of(message));
   }
 
   Future<bool> _acquire(List<_Rule> rules, BotContext context) async {
@@ -218,6 +202,18 @@ final class BotRateLimitInterceptor with MessageHandlerInterceptor {
   }
 }
 
+// The limits of one endpoint, taken before each of its calls.
+final class _RateLimited with MessageInterception {
+  const _RateLimited(this._interceptor, this._rules);
+
+  final BotRateLimitInterceptor _interceptor;
+  final List<_Rule> _rules;
+
+  @override
+  Future<bool> preHandle(GenericMessage<Object?> message) =>
+      _interceptor._acquire(_rules, BotContext.of(message));
+}
+
 final class _Rule {
   const _Rule(
     this.name,
@@ -237,19 +233,19 @@ final class _Rule {
 /// Without the bot's rate limiting (`spring.telegram.bot.rate-limit
 /// .enabled: false` leaves it out of the build), a `@RateLimiter` on a
 /// bot's handler stops the start: a limit nobody applies is no limit.
-final class UnreadRateLimits with MessageHandlerInterceptor {
+final class UnreadRateLimits implements MessageHandlerInterceptor {
   /// The check.
   const UnreadRateLimits();
 
   @override
-  void check(MessageEndpoint endpoint, List<String> problems) {
+  MessageInterception? bind(MessageEndpoint endpoint, List<String> problems) {
     if (endpoint.annotations.any((a) => a is RateLimiter) ||
         endpoint.classAnnotations.any((a) => a is RateLimiter)) {
       problems.add(
-        "${endpoint.description} has @RateLimiter, but the bot's rate "
-        'limiting is out of the build '
+        "has @RateLimiter, but the bot's rate limiting is out of the build "
         '(spring.telegram.bot.rate-limit.enabled: false)',
       );
     }
+    return null;
   }
 }

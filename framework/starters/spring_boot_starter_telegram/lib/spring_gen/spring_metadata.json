@@ -863,20 +863,12 @@
       "injects": [],
       "members": [
         {
-          "name": "resolveArgument",
+          "name": "bind",
           "kind": "method",
-          "type": "Object?",
+          "type": "FutureOr<Object?> Function(GenericMessage<Object?>)?",
           "parameters": [
             "IntrospectedParameter parameter",
-            "GenericMessage<Object?> message"
-          ]
-        },
-        {
-          "name": "supportsParameter",
-          "kind": "method",
-          "type": "bool",
-          "parameters": [
-            "IntrospectedParameter parameter"
+            "List<String> problems"
           ]
         },
         {
@@ -1857,7 +1849,8 @@
       "type": "AccessDeniedAnswer",
       "types": [
         "AccessDeniedAnswer",
-        "MessageHandlerInterceptor"
+        "MessageHandlerInterceptor",
+        "MessageInterception"
       ],
       "scope": "singleton",
       "primary": false,
@@ -1877,14 +1870,13 @@
           "type": "Future<void>",
           "parameters": [
             "GenericMessage<Object?> message",
-            "MessageEndpoint endpoint",
             "Object? error"
           ]
         },
         {
-          "name": "check",
+          "name": "bind",
           "kind": "method",
-          "type": "void",
+          "type": "MessageInterception",
           "parameters": [
             "MessageEndpoint endpoint",
             "List<String> problems"
@@ -1896,7 +1888,6 @@
           "type": "FutureOr<void>",
           "parameters": [
             "GenericMessage<Object?> message",
-            "MessageEndpoint endpoint",
             "Object? result"
           ]
         },
@@ -1905,8 +1896,7 @@
           "kind": "method",
           "type": "FutureOr<bool>",
           "parameters": [
-            "GenericMessage<Object?> message",
-            "MessageEndpoint endpoint"
+            "GenericMessage<Object?> message"
           ]
         },
         {
@@ -2021,7 +2011,7 @@
           "kind": "method",
           "type": "TelegramMessageHandler",
           "parameters": [
-            "ListableBeanFactory beanFactory",
+            "ConfigurableListableBeanFactory beanFactory",
             "TelegramClient client",
             "TelegramChatDirectory directory",
             "MethodSecurityExpressionHandler expressions",
@@ -2383,19 +2373,9 @@
       ],
       "members": [
         {
-          "name": "afterCompletion",
+          "name": "bind",
           "kind": "method",
-          "type": "FutureOr<void>",
-          "parameters": [
-            "GenericMessage<Object?> message",
-            "MessageEndpoint endpoint",
-            "Object? error"
-          ]
-        },
-        {
-          "name": "check",
-          "kind": "method",
-          "type": "void",
+          "type": "MessageInterception?",
           "parameters": [
             "MessageEndpoint endpoint",
             "List<String> problems"
@@ -2405,25 +2385,6 @@
           "name": "directory",
           "kind": "field",
           "type": "TelegramChatDirectory"
-        },
-        {
-          "name": "postHandle",
-          "kind": "method",
-          "type": "FutureOr<void>",
-          "parameters": [
-            "GenericMessage<Object?> message",
-            "MessageEndpoint endpoint",
-            "Object? result"
-          ]
-        },
-        {
-          "name": "preHandle",
-          "kind": "method",
-          "type": "FutureOr<bool>",
-          "parameters": [
-            "GenericMessage<Object?> message",
-            "MessageEndpoint endpoint"
-          ]
         }
       ]
     },
@@ -5460,7 +5421,7 @@
       "injects": [
         {
           "parameter": "beanFactory",
-          "type": "ListableBeanFactory",
+          "type": "ConfigurableListableBeanFactory",
           "qualifier": null
         },
         {
@@ -5589,7 +5550,7 @@
         {
           "name": "routes",
           "kind": "getter",
-          "type": "List<MappedMessageHandler>"
+          "type": "List<MappedMessageEndpoint>"
         },
         {
           "name": "updateInterceptors",
@@ -6042,19 +6003,9 @@
       ],
       "members": [
         {
-          "name": "afterCompletion",
+          "name": "bind",
           "kind": "method",
-          "type": "FutureOr<void>",
-          "parameters": [
-            "GenericMessage<Object?> message",
-            "MessageEndpoint endpoint",
-            "Object? error"
-          ]
-        },
-        {
-          "name": "check",
-          "kind": "method",
-          "type": "void",
+          "type": "MessageInterception?",
           "parameters": [
             "MessageEndpoint endpoint",
             "List<String> problems"
@@ -6074,25 +6025,6 @@
           "name": "onStoreFailure",
           "kind": "field",
           "type": "RateLimitStoreFailure"
-        },
-        {
-          "name": "postHandle",
-          "kind": "method",
-          "type": "FutureOr<void>",
-          "parameters": [
-            "GenericMessage<Object?> message",
-            "MessageEndpoint endpoint",
-            "Object? result"
-          ]
-        },
-        {
-          "name": "preHandle",
-          "kind": "method",
-          "type": "FutureOr<bool>",
-          "parameters": [
-            "GenericMessage<Object?> message",
-            "MessageEndpoint endpoint"
-          ]
         },
         {
           "name": "store",

@@ -112,7 +112,7 @@ _i2.BeanModule get $telegramChatsBeans =>
           >(r'TelegramChatDirectory.onApplicationEvent', (bean, event) {
             bean.onApplicationEvent(event);
             return null;
-          }),
+          }, methodName: r'onApplicationEvent'),
         ],
         annotations: const [_i2.Bean()],
         aopProxy: const _i2.AopProxyFactory.deferred(

@@ -6,239 +6,427 @@
 
 **Documentation:** [farum-azula.org/components/spring-messaging-core](https://farum-azula.org/components/spring-messaging-core)
 
-Spring Messaging for Dart: the base every messaging protocol of the
-framework builds on. A message is a payload with headers; methods of
-`@Controller` beans take the messages of their `@MessageMapping`, as a
-web controller's methods take the requests of their `@GetMapping`. A
-protocol (the Telegram starter's bot updates, a chat's events) brings
-its own kinds of mapping, arguments and replies; the routing, the
-arguments, the exception handlers and the checks at start are this
-package's.
+Spring Messaging for Dart. A message is a payload with headers. A method
+of a `@Controller()` bean takes the messages of its `@MessageMapping()`,
+as a web controller's method takes the requests of its `@GetMapping()`.
+Messages travel on channels, and a template sends to them by name and
+waits for replies.
+
+It is also what a messaging protocol is built on: a chat bot, the events
+of a socket, a queue. A protocol says what is its own (how its messages
+are routed, its parameters, what a result means); the routing, the
+conversion, the exception handlers and the checks at start are this
+package's. The Telegram starter is built this way, and
+[`example/example.dart`](example/example.dart) is a chat bot written the
+way one for a Twitch chat is.
 
 Spring (Java): `spring-messaging`.
 
 ## Install
 
-Not on pub.dev yet; take it from the repository:
-
 ```yaml
 dependencies:
-  spring_messaging_core:
-    git:
-      url: https://github.com/farum-azula/spring_core_dart.git
-      path: framework/core/spring_messaging_core
+  spring_boot_dart: ^0.12.4
+  spring_messaging_core: ^0.12.4
+
+dev_dependencies:
+  build_runner: ^2.17.0
+  spring_core_dart_generator: ^0.12.4
 ```
 
-The Telegram starter depends on it and re-exports it. It exports
-`@ControllerAdvice` (spring_web_dart's) for the advice beans of its
-handlers.
+## Quick start
+
+A controller, and what carries messages to it: a channel, the template
+that sends to the channel, and the handler that calls the controllers,
+subscribed to the channel.
+
+```dart
+import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_messaging_core/spring_messaging_core.dart';
+
+import 'spring_gen/main.spring.dart';
+
+@Controller()
+class NotesController() {
+  final List<String> _notes = [];
+
+  @MessageMapping('notes/add')
+  void add(String text) => _notes.add(text);
+
+  @SendTo()
+  @MessageMapping('notes/count')
+  int count() => _notes.length;
+}
+
+@Configuration()
+class MessagingConfiguration() {
+  @Bean()
+  ExecutorSubscribableChannel notes() =>
+      ExecutorSubscribableChannel(name: 'notes');
+
+  @Bean()
+  GenericMessagingTemplate messagingTemplate(
+    ExecutorSubscribableChannel notes,
+  ) => GenericMessagingTemplate.forChannel(notes);
+
+  @Bean()
+  MethodMessageHandler messageHandler(
+    ConfigurableListableBeanFactory beanFactory,
+    ExecutorSubscribableChannel notes,
+    GenericMessagingTemplate messagingTemplate,
+    Validator validator,
+  ) {
+    final messageHandler = MethodMessageHandler(
+      beanFactory: beanFactory,
+      messagingTemplate: messagingTemplate,
+      validator: validator,
+    );
+    notes.subscribe(messageHandler);
+    return messageHandler;
+  }
+}
+
+@SpringBootApplication()
+Future<void> main(List<String> args) async {
+  final context = await springApplication.runAsync(args);
+  final template = context.getBean<GenericMessagingTemplate>();
+
+  await template.convertAndSend('notes/add', 'buy milk');
+  final count = await template.convertSendAndReceive<int>('notes/count', null);
+  print('$count note');
+
+  await context.closeAsync();
+}
+```
+
+```sh
+dart run build_runner build
+dart run bin/main.dart
+```
+
+It prints `1 note`. The package declares no beans: the application says
+which channels it has and what is subscribed to them. The examples below
+are controllers of this application.
+
+More: [Overview](https://farum-azula.org/components/spring-messaging-core).
 
 ## Handlers
 
 ```dart
+import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_messaging_core/spring_messaging_core.dart';
+
+@Introspected()
+class const Note({@NotBlank() required final String text});
+
 @Controller()
-@SendTo(['notes/replies'])
-class Notes {
-  Notes(this.store);
+class BoardController() {
+  final Map<int, String> pinned = {};
 
-  final NoteStore store;
+  @MessageMapping('board/{place}/pin')
+  void pin(
+    @Valid() Note note,
+    @DestinationVariable() int place,
+    @Header('author') String? author,
+  ) => pinned[place] = '${note.text} by ${author ?? 'somebody'}';
 
-  @MessageMapping('notes/{id}/done')
-  String done(@DestinationVariable() int id, @Header('user') String user) =>
-      store.markDone(id, by: user);
-
-  @MessageMapping('notes')
-  void add(@Payload() @Valid() NewNote note) => store.add(note);
-
-  @MessageExceptionHandler()
-  String missing(NoteNotFound error) => 'No such note';
+  @MessageMapping('board/*')
+  void unknown(GenericMessage<Object?> message) =>
+      throw UnsupportedError('${message.headers.destination}');
 }
 ```
 
-- `{name}` takes a segment, `{name:regex}` one matching the expression,
-  `*` at the end the rest; segments are split by `/` unless the protocol
-  picks its own separator (a bot's callback data: `:`).
-- `@DestinationVariable()` and `@Header()` are converted to the
-  parameter's type; `@Payload()` is read by the handler's message
-  converter (JSON through the `ObjectMapper`), else converted; a
-  `@Valid()` payload is checked first.
-- `@MessageExceptionHandler` methods of the controller, then those of the
-  `@ControllerAdvice` beans, take a handler's exceptions.
-- A result goes on by `@SendTo` (below), here the class's for each of its
-  handlers; without one a handler returns nothing, unless its protocol
-  takes results (a bot's handler sends them to the chat).
-
-## Replies: `@SendTo`
-
 ```dart
-@MessageMapping('notes/add')
-@SendTo(['notes/added'])
-Note add(@Payload() Note note) => store.add(note);
-
-@MessageMapping('notes/{id}')
-@SendTo()
-Note? find(@DestinationVariable() int id) => store.find(id);
-```
-
-- A handler's result goes to the message's reply channel when it has
-  one (a request's), else to the `@SendTo` destinations through the
-  handler's messaging template; `@SendTo()` answers requests only.
-- On a `@Controller` class, `@SendTo` holds for its handlers without
-  their own. The build refuses it anywhere else, and the start refuses
-  destinations when the handler has no template; a protocol's handler
-  (the Telegram bot's) takes the application's `GenericMessagingTemplate`
-  bean.
-
-## Channels and the template
-
-```dart
-final channel = ExecutorSubscribableChannel(name: 'notes')
-  ..subscribe(handler);
-final template = GenericMessagingTemplate.toChannel(
-  channel,
-  messageConverter: JsonMessageConverter(objectMapper),
+await template.convertAndSend(
+  'board/3/pin',
+  const Note(text: 'buy milk'),
+  headers: {'author': 'ann'},
 );
-
-await template.convertAndSend('notes/add', const Note(id: 7, text: 'milk'));
-final note = await template.convertSendAndReceive<Note>('notes/7', null);
 ```
 
-- `ExecutorSubscribableChannel` hands a message to each subscriber, in
-  the call, or through a `TaskExecutor` (a failure then goes as an
-  `ErrorMessage` to the message's `errorChannel`); `ChannelInterceptor`s
-  change or stop messages, `ExecutorChannelInterceptor`s run around each
-  handler.
-- Converters: `JsonMessageConverter`, `StringMessageConverter`,
-  `ByteArrayMessageConverter`, `GenericMessageConverter` (the
-  `ConversionService`), `SimpleMessageConverter` and
-  `CompositeMessageConverter`; the `contentType` header picks one.
-- The template sends by destination name (`BeanFactoryChannelResolver`
-  finds channel beans by name, `toChannel` uses one channel); a request
-  waits `receiveTimeout` (30 seconds) on a reply channel of its own, and
-  a handler's failure comes back as the request's.
+In a pattern `{name}` takes a segment, `{name:regex}` what matches the
+expression, and `*` at the end the rest; the most specific pattern that
+matches a destination takes its message, wherever its handler is
+declared: the one with more text of its own and, with as much, a pattern
+of one destination before one with an expression, that before one of
+plain variables, and one with `*` last. A parameter is a destination
+variable, a header (`@Header()`, or all of them: `@Headers()`), the
+message itself, or the payload (`@Payload()`, or any parameter without
+an annotation), each converted to the parameter's type; text names the
+value of an enum. A `@Valid()` payload is checked by the application's
+`Validator`, a list or a map of them element by element.
 
-[`example/example.dart`](example/example.dart) is a whole application:
-a channel, its template and handler as beans, controllers with
-`@SendTo`, JSON payloads, streams both ways.
+More: [Message handlers](https://farum-azula.org/components/spring-messaging-core/handlers).
+
+## Results: `@SendTo`
+
+```dart
+import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_messaging_core/spring_messaging_core.dart';
+
+@Controller()
+class FeedController() {
+  final List<String> feed = [];
+
+  @SendTo(['feed/added'])
+  @MessageMapping('feed/add')
+  String add(String text) => text.trim();
+
+  @MessageMapping('feed/added')
+  void onAdded(String text) => feed.add(text);
+
+  @SendTo()
+  @MessageMapping('feed/size')
+  int size() => feed.length;
+}
+```
+
+What a handler returns goes to the one who asked, when the message is a
+request (`convertSendAndReceive`), else to the destinations of its
+`@SendTo`. On the class, `@SendTo` is that of every handler without its
+own. A `{name}` in a destination is the destination variable `name` of
+the message: `@SendTo(['rooms/{room}/said'])` beside
+`@MessageMapping('rooms/{room}/say')`.
+
+More: [Results: @SendTo](https://farum-azula.org/components/spring-messaging-core/send-to).
+
+## Exceptions
+
+```dart
+import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_messaging_core/spring_messaging_core.dart';
+
+@SendTo()
+@Controller()
+class ImportController() {
+  @MessageMapping('import/{count}')
+  String import(@DestinationVariable() int count) => count > 100
+      ? throw RangeError.value(count, 'count')
+      : 'imported $count notes';
+
+  @MessageExceptionHandler()
+  String tooMany(RangeError error) => '${error.invalidValue} is too many';
+}
+
+@ControllerAdvice()
+class MessagingAdvice() {
+  @SendTo()
+  @MessageExceptionHandler<FormatException>()
+  @MessageExceptionHandler<MessageConversionException>()
+  String malformed() => 'that is not how it is written';
+}
+```
+
+An exception goes to the `@MessageExceptionHandler()` method that takes
+its type, the one of the nearest type first: of the controller, then of
+the `@ControllerAdvice()` beans. The exception is given to the parameter
+declared as an `Exception` or an `Error`. What the method returns goes
+where a handler's result goes. An exception nothing handles is thrown
+where the message was sent.
+
+More: [Exceptions](https://farum-azula.org/components/spring-messaging-core/exceptions).
+
+## Channels, the template and converters
+
+They are plain objects, with or without a container:
+
+```dart
+import 'package:spring_messaging_core/spring_messaging_core.dart';
+
+final class const SignedBy(final String _author) with ChannelInterceptor {
+  @override
+  GenericMessage<Object?> preSend(
+    GenericMessage<Object?> message,
+    MessageChannel channel,
+  ) => message.withHeaders({'author': _author});
+}
+
+Future<void> main() async {
+  final channel = ExecutorSubscribableChannel(
+    name: 'notes',
+    interceptors: const [SignedBy('ann')],
+  );
+  final template = GenericMessagingTemplate.forChannel(channel);
+
+  channel.messages.listen(
+    (message) => print('${message.payload} by ${message.headers['author']}'),
+  );
+  await template.convertAndSend('notes/add', 'buy milk');
+}
+```
+
+It prints `buy milk by ann`. A channel hands a message to each
+subscriber in the call, or through a `TaskExecutor`: a failure there
+goes to the error channel of the message, else to the log. Inside one
+application a value travels as it is; where messages come as text or
+bytes, a `MessageConverter` reads and writes them: `JsonMessageConverter`
+(the `ObjectMapper`), `StringMessageConverter`,
+`ByteArrayMessageConverter`, or several in a `CompositeMessageConverter`.
+
+More: [Channels, the template and converters](https://farum-azula.org/components/spring-messaging-core/channels).
 
 ## Streams
 
 ```dart
-@MessageMapping('notes/import')
-@SendTo(['notes/added'])
-Stream<Note> addAll(@Payload() Stream<Note> notes) async* {
-  await for (final note in notes) {
-    yield store.add(note);
-  }
-}
+import 'package:spring_boot_dart/spring_boot_dart.dart';
+import 'package:spring_messaging_core/spring_messaging_core.dart';
 
-@MessageMapping('notes/all')
-@SendTo()
-Stream<Note> all() => Stream.fromIterable(store.all());
-
-await template.convertAndSend('notes/import', Stream.fromIterable(notes));
-await for (final note in template.convertSendAndReceiveStream<Note>(
-  'notes/all',
-  null,
-)) {
-  print(note.text);
-}
-final all = await template.convertSendAndReceive<List<Note>>(
-  'notes/all',
-  null,
-  type: const ListType<Note>(ClassType<Note>()),
-);
-await for (final message in channel.messages) {
-  print(message.payload);
+@Controller()
+class WordsController() {
+  @SendTo()
+  @MessageMapping('words/upper')
+  Stream<String> upper(@Payload() Stream<String> words) =>
+      words.map((word) => word.toUpperCase());
 }
 ```
 
-- A handler's `Stream` goes to its `@SendTo` destinations element by
-  element as they come; the message is handled when it ends, and its
-  error is the handler's (its `@MessageExceptionHandler`s take it).
-- `convertSendAndReceiveStream` gets the elements as they come, ends with
-  the handler's stream, fails with its failure, and cancelling it stops
-  the handler; `convertSendAndReceive` waits for them all, as a `List`.
-- `@Payload() Stream<T>` takes a stream payload element by element, each
-  converted as it comes (any other payload is a stream of one); a
-  `List<T>` waits for all of it. The template sends a `Stream` as it is.
-- `channel.messages`: the messages of a `SubscribableChannel` as a
-  stream, each listener with a subscription of its own.
+```dart
+final upper = template.convertSendAndReceiveStream<String>(
+  'words/upper',
+  Stream.fromIterable(const ['buy', 'milk']),
+);
+```
+
+A `Stream` parameter takes a stream payload element by element, and a
+`Stream` result is sent on element by element; cancelling the replies
+stops the handler's stream at its next element.
 
 More: [Streams](https://farum-azula.org/components/spring-messaging-core/streams).
 
-## The handler of a protocol
+## Your own protocol
 
-`MethodMessageHandler` reads the handlers from the bean definitions when
-the container makes it, checks them all (a malformed pattern, two
-handlers of one destination, a parameter nothing fills, a result nothing
-handles) and stops the start with the whole list; then it gives each
-message to the first route that takes it, the more specific first:
+A protocol gives the handler what is its own. Each piece is asked once
+for every parameter, result or handler method, at start (`bind`), and
+answers with what runs for each message, or with `null`: not mine.
+From [`example/example.dart`](example/example.dart), where the lines of
+a chat are the messages and the words of a line the segments of its
+destination:
 
 ```dart
-@Configuration()
-class Messaging {
-  @Bean()
-  MethodMessageHandler messageHandler(
-    ListableBeanFactory beanFactory,
-    GenericMessagingTemplate messagingTemplate,
-  ) => MethodMessageHandler(
-    beanFactory: beanFactory,
-    messagingTemplate: messagingTemplate,
-    messageConverter: messagingTemplate.messageConverter,
-  );
-}
+@Controller()
+class ChatCommands() {
+  @MessageMapping('!hello')
+  String hello(Chatter chatter) => 'Hello, ${chatter.name}!';
 
-final handled = await handler.handleMessage(
-  GenericMessage(null, {MessageHeaders.destination: 'notes/7/done'}),
+  @MessageMapping('!so {streamer}')
+  String shoutOut(@DestinationVariable() String streamer) =>
+      'Go and follow $streamer!';
+}
+```
+
+```dart
+/// Fills a `Chatter` parameter with who wrote the line.
+final class const ChatterArgumentResolver() implements MessageArgumentResolver {
+  @override
+  MessageArgument? bind(
+    IntrospectedParameter parameter,
+    List<String> problems,
+  ) => parameter.type.type == Chatter
+      ? (message) => message.headers[ChatBot.chatterHeader]
+      : null;
+}
+```
+
+```dart
+final chatHandler = MethodMessageHandler(
+  beanFactory: beanFactory,
+  registrations: const [
+    MessageEndpointRegistration(
+      MessageMapping('!ping'),
+      FunctionEndpoint(
+        'ping',
+        _pong,
+        returnType: ClassType<String>(),
+      ),
+    ),
+  ],
+  argumentResolvers: const [ChatterArgumentResolver()],
+  returnValueHandlers: [ChatReplies(chat)],
+  interceptors: const [ModeratorsOnlyInterceptor()],
+  destinationSeparator: ' ',
 );
 ```
 
-A protocol adds what is its own, each found once at start and never per
-message:
+| A protocol's own | Is a |
+| --- | --- |
+| Parameters (who wrote the line) | `MessageArgumentResolver` |
+| What a result means (said in the chat) | `MessageReturnValueHandler` |
+| Rules around a call (moderators only, a rate limit) | `MessageHandlerInterceptor` |
+| Kinds of mapping (a `@ChatCommand('hello')` of its own) | a class that extends `MessageMapping`, and a `MessageRouteCompiler` |
+| Handlers registered in code (a router) | `MessageEndpointRegistration` |
+| Advice of its controllers only | `ProtocolAdvice` |
 
-- its kinds of mapping, which extend `MessageMapping` (as `@GetMapping`
-  extends the web's mapping), and a `MessageRouteCompiler` that turns
-  them into routes;
-- `MessageArgumentResolver`s for its parameters (a bot's `Chat`) and
-  `MessageReturnValueHandler`s for its replies (a bot's `String` sent to
-  the chat);
-- `MessageHandlerInterceptor`s around every call (a bot's security, its
-  rate limits);
-- `MessageHandlerRegistration`s, the same routes calling functions, for
-  the programmatic style (the bot's `BotRouter`);
-- `accepts`, the mappings it takes, so that several protocols' handlers
-  share one container (the bot's handler takes the bot's mappings and
-  the plain `@MessageMapping`s);
-- its own kind of `@ControllerAdvice`, which implements `ProtocolAdvice`
-  (the bot's `@BotControllerAdvice`), named in `adviceKinds`: only its
-  handler reads those beans. A handler reads the exception handlers of
-  the controllers it maps and of the advice beans that apply to them, so
-  one protocol's answers never stop another's start.
+More: [Your own protocol](https://farum-azula.org/components/spring-messaging-core/protocols),
+[A chat bot for Twitch](https://farum-azula.org/components/spring-messaging-core/twitch-bot).
 
-The build checks the handlers too, in the one report of its errors:
-where the annotations go, a plain `@MessageMapping`'s pattern and the
-`@DestinationVariable`s that are not in it.
+## Mistakes stop the build or the start
+
+Nothing about a handler is left to fail with its first message.
+
+- The build (`dart run build_runner build`) refuses, in its one report:
+  an annotation where it does nothing (`@SendTo` on a service, or on a
+  handler that returns nothing), a malformed pattern, a
+  `@DestinationVariable()` or a `{name}` of a `@SendTo` that the pattern
+  has not, a `@MessageExceptionHandler()` that names no type, two
+  exception handlers of one class for the same type.
+- The start refuses, all at once: two handlers of one destination
+  (`notes/{id}` and `notes/{note}` are one), two exception handlers of
+  one type in a bean, a result nothing takes, a
+  `@DestinationVariable()` of a type text does not convert to, `@SendTo`
+  destinations without a template, `@Valid()` without a validator, and
+  whatever a protocol's own pieces find wrong.
+
+```text
+Invalid message handlers:
+  - NotesController.count: returns int, which no return value handler takes
+  - Ambiguous mapping: NotesController.add and NotesController.put both map @MessageMapping('notes/add')
+```
+
+## Testing
+
+```dart
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
+import 'package:spring_messaging_core/spring_messaging_core.dart';
+import 'package:test/test.dart';
+
+import 'spring_gen/notes.test.spring.dart';
+
+@SpringBootTest(application: 'bin/main.dart')
+class NotesTest() {
+  @Autowired()
+  late GenericMessagingTemplate messagingTemplate;
+
+  @Test()
+  Future<void> aNoteAddedIsCounted() async {
+    await messagingTemplate.convertAndSend('notes/add', 'buy milk');
+    final count = await messagingTemplate.convertSendAndReceive<int>(
+      'notes/count',
+      null,
+    );
+    expect(count, 1);
+  }
+}
+
+void main() => runSpringTests();
+```
+
+The test sends as the application does, and a failure of a handler
+fails the send. It needs `spring_boot_starter_test` and `test` among the
+`dev_dependencies`.
+
+More: [Testing](https://farum-azula.org/components/spring-messaging-core/testing).
 
 ## Differences from Spring
 
-- One class, `GenericMessage<T>`, is the message (Spring: the `Message`
-  interface and `GenericMessage`), so it does not clash with a protocol's
-  own `Message` (Telegram's).
-- `@MessageExceptionHandler([...])` matches the listed types exactly; a
-  handler's exception parameter matches its subtypes (Dart cannot test
-  whether one `Type` is a subtype of another at run time).
-- The template's destinations are names; a channel at hand is sent to
-  directly. A request waits 30 seconds by default (Spring: as long as it
-  takes); `receiveTimeout: null` waits so.
-- `@SendTo()` without destinations needs a reply channel (Spring falls
-  back to a default destination of the protocol).
-- Converters write text by default (`SerializedPayload.string`; Spring
-  writes bytes), and a `null` payload is sent as is (Spring's messages
-  need one).
-- Streams are Dart `Stream`s, in process: a handler's `async*` result and
-  a `Stream<T>` parameter (Spring: a `Flux` on its reactive protocols).
-  A stream request asks for its replies one by one with the
-  `replyStream` header, and they end with a `replyComplete` message
-  (Spring's `GenericMessagingTemplate` has no stream request); a `null`
-  element sends nothing.
+| | Spring | Here | Why |
+| --- | --- | --- | --- |
+| The message | the `Message` interface and `GenericMessage` | one class, `GenericMessage<T>` | a protocol's own `Message` (a chat's) does not clash with it |
+| `id` and `timestamp` headers | made for every message | none | a random id and a clock for every message cost more than its dispatch; a protocol sets the headers it needs |
+| Extension points | given the parameter or the result type with every message (`resolveArgument`, `handleReturnValue`) | asked once, at start (`bind`) | nothing is looked up for a message, and a mistake stops the start |
+| Exception types | `@MessageExceptionHandler({A.class, B.class})` | `@MessageExceptionHandler<A>()`, repeated | a Dart `Type` cannot be asked whether an error is of it; a type argument can |
+| An exception nothing handles | logged | thrown where the message was sent | a failure is never only a line in a log |
+| `@Header` | `required`, `defaultValue` | the parameter's own type and default | null safety and default values say it already |
+| A request's reply | waited for ever | 30 seconds (`receiveTimeout`) | a lost reply does not hold its request for ever |
+| Streams | `Flux`, on the reactive protocols | a Dart `Stream` in and out, and a stream of replies in the template | a `Stream` is part of the language |
+
+All of them: [Differences from Spring](https://farum-azula.org/components/spring-messaging-core/differences).

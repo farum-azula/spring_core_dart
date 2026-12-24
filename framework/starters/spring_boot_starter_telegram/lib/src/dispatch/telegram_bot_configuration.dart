@@ -25,7 +25,7 @@ class TelegramBotConfiguration {
   /// start.
   @Bean()
   TelegramMessageHandler telegramMessageHandler(
-    ListableBeanFactory beanFactory,
+    ConfigurableListableBeanFactory beanFactory,
     TelegramClient client,
     TelegramChatDirectory directory,
     MethodSecurityExpressionHandler expressions,

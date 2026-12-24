@@ -9,345 +9,263 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'dart:async' as _i7;
-
-import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i12;
+import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i13;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
-import 'package:spring_boot_dart/src/runners.dart' as _i10;
 import 'package:spring_core_dart/spring_core_dart.dart' as _i3;
-import 'package:spring_messaging_core/src/annotations.dart' as _i8;
-import 'package:spring_messaging_core/src/executor_subscribable_channel.dart'
+import 'package:spring_messaging_core/src/annotations.dart' as _i7;
+import 'package:spring_messaging_core/src/channel/abstract_message_channel.dart'
+    as _i9;
+import 'package:spring_messaging_core/src/channel/abstract_subscribable_channel.dart'
+    as _i8;
+import 'package:spring_messaging_core/src/channel/executor_subscribable_channel.dart'
     as _i4;
-import 'package:spring_messaging_core/src/message_channel.dart' as _i9;
-import 'package:spring_messaging_core/src/messaging_template.dart' as _i5;
-import 'package:spring_messaging_core/src/method_message_handler.dart' as _i6;
+import 'package:spring_messaging_core/src/channel/message_channel.dart' as _i10;
+import 'package:spring_messaging_core/src/channel/message_handler.dart' as _i12;
+import 'package:spring_messaging_core/src/channel/subscribable_channel.dart'
+    as _i11;
+import 'package:spring_messaging_core/src/handler/method_message_handler.dart'
+    as _i5;
+import 'package:spring_messaging_core/src/message/messaging_exception.dart'
+    as _i6;
 
 import '../example.dart' as _i2;
-import 'example.spring.introspection.dart' as _i11;
 
 part 'example.spring.debug.dart';
 part 'example.spring.env.dart';
 
-/// `MessagingConfiguration` whose `@Bean` methods return the beans of the
-/// container (full-mode `@Configuration`).
-class _$MessagingConfigurationConfiguration extends _i2.MessagingConfiguration {
-  _$MessagingConfigurationConfiguration(this._$beanFactory);
+/// `ChatConfiguration` whose `@Bean` methods return the beans of the container
+/// (full-mode `@Configuration`).
+class _$ChatConfigurationConfiguration extends _i2.ChatConfiguration {
+  _$ChatConfigurationConfiguration(this._$beanFactory);
 
   final _i3.BeanFactory _$beanFactory;
 
   final _$arguments = <String, List<Object?>>{};
 
   @override
-  _i4.ExecutorSubscribableChannel notesChannel() =>
-      (this._$beanFactory.getBeanByName(r'notesChannel')
+  _i4.ExecutorSubscribableChannel chatLines() =>
+      (this._$beanFactory.getBeanByName(r'chatLines')
           as _i4.ExecutorSubscribableChannel);
 
-  _i4.ExecutorSubscribableChannel _$notesChannel(_i3.DependencyResolver r) =>
-      super.notesChannel();
+  _i4.ExecutorSubscribableChannel _$chatLines(_i3.DependencyResolver r) =>
+      super.chatLines();
 
   @override
-  _i5.GenericMessagingTemplate messagingTemplate(
-    _i4.ExecutorSubscribableChannel notesChannel,
-    _i3.ObjectMapper objectMapper,
+  _i5.MethodMessageHandler chatHandler(
+    _i3.ConfigurableListableBeanFactory beanFactory,
+    _i4.ExecutorSubscribableChannel chatLines,
+    _i2.ChatConnection chat,
   ) {
-    final _$args = <Object?>[notesChannel, objectMapper];
-    this._$arguments[r'messagingTemplate'] = _$args;
+    final _$args = <Object?>[beanFactory, chatLines, chat];
+    this._$arguments[r'chatHandler'] = _$args;
     try {
-      return (this._$beanFactory.getBeanByName(r'messagingTemplate')
-          as _i5.GenericMessagingTemplate);
+      return (this._$beanFactory.getBeanByName(r'chatHandler')
+          as _i5.MethodMessageHandler);
     } finally {
-      this._$arguments.remove(r'messagingTemplate');
+      this._$arguments.remove(r'chatHandler');
     }
   }
 
-  _i5.GenericMessagingTemplate _$messagingTemplate(_i3.DependencyResolver r) {
-    final _$args = this._$arguments.remove(r'messagingTemplate');
+  _i5.MethodMessageHandler _$chatHandler(_i3.DependencyResolver r) {
+    final _$args = this._$arguments.remove(r'chatHandler');
     if (_$args != null) {
-      return super.messagingTemplate(
-        (_$args[0] as _i4.ExecutorSubscribableChannel),
-        (_$args[1] as _i3.ObjectMapper),
-      );
-    }
-    return super.messagingTemplate(
-      r.dependency<_i4.ExecutorSubscribableChannel>(name: r'notesChannel'),
-      r.dependency<_i3.ObjectMapper>(name: r'objectMapper'),
-    );
-  }
-
-  @override
-  _i6.MethodMessageHandler messageHandler(
-    _i3.ListableBeanFactory beanFactory,
-    _i4.ExecutorSubscribableChannel notesChannel,
-    _i5.GenericMessagingTemplate messagingTemplate,
-  ) {
-    final _$args = <Object?>[beanFactory, notesChannel, messagingTemplate];
-    this._$arguments[r'messageHandler'] = _$args;
-    try {
-      return (this._$beanFactory.getBeanByName(r'messageHandler')
-          as _i6.MethodMessageHandler);
-    } finally {
-      this._$arguments.remove(r'messageHandler');
-    }
-  }
-
-  _i6.MethodMessageHandler _$messageHandler(_i3.DependencyResolver r) {
-    final _$args = this._$arguments.remove(r'messageHandler');
-    if (_$args != null) {
-      return super.messageHandler(
-        (_$args[0] as _i3.ListableBeanFactory),
+      return super.chatHandler(
+        (_$args[0] as _i3.ConfigurableListableBeanFactory),
         (_$args[1] as _i4.ExecutorSubscribableChannel),
-        (_$args[2] as _i5.GenericMessagingTemplate),
+        (_$args[2] as _i2.ChatConnection),
       );
     }
-    return super.messageHandler(
-      r.dependency<_i3.ListableBeanFactory>(name: r'beanFactory'),
-      r.dependency<_i4.ExecutorSubscribableChannel>(name: r'notesChannel'),
-      r.dependency<_i5.GenericMessagingTemplate>(name: r'messagingTemplate'),
+    return super.chatHandler(
+      r.dependency<_i3.ConfigurableListableBeanFactory>(name: r'beanFactory'),
+      r.dependency<_i4.ExecutorSubscribableChannel>(name: r'chatLines'),
+      r.dependency<_i2.ChatConnection>(name: r'chat'),
     );
   }
 }
 
-Object? _$invoke0(_i2.Notes bean, List<Object?> arguments) =>
-    bean.add((arguments[0] as _i2.Note));
-Object? _$invoke1(_i2.Notes bean, List<Object?> arguments) =>
-    bean.addAll((arguments[0] as _i7.Stream<_i2.Note>));
-Object? _$invoke2(_i2.Notes bean, List<Object?> arguments) =>
-    bean.find((arguments[0] as int));
-Object? _$invoke3(_i2.Notes bean, List<Object?> arguments) => bean.all();
-const _$knownAdvisors4 = {r'package:spring_boot_dart'};
-Object? _$invoke5(_i2.NotesFeed bean, List<Object?> arguments) {
-  bean.onAdded((arguments[0] as _i2.Note));
-  return null;
-}
+Object? _$invoke0(_i2.ChatCommands bean, List<Object?> arguments) =>
+    bean.hello((arguments[0] as _i2.Chatter));
+Object? _$invoke1(_i2.ChatCommands bean, List<Object?> arguments) =>
+    bean.shoutOut((arguments[0] as String));
+Object? _$invoke2(_i2.ChatCommands bean, List<Object?> arguments) =>
+    bean.timeout((arguments[0] as String), (arguments[1] as int));
+Object? _$invoke3(_i2.ChatCommands bean, List<Object?> arguments) =>
+    bean.anythingElse((arguments[0] as String));
+Object? _$invoke4(_i2.ChatCommands bean, List<Object?> arguments) =>
+    bean.malformed((arguments[0] as _i6.MessageConversionException));
+const _$knownAdvisors5 = {r'package:spring_boot_dart'};
 
 /// Beans found by `@ComponentScan` in `example/`.
-_i3.BeanModule get $application => _i3.BeanModule(
-  r'application',
-  [
-    _i3.BeanDefinition<_i2.Notes>(
-      name: r'notes',
-      source: r'asset:spring_messaging_core/example/example.dart#Notes',
-      create: (r) => _i2.Notes(),
-      annotatedMethods: [
-        const _i3.IntrospectedMethod<_i2.Notes>(
-          r'add',
-          parameterTypes: [_i2.Note],
-          parameters: [
-            _i3.IntrospectedParameter(
-              r'note',
-              type: _i3.ClassType<_i2.Note>(),
-              isRequired: true,
-              annotations: [_i8.Payload()],
-            ),
-          ],
-          returnTypeInfo: _i3.ClassType<_i2.Note>(),
-          invoke: _$invoke0,
-          annotations: [
-            _i8.MessageMapping(r'notes/add'),
-            _i8.SendTo([r'notes/added']),
-          ],
-        ),
-        const _i3.IntrospectedMethod<_i2.Notes>(
-          r'addAll',
-          parameterTypes: [_i7.Stream<_i2.Note>],
-          parameters: [
-            _i3.IntrospectedParameter(
-              r'notes',
-              type: _i3.GenericType<_i7.Stream<_i2.Note>>([
-                _i3.ClassType<_i2.Note>(),
-              ]),
-              isRequired: true,
-              annotations: [_i8.Payload()],
-            ),
-          ],
-          returnTypeInfo: _i3.GenericType<_i7.Stream<_i2.Note>>([
-            _i3.ClassType<_i2.Note>(),
-          ]),
-          invoke: _$invoke1,
-          annotations: [
-            _i8.MessageMapping(r'notes/import'),
-            _i8.SendTo([r'notes/added']),
-          ],
-        ),
-        const _i3.IntrospectedMethod<_i2.Notes>(
-          r'find',
-          parameterTypes: [int],
-          parameters: [
-            _i3.IntrospectedParameter(
-              r'id',
-              type: _i3.ClassType<int>(),
-              isRequired: true,
-              annotations: [_i8.DestinationVariable()],
-            ),
-          ],
-          returnTypeInfo: _i3.ClassType<_i2.Note>(nullable: true),
-          invoke: _$invoke2,
-          annotations: [_i8.MessageMapping(r'notes/{id}'), _i8.SendTo()],
-        ),
-        const _i3.IntrospectedMethod<_i2.Notes>(
-          r'all',
-          returnTypeInfo: _i3.GenericType<_i7.Stream<_i2.Note>>([
-            _i3.ClassType<_i2.Note>(),
-          ]),
-          invoke: _$invoke3,
-          annotations: [_i8.MessageMapping(r'notes/all'), _i8.SendTo()],
-        ),
-      ],
-      annotations: const [_i3.Controller()],
-      aopProxy: const _i3.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors4,
+_i3.BeanModule get $application => _i3.BeanModule(r'application', [
+  _i3.BeanDefinition<_i2.ChatCommands>(
+    name: r'chatCommands',
+    source: r'asset:spring_messaging_core/example/example.dart#ChatCommands',
+    create: (r) => _i2.ChatCommands(),
+    annotatedMethods: [
+      const _i3.IntrospectedMethod<_i2.ChatCommands>(
+        r'hello',
+        parameterTypes: [_i2.Chatter],
+        parameters: [
+          _i3.IntrospectedParameter(
+            r'chatter',
+            type: _i3.ClassType<_i2.Chatter>(),
+            isRequired: true,
+          ),
+        ],
+        returnTypeInfo: _i3.ClassType<String>(),
+        invoke: _$invoke0,
+        annotations: [_i7.MessageMapping(r'!hello')],
       ),
-    ),
-    _i3.BeanDefinition<_i2.NotesFeed>(
-      name: r'notesFeed',
-      source: r'asset:spring_messaging_core/example/example.dart#NotesFeed',
-      create: (r) => _i2.NotesFeed(),
-      annotatedMethods: [
-        const _i3.IntrospectedMethod<_i2.NotesFeed>(
-          r'onAdded',
-          parameterTypes: [_i2.Note],
-          parameters: [
-            _i3.IntrospectedParameter(
-              r'note',
-              type: _i3.ClassType<_i2.Note>(),
-              isRequired: true,
-              annotations: [_i8.Payload()],
-            ),
-          ],
-          isVoid: true,
-          invoke: _$invoke5,
-          annotations: [_i8.MessageMapping(r'notes/added')],
-        ),
-      ],
-      annotations: const [
-        _i3.Controller(),
-        _i3.Log(topic: r'example'),
-      ],
-      aopProxy: const _i3.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors4,
+      const _i3.IntrospectedMethod<_i2.ChatCommands>(
+        r'shoutOut',
+        parameterTypes: [String],
+        parameters: [
+          _i3.IntrospectedParameter(
+            r'streamer',
+            type: _i3.ClassType<String>(),
+            isRequired: true,
+            annotations: [_i7.DestinationVariable()],
+          ),
+        ],
+        returnTypeInfo: _i3.ClassType<String>(),
+        invoke: _$invoke1,
+        annotations: [_i7.MessageMapping(r'!so {streamer}')],
       ),
-    ),
-    _i3.BeanDefinition<_i2.MessagingConfiguration>(
-      name: r'messagingConfiguration',
-      source: r'asset:spring_messaging_core/example/example.dart#MessagingConfiguration',
-      create: (r) => _$MessagingConfigurationConfiguration(r),
-      annotations: const [_i3.Configuration()],
-    ),
-    _i3.BeanDefinition<_i4.ExecutorSubscribableChannel>(
-      name: r'notesChannel',
-      source: r'asset:spring_messaging_core/example/example.dart#MessagingConfiguration.notesChannel',
-      types: const [
-        _i4.ExecutorSubscribableChannel,
-        _i4.AbstractSubscribableChannel,
-        _i4.AbstractMessageChannel,
-        _i9.InterceptableChannel,
-        _i9.MessageChannel,
-        _i9.SubscribableChannel,
-      ],
-      factoryBeanName: r'messagingConfiguration',
-      factoryMethodName: r'notesChannel',
-      dependencies: const [
-        _i3.Dependency(
-          _i2.MessagingConfiguration,
-          qualifier: r'messagingConfiguration',
-        ),
-      ],
-      create: (r) => (r.dependency<_i2.MessagingConfiguration>(
-        qualifier: r'messagingConfiguration',
-      ) as _$MessagingConfigurationConfiguration)._$notesChannel(r),
-      annotations: const [_i3.Bean()],
-      aopProxy: const _i3.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors4,
+      const _i3.IntrospectedMethod<_i2.ChatCommands>(
+        r'timeout',
+        parameterTypes: [String, int],
+        parameters: [
+          _i3.IntrospectedParameter(
+            r'name',
+            type: _i3.ClassType<String>(),
+            isRequired: true,
+            annotations: [_i7.DestinationVariable()],
+          ),
+          _i3.IntrospectedParameter(
+            r'seconds',
+            type: _i3.ClassType<int>(),
+            isRequired: true,
+            annotations: [_i7.DestinationVariable()],
+          ),
+        ],
+        returnTypeInfo: _i3.ClassType<String>(),
+        invoke: _$invoke2,
+        annotations: [
+          _i2.ModeratorsOnly(),
+          _i7.MessageMapping(r'!timeout {name} {seconds}'),
+        ],
       ),
-    ),
-    _i3.BeanDefinition<_i5.GenericMessagingTemplate>(
-      name: r'messagingTemplate',
-      source: r'asset:spring_messaging_core/example/example.dart#MessagingConfiguration.messagingTemplate',
-      types: const [
-        _i5.GenericMessagingTemplate,
-        _i5.MessageSendingOperations<String>,
-        _i5.MessageRequestReplyOperations<String>,
-        _i5.MessageSendingOperations<dynamic>,
-        _i5.MessageRequestReplyOperations<dynamic>,
-      ],
-      factoryBeanName: r'messagingConfiguration',
-      factoryMethodName: r'messagingTemplate',
-      dependencies: const [
-        _i3.Dependency(
-          _i2.MessagingConfiguration,
-          qualifier: r'messagingConfiguration',
-        ),
-        _i3.Dependency(_i4.ExecutorSubscribableChannel, name: r'notesChannel'),
-        _i3.Dependency(_i3.ObjectMapper, name: r'objectMapper'),
-      ],
-      create: (r) => (r.dependency<_i2.MessagingConfiguration>(
-        qualifier: r'messagingConfiguration',
-      ) as _$MessagingConfigurationConfiguration)._$messagingTemplate(r),
-      annotations: const [_i3.Bean()],
-      aopProxy: const _i3.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors4,
+      const _i3.IntrospectedMethod<_i2.ChatCommands>(
+        r'anythingElse',
+        parameterTypes: [String],
+        parameters: [
+          _i3.IntrospectedParameter(
+            r'text',
+            type: _i3.ClassType<String>(),
+            isRequired: true,
+          ),
+        ],
+        returnTypeInfo: _i3.ClassType<String>(nullable: true),
+        invoke: _$invoke3,
+        annotations: [_i7.MessageMapping()],
       ),
-    ),
-    _i3.BeanDefinition<_i6.MethodMessageHandler>(
-      name: r'messageHandler',
-      source: r'asset:spring_messaging_core/example/example.dart#MessagingConfiguration.messageHandler',
-      types: const [
-        _i6.MethodMessageHandler,
-        _i3.InitializingBean,
-        _i9.MessageHandler,
-      ],
-      factoryBeanName: r'messagingConfiguration',
-      factoryMethodName: r'messageHandler',
-      dependencies: const [
-        _i3.Dependency(
-          _i2.MessagingConfiguration,
-          qualifier: r'messagingConfiguration',
-        ),
-        _i3.Dependency(_i3.ListableBeanFactory, name: r'beanFactory'),
-        _i3.Dependency(_i4.ExecutorSubscribableChannel, name: r'notesChannel'),
-        _i3.Dependency(
-          _i5.GenericMessagingTemplate,
-          name: r'messagingTemplate',
-        ),
-      ],
-      create: (r) => (r.dependency<_i2.MessagingConfiguration>(
-        qualifier: r'messagingConfiguration',
-      ) as _$MessagingConfigurationConfiguration)._$messageHandler(r),
-      annotations: const [_i3.Bean()],
-      aopProxy: const _i3.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors4,
+      const _i3.IntrospectedMethod<_i2.ChatCommands>(
+        r'malformed',
+        parameterTypes: [_i6.MessageConversionException],
+        parameters: [
+          _i3.IntrospectedParameter(
+            r'exception',
+            type: _i3.ClassType<_i6.MessageConversionException>(),
+            isRequired: true,
+          ),
+        ],
+        returnTypeInfo: _i3.ClassType<String>(),
+        invoke: _$invoke4,
+        annotations: [_i7.MessageExceptionHandler<Object>()],
       ),
+    ],
+    annotations: const [_i3.Controller()],
+    aopProxy: const _i3.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors5),
+  ),
+  _i3.BeanDefinition<_i2.ChatBot>(
+    name: r'chatBot',
+    source: r'asset:spring_messaging_core/example/example.dart#ChatBot',
+    dependencies: const [
+      _i3.Dependency(_i2.ChatConnection, name: r'connection'),
+      _i3.Dependency(_i4.ExecutorSubscribableChannel, name: r'_chatLines'),
+    ],
+    create: (r) => _i2.ChatBot(
+      r.dependency<_i2.ChatConnection>(name: r'connection'),
+      r.dependency<_i4.ExecutorSubscribableChannel>(name: r'_chatLines'),
     ),
-    _i3.BeanDefinition<_i2.NotesTour>(
-      name: r'notesTour',
-      source: r'asset:spring_messaging_core/example/example.dart#NotesTour',
-      types: const [_i2.NotesTour, _i10.CommandLineRunner],
-      dependencies: const [
-        _i3.Dependency(
-          _i5.GenericMessagingTemplate,
-          name: r'messagingTemplate',
-        ),
-      ],
-      create: (r) => _i2.NotesTour(
-        r.dependency<_i5.GenericMessagingTemplate>(name: r'messagingTemplate'),
-      ),
-      annotations: const [
-        _i3.Component(),
-        _i3.Log(topic: r'example'),
-      ],
-      aopProxy: const _i3.AopProxyFactory.pruned(
-        knownAdvisors: _$knownAdvisors4,
-      ),
-    ),
-  ],
-  introspections: [..._i11.$applicationIntrospections],
-);
+    annotations: const [_i3.Log(), _i3.Component()],
+    aopProxy: const _i3.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors5),
+  ),
+  _i3.BeanDefinition<_i2.ChatConfiguration>(
+    name: r'chatConfiguration',
+    source:
+        r'asset:spring_messaging_core/example/example.dart#ChatConfiguration',
+    create: (r) => _$ChatConfigurationConfiguration(r),
+    annotations: const [_i3.Configuration()],
+  ),
+  _i3.BeanDefinition<_i4.ExecutorSubscribableChannel>(
+    name: r'chatLines',
+    source: r'asset:spring_messaging_core/example/example.dart#ChatConfiguration.chatLines',
+    types: const [
+      _i4.ExecutorSubscribableChannel,
+      _i8.AbstractSubscribableChannel,
+      _i9.AbstractMessageChannel,
+      _i10.MessageChannel,
+      _i11.SubscribableChannel,
+    ],
+    factoryBeanName: r'chatConfiguration',
+    factoryMethodName: r'chatLines',
+    dependencies: const [
+      _i3.Dependency(_i2.ChatConfiguration, qualifier: r'chatConfiguration'),
+    ],
+    create: (r) => (r.dependency<_i2.ChatConfiguration>(
+      qualifier: r'chatConfiguration',
+    ) as _$ChatConfigurationConfiguration)._$chatLines(r),
+    annotations: const [_i3.Bean()],
+    aopProxy: const _i3.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors5),
+  ),
+  _i3.BeanDefinition<_i5.MethodMessageHandler>(
+    name: r'chatHandler',
+    source: r'asset:spring_messaging_core/example/example.dart#ChatConfiguration.chatHandler',
+    types: const [
+      _i5.MethodMessageHandler,
+      _i3.InitializingBean,
+      _i12.MessageHandler,
+    ],
+    factoryBeanName: r'chatConfiguration',
+    factoryMethodName: r'chatHandler',
+    dependencies: const [
+      _i3.Dependency(_i2.ChatConfiguration, qualifier: r'chatConfiguration'),
+      _i3.Dependency(_i3.ConfigurableListableBeanFactory, name: r'beanFactory'),
+      _i3.Dependency(_i4.ExecutorSubscribableChannel, name: r'chatLines'),
+      _i3.Dependency(_i2.ChatConnection, name: r'chat'),
+    ],
+    create: (r) => (r.dependency<_i2.ChatConfiguration>(
+      qualifier: r'chatConfiguration',
+    ) as _$ChatConfigurationConfiguration)._$chatHandler(r),
+    annotations: const [_i3.Bean()],
+    aopProxy: const _i3.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors5),
+  ),
+  _i3.BeanDefinition<_i2.InMemoryChat>(
+    name: r'inMemoryChat',
+    source: r'asset:spring_messaging_core/example/example.dart#InMemoryChat',
+    types: const [_i2.InMemoryChat, _i2.ChatConnection],
+    create: (r) => _i2.InMemoryChat(),
+    annotations: const [_i3.Log(), _i3.Component()],
+    aopProxy: const _i3.AopProxyFactory.pruned(knownAdvisors: _$knownAdvisors5),
+  ),
+]);
 
 /// The `@SpringBootApplication` of the current code (a getter, so it is
 /// up to date after a hot reload).
 _i1.SpringApplication get springApplication => _i1.SpringApplication(
   [$application],
-  autoConfigurations: [_i12.springBootAutoConfiguration],
+  autoConfigurations: [_i13.springBootAutoConfiguration],
   dartDefines: _$dartDefines,
   fingerprint:
       !const bool.fromEnvironment('dart.vm.product') &&

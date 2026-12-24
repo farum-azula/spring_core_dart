@@ -11,7 +11,7 @@ topics:
   - spring
 
 environment:
-  sdk: ^3.13.0
+  sdk: ^3.14.0
 
 resolution: workspace
 
@@ -23,8 +23,9 @@ dependencies:
   spring_web_dart: ^0.12.4
 
 dev_dependencies:
-  # For example/ and test/declarative/: the generator writes the example's
-  # application (example/spring_gen/) and the @SpringBootTest bootstrap.
+  # For example/ and test/: the generator writes their applications
+  # (example/spring_gen/, test/spring_gen/) and the bootstrap of the
+  # @SpringBootTest classes.
   build_runner: ^2.17.0
   spring_boot_dart: ^0.12.4
   spring_boot_starter_test: ^0.12.4

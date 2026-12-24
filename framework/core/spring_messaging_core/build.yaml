@@ -1,12 +1,17 @@
-# The generator writes the example's application
-# (example/spring_gen/example.spring.dart) and the bootstrap of the
-# @SpringBootTest classes of test/declarative/
-# (test/spring_gen/declarative/*.test.spring.dart); the rest of the package
-# is written by hand.
+# The generator writes the applications and the modules of the beans
+# (example/, test/app/, test/broken/, test/protocol/), and the bootstrap of
+# the @SpringBootTest classes; the rest of the package is written by hand.
 targets:
   $default:
     builders:
       spring_core_dart_generator:spring_core_dart:
-        generate_for: [example/**]
+        generate_for:
+          - example/**
+          - test/app/**
+          - test/broken/**
+          - test/protocol/**
       spring_core_dart_generator:spring_test:
-        generate_for: [test/declarative/**]
+        generate_for:
+          - test/example/**
+          - test/handler/**
+          - test/template/**

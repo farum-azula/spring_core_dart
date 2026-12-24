@@ -144,13 +144,13 @@ final class _Returns<T> implements _Reply {
   List<TypeInfo<Object?>> get elements => [ClassType<T>(nullable: true)];
 
   @override
-  bool supportsReturnType(MessageReturnType returnType) =>
-      _isA<T>(returnType.type);
-
-  @override
-  Future<void> handleReturnValue(
-    Object? value,
+  MessageReturnValueAction? bind(
     MessageReturnType returnType,
+    List<String> problems,
+  ) => _isA<T>(returnType.type) ? _sendValue : null;
+
+  Future<void> _sendValue(
+    Object? value,
     GenericMessage<Object?> message,
   ) async {
     if (value != null) {
@@ -272,14 +272,17 @@ final class _Methods implements _Reply {
   ];
 
   @override
-  bool supportsReturnType(MessageReturnType returnType) =>
-      _isA<BotApiMethod<Object?>>(returnType.type) ||
-      _isA<List<BotApiMethod<Object?>>>(returnType.type);
-
-  @override
-  Future<void> handleReturnValue(
-    Object? value,
+  MessageReturnValueAction? bind(
     MessageReturnType returnType,
+    List<String> problems,
+  ) =>
+      _isA<BotApiMethod<Object?>>(returnType.type) ||
+          _isA<List<BotApiMethod<Object?>>>(returnType.type)
+      ? _execute
+      : null;
+
+  static Future<void> _execute(
+    Object? value,
     GenericMessage<Object?> message,
   ) async {
     final context = BotContext.of(message);
@@ -301,16 +304,21 @@ final class _Methods implements _Reply {
 /// client stops waiting (Telegram expects an answer to every press):
 /// right after a handler that did not answer it, and after the update for
 /// a press no route took (or an `UpdateInterceptor` did not pass on).
-final class CallbackAutoAnswer with MessageHandlerInterceptor {
+final class CallbackAutoAnswer
+    with MessageInterception
+    implements MessageHandlerInterceptor {
   /// The interceptor.
   const CallbackAutoAnswer();
 
   static const _log = SpringLog('spring.telegram.bot');
 
   @override
+  MessageInterception bind(MessageEndpoint endpoint, List<String> problems) =>
+      this;
+
+  @override
   Future<void> afterCompletion(
     GenericMessage<Object?> message,
-    MessageEndpoint endpoint,
     Object? error,
   ) => answer(BotContext.of(message));
 
@@ -339,8 +347,11 @@ final class _Streams implements MessageReturnValueHandler {
 
   final List<_Reply> replies;
 
-  (MessageReturnValueHandler, MessageReturnType)? _replyOf(
+  // What is done with each element of a stream of [returnType]: the
+  // reply of its type.
+  MessageReturnValueAction? _elementActionOf(
     MessageReturnType returnType,
+    List<String> problems,
   ) {
     final type = returnType.type;
     if (type.type == Null || !_isA<Stream<Object?>>(type)) {
@@ -350,8 +361,8 @@ final class _Streams implements MessageReturnValueHandler {
         when arguments.isNotEmpty) {
       final element = returnType.withType(arguments.first);
       for (final reply in replies) {
-        if (reply.supportsReturnType(element)) {
-          return (reply, element);
+        if (reply.bind(element, problems) case final action?) {
+          return action;
         }
       }
       return null;
@@ -361,7 +372,7 @@ final class _Streams implements MessageReturnValueHandler {
         if (type.capture(
           <S>() => element.capture(<E>() => <S>[] is List<Stream<E>?>),
         )) {
-          return (reply, returnType.withType(element));
+          return reply.bind(returnType.withType(element), problems);
         }
       }
     }
@@ -369,21 +380,21 @@ final class _Streams implements MessageReturnValueHandler {
   }
 
   @override
-  bool supportsReturnType(MessageReturnType returnType) =>
-      _replyOf(returnType) != null;
-
-  @override
-  Future<void> handleReturnValue(
-    Object? value,
+  MessageReturnValueAction? bind(
     MessageReturnType returnType,
-    GenericMessage<Object?> message,
-  ) async {
-    if (value is! Stream<Object?>) {
-      return;
+    List<String> problems,
+  ) {
+    final sendElement = _elementActionOf(returnType, problems);
+    if (sendElement == null) {
+      return null;
     }
-    final (reply, element) = _replyOf(returnType)!;
-    await for (final item in value) {
-      await reply.handleReturnValue(item, element, message);
-    }
+    return (value, message) async {
+      if (value is! Stream<Object?>) {
+        return;
+      }
+      await for (final element in value) {
+        await sendElement(element, message);
+      }
+    };
   }
 }

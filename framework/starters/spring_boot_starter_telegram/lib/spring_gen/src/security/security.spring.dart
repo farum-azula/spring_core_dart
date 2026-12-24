@@ -28,7 +28,12 @@ import 'package:spring_boot_starter_telegram/src/security/telegram_security_inte
     as _i3;
 import 'package:spring_boot_starter_telegram/src/security/telegram_user.dart'
     as _i10;
-import 'package:spring_messaging_core/src/handler_contracts.dart' as _i12;
+import 'package:spring_messaging_core/src/handler/argument/message_argument_resolver.dart'
+    as _i12;
+import 'package:spring_messaging_core/src/handler/message_handler_interceptor.dart'
+    as _i13;
+import 'package:spring_messaging_core/src/handler/message_interception.dart'
+    as _i14;
 import 'package:spring_security_core/src/security_core_auto_configuration.dart'
     as _i6;
 
@@ -181,7 +186,11 @@ const _$target1 = _i2.AopTarget(
 );
 const _$target2 = _i2.AopTarget(
   r'AccessDeniedAnswer',
-  types: [r'AccessDeniedAnswer', r'MessageHandlerInterceptor'],
+  types: [
+    r'AccessDeniedAnswer',
+    r'MessageHandlerInterceptor',
+    r'MessageInterception',
+  ],
 );
 const _$target3 = _i2.AopTarget(
   r'ChatAdministratorsPreload',
@@ -300,20 +309,12 @@ _i2.BeanModule get $telegramSecurityBeans => _i2.BeanModule(
       aopProxy: const _i2.AopProxyFactory.deferred(
         signatures: [
           _i2.MethodSignature.of(
-            r'supportsParameter',
+            r'bind',
             _$target1,
             declaringType: r'MessageArgumentResolver',
-            returnType: r'bool',
-            parameterTypes: [r'IntrospectedParameter'],
-            parameterNames: [r'parameter'],
-          ),
-          _i2.MethodSignature.of(
-            r'resolveArgument',
-            _$target1,
-            declaringType: r'MessageArgumentResolver',
-            returnType: r'Object',
-            parameterTypes: [r'IntrospectedParameter', r'GenericMessage'],
-            parameterNames: [r'parameter', r'message'],
+            returnType: r'Function',
+            parameterTypes: [r'IntrospectedParameter', r'List'],
+            parameterNames: [r'parameter', r'problems'],
           ),
         ],
       ),
@@ -321,7 +322,11 @@ _i2.BeanModule get $telegramSecurityBeans => _i2.BeanModule(
     _i2.BeanDefinition<_i3.AccessDeniedAnswer>(
       name: r'telegramAccessDeniedAnswer',
       source: r'package:spring_boot_starter_telegram/src/security/telegram_security_configuration.dart#TelegramSecurityConfiguration.telegramAccessDeniedAnswer',
-      types: const [_i3.AccessDeniedAnswer, _i12.MessageHandlerInterceptor],
+      types: const [
+        _i3.AccessDeniedAnswer,
+        _i13.MessageHandlerInterceptor,
+        _i14.MessageInterception,
+      ],
       factoryBeanName: r'telegramSecurityConfiguration',
       factoryMethodName: r'telegramAccessDeniedAnswer',
       dependencies: const [
@@ -339,45 +344,42 @@ _i2.BeanModule get $telegramSecurityBeans => _i2.BeanModule(
       aopProxy: const _i2.AopProxyFactory.deferred(
         signatures: [
           _i2.MethodSignature.of(
-            r'check',
+            r'bind',
             _$target2,
             declaringType: r'MessageHandlerInterceptor',
-            returnType: r'void',
+            returnType: r'MessageInterception',
             parameterTypes: [r'MessageEndpoint', r'List'],
             parameterNames: [r'endpoint', r'problems'],
-            implementingTypes: [r'MessageHandlerInterceptor'],
-            implementingTypeAnnotations: [],
-            implementingTypeAnnotationTypes: [],
           ),
           _i2.MethodSignature.of(
             r'preHandle',
             _$target2,
-            declaringType: r'MessageHandlerInterceptor',
+            declaringType: r'MessageInterception',
             returnType: r'FutureOr',
-            parameterTypes: [r'GenericMessage', r'MessageEndpoint'],
-            parameterNames: [r'message', r'endpoint'],
-            implementingTypes: [r'MessageHandlerInterceptor'],
+            parameterTypes: [r'GenericMessage'],
+            parameterNames: [r'message'],
+            implementingTypes: [r'MessageInterception'],
             implementingTypeAnnotations: [],
             implementingTypeAnnotationTypes: [],
           ),
           _i2.MethodSignature.of(
             r'postHandle',
             _$target2,
-            declaringType: r'MessageHandlerInterceptor',
+            declaringType: r'MessageInterception',
             returnType: r'FutureOr',
-            parameterTypes: [r'GenericMessage', r'MessageEndpoint', r'Object'],
-            parameterNames: [r'message', r'endpoint', r'result'],
-            implementingTypes: [r'MessageHandlerInterceptor'],
+            parameterTypes: [r'GenericMessage', r'Object'],
+            parameterNames: [r'message', r'result'],
+            implementingTypes: [r'MessageInterception'],
             implementingTypeAnnotations: [],
             implementingTypeAnnotationTypes: [],
           ),
           _i2.MethodSignature.of(
             r'afterCompletion',
             _$target2,
-            declaringType: r'MessageHandlerInterceptor',
+            declaringType: r'MessageInterception',
             returnType: r'Future',
-            parameterTypes: [r'GenericMessage', r'MessageEndpoint', r'Object'],
-            parameterNames: [r'message', r'endpoint', r'error'],
+            parameterTypes: [r'GenericMessage', r'Object'],
+            parameterNames: [r'message', r'error'],
           ),
         ],
       ),
@@ -387,7 +389,7 @@ _i2.BeanModule get $telegramSecurityBeans => _i2.BeanModule(
       source: r'package:spring_boot_starter_telegram/src/security/telegram_security_configuration.dart#TelegramSecurityConfiguration.telegramChatAdministratorsPreload',
       types: const [
         _i8.ChatAdministratorsPreload,
-        _i12.MessageHandlerInterceptor,
+        _i13.MessageHandlerInterceptor,
       ],
       factoryBeanName: r'telegramSecurityConfiguration',
       factoryMethodName: r'telegramChatAdministratorsPreload',
@@ -407,45 +409,12 @@ _i2.BeanModule get $telegramSecurityBeans => _i2.BeanModule(
       aopProxy: const _i2.AopProxyFactory.deferred(
         signatures: [
           _i2.MethodSignature.of(
-            r'check',
+            r'bind',
             _$target3,
             declaringType: r'MessageHandlerInterceptor',
-            returnType: r'void',
+            returnType: r'MessageInterception',
             parameterTypes: [r'MessageEndpoint', r'List'],
             parameterNames: [r'endpoint', r'problems'],
-            implementingTypes: [r'MessageHandlerInterceptor'],
-            implementingTypeAnnotations: [],
-            implementingTypeAnnotationTypes: [],
-          ),
-          _i2.MethodSignature.of(
-            r'preHandle',
-            _$target3,
-            declaringType: r'MessageHandlerInterceptor',
-            returnType: r'FutureOr',
-            parameterTypes: [r'GenericMessage', r'MessageEndpoint'],
-            parameterNames: [r'message', r'endpoint'],
-          ),
-          _i2.MethodSignature.of(
-            r'postHandle',
-            _$target3,
-            declaringType: r'MessageHandlerInterceptor',
-            returnType: r'FutureOr',
-            parameterTypes: [r'GenericMessage', r'MessageEndpoint', r'Object'],
-            parameterNames: [r'message', r'endpoint', r'result'],
-            implementingTypes: [r'MessageHandlerInterceptor'],
-            implementingTypeAnnotations: [],
-            implementingTypeAnnotationTypes: [],
-          ),
-          _i2.MethodSignature.of(
-            r'afterCompletion',
-            _$target3,
-            declaringType: r'MessageHandlerInterceptor',
-            returnType: r'FutureOr',
-            parameterTypes: [r'GenericMessage', r'MessageEndpoint', r'Object'],
-            parameterNames: [r'message', r'endpoint', r'error'],
-            implementingTypes: [r'MessageHandlerInterceptor'],
-            implementingTypeAnnotations: [],
-            implementingTypeAnnotationTypes: [],
           ),
         ],
       ),
