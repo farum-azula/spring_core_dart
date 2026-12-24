@@ -21,7 +21,7 @@ Not on pub.dev yet; take it from the repository:
 dependencies:
   spring_search_core:
     git:
-      url: https://github.com/farum-azula/spring_core_dart.git
+      url: https://github.com/farum-azula/spring_dart.git
       path: framework/core/spring_search_core
 ```
 

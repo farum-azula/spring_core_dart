@@ -14,5 +14,5 @@ dart run spring_boot_starter_edge:build --platform supabase \
 ```
 
 A whole project is
-[`example/supabase/function`](https://github.com/farum-azula/spring_core_dart/tree/main/example/supabase/function)
+[`example/supabase/function`](https://github.com/farum-azula/spring_dart/tree/main/example/supabase/function)
 of the repository: an Edge Function of a Supabase project.

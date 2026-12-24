@@ -47,15 +47,15 @@ build time by
 [`spring_core_dart_generator`](https://pub.dev/packages/spring_core_dart_generator),
 which writes plain Dart code that creates your objects.
 
-Repository: <https://github.com/farum-azula/spring_core_dart>.
+Repository: <https://github.com/farum-azula/spring_dart>.
 
 ## Packages
 
 | Package | Path | What it is |
 |---|---|---|
-| `spring_core_dart` | [`framework/core/spring_core_dart/`](https://github.com/farum-azula/spring_core_dart/tree/main/framework/core/spring_core_dart) | The runtime: annotations, container, environment, events, SpEL, JSON, validation, AOP. Its only dependency is the Dart team's `package:yaml`. |
+| `spring_core_dart` | [`framework/core/spring_core_dart/`](https://github.com/farum-azula/spring_dart/tree/main/framework/core/spring_core_dart) | The runtime: annotations, container, environment, events, SpEL, JSON, validation, AOP. Its only dependency is the Dart team's `package:yaml`. |
 | `spring_core_dart_generator` | [`framework/core/spring_core_dart_generator/`](https://pub.dev/packages/spring_core_dart_generator) | The `build_runner` builder that turns the annotations into `*.spring.dart` modules. Required. |
-| `neon_books_server`, `neon_books_app` | [`example/`](https://github.com/farum-azula/spring_core_dart/tree/main/example) | The guides: a bookstore's server and its Flutter app, which use every feature, chapter by chapter, with tests. |
+| `neon_books_server`, `neon_books_app` | [`example/`](https://github.com/farum-azula/spring_dart/tree/main/example) | The guides: a bookstore's server and its Flutter app, which use every feature, chapter by chapter, with tests. |
 
 The runtime is split into libraries. Import one of them, or
 `package:spring_core_dart/spring_core_dart.dart` for all:
@@ -3482,7 +3482,7 @@ to the `PasswordEncoder` instances of `spring_security_core`.
 ## Roadmap
 
 Plans and sketches of coming features, one file per package:
-[roadmap/](https://github.com/farum-azula/spring_core_dart/tree/main/roadmap).
+[roadmap/](https://github.com/farum-azula/spring_dart/tree/main/roadmap).
 
 ## License
 

@@ -2,9 +2,9 @@ name: spring_boot_starter_test
 description: >-
   Testing for spring_boot_dart apps and starters: springBootTest, bean overrides, ApplicationContextRunner, matchers, log capture, Docker containers. Works with flutter_test.
 version: 0.12.4
-repository: https://github.com/farum-azula/spring_core_dart/tree/main/framework/starters/spring_boot_starter_test
+repository: https://github.com/farum-azula/spring_dart/tree/main/framework/starters/spring_boot_starter_test
 documentation: https://farum-azula.org/components/spring-boot-starter-test
-issue_tracker: https://github.com/farum-azula/spring_core_dart/issues
+issue_tracker: https://github.com/farum-azula/spring_dart/issues
 topics:
   - dependency-injection
   - testing

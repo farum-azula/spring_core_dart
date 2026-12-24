@@ -80,7 +80,7 @@ spring.security.oauth2.client.registration.keycloak.redirect-uri=dev.neon.books:
 spring.security.oauth2.client.provider.keycloak.issuer-uri=https://id.neon.books/realms/neon
 ```
 
-A complete app: the [Flutter guide](https://github.com/farum-azula/spring_core_dart/tree/main/example/flutter_guide),
+A complete app: the [Flutter guide](https://github.com/farum-azula/spring_dart/tree/main/example/flutter_guide),
 chapter 7 (single sign-on with Keycloak).
 
 ## Contents
@@ -435,7 +435,7 @@ its `RestClient` calls (the login service wraps its transport for its
 own requests anyway).
 
 **The server's side** (`spring_boot_starter_security`), as in the
-[server guide](https://github.com/farum-azula/spring_core_dart/tree/main/example/server_guide)'s
+[server guide](https://github.com/farum-azula/spring_dart/tree/main/example/server_guide)'s
 `sso` profile:
 
 - `oauth2Login()` with `defaultSuccessUrl('<the web app>', alwaysUse: true)`;
@@ -629,7 +629,7 @@ sets your own, which the build also writes into `web/_headers` (the
 headers file of Cloudflare Pages) with the hashes of the page's scripts;
 `spring.flutter.web.dev-server.content-security-policy` sets one for
 `flutter run` alone (see the
-[configuration reference](https://github.com/farum-azula/spring_core_dart/blob/main/docs/configuration.md#the-content-security-policy)):
+[configuration reference](https://github.com/farum-azula/spring_dart/blob/main/docs/configuration.md#the-content-security-policy)):
 
 ```text
 default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com;
@@ -1126,7 +1126,7 @@ copied out of the app (a log, a backup, a proxy) is useless without the
 device. The OAuth2 client does it when the registration's `dpop`
 property says so: `auto` (the default) when the provider's metadata
 announces it (Keycloak, Okta, Auth0, ...), `true` always, `false` never;
-see the [client's README](https://github.com/farum-azula/spring_core_dart/tree/main/framework/starters/spring_boot_starter_oauth2_client#dpop-tokens-bound-to-the-apps-key).
+see the [client's README](https://github.com/farum-azula/spring_dart/tree/main/framework/starters/spring_boot_starter_oauth2_client#dpop-tokens-bound-to-the-apps-key).
 
 The key must live as long as the tokens, or a restart would mean a new
 login. This package declares it as the app's `DPoPKey` bean

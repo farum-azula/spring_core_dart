@@ -17,5 +17,5 @@ With a real project, set `spring.supabase.url` and
 The whole of the starter in one project (a Flutter app, a server and an
 Edge Function written in Dart, with Auth, Realtime, row-level security
 and SQL) is
-[`example/supabase`](https://github.com/farum-azula/spring_core_dart/tree/main/example/supabase)
+[`example/supabase`](https://github.com/farum-azula/spring_dart/tree/main/example/supabase)
 of the repository.

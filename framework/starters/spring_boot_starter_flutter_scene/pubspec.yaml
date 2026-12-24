@@ -2,9 +2,9 @@ name: spring_boot_starter_flutter_scene
 description: >-
   3D scenes for Spring Boot Flutter apps on flutter_scene: scenes that are plain widgets where they cannot draw, models from properties, the application's scene.
 version: 0.12.4
-repository: https://github.com/farum-azula/spring_core_dart/tree/main/framework/starters/spring_boot_starter_flutter_scene
+repository: https://github.com/farum-azula/spring_dart/tree/main/framework/starters/spring_boot_starter_flutter_scene
 documentation: https://farum-azula.org/components/spring-boot-starter-flutter-scene
-issue_tracker: https://github.com/farum-azula/spring_core_dart/issues
+issue_tracker: https://github.com/farum-azula/spring_dart/issues
 topics:
   - flutter
   - graphics

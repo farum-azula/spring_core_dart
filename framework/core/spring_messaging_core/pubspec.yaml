@@ -2,9 +2,9 @@ name: spring_messaging_core
 description: >-
   Spring Messaging for Dart: messages with headers, @MessageMapping handler methods with @Payload and @DestinationVariable, for any messaging protocol.
 version: 0.12.4
-repository: https://github.com/farum-azula/spring_core_dart/tree/main/framework/core/spring_messaging_core
+repository: https://github.com/farum-azula/spring_dart/tree/main/framework/core/spring_messaging_core
 documentation: https://farum-azula.org/components/spring-messaging-core
-issue_tracker: https://github.com/farum-azula/spring_core_dart/issues
+issue_tracker: https://github.com/farum-azula/spring_dart/issues
 topics:
   - messaging
   - bot

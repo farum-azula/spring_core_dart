@@ -32,7 +32,7 @@ needs the proxies that `spring_core_dart_generator` writes, so the
 application also has the generator and `build_runner` as dev
 dependencies.
 
-*In the guides:* [server, 4. Security](https://github.com/farum-azula/spring_core_dart/tree/main/example/server_guide#4-security), [app, 7. Login & roles](https://github.com/farum-azula/spring_core_dart/tree/main/example/flutter_guide#7-login--roles).
+*In the guides:* [server, 4. Security](https://github.com/farum-azula/spring_dart/tree/main/example/server_guide#4-security), [app, 7. Login & roles](https://github.com/farum-azula/spring_dart/tree/main/example/flutter_guide#7-login--roles).
 
 ## Method security
 

@@ -18,7 +18,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
-spring_ffi = { git = "https://github.com/farum-azula/spring_core_dart.git" }
+spring_ffi = { git = "https://github.com/farum-azula/spring_dart.git" }
 ```
 
 ```rust

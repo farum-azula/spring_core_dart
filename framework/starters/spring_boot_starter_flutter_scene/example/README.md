@@ -36,5 +36,5 @@ code has no branch for it.
 
 A whole app to run, with the application's scene, a scene behind a widget
 and the scenes' debug tab, is
-[`example/scene`](https://github.com/farum-azula/spring_core_dart/tree/main/example/scene)
+[`example/scene`](https://github.com/farum-azula/spring_dart/tree/main/example/scene)
 of the repository.

@@ -2,9 +2,9 @@ name: spring_search_core
 description: >-
   Full-text search for Spring for Dart: documents from beans and Markdown, analyzers per language, BM25 ranking, prefixes, typos and highlights.
 version: 0.12.4
-repository: https://github.com/farum-azula/spring_core_dart/tree/main/framework/core/spring_search_core
+repository: https://github.com/farum-azula/spring_dart/tree/main/framework/core/spring_search_core
 documentation: https://farum-azula.org/components/spring-search-core
-issue_tracker: https://github.com/farum-azula/spring_core_dart/issues
+issue_tracker: https://github.com/farum-azula/spring_dart/issues
 topics:
   - search
   - full-text-search

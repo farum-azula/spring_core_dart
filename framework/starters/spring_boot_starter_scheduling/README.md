@@ -23,7 +23,7 @@ at a time the user picked.
 It is the Dart counterpart of Spring's `@Scheduled` and `TaskScheduler`,
 for servers and Flutter apps alike.
 
-*In the guides:* [server, 8. Cache and scheduling](https://github.com/farum-azula/spring_core_dart/tree/main/example/server_guide#8-cache-and-scheduling), [app, 8. Cache & scheduling](https://github.com/farum-azula/spring_core_dart/tree/main/example/flutter_guide#8-cache--scheduling).
+*In the guides:* [server, 8. Cache and scheduling](https://github.com/farum-azula/spring_dart/tree/main/example/server_guide#8-cache-and-scheduling), [app, 8. Cache & scheduling](https://github.com/farum-azula/spring_dart/tree/main/example/flutter_guide#8-cache--scheduling).
 
 ## Installation
 

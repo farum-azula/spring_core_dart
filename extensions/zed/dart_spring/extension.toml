@@ -6,7 +6,7 @@ description = "Spring for Dart and Flutter (spring_core_dart, spring_boot_dart):
 version = "0.12.4"
 schema_version = 1
 authors = ["Farum-Azula"]
-repository = "https://github.com/farum-azula/spring_core_dart"
+repository = "https://github.com/farum-azula/spring_dart"
 snippets = [
   "./snippets/dart.json",
   "./snippets/yaml.json",

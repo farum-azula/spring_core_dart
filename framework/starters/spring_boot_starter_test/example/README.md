@@ -9,7 +9,7 @@ work with `package:test` and `flutter_test`.
 
 A complete, runnable test suite that uses every part shown here is the one
 of the server guide,
-[example/server_guide/test](https://github.com/farum-azula/spring_core_dart/tree/main/example/server_guide/test).
+[example/server_guide/test](https://github.com/farum-azula/spring_dart/tree/main/example/server_guide/test).
 To run it from a clone of the repository:
 
 ```bash

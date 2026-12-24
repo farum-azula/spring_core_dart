@@ -40,4 +40,4 @@ flutter run
 ```
 
 A complete app, with Keycloak in Docker: the
-[Flutter guide](https://github.com/farum-azula/spring_core_dart/tree/main/example/flutter_guide).
+[Flutter guide](https://github.com/farum-azula/spring_dart/tree/main/example/flutter_guide).

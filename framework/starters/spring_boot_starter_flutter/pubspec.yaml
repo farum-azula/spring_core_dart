@@ -2,9 +2,9 @@ name: spring_boot_starter_flutter
 description: >-
   Spring Boot for Flutter apps: SpringApplicationWidget, beans in widgets, state beans that rebuild widgets, lifecycle, platform profiles, themes from properties.
 version: 0.12.4
-repository: https://github.com/farum-azula/spring_core_dart/tree/main/framework/starters/spring_boot_starter_flutter
+repository: https://github.com/farum-azula/spring_dart/tree/main/framework/starters/spring_boot_starter_flutter
 documentation: https://farum-azula.org/components/spring-boot-starter-flutter
-issue_tracker: https://github.com/farum-azula/spring_core_dart/issues
+issue_tracker: https://github.com/farum-azula/spring_dart/issues
 topics:
   - dependency-injection
   - flutter

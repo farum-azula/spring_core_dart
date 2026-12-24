@@ -12,7 +12,7 @@ crates live in this repository, in a Cargo workspace
 
 ```toml
 [dependencies]
-spring_ffi = { git = "https://github.com/farum-azula/spring_core_dart", rev = "…" }
+spring_ffi = { git = "https://github.com/farum-azula/spring_dart", rev = "…" }
 ```
 
 For now there is no Dart package of this name. The name is kept for a

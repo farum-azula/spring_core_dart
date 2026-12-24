@@ -74,7 +74,7 @@ Lombok's `@Slf4j(topic = "neon.checkout")` is the Java counterpart of
 top-level function, a library that keeps one logger for all its code),
 create the logger yourself: `const log = SpringLog('neon.checkout');`.
 
-*In the guides:* [server, 11. Logging](https://github.com/farum-azula/spring_core_dart/tree/main/example/server_guide#11-logging), [app, 10. Logging](https://github.com/farum-azula/spring_core_dart/tree/main/example/flutter_guide#10-logging).
+*In the guides:* [server, 11. Logging](https://github.com/farum-azula/spring_dart/tree/main/example/server_guide#11-logging), [app, 10. Logging](https://github.com/farum-azula/spring_dart/tree/main/example/flutter_guide#10-logging).
 
 ## Properties
 

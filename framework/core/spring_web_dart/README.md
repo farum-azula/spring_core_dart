@@ -49,7 +49,7 @@ dependencies:
   spring_web_dart: ^0.12.4
 ```
 
-*In the guides:* [server, 3. Web](https://github.com/farum-azula/spring_core_dart/tree/main/example/server_guide#3-web), [app, 6. Server access](https://github.com/farum-azula/spring_core_dart/tree/main/example/flutter_guide#6-server-access).
+*In the guides:* [server, 3. Web](https://github.com/farum-azula/spring_dart/tree/main/example/server_guide#3-web), [app, 6. Server access](https://github.com/farum-azula/spring_dart/tree/main/example/flutter_guide#6-server-access).
 
 ## A first request
 

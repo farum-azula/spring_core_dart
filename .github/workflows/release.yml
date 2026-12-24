@@ -128,9 +128,14 @@ jobs:
               exit 1 ;;
           esac
 
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      # The SDK comes from Dart's own archive, not from the Actions cache
+      # (setup-dart's default since 1.9.0), which any run on main writes: what
+      # is released is built by an SDK nothing in this repository could replace.
+      # The same `cache: false` at every setup-dart of this workflow.
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: stable
+          cache: false
 
       - run: dart pub get
 
@@ -186,9 +191,10 @@ jobs:
 
       - run: git apply "$RUNNER_TEMP/release.patch"
 
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: stable
+          cache: false
 
       - run: dart pub get
 
@@ -234,9 +240,10 @@ jobs:
       - shell: bash
         run: git apply "$RUNNER_TEMP/release.patch"
 
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: stable
+          cache: false
 
       - run: dart pub get
 

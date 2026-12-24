@@ -2,9 +2,9 @@ name: spring_ffi_core
 description: >-
   Compiled modules as Spring beans: WebAssembly functions (Rust's #[spring_ffi::module]) called by name through FfiTemplate and @FfiExchange.
 version: 0.12.4
-repository: https://github.com/farum-azula/spring_core_dart/tree/main/framework/core/spring_ffi_core
+repository: https://github.com/farum-azula/spring_dart/tree/main/framework/core/spring_ffi_core
 documentation: https://farum-azula.org/components/spring-ffi-core
-issue_tracker: https://github.com/farum-azula/spring_core_dart/issues
+issue_tracker: https://github.com/farum-azula/spring_dart/issues
 topics:
   - wasm
   - ffi

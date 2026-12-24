@@ -164,6 +164,6 @@ work everywhere without declaring Flutter assets.
 - What every annotation means:
   [spring_core_dart example](https://pub.dev/packages/spring_core_dart/example).
 - Full apps and their generated code:
-  [example/ in the repository](https://github.com/farum-azula/spring_core_dart/tree/main/example)
+  [example/ in the repository](https://github.com/farum-azula/spring_dart/tree/main/example)
   (`server_guide/lib/spring_gen/src/app.spring.dart` from a `@ComponentScan`,
   `server_guide/bin/spring_gen/main.spring.dart` from a `@SpringBootApplication`).

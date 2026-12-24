@@ -6,7 +6,7 @@
 //!    `dart run tool/install_language_server.dart`), when `dart_spring_lsp --version` is this
 //!    extension's version ([`path_server`]);
 //! 3. the binary of this extension's version, downloaded once from the GitHub release
-//!    `v<version>` of farum-azula/spring_core_dart and run only when its SHA-256 is the one the
+//!    `v<version>` of farum-azula/spring_dart and run only when its SHA-256 is the one the
 //!    release wrote into this build ([`downloaded_server`], [`checksums`]); no other release.
 //!
 //! Trust: Zed reads `lsp.dart-spring.binary` (1.) from the worktree's `.zed/settings.json` as

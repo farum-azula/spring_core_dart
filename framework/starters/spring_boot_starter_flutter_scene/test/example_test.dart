@@ -22,7 +22,7 @@ void main() {
     final crate = context.getBean<SceneModels>()['crate'];
     expect(
       crate.location,
-      'github:farum-azula/spring_core_dart/example/scene/assets/models/'
+      'github:farum-azula/spring_dart/example/scene/assets/models/'
       'crate.glb@v0.12.4',
     );
     expect(context.getBean<SceneProperties>().maxFrameRate, 30);

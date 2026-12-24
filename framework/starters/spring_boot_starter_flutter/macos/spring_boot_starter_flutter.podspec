@@ -10,7 +10,7 @@ Pod::Spec.new do |s|
   s.description      = <<-DESC
 The platform code of spring_boot_starter_flutter: the window's title bar and sizes.
                        DESC
-  s.homepage         = 'https://github.com/farum-azula/spring_core_dart'
+  s.homepage         = 'https://github.com/farum-azula/spring_dart'
   s.license          = { :file => '../LICENSE' }
   s.author           = { 'farum-azula' => 'https://github.com/farum-azula' }
   s.source           = { :path => '.' }

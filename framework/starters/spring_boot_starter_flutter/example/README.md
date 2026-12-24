@@ -42,7 +42,7 @@ The steps below build the counter again, with the parts a real app
 uses: the app widget and texts from configuration files, settings per
 platform, and a test. A complete app with every feature, tests and
 golden screenshots: the
-[Flutter guide](https://github.com/farum-azula/spring_core_dart/tree/main/example/flutter_guide).
+[Flutter guide](https://github.com/farum-azula/spring_dart/tree/main/example/flutter_guide).
 
 ### Setup
 

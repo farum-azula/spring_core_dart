@@ -37,7 +37,7 @@ writes plain Dart code (`*.spring.dart` files) that creates your beans,
 routes your requests and applies your aspects. The same application runs
 with `dart run`, as an AOT executable, in Flutter and on the web.
 
-Repository: <https://github.com/farum-azula/spring_core_dart>. Full
+Repository: <https://github.com/farum-azula/spring_dart>. Full
 documentation: [`docs/`](docs/README.md), starting with the
 [configuration reference](docs/configuration.md) (every property, YAML
 and `.properties` side by side).
@@ -298,7 +298,7 @@ dev_dependencies:
 ```
 
 Versions not yet released can be used from git:
-`git: {url: https://github.com/farum-azula/spring_core_dart.git, path: spring_core_dart}`
+`git: {url: https://github.com/farum-azula/spring_dart.git, path: spring_core_dart}`
 (and `path: spring_core_dart_generator` for the generator).
 
 The generator has two options for AOP proxies, set in your `build.yaml`.

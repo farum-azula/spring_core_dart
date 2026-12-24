@@ -186,7 +186,7 @@ dev_dependencies:
 
 Anyone can write one: a `lib/spring_auto_configuration.dart` with an
 `@AutoConfigurationModule()` is all it takes. See
-[Writing your own starter](https://github.com/farum-azula/spring_core_dart/tree/main/framework/core/spring_boot_dart#writing-your-own-starter).
+[Writing your own starter](https://github.com/farum-azula/spring_dart/tree/main/framework/core/spring_boot_dart#writing-your-own-starter).
 
 ## 7. Clear errors instead of stack traces
 
@@ -254,5 +254,5 @@ context = reloadApplication(context, runners: false);
 - The package [README](https://pub.dev/packages/spring_boot_dart)
   describes every feature.
 - The guides build complete applications step by step, with tests: a
-  [server](https://github.com/farum-azula/spring_core_dart/tree/main/example/server_guide)
-  and a [Flutter app](https://github.com/farum-azula/spring_core_dart/tree/main/example/flutter_guide).
+  [server](https://github.com/farum-azula/spring_dart/tree/main/example/server_guide)
+  and a [Flutter app](https://github.com/farum-azula/spring_dart/tree/main/example/flutter_guide).

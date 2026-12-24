@@ -9,7 +9,7 @@
 > **First release.** Repositories run in memory (with transactions and
 > locks) or on SQLite and PostgreSQL from properties. What is planned next
 > is in
-> [the roadmap](https://github.com/farum-azula/spring_core_dart/blob/main/roadmap/spring_boot_starter_data.md).
+> [the roadmap](https://github.com/farum-azula/spring_dart/blob/main/roadmap/spring_boot_starter_data.md).
 
 Spring Data for [`spring_boot_dart`](https://pub.dev/packages/spring_boot_dart)
 applications: describe an aggregate with `@Table`, declare a repository
@@ -1308,7 +1308,7 @@ startup, but does not hold back early queries.
 | `spring.datasource.postgresql.sslmode` | `prefer` | `disable`, `allow`, `prefer`, `require`, `verify-ca`, `verify-full`; `ssl-root-cert`, `connect-timeout`, `application-name` and `search-path` sit beside it. Like every `postgresql.*` and `sqlite.*` key, also set by a variable (`SPRING_DATASOURCE_POSTGRESQL_SSLMODE=verify-full`, `SPRING_DATASOURCES_SHOP_POSTGRESQL_SSLMODE` for a named database) |
 | `spring.datasource.sqlite.location` | `support` | read by the Flutter starter only: `support`, `cache` or `documents`, the directory it sets `base-directory` to |
 | `spring.datasources.<name>.*` | | the same keys for a named database, also `sql.init.*`, `sql.migration.*`, `data.jdbc.schema` |
-| `spring.sql.init.*`, `spring.sql.migration.*`, `spring.data.jdbc.schema` | see [the configuration reference](https://github.com/farum-azula/spring_core_dart/blob/main/docs/configuration.md#20-reference-sql-databases) | scripts, migrations, `none` / `validate` (default) / `create` / `create-drop` |
+| `spring.sql.init.*`, `spring.sql.migration.*`, `spring.data.jdbc.schema` | see [the configuration reference](https://github.com/farum-azula/spring_dart/blob/main/docs/configuration.md#20-reference-sql-databases) | scripts, migrations, `none` / `validate` (default) / `create` / `create-drop` |
 | `spring.jdbc.template.query-timeout` | none | bounds each statement of the `JdbcTemplate` beans |
 | `spring.data.jdbc.show-sql`, `format-sql`, `show-parameters` | `false` | statements (and values) at info; the values of a name that looks secret, and the values bound without a name, are masked (see "What the logs hold"). The generator reads `show-sql` too: `true` without a profile keeps the three in every build, `false` in none, not set in debug builds only |
 | `spring.data.jdbc.slow-query-threshold` | none | a slower statement is logged at warn, in every build |

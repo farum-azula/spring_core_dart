@@ -28,7 +28,7 @@ Not on pub.dev; take it from the repository:
 dependencies:
   spring_ffi_core:
     git:
-      url: https://github.com/farum-azula/spring_core_dart.git
+      url: https://github.com/farum-azula/spring_dart.git
       path: framework/core/spring_ffi_core
 ```
 

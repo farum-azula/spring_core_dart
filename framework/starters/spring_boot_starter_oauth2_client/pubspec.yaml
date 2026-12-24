@@ -2,9 +2,9 @@ name: spring_boot_starter_oauth2_client
 description: >-
   OAuth 2.0 and OpenID Connect clients for spring_boot_dart: registrations from spring.security.oauth2.client.*, every grant, token refresh, Bearer and DPoP on RestClient calls.
 version: 0.12.4
-repository: https://github.com/farum-azula/spring_core_dart/tree/main/framework/starters/spring_boot_starter_oauth2_client
+repository: https://github.com/farum-azula/spring_dart/tree/main/framework/starters/spring_boot_starter_oauth2_client
 documentation: https://farum-azula.org/components/spring-boot-starter-oauth2-client
-issue_tracker: https://github.com/farum-azula/spring_core_dart/issues
+issue_tracker: https://github.com/farum-azula/spring_dart/issues
 topics:
   - oauth2
   - openid-connect

@@ -1,7 +1,7 @@
 ### The basket, a bean
 
 `Basket` is a **bean**: one per app, shared by every screen
-([beans](https://github.com/farum-azula/spring_core_dart)).
+([beans](https://github.com/farum-azula/spring_dart)).
 
 ```dart
 @Service()

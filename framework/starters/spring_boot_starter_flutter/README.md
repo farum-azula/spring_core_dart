@@ -96,15 +96,15 @@ class CounterText extends SpringStatelessWidget<(Counter,)> {
 spring.flutter.app.title=Counter
 ```
 
-A complete app: the [Flutter guide](https://github.com/farum-azula/spring_core_dart/tree/main/example/flutter_guide),
+A complete app: the [Flutter guide](https://github.com/farum-azula/spring_dart/tree/main/example/flutter_guide),
 a bookstore's app that uses everything the family offers a Flutter app,
 explained chapter by chapter. And the
-[theme examples](https://github.com/farum-azula/spring_core_dart/tree/main/example/themes):
+[theme examples](https://github.com/farum-azula/spring_dart/tree/main/example/themes):
 a Material app, a Cupertino app and the NEON theme showcase, a custom design
 system (an app of type `widgets`) built from the library
 [`neon_ui`](https://github.com/farum-azula/themes/tree/main/packages/neon_ui).
 
-*In the guides:* [app, 1. The application](https://github.com/farum-azula/spring_core_dart/tree/main/example/flutter_guide#1-the-application), [2. State in beans](https://github.com/farum-azula/spring_core_dart/tree/main/example/flutter_guide#2-state-in-beans), [3. Themes](https://github.com/farum-azula/spring_core_dart/tree/main/example/flutter_guide#3-themes).
+*In the guides:* [app, 1. The application](https://github.com/farum-azula/spring_dart/tree/main/example/flutter_guide#1-the-application), [2. State in beans](https://github.com/farum-azula/spring_dart/tree/main/example/flutter_guide#2-state-in-beans), [3. Themes](https://github.com/farum-azula/spring_dart/tree/main/example/flutter_guide#3-themes).
 
 ## Contents
 
@@ -417,7 +417,7 @@ and reads them from `beans` in `build`. Compared with `context.bean`:
 
 One bean stays in place (`<(Basket,)>`). For several, name the record
 with a typedef named after the widget, one bean per line with a trailing
-comma ([code style](https://github.com/farum-azula/spring_core_dart/blob/main/docs/style.md#beans-of-a-widget)):
+comma ([code style](https://github.com/farum-azula/spring_dart/blob/main/docs/style.md#beans-of-a-widget)):
 
 ```dart
 /// The beans of [BasketBadge].
@@ -846,9 +846,9 @@ spring:
   ```
 
 Every theme property, step by step and as a reference:
-[Configuration, 17. Reference: Flutter](https://github.com/farum-azula/spring_core_dart/blob/main/docs/configuration.md#17-reference-flutter).
+[Configuration, 17. Reference: Flutter](https://github.com/farum-azula/spring_dart/blob/main/docs/configuration.md#17-reference-flutter).
 A complete app with every theme feature and golden screenshots of each
-theme: [the Flutter guide, 3. Themes](https://github.com/farum-azula/spring_core_dart/tree/main/example/flutter_guide#3-themes).
+theme: [the Flutter guide, 3. Themes](https://github.com/farum-azula/spring_dart/tree/main/example/flutter_guide#3-themes).
 
 ### Typed keys
 
@@ -876,7 +876,7 @@ the widget rebuilds. A key renamed in the properties no longer compiles. The
 Material roles computed from the seed stay in `Theme.of(context).colorScheme`,
 and the string API (`space('m')`, `tokenColor('brand.accent')`) stays for keys
 added at run time. See the
-[configuration reference](https://github.com/farum-azula/spring_core_dart/blob/main/docs/configuration.md)
+[configuration reference](https://github.com/farum-azula/spring_dart/blob/main/docs/configuration.md)
 for the naming rules.
 
 ### Fonts
@@ -1051,7 +1051,7 @@ ThemeBackground.screen('login', child: const LoginForm()); // or ThemeBackground
   stops animations and sets durations to zero.
 
 Every key, with more examples, is in
-[Configuration, Themes without Dart](https://github.com/farum-azula/spring_core_dart/blob/main/docs/configuration.md#themes-without-dart-references-states-motion-background-images).
+[Configuration, Themes without Dart](https://github.com/farum-azula/spring_dart/blob/main/docs/configuration.md#themes-without-dart-references-states-motion-background-images).
 
 ### Markdown
 
@@ -1106,7 +1106,7 @@ const MarkdownView.code('server:\n  port: 8080', language: 'yaml'); // one block
 
 The navigation starter's `RouteContentView` shows a route's Markdown
 (`@ScreenRoute(content: ...)`) with it. See
-[Markdown and code](https://github.com/farum-azula/spring_core_dart/blob/main/docs/flutter/theme/styles-and-states.md#markdown-and-code-stylescode).
+[Markdown and code](https://github.com/farum-azula/spring_dart/blob/main/docs/flutter/theme/styles-and-states.md#markdown-and-code-stylescode).
 
 ## Messages and languages
 
@@ -1461,7 +1461,7 @@ keep the calls on the UI isolate.
 The directory is created when it is missing. Nothing is set on the web
 (that version comes later), nor in a widget test, which has no
 `path_provider` plugin (install a `PathProviderPlatform` fake to test the
-directories). [Every key](https://github.com/farum-azula/spring_core_dart/blob/main/docs/configuration.md#sqlite-databases).
+directories). [Every key](https://github.com/farum-azula/spring_dart/blob/main/docs/configuration.md#sqlite-databases).
 
 ## Desktop window
 
@@ -1533,7 +1533,7 @@ user left.
 **The splash.** While the application starts, `SpringApplicationWidget`
 shows its `splash`, or else the active theme's `splash` (logo, title and
 a loader, see
-[Loaders and the splash](https://github.com/farum-azula/spring_core_dart/blob/main/docs/flutter/theme/loaders.md)).
+[Loaders and the splash](https://github.com/farum-azula/spring_dart/blob/main/docs/flutter/theme/loaders.md)).
 `SplashTask` beans run behind it once the beans exist, before the app
 shows; their progress is the loader's last share
 (`spring.flutter.splash.tasks.enabled`, `timeout` 5s, `share` 0.2). A task
@@ -1602,7 +1602,7 @@ class SearchActions {
 `ShortcutHandler` and `KeyedShortcutHandler` beans, a screen's own
 `ShortcutHandlers`, `ShortcutLabel` (`⌘K`, `Ctrl+K`) and notations of your
 own (`ShortcutNotation` beans): see
-[Configuration, keyboard shortcuts](https://github.com/farum-azula/spring_core_dart/blob/main/docs/configuration.md#keyboard-shortcuts).
+[Configuration, keyboard shortcuts](https://github.com/farum-azula/spring_dart/blob/main/docs/configuration.md#keyboard-shortcuts).
 
 **The debug panel.** Logs, frames, configuration (secrets masked), beans,
 themes and the start of the running app, a section each, opened by the
@@ -1646,7 +1646,7 @@ selects the same way (a plain tap still reaches the app until a long
 press or ⇧/⌘-click starts the selection), and with the `commands` pane
 `export [log|jsonl]` exports from its input line; both come and go with
 the `logs` pane. See
-[Configuration, the log export](https://github.com/farum-azula/spring_core_dart/blob/main/docs/configuration.md#the-log-export).
+[Configuration, the log export](https://github.com/farum-azula/spring_dart/blob/main/docs/configuration.md#the-log-export).
 
 **Flutter's own debug tools.** The panel's Flutter tab switches them in
 the running app, since DevTools cannot be drawn inside it: the widget
@@ -1715,7 +1715,7 @@ from Flutter's own timings, so a phone shows whether it keeps up. The
 debug panel's Frames tab adds the build and raster times and the worst
 frame. It is not shown or counted while the splash shows; its look
 is the theme's `frame-meter`. Every key:
-[Configuration, the app widget](https://github.com/farum-azula/spring_core_dart/blob/main/docs/configuration.md#the-app-widget).
+[Configuration, the app widget](https://github.com/farum-azula/spring_dart/blob/main/docs/configuration.md#the-app-widget).
 
 **The debug console.** One overlay for what the app does while it runs,
 shown and hidden by the action `debug.console`, as a game's console: the
@@ -1890,7 +1890,7 @@ spring.flutter.debug.console:
 ```
 
 Every key, segment, pane and command:
-[Configuration, the debug console](https://github.com/farum-azula/spring_core_dart/blob/main/docs/configuration.md#the-debug-console).
+[Configuration, the debug console](https://github.com/farum-azula/spring_dart/blob/main/docs/configuration.md#the-debug-console).
 
 **The application graph.** The panel's **Graph** tab (under `App`) and
 the console's `graph` pane draw the app as one graph of layers, each
@@ -1931,7 +1931,7 @@ spring:
 ```
 
 A layer of your own, its nodes, edges, kinds and switch:
-[Configuration, the application graph](https://github.com/farum-azula/spring_core_dart/blob/main/docs/configuration.md#the-application-graph).
+[Configuration, the application graph](https://github.com/farum-azula/spring_dart/blob/main/docs/configuration.md#the-application-graph).
 
 **Debug themes.** Every color and font of the panel, the console and the
 frame meter over the app comes from a debug theme. The built-in
@@ -1969,7 +1969,7 @@ spring:
 ```
 
 Every key:
-[Configuration, debug themes](https://github.com/farum-azula/spring_core_dart/blob/main/docs/configuration.md#debug-themes).
+[Configuration, debug themes](https://github.com/farum-azula/spring_dart/blob/main/docs/configuration.md#debug-themes).
 
 ## The page magnifier
 
@@ -2238,7 +2238,7 @@ keys, write the cache rules of the build into the same file (the same
 lines in your rules of `/*` and `/assets/*`, when you have them):
 `no-cache` for the files without a hash in their names, the keys'
 `Cache-Control` for the app's images and fonts. See
-[the configuration reference](https://github.com/farum-azula/spring_core_dart/blob/main/docs/configuration.md#the-headers-of-the-web-build-web_headers)
+[the configuration reference](https://github.com/farum-azula/spring_dart/blob/main/docs/configuration.md#the-headers-of-the-web-build-web_headers)
 for them and for the rules of the file. Another host needs these headers
 from its own settings: `_headers` is Cloudflare's format.
 
@@ -2285,7 +2285,7 @@ theme's colors, and writes the page settings of
 | `spring.flutter.web.page.swipe-to-close` | `true` | `false` keeps an app's own browser (a messenger's, a social app's) from closing the page on a swipe down |
 | `spring.flutter.web.loader.zoom` | `locked` | `locked`: the page loader cancels the browser's zoom gestures while it shows, nothing after (⌘0 or Ctrl+0 still resets); `allowed`: the browser zooms over the loader too, and that zoom stays after Flutter starts. Another value fails the build |
  Every key, what is written where, and how to serve the
-pages: [Configuration, the site's pages](https://github.com/farum-azula/spring_core_dart/blob/main/docs/configuration.md#the-sites-pages-springflutterwebseo).
+pages: [Configuration, the site's pages](https://github.com/farum-azula/spring_dart/blob/main/docs/configuration.md#the-sites-pages-springflutterwebseo).
 
 ## Hot reload
 
@@ -2445,7 +2445,7 @@ application, through `buildWith`:
 `const BasketBadge().buildWith(context, (FakeBasket(), FakeClock()))`.
 
 More, and the planned Flutter test starter:
-[Flutter testing](https://github.com/farum-azula/spring_core_dart/blob/main/docs/flutter-testing.md).
+[Flutter testing](https://github.com/farum-azula/spring_dart/blob/main/docs/flutter-testing.md).
 
 ## Known limits
 

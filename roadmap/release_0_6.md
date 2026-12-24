@@ -149,7 +149,7 @@ In progress, results to add here before the release:
 
   Then enable automated publishing on
   <https://pub.dev/packages/spring_boot_starter_data/admin> (repository
-  `farum-azula/spring_core_dart`, tag pattern `v{{version}}`). The packages
+  `farum-azula/spring_dart`, tag pattern `v{{version}}`). The packages
   it needs (`spring_boot_dart`, `spring_boot_starter_logging`) are
   published by the workflow first.
 - Open the data starter's page on pub.dev: the README's links and images,

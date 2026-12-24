@@ -31,7 +31,7 @@ password hashes, `@PreAuthorize` on bean methods) and
 [`spring_boot_starter_oauth2_client`](../spring_boot_starter_oauth2_client/README.md)
 (the registrations of single sign-on), so this one dependency is enough.
 
-*In the guides:* [server, 4. Security](https://github.com/farum-azula/spring_core_dart/tree/main/example/server_guide#4-security).
+*In the guides:* [server, 4. Security](https://github.com/farum-azula/spring_dart/tree/main/example/server_guide#4-security).
 
 ## Secure by default
 

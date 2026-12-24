@@ -1,3 +1,7 @@
+## Unreleased
+
+- **Changed:** the repository is now `farum-azula/spring_dart`; the package's `repository` and the links of its README point there. Nothing in the code changed.
+
 ## 0.12.4
 
 - **Breaking:** the package is `spring_search_core` (it was `spring_search_dart`), in `framework/core/spring_search_core`, as the family's core packages are named: a git dependency takes the new name and `path:`, and imports become `package:spring_search_core/spring_search_core.dart`. Its auto-configuration module is `springSearchCoreAutoConfiguration`.

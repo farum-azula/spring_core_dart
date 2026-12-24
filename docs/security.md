@@ -7,7 +7,7 @@ the packages have, and which not yet:
 [security-spring-comparison.md](security-spring-comparison.md).
 
 **Found a security problem?** Open a regular
-[issue](https://github.com/farum-azula/spring_core_dart/issues): the code is
+[issue](https://github.com/farum-azula/spring_dart/issues): the code is
 open source, and everyone using it should know. Include the package and
 version, what an attacker can do, and a request or a test that shows it.
 Fixes go into the latest version of the family.

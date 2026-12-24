@@ -12,7 +12,7 @@
 //   dart run tool/publish.dart
 //
 // then enable automated publishing on each new package's admin page
-// (repository farum-azula/spring_core_dart, tag pattern v{{version}}).
+// (repository farum-azula/spring_dart, tag pattern v{{version}}).
 //
 //   dart run tool/publish.dart                     # publish every package
 //   dart run tool/publish.dart --package <name>    # only one (one CI job each)
@@ -316,7 +316,7 @@ void _skipNew(String package, String ref) {
       'dart run tool/publish.dart\n```\n\n'
       'Then enable automated publishing on '
       'https://pub.dev/packages/$package/admin (repository '
-      '`farum-azula/spring_core_dart`, tag pattern `v{{version}}`).\n\n',
+      '`farum-azula/spring_dart`, tag pattern `v{{version}}`).\n\n',
       mode: FileMode.append,
     );
   }

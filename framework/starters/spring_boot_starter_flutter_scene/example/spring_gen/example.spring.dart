@@ -57,7 +57,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
   ],
   resources: const {
     r'application.properties': _i1.EmbeddedResource.text(
-      "# The example app. A scene draws at most 30 frames a second; the model\n# `crate` is loaded when a scene first shows it, from the repository's\n# example/scene, pinned by its SHA-256 (a starter has no assets of its own;\n# an app usually lists the file under flutter: assets: and names it\n# asset:assets/models/crate.glb).\nspring.flutter.app.title=Showroom\nspring.flutter.scene.max-frame-rate=30\nspring.flutter.scene.models.crate.location=github:farum-azula/spring_core_dart/example/scene/assets/models/crate.glb@v0.12.4\nspring.flutter.scene.models.crate.sha256=2edd745cd62d4fab03682b114dc87b143ce9354c6ebfeebb8fa9924fd20c2b64\n",
+      "# The example app. A scene draws at most 30 frames a second; the model\n# `crate` is loaded when a scene first shows it, from the repository's\n# example/scene, pinned by its SHA-256 (a starter has no assets of its own;\n# an app usually lists the file under flutter: assets: and names it\n# asset:assets/models/crate.glb).\nspring.flutter.app.title=Showroom\nspring.flutter.scene.max-frame-rate=30\nspring.flutter.scene.models.crate.location=github:farum-azula/spring_dart/example/scene/assets/models/crate.glb@v0.12.4\nspring.flutter.scene.models.crate.sha256=2edd745cd62d4fab03682b114dc87b143ce9354c6ebfeebb8fa9924fd20c2b64\n",
     ),
   },
 );

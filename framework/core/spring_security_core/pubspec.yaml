@@ -2,9 +2,9 @@ name: spring_security_core
 description: >-
   Spring Security for Dart: the security context, users, password encoders (Argon2, PBKDF2, scrypt) and method security with @PreAuthorize on bean methods.
 version: 0.12.4
-repository: https://github.com/farum-azula/spring_core_dart/tree/main/framework/core/spring_security_core
+repository: https://github.com/farum-azula/spring_dart/tree/main/framework/core/spring_security_core
 documentation: https://farum-azula.org/components/spring-security-core
-issue_tracker: https://github.com/farum-azula/spring_core_dart/issues
+issue_tracker: https://github.com/farum-azula/spring_dart/issues
 topics:
   - security
   - authentication

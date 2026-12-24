@@ -14,7 +14,7 @@ your `pubspec.yaml`:
 
 ```sh
 curl -o analysis_options.yaml \
-  https://raw.githubusercontent.com/farum-azula/spring_core_dart/main/docs/style/analysis_options.yaml
+  https://raw.githubusercontent.com/farum-azula/spring_dart/main/docs/style/analysis_options.yaml
 dart pub add dev:lints          # a Dart application
 # a Flutter application: change the include to package:flutter_lints/flutter.yaml
 ```

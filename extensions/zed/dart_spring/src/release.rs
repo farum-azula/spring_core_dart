@@ -6,7 +6,7 @@ use zed_extension_api::{self as zed, Architecture, GithubRelease, Os, Result};
 
 use crate::server_files::EXECUTABLE;
 
-pub const REPOSITORY: &str = "farum-azula/spring_core_dart";
+pub const REPOSITORY: &str = "farum-azula/spring_dart";
 
 /// Where releases come from.
 pub trait ReleaseSource {

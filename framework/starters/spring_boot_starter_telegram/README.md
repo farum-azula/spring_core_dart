@@ -29,7 +29,7 @@ comes from pub.dev with the rest of the framework:
 dependencies:
   spring_boot_starter_telegram:
     git:
-      url: https://github.com/farum-azula/spring_core_dart.git
+      url: https://github.com/farum-azula/spring_dart.git
       path: framework/starters/spring_boot_starter_telegram
 ```
 
@@ -197,7 +197,7 @@ them; `void` sends nothing. A press nobody answered is answered empty.
 `@BotController`), the result goes to its destinations instead of the
 chat, through the application's `GenericMessagingTemplate` bean: to a
 plain `@MessageMapping` of the application, or another protocol's
-handler ([`spring_messaging_core`](https://github.com/farum-azula/spring_core_dart/tree/main/framework/core/spring_messaging_core)).
+handler ([`spring_messaging_core`](https://github.com/farum-azula/spring_dart/tree/main/framework/core/spring_messaging_core)).
 An `async*` handler's elements go one by one, as they come. A `{name}`
 in a destination is the variable of the handler's own route
 (`@CallbackMapping('open:{id}')` with `@SendTo(['audit/{id}'])` sends to

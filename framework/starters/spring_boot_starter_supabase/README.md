@@ -2269,7 +2269,7 @@ when its address and keys are in the repository's secrets.
 
 ## An example
 
-[`example/supabase`](https://github.com/farum-azula/spring_core_dart/tree/main/example/supabase)
+[`example/supabase`](https://github.com/farum-azula/spring_dart/tree/main/example/supabase)
 is a todo list on one project: a Flutter app (sign-in and sign-up, a live
 list from a watched query, an avatar in Storage, an Edge Function) and a
 server (the project's tokens as bearer tokens, SQL with transactions as

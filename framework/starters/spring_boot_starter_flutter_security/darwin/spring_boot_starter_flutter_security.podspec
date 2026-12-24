@@ -12,7 +12,7 @@ Pod::Spec.new do |s|
 The platform code of spring_boot_starter_flutter_security: secrets in the Keychain,
 logins in ASWebAuthenticationSession.
                        DESC
-  s.homepage         = 'https://github.com/farum-azula/spring_core_dart'
+  s.homepage         = 'https://github.com/farum-azula/spring_dart'
   s.license          = { :file => '../LICENSE' }
   s.author           = { 'farum-azula' => 'https://github.com/farum-azula' }
   s.source           = { :path => '.' }

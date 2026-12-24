@@ -38,7 +38,7 @@ name: 'Release: publish to pub.dev'
 #
 # No password or token: pub.dev trusts this repository through GitHub's
 # OpenID Connect token once automated publishing is enabled on each package's
-# admin page (repository farum-azula/spring_core_dart, tag pattern
+# admin page (repository farum-azula/spring_dart, tag pattern
 # `v{{version}}`). Versions already on pub.dev are skipped, so a failed run
 # can simply be re-run.
 #
@@ -110,10 +110,15 @@ jobs:
             echo "Tested by the Release workflow: the tests are not run again." >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      # The SDK comes from Dart's own archive, not from the Actions cache
+      # (setup-dart's default since 1.9.0), which any run on main writes: what
+      # is released is built by an SDK nothing in this repository could replace.
+      # The same `cache: false` at every setup-dart of this workflow.
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         if: steps.released.outputs.tested != 'true'
         with:
           sdk: stable
+          cache: false
       - if: steps.released.outputs.tested != 'true'
         run: dart pub get
       - if: steps.released.outputs.tested != 'true'
@@ -129,9 +134,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: stable
+          cache: false
       - run: dart pub get
       - run: dart run tool/publish.dart --package spring_core_dart
 
@@ -149,9 +155,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: stable
+          cache: false
       - run: dart pub get
       - run: dart run tool/publish.dart --package ${{ matrix.package }}
 
@@ -177,9 +184,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: stable
+          cache: false
       - run: dart pub get
       - run: dart run tool/publish.dart --package ${{ matrix.package }}
 
@@ -196,9 +204,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: stable
+          cache: false
       - run: dart pub get
       - run: dart run tool/publish.dart --package spring_boot_starter_actuator
 
@@ -216,9 +225,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: stable
+          cache: false
       - run: dart pub get
       - run: dart run tool/publish.dart --package spring_boot_starter_data
 
@@ -234,9 +244,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: stable
+          cache: false
       - run: dart pub get
       - run: dart run tool/publish.dart --package spring_boot_starter_ai
 
@@ -255,9 +266,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: stable
+          cache: false
       - run: dart pub get
       - run: dart run tool/publish.dart --package spring_security_core
       - run: dart run tool/publish.dart --package spring_boot_starter_oauth2_client
@@ -275,9 +287,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: stable
+          cache: false
       - run: dart pub get
       - run: dart run tool/publish.dart --package spring_boot_starter_supabase
 
@@ -292,9 +305,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: stable
+          cache: false
       - run: dart pub get
       - run: dart run tool/publish.dart --package spring_boot_starter_edge
 
@@ -312,9 +326,10 @@ jobs:
         with:
           persist-credentials: false
       # Sets up pub.dev's OpenID Connect token, which `flutter pub` uses too.
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: stable
+          cache: false
       - name: Flutter SDK (stable)
         run: |
           git clone https://github.com/flutter/flutter.git --branch stable --depth 1 "$RUNNER_TEMP/flutter"
@@ -358,9 +373,10 @@ jobs:
         with:
           persist-credentials: false
       # Sets up pub.dev's OpenID Connect token, which `flutter pub` uses too.
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: stable
+          cache: false
       - name: Flutter SDK (stable)
         run: |
           git clone https://github.com/flutter/flutter.git --branch stable --depth 1 "$RUNNER_TEMP/flutter"
@@ -393,9 +409,10 @@ jobs:
         with:
           persist-credentials: false
       # Sets up pub.dev's OpenID Connect token, which `flutter pub` uses too.
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: stable
+          cache: false
       - name: Flutter SDK (stable)
         run: |
           git clone https://github.com/flutter/flutter.git --branch stable --depth 1 "$RUNNER_TEMP/flutter"
@@ -429,9 +446,10 @@ jobs:
         with:
           persist-credentials: false
       # Sets up pub.dev's OpenID Connect token, which `flutter pub` uses too.
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: stable
+          cache: false
       - name: Flutter SDK (stable)
         run: |
           git clone https://github.com/flutter/flutter.git --branch stable --depth 1 "$RUNNER_TEMP/flutter"
@@ -464,9 +482,10 @@ jobs:
         with:
           persist-credentials: false
       # Sets up pub.dev's OpenID Connect token, which `flutter pub` uses too.
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: stable
+          cache: false
       - name: Flutter SDK (stable)
         run: |
           git clone https://github.com/flutter/flutter.git --branch stable --depth 1 "$RUNNER_TEMP/flutter"
@@ -499,9 +518,10 @@ jobs:
         with:
           persist-credentials: false
       # Sets up pub.dev's OpenID Connect token, which `flutter pub` uses too.
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: stable
+          cache: false
       - name: Flutter SDK (stable)
         run: |
           git clone https://github.com/flutter/flutter.git --branch stable --depth 1 "$RUNNER_TEMP/flutter"
@@ -535,9 +555,10 @@ jobs:
         with:
           persist-credentials: false
       # Sets up pub.dev's OpenID Connect token, which `flutter pub` uses too.
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: stable
+          cache: false
       - name: Flutter SDK (stable)
         run: |
           git clone https://github.com/flutter/flutter.git --branch stable --depth 1 "$RUNNER_TEMP/flutter"
@@ -571,9 +592,10 @@ jobs:
         with:
           persist-credentials: false
       # Sets up pub.dev's OpenID Connect token, which `flutter pub` uses too.
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: stable
+          cache: false
       - name: Flutter SDK (stable)
         run: |
           git clone https://github.com/flutter/flutter.git --branch stable --depth 1 "$RUNNER_TEMP/flutter"

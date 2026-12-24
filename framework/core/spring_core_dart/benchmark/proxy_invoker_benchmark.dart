@@ -11,6 +11,13 @@
 // subclass proxy 44.4 / 44.0 with advice, 28.0 / 27.3 without, 4.2 / 4.2
 // before advice is attached; the bean itself 2.1; an awaited async call
 // 264 / 266 with advice, 228 / 229 without.
+//
+// December 2026, the same machine, after the described calls were added: a
+// wrapper proxy 32.6 with advice, 19.9 without; a subclass proxy 44.7 and
+// 27.7, 4.2 before advice is attached; the bean itself 2.2; an awaited
+// async call 206 with advice, 162 without. A method called by its
+// description (a listener, a handler) costs 8.0 on the bean and 20.2 past a
+// proxy of the bean's interfaces only.
 // The proxies are written as the generator writes them.
 // ignore_for_file: cast_nullable_to_non_nullable, unnecessary_parenthesis
 // ignore_for_file: unnecessary_this
