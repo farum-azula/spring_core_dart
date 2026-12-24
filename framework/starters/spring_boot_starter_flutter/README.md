@@ -2274,7 +2274,8 @@ The build also fills `web/index.html` and `web/manifest.json` from
 `spring.flutter.app.title`, `spring.flutter.app.description` and the
 theme's colors, and writes the page settings of
 `spring.flutter.web.page.*` and `spring.flutter.web.loader.*` into
-`web/index.html`:
+`web/index.html`, all as a released app reads them in a browser
+(`application-web.*` and `application-release.*` over `application.*`):
 
 | Key | Default | Meaning |
 |---|---|---|

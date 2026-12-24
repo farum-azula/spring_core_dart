@@ -990,8 +990,14 @@ of `spring.flutter.app.*` and the active theme's colors; Flutter's
 `spring.flutter.web.page.max-pixel-ratio` (a script capping the pixel ratio
 Flutter draws at); `spring.flutter.web.page.swipe-to-close: false` (a block
 keeping the page open on a swipe down in apps' own browsers). Spa mode's policy allows these scripts by hash too
-(`WebPageHead.hashOf`). The profile files are read after the files without
-one (`application-web.yml` wins over `application.yml`), as in the browser.
+(`WebPageHead.hashOf`). They are read as a released
+app reads them in a browser: `application-web.yml` and
+`application-release.yml` win over `application.yml`, and a color that is a
+placeholder (`${brand.color}`) has the value those documents give it, none
+from one such a start does not read (`application-debug.yml`). A value that
+only the start knows (`title: ${APP_TITLE}`) is not set on the page; the
+build warns, with the reason, when a released app cannot read the
+configuration at all.
 
 The same builder writes `web/_headers`, the headers file of Cloudflare
 Pages, from `spring.flutter.web.headers.<Name>`,

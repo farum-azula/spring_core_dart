@@ -24,9 +24,16 @@ import 'package:spring_core_dart_generator/src/flutter/typed_theme_keys.dart';
 /// start in a browser. When no such start can read the files, they come by
 /// their paths.
 ///
+/// A value that is a placeholder of the files (`${brand.color}`) has the
+/// value that the documents such a start reads give it, as the start takes
+/// them: the document that wins first, a name in any form it may be written
+/// in. A document no such start reads (`application-debug.yml`) gives none,
+/// and a value only the start knows stays as written.
+///
 /// ```dart
 /// final look = WebPageLook(files);
 /// look.properties(diagnostics); // those of application.yml, neon.yml, ...
+/// look.resolved(diagnostics); // primary: '#101010', for ${brand.color}
 /// ```
 final class WebPageLook {
   /// The look of the app with these files.
@@ -78,6 +85,67 @@ final class WebPageLook {
     ];
   }
 
+  /// The [properties] with the values of their placeholders, as far as the
+  /// documents a start reads give them.
+  List<ConfigProperty> resolved(KeysDiagnostics diagnostics) {
+    final properties = this.properties(diagnostics);
+    final values = _values;
+    if (values == null) {
+      return properties;
+    }
+    return [
+      for (final property in properties)
+        if (property.value.contains(r'${'))
+          (
+            file: property.file,
+            name: property.name,
+            value: _resolved(property.value, values),
+          )
+        else
+          property,
+    ];
+  }
+
+  // Where a placeholder of the look finds its value: the documents that a
+  // start reads, the one that wins first. `null` when no start reads the
+  // files.
+  late final PropertyResolver? _values = switch (_read) {
+    null => null,
+    final read => StaticBuildConfig.sourcesResolver([
+      for (final (file, place) in read.reversed) ?_sources[file]?[place],
+    ]),
+  };
+
+  // [value] with what its placeholders stand for in [values]; as written
+  // when they name each other in a circle.
+  static String _resolved(String value, PropertyResolver values) {
+    try {
+      return values.resolvePlaceholders(value);
+    } on Exception {
+      return value;
+    }
+  }
+
+  /// What a released app reads of the files in a browser (the profiles `web`
+  /// and `release`); `null` when it cannot read them, and [unreadable] says
+  /// why.
+  late final StandardEnvironment? environment = _released();
+
+  /// Why a released app cannot read the files in a browser; `null` when it
+  /// can.
+  String? get unreadable => environment == null ? _unreadable : null;
+
+  String? _unreadable;
+
+  StandardEnvironment? _released() {
+    try {
+      return _reading(const [], _texts);
+    } on BuildConfigException catch (error) {
+      _unreadable = error.message;
+      return null;
+    }
+  }
+
   // The documents of the app and of the packages' files for no profile, the
   // `application` files for a profile last.
   List<_Document> get _byPath {
@@ -95,12 +163,18 @@ final class WebPageLook {
 
   static final _ofProfile = RegExp(r'(^|/)application-[^./]+\.[^./]+$');
 
+  // The documents that a start of a released app reads in a browser, the
+  // one that wins last; `null` when it cannot read the files.
+  late final List<_Document>? _read = switch (environment) {
+    null => null,
+    final released => _merged([_documentsOf(released), ..._withProfiles]),
+  };
+
   List<_Document> get _documents {
-    final released = _start(const []);
-    if (released == null) {
+    final read = _read;
+    if (read == null) {
       return _byPath;
     }
-    final read = _merged([released, ..._withProfiles]);
     return [
       for (final file in _files.own.toList()..sort())
         for (final place in _sources[file]!.keys)
@@ -152,29 +226,44 @@ final class WebPageLook {
     return [
       for (final profile in profiles.reversed) [profile],
       if (profiles.length > 1) profiles,
-    ].map((profiles) => _start(profiles, texts) ?? const []);
+    ].map((profiles) => _documentsOf(_environment(profiles, texts)));
   }
 
-  // What a released app that has [profiles] too reads of [texts] in a
-  // browser, the document that wins last; `null` when it cannot read them.
-  List<_Document>? _start(List<String> profiles, [Map<String, String>? texts]) {
-    final read = texts ?? _texts;
+  // What a released app that has [profiles] too reads of [texts], the files
+  // unless given, in a browser; `null` when it cannot read them.
+  StandardEnvironment? _environment(
+    List<String> profiles, [
+    Map<String, String>? texts,
+  ]) {
     try {
-      final environment = BuildConfigReading(
-        read,
-        const {},
-        StaticBuildConfig(read, const {}),
-        profiles: [...profiles, _web, _release],
-      ).read();
-      final documents = {
-        for (final source in environment.propertySources)
-          if (configSourcePath(source.name) case final file?)
-            (file, _placeOf(source.name)),
-      };
-      return documents.toList().reversed.toList();
+      return _reading(profiles, texts ?? _texts);
     } on BuildConfigException {
       return null;
     }
+  }
+
+  static StandardEnvironment _reading(
+    List<String> profiles,
+    Map<String, String> texts,
+  ) => BuildConfigReading(
+    texts,
+    const {},
+    StaticBuildConfig(texts, const {}),
+    profiles: [...profiles, _web, _release],
+  ).read();
+
+  // The documents [environment] has read, the one that wins last; none
+  // without one.
+  static List<_Document> _documentsOf(StandardEnvironment? environment) {
+    if (environment == null) {
+      return const [];
+    }
+    final documents = {
+      for (final source in environment.propertySources)
+        if (configSourcePath(source.name) case final file?)
+          (file, _placeOf(source.name)),
+    };
+    return documents.toList().reversed.toList();
   }
 
   // The documents of [starts] as one start's: those of the first, and what

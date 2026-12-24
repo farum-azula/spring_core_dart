@@ -227,18 +227,23 @@ final class StaticBuildConfig {
 
   /// A resolver of placeholders over [values] (key to value), names
   /// relaxed.
-  static PropertyResolver valuesResolver(Map<String, Object> values) {
-    final source = MapPropertySource('lib/resources', values);
-    return PropertySourcesPropertyResolver(
-      MutablePropertySources([
-        ConfigurationPropertySourcesPropertySource(
-          ConfigurationPropertySources.attachedPropertySourceName,
-          [source],
-        ),
-        source,
-      ]),
-    );
-  }
+  static PropertyResolver valuesResolver(Map<String, Object> values) =>
+      sourcesResolver([MapPropertySource('lib/resources', values)]);
+
+  /// A resolver of placeholders over [sources], the one that wins first,
+  /// names relaxed: a name is asked of each in turn, in every form it may
+  /// be written in, as a start asks its documents.
+  static PropertyResolver sourcesResolver(
+    List<AbstractPropertySource<Object>> sources,
+  ) => PropertySourcesPropertyResolver(
+    MutablePropertySources([
+      ConfigurationPropertySourcesPropertySource(
+        ConfigurationPropertySources.attachedPropertySourceName,
+        sources,
+      ),
+      ...sources,
+    ]),
+  );
 
   final Map<String, String> _files;
 

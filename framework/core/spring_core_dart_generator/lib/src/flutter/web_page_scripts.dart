@@ -46,7 +46,7 @@ abstract final class WebPageScripts {
     WebPageConfiguration configuration,
   ) async {
     final set = configuration.themes(KeysDiagnostics());
-    final environment = configuration.environment;
+    final environment = configuration.page;
     String? page(String key) {
       try {
         final value = environment

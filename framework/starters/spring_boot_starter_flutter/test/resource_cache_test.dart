@@ -4,12 +4,14 @@
 // (spring.flutter.resources.cache.max-size); ResourceImage and ResourceView.
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spring_boot_starter_flutter/spring_auto_configuration.dart';
 import 'package:spring_boot_starter_flutter/spring_boot_starter_flutter.dart';
+import 'package:spring_boot_starter_flutter/src/files/local_file_store.dart';
 import 'package:spring_boot_starter_test/spring_boot_starter_test.dart'
     show ApplicationContextRunner;
 
@@ -116,8 +118,19 @@ class _FailingStore implements CacheStore {
   Completer<void>? readGate;
   Completer<void>? writeGate;
 
-  // What the next deletion waits for.
+  // What the next deletion waits for, before it deletes and once it has,
+  // the next look into a folder, and the next measuring of a file, once it
+  // has its size.
   Completer<void>? deleteGate;
+  Completer<void>? deletedGate;
+  Completer<void>? listGate;
+  Completer<void>? sizeGate;
+
+  // The files that can be neither measured nor deleted.
+  final Set<String> stuck = {};
+
+  // The files it was asked to delete.
+  final List<String> deleted = [];
 
   // How often it was asked what is in a folder.
   int lists = 0;
@@ -145,21 +158,35 @@ class _FailingStore implements CacheStore {
 
   @override
   Future<void> delete(String path) async {
+    deleted.add(path);
     final gate = deleteGate;
     deleteGate = null;
     await gate?.future;
-    writes ? await inner.delete(path) : _fails();
+    writes && !stuck.contains(path) ? await inner.delete(path) : _fails();
+    final after = deletedGate;
+    deletedGate = null;
+    await after?.future;
   }
 
   @override
   Future<List<String>> list(String path) async {
     lists++;
+    final gate = listGate;
+    listGate = null;
+    await gate?.future;
     return reads ? await inner.list(path) : _fails();
   }
 
   @override
-  Future<int?> size(String path) async =>
-      reads ? await inner.size(path) : _fails();
+  Future<int?> size(String path) async {
+    final size = reads && !stuck.contains(path)
+        ? await inner.size(path)
+        : _fails();
+    final gate = sizeGate;
+    sizeGate = null;
+    await gate?.future;
+    return size;
+  }
 }
 
 // Has [read] done, and the memory collected that nothing holds after it.
@@ -873,6 +900,46 @@ void main() {
   });
 
   group('LimitedCacheStore', () {
+    var time = DateTime.utc(2026);
+
+    // A run over the folder; its clock goes on a second each time it is
+    // asked.
+    LimitedCacheStore run(CacheStore over, {int maxBytes = 100}) =>
+        LimitedCacheStore(
+          over,
+          root: 'spring/r',
+          maxBytes: maxBytes,
+          clock: () => time = time.add(const Duration(seconds: 1)),
+        );
+
+    // A run that ended in time: its index names the [files] it wrote, by
+    // their sizes.
+    Future<void> ended(Map<String, int> files) async {
+      final first = run(store);
+      for (final MapEntry(key: name, value: size) in files.entries) {
+        await first.write('spring/r/$name', List.filled(size, 1));
+      }
+      await first.flush();
+    }
+
+    // A file that the index does not name.
+    Future<void> left(String name, int size) =>
+        store.write('spring/r/$name', List.filled(size, 2));
+
+    // What the index names, once it names [path].
+    Future<Set<String>> namedWith(String path) async {
+      final watch = Stopwatch()..start();
+      while (true) {
+        final bytes = await store.read('spring/r/index.json');
+        final index = jsonDecode(utf8.decode(bytes!)) as Map<String, Object?>;
+        if (index.containsKey(path) ||
+            watch.elapsed > const Duration(seconds: 5)) {
+          return {...index.keys};
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 2));
+      }
+    }
+
     test('past its limit the least recently used go first', () async {
       var clock = DateTime.utc(2026);
       final limited = LimitedCacheStore(
@@ -889,6 +956,14 @@ void main() {
       expect(await store.read('spring/r/b'), isNull);
       expect(await store.read('spring/r/a'), isNotNull);
       expect(await limited.used, 30);
+    });
+
+    test('the file just written stays, though it is past the limit by '
+        'itself', () async {
+      final limited = run(store);
+      await limited.write('spring/r/a', List.filled(40, 1));
+      await limited.write('spring/r/b', List.filled(150, 2));
+      expect(await limited.list('spring/r'), {'spring/r/b'});
     });
 
     test('a spared file is neither counted nor dropped, and is counted again '
@@ -965,6 +1040,273 @@ void main() {
       await next.write('spring/r/c', List.filled(40, 3));
       expect(await next.used, lessThanOrEqualTo(100));
       expect(await next.list('spring/r'), isNot(contains(next.indexPath)));
+    });
+
+    test('a file that a run left before it wrote its index counts in the '
+        'next one, as newer than all that the index names', () async {
+      await ended({'a': 40});
+      // As a run that is killed leaves one, a tab that is closed, or another
+      // that is still open.
+      await left('b', 40);
+
+      final next = run(store);
+      expect(await next.used, 80);
+      await next.write('spring/r/c', List.filled(40, 3));
+      expect(await next.list('spring/r'), {'spring/r/b', 'spring/r/c'});
+    });
+
+    test('such a file counts as older than all that the next run '
+        'reads', () async {
+      await ended({'a': 40});
+      await left('b', 40);
+
+      final next = run(store);
+      await next.read('spring/r/a');
+      await next.write('spring/r/c', List.filled(40, 3));
+      expect(await next.used, 80);
+      expect(await next.list('spring/r'), {'spring/r/a', 'spring/r/c'});
+    });
+
+    test('past the limit with such files, the least recently used go when '
+        'they are found, before anything is written', () async {
+      await ended({'a': 40});
+      await left('b', 40);
+      await left('c', 40);
+
+      final next = LimitedCacheStore(
+        store,
+        root: 'spring/r',
+        maxBytes: 100,
+        saveAfter: const Duration(milliseconds: 1),
+      );
+      expect(await next.used, 80);
+      expect(await next.list('spring/r'), {'spring/r/b', 'spring/r/c'});
+      // The index names them, with no other change.
+      expect(await namedWith('spring/r/b'), {'spring/r/b', 'spring/r/c'});
+    });
+
+    test('a file that the index names and that is gone counts no '
+        'more', () async {
+      await ended({'a': 40, 'b': 40});
+      // As a run that is killed leaves it, after it dropped the file.
+      await store.delete('spring/r/b');
+
+      final next = run(store);
+      expect(await next.used, 40);
+      await next.write('spring/r/c', List.filled(40, 3));
+      expect(await next.list('spring/r'), {'spring/r/a', 'spring/r/c'});
+    });
+
+    test('a file written anew while the folder is compared counts', () async {
+      await ended({'a': 30, 'b': 30});
+      await store.delete('spring/r/b');
+      await left('c', 30);
+
+      final measuring = Completer<void>();
+      final slow = _FailingStore(store)..sizeGate = measuring;
+      final next = run(slow);
+      await next.read('spring/r/a');
+      // The folder is listed, without b, and c is being measured.
+      await pumpEventQueue();
+      await next.write('spring/r/b', List.filled(30, 3));
+      measuring.complete();
+      expect(await next.used, 90);
+    });
+
+    test('a file that the run deletes while it is measured is not '
+        'counted', () async {
+      await ended({'a': 40});
+      await left('b', 40);
+
+      final measuring = Completer<void>();
+      final slow = _FailingStore(store)..sizeGate = measuring;
+      final next = run(slow);
+      await next.read('spring/r/a');
+      await pumpEventQueue();
+      await next.delete('spring/r/b');
+      measuring.complete();
+      expect(await next.used, 40);
+    });
+
+    test('nor is one that another tab deletes meanwhile, and the run then '
+        'reads', () async {
+      await ended({'a': 40});
+      await left('b', 40);
+
+      final measuring = Completer<void>();
+      final slow = _FailingStore(store)..sizeGate = measuring;
+      final next = run(slow);
+      await next.read('spring/r/a');
+      await pumpEventQueue();
+      await store.delete('spring/r/b');
+      expect(await next.read('spring/r/b'), isNull);
+      measuring.complete();
+      expect(await next.used, 40);
+    });
+
+    test('a file that cannot be measured is left out of the count, the '
+        'others are in it', () async {
+      await ended({'a': 20});
+      for (final name in ['b', 'c', 'd']) {
+        await left(name, 20);
+      }
+
+      final next = run(_FailingStore(store)..stuck.add('spring/r/c'));
+      expect(await next.used, 60);
+    });
+
+    test('a file written while a found one is dropped stays, and none is '
+        'dropped twice', () async {
+      await ended({'a': 40});
+      await left('l', 40);
+      await left('x', 40);
+
+      final dropping = Completer<void>();
+      final slow = _FailingStore(store)..deleteGate = dropping;
+      final next = run(slow, maxBytes: 60);
+      await next.read('spring/r/a');
+      // The found files are past the limit: l goes, slowly.
+      await pumpEventQueue();
+      await next.write('spring/r/x', List.filled(40, 4));
+      dropping.complete();
+      expect(await next.used, 40);
+      expect(await next.list('spring/r'), {'spring/r/x'});
+      expect(slow.deleted, ['spring/r/l', 'spring/r/a']);
+    });
+
+    test('a file that is being read is not dropped, the next least recently '
+        'used is', () async {
+      await ended({'a': 40, 'b': 40});
+      await left('c', 40);
+
+      final listing = Completer<void>();
+      final reading = Completer<void>();
+      final slow = _FailingStore(store)..listGate = listing;
+      final next = run(slow);
+      await next.size('spring/r/a');
+      slow.readGate = reading;
+      final read = next.read('spring/r/a');
+      await pumpEventQueue();
+      listing.complete();
+      expect(await next.used, 80);
+      expect(await next.list('spring/r'), {'spring/r/a', 'spring/r/c'});
+      reading.complete();
+      expect(await read, hasLength(40));
+    });
+
+    test('a file written anew while it is dropped counts', () async {
+      await ended({'a': 40});
+
+      final dropped = Completer<void>();
+      final slow = _FailingStore(store)..deletedGate = dropped;
+      final next = run(slow, maxBytes: 60);
+      final write = next.write('spring/r/b', List.filled(40, 2));
+      await pumpEventQueue();
+      await next.write('spring/r/a', List.filled(10, 3));
+      dropped.complete();
+      await write;
+      expect(await next.used, 50);
+      expect(await next.list('spring/r'), {'spring/r/a', 'spring/r/b'});
+    });
+
+    test('the files found reach the index though what is past the limit '
+        'cannot be dropped', () async {
+      await ended({'a': 40});
+      await left('b', 40);
+      await left('c', 40);
+
+      final next = LimitedCacheStore(
+        _FailingStore(store)..stuck.add('spring/r/a'),
+        root: 'spring/r',
+        maxBytes: 100,
+        saveAfter: const Duration(milliseconds: 1),
+      );
+      expect(await next.used, 120);
+      expect(await namedWith('spring/r/b'), {
+        'spring/r/a',
+        'spring/r/b',
+        'spring/r/c',
+      });
+    });
+
+    test('a file written reaches the index though the one it replaces cannot '
+        'be dropped, which the next write tries again', () async {
+      await ended({'a': 70});
+
+      final failing = _FailingStore(store)..stuck.add('spring/r/a');
+      final next = LimitedCacheStore(
+        failing,
+        root: 'spring/r',
+        maxBytes: 100,
+        saveAfter: const Duration(milliseconds: 1),
+      );
+      await expectLater(
+        next.write('spring/r/b', List.filled(70, 2)),
+        throwsStateError,
+      );
+      expect(await namedWith('spring/r/b'), {'spring/r/a', 'spring/r/b'});
+
+      failing.stuck.clear();
+      await next.write('spring/r/c', List.filled(10, 3));
+      expect(await next.list('spring/r'), {'spring/r/b', 'spring/r/c'});
+    });
+
+    test('on a disk, the next run takes the files as the index left '
+        'them', () async {
+      final folder = Directory.systemTemp.createTempSync('limited_cache_');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      final files = LocalFileStore(
+        directory: (place) async => '${folder.path}/${place.name}',
+        runsDirectory: Directory('${folder.path}/runs'),
+      );
+      addTearDown(files.close);
+      final disk = FileCacheStore(files);
+      final first = run(disk);
+      await first.write('spring/r/b/data', List.filled(40, 1));
+      await first.write('spring/r/a/data', List.filled(40, 2));
+      await first.flush();
+
+      final next = run(disk);
+      expect(await next.used, 80);
+      await next.write('spring/r/c/data', List.filled(40, 3));
+      expect(await next.list('spring/r'), {
+        'spring/r/a/data',
+        'spring/r/c/data',
+      });
+    });
+
+    test('no read waits for the count of such files, and a store that cannot '
+        'list them is no error', () async {
+      final first = LimitedCacheStore(store, root: 'spring/r', maxBytes: 100);
+      await first.write('spring/r/a', List.filled(40, 1));
+      await first.flush();
+
+      final listing = Completer<void>();
+      final slow = _FailingStore(store)..listGate = listing;
+      final next = LimitedCacheStore(slow, root: 'spring/r', maxBytes: 100);
+      expect(await next.read('spring/r/a'), hasLength(40));
+      listing.completeError(StateError('no listing'));
+      expect(await next.used, 40);
+    });
+
+    test('the index is written while the files are in use all the '
+        'time', () async {
+      final limited = LimitedCacheStore(
+        store,
+        root: 'spring/r',
+        maxBytes: 100,
+        saveAfter: const Duration(milliseconds: 20),
+      );
+      await limited.write('spring/r/a', List.filled(40, 1));
+      final watch = Stopwatch()..start();
+      var written = false;
+      while (!written && watch.elapsed < const Duration(seconds: 5)) {
+        // Never as long as [saveAfter] without a read.
+        await limited.read('spring/r/a');
+        await Future<void>.delayed(const Duration(milliseconds: 2));
+        written = await store.read(limited.indexPath) != null;
+      }
+      expect(written, isTrue);
     });
 
     test('a run that used no file leaves what the one before knew', () async {

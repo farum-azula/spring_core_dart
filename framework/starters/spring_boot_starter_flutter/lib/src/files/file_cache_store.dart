@@ -56,6 +56,12 @@ final class FileCacheStore implements CacheStore {
 /// kept in the folder too, in [indexPath], written a moment after it
 /// changes; a folder without one is measured once.
 ///
+/// A run that ends before it writes its index (a closed tab, a killed app)
+/// leaves it behind the folder, so every run compares the two, beside its
+/// reads: a file the index does not name counts as used when the run began
+/// (after all the index names, before all the run reads), and one it names
+/// that is gone counts no more.
+///
 /// ```dart
 /// final store = LimitedCacheStore(files, root: 'app/maps', maxBytes: 1 << 20);
 /// await store.write('app/maps/oslo', bytes); // drops others past 1 MiB
@@ -91,9 +97,24 @@ final class LimitedCacheStore implements CacheStore {
   final DateTime Function() _clock;
   final Map<String, ({int size, int used})> _files = {};
   final Set<String> _spared = {};
+
+  // The files being read now, with how many reads each: in use, so not
+  // dropped.
+  final Map<String, int> _reading = {};
+
+  // The files being dropped now: no longer counted, and not dropped twice.
+  final Set<String> _dropping = {};
+
+  // While the folder is compared with the index: what the run read, wrote
+  // or deleted meanwhile, which it knows better than the comparison does.
+  Set<String>? _touched;
+
   Future<void>? _loaded;
   bool _isLoaded = false;
   Timer? _save;
+
+  // The comparison of the folder with the index, beside the run.
+  Future<void> _compared = Future.value();
 
   // Read once; a store that fails is asked again the next time.
   Future<void> _load() => _loaded ??= _readIndex().onError<Object>((
@@ -105,33 +126,92 @@ final class LimitedCacheStore implements CacheStore {
   });
 
   Future<void> _readIndex() async {
-    await _findFiles();
+    final began = _now;
+    final indexed = await _indexed();
+    if (indexed == null) {
+      // No index yet: what is there is measured once.
+      await _compare(began);
+    } else {
+      _files.addAll(indexed);
+      _compared = _compareBeside(began);
+    }
     _isLoaded = true;
   }
 
-  Future<void> _findFiles() async {
+  // What the index knows of the files; `null` when there is none that reads.
+  Future<Map<String, ({int size, int used})>?> _indexed() async {
     final bytes = await inner.read(indexPath);
-    if (bytes != null) {
-      try {
-        final json = jsonDecode(utf8.decode(bytes)) as Map<String, Object?>;
-        for (final MapEntry(:key, :value) in json.entries) {
-          final entry = value! as List<Object?>;
-          _files[key] = (size: entry[0]! as int, used: entry[1]! as int);
-        }
-        return;
-      } on Object {
-        _files.clear();
-      }
+    if (bytes == null) {
+      return null;
     }
-    // No index yet: what is there is measured once.
-    for (final path in await inner.list(root)) {
-      if (!_counted(path)) {
-        continue;
+    try {
+      final json = jsonDecode(utf8.decode(bytes)) as Map<String, Object?>;
+      return {
+        for (final MapEntry(:key, :value) in json.entries)
+          key: switch (value) {
+            [final int size, final int used] => (size: size, used: used),
+            _ => throw FormatException('no entry of the index', value),
+          },
+      };
+    } on Object {
+      return null;
+    }
+  }
+
+  // Compares the folder with the index and drops what is past the limit
+  // then. No read waits for it; a store that fails is asked again in the
+  // next run.
+  Future<void> _compareBeside(int began) async {
+    try {
+      await _compare(began);
+      await _trim();
+    } on Object catch (error) {
+      _log.debug(() => 'The files of $root are not counted: $error');
+    }
+  }
+
+  // Brings what it knows in line with the folder: a file it does not know
+  // counts as used when the run [began] (it is newer than the index, older
+  // than what the run reads), one it knows that is gone counts no more. What
+  // the run read, wrote or deleted meanwhile stays as the run left it.
+  Future<void> _compare(int began) async {
+    final touched = _touched = {};
+    try {
+      final known = {..._files.keys};
+      final listed = {
+        for (final path in await inner.list(root))
+          if (_counted(path)) path,
+      };
+      final sizes = {
+        for (final path in listed.difference(known)) path: await _sizeOf(path),
+      };
+      bool untouched(String path) => !touched.any(
+        (other) => path == other || path.startsWith('$other/'),
+      );
+      final gone = known.difference(listed).where(untouched).toList();
+      final found = {
+        for (final MapEntry(key: path, value: size) in sizes.entries)
+          if (size != null && untouched(path) && !_files.containsKey(path))
+            path: (size: size, used: began),
+      };
+      gone.forEach(_files.remove);
+      _files.addAll(found);
+      if (gone.isNotEmpty || found.isNotEmpty) {
+        _changed();
       }
-      final size = await inner.size(path);
-      if (size != null) {
-        _files[path] = (size: size, used: 0);
-      }
+    } finally {
+      _touched = null;
+    }
+  }
+
+  // The size of a file the index does not name; `null` when it is gone, or
+  // cannot be read: the next run asks again.
+  Future<int?> _sizeOf(String path) async {
+    try {
+      return await inner.size(path);
+    } on Object catch (error) {
+      _log.debug(() => '$path is not counted: $error');
+      return null;
     }
   }
 
@@ -142,9 +222,11 @@ final class LimitedCacheStore implements CacheStore {
   /// again once it is written anew, and in the next run.
   void spare(String path) => _spared.add(path);
 
-  /// The bytes it keeps now, with those it [spare]s.
+  /// The bytes it keeps now, with those it [spare]s, once the folder was
+  /// compared with the index.
   Future<int> get used async {
     await _load();
+    await _compared;
     return _files.values.fold<int>(0, (sum, file) => sum + file.size);
   }
 
@@ -154,7 +236,19 @@ final class LimitedCacheStore implements CacheStore {
       return inner.read(path);
     }
     await _load();
-    final bytes = await inner.read(path);
+    _touched?.add(path);
+    _reading[path] = (_reading[path] ?? 0) + 1;
+    final Uint8List? bytes;
+    try {
+      bytes = await inner.read(path);
+    } finally {
+      final others = _reading[path]! - 1;
+      if (others == 0) {
+        _reading.remove(path);
+      } else {
+        _reading[path] = others;
+      }
+    }
     if (bytes != null) {
       _files[path] = (size: bytes.length, used: _now);
       _changed();
@@ -170,16 +264,19 @@ final class LimitedCacheStore implements CacheStore {
       return inner.write(path, bytes);
     }
     await _load();
+    _touched?.add(path);
     await inner.write(path, bytes);
     _files[path] = (size: bytes.length, used: _now);
     _spared.remove(path);
-    await _trim(keep: path);
+    _dropping.remove(path);
     _changed();
+    await _trim(keep: path);
   }
 
   @override
   Future<void> delete(String path) async {
     await _load();
+    _touched?.add(path);
     await inner.delete(path);
     _files.removeWhere((key, _) => key == path || key.startsWith('$path/'));
     _changed();
@@ -200,31 +297,54 @@ final class LimitedCacheStore implements CacheStore {
     return _files[path]?.size ?? await inner.size(path);
   }
 
-  // The least recently used go until it fits; [keep], just written, last.
-  Future<void> _trim({required String keep}) async {
-    final counted = [
-      for (final file in _files.entries)
-        if (!_spared.contains(file.key)) file,
-    ];
-    var total = counted.fold<int>(0, (sum, file) => sum + file.value.size);
-    if (total <= maxBytes) {
-      return;
-    }
-    final order = counted.where((e) => e.key != keep).toList()
-      ..sort((a, b) => a.value.used.compareTo(b.value.used));
-    for (final MapEntry(:key, :value) in order) {
-      if (total <= maxBytes) {
+  // The least recently used go until it fits. It looks at the files anew
+  // for each one, since the run reads, writes and drops meanwhile.
+  Future<void> _trim({String? keep}) async {
+    while (true) {
+      final path = _leastRecentlyUsed(keep);
+      if (path == null) {
         return;
       }
-      await inner.delete(key);
-      _files.remove(key);
-      total -= value.size;
+      _dropping.add(path);
+      try {
+        await inner.delete(path);
+      } on Object {
+        _dropping.remove(path);
+        rethrow;
+      }
+      // Written anew meanwhile: that file is the newer one's.
+      if (_dropping.remove(path)) {
+        _files.remove(path);
+      }
     }
   }
 
+  // The file to drop next, while the files are past the limit: the least
+  // recently used one that is not [keep], just written, nor being read.
+  String? _leastRecentlyUsed(String? keep) {
+    var total = 0;
+    String? oldest;
+    var oldestUse = 0;
+    for (final MapEntry(key: path, value: file) in _files.entries) {
+      if (_spared.contains(path) || _dropping.contains(path)) {
+        continue;
+      }
+      total += file.size;
+      if (path == keep || _reading.containsKey(path)) {
+        continue;
+      }
+      if (oldest == null || file.used < oldestUse) {
+        oldest = path;
+        oldestUse = file.used;
+      }
+    }
+    return total > maxBytes ? oldest : null;
+  }
+
+  // The index is written [saveAfter] after the first change it does not have
+  // yet: files in use all the time do not put it off.
   void _changed() {
-    _save?.cancel();
-    _save = Timer(
+    _save ??= Timer(
       saveAfter,
       () => unawaited(
         flush().onError<Object>(

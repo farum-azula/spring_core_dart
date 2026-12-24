@@ -785,6 +785,10 @@ spring.flutter.theme:
     });
 
     group("the page has the look a browser's start gives it:", () {
+      // What the last build of [pageOf] logged, each with its level.
+      final logged = <String>[];
+      setUp(logged.clear);
+
       // The page and `web/_headers` of an app with [own] files in
       // lib/resources/ and the package `kit` of [files], which every start
       // reads the `application` files of when it is [autoConfigured].
@@ -817,7 +821,8 @@ spring.flutter.theme:
               'kit|$path': text,
           },
           rootPackage: 'app',
-          onLog: (_) {},
+          onLog: (record) =>
+              logged.add('${record.level.name}: ${record.message}'),
         );
         return (
           page: web['web/index.html']!,
@@ -840,6 +845,8 @@ spring.flutter.theme:
         'loaders/gate.html': '<p class="gate"></p>',
       };
       const themeColor = '<meta name="theme-color" content=';
+      String primary(String value) =>
+          'spring.flutter.theme.colors.primary: $value\n';
 
       test("a theme beside the package's one that the app imports is not "
           'taken', () async {
@@ -1152,6 +1159,170 @@ spring.flutter.theme:
           expect(page, contains('$themeColor"#101010"'), reason: '$theme');
         }
       });
+
+      test('a color that is a placeholder has the value that the documents '
+          'such a start reads give it, as the start takes them', () async {
+        const light = 'brand.color: "#fafafa"\n';
+        const dark = 'brand.color: "#101010"\n';
+        const notReleased =
+            '---\nspring.config.activate.on-profile: "!release"\n';
+        for (final MapEntry(key: reason, value: own) in {
+          'a property of the same file': {
+            'application.yml': dark + primary(r'${brand.color}'),
+          },
+          'a default': {
+            'application.yml': primary(r'"${BRAND_COLOR:#101010}"'),
+          },
+          'a property of a file for the web': {
+            'application.yml': light + primary(r'${brand.color}'),
+            'application-web.yml': dark,
+          },
+          'a property of a profile of the app': {
+            'application.yml': light + primary(r'${brand.color}'),
+            'application-prod.yml': dark,
+          },
+          'a placeholder in the value of another': {
+            'application.yml':
+                'brand.dark: "#101010"\n'
+                '${primary(r'${brand.color}')}'
+                r'brand.color: ${brand.dark}',
+          },
+          'a name written another way in the document that wins': {
+            'application.yml':
+                'brand.primary-color: "#fafafa"\n'
+                '${primary(r'${brand.primary-color}')}',
+            'application-web.yml': 'brand.primaryColor: "#101010"\n',
+          },
+          'its default, over the documents no such start reads': {
+            'application.yml':
+                primary(r'"${brand.color:#101010}"') + notReleased + light,
+            'application-debug.yml': light,
+            'application-ios.yml': light,
+            'samples/other.yml': light,
+          },
+        }.entries) {
+          final (:page, headers: _) = await pageOf({
+            ...policy,
+            ...own,
+          }, const {});
+          expect(page, contains('$themeColor"#101010"'), reason: reason);
+        }
+      });
+
+      test('a color that only the start knows, or that names itself, is the '
+          "theme's default on the page", () async {
+        for (final value in [r'${BRAND_COLOR}', r'${brand.color}']) {
+          final (:page, headers: _) = await pageOf({
+            'application.yml': primary(value) + r'brand.color: ${brand.color}',
+            ...policy,
+          }, const {});
+          expect(page, contains(themeColor), reason: value);
+          expect(page, isNot(contains(r'${')), reason: value);
+        }
+      });
+
+      test('a color that only a document no such start reads gives is the '
+          "theme's default on the page", () async {
+        const light = 'brand.color: "#fafafa"\n';
+        for (final MapEntry(key: reason, value: own) in {
+          'a file of a debug run': {
+            'application.yml': primary(r'${brand.color}'),
+            'application-debug.yml': light,
+          },
+          'a file of another platform': {
+            'application.yml': primary(r'${brand.color}'),
+            'application-ios.yml': light,
+          },
+          'a document that is not for a released app': {
+            'application.yml':
+                '${primary(r'${brand.color}')}---\n'
+                'spring.config.activate.on-profile: "!release"\n$light',
+          },
+        }.entries) {
+          final (:page, headers: _) = await pageOf({
+            ...policy,
+            ...own,
+          }, const {});
+          expect(page, contains(themeColor), reason: reason);
+          expect(page, isNot(contains('#fafafa')), reason: reason);
+          expect(page, isNot(contains(r'${')), reason: reason);
+        }
+      });
+
+      test('the title, the description and the settings of the page are '
+          'those of a released app', () async {
+        final (:page, :headers) = await pageOf({
+          'application.yml':
+              'spring.flutter.app.title: Draft\n'
+              '---\n'
+              'spring.config.activate.on-profile: "!release"\n'
+              'spring.flutter.app.description: A draft\n',
+          'application-web.yml': 'spring.flutter.app.description: Books\n',
+          'application-release.yml':
+              'spring.flutter.app.title: Shop\n'
+              'spring.flutter.web.page.translate: false\n'
+              'spring.flutter.web.page.swipe-to-close: false\n',
+          ...policy,
+        }, const {});
+        expect(page, contains('<title>Shop</title>'));
+        expect(page, contains('<meta name="description" content="Books">'));
+        expect(page, contains('translate="no"'));
+        expect(page, contains(WebPageHead.swipeScript));
+        expect(headers, contains(WebPageHead.hashOf(WebPageHead.swipeScript)));
+        expect(logged.where((line) => line.startsWith('WARNING')), isEmpty);
+      });
+
+      test('a setting that only the start knows is not set, the others '
+          'are', () async {
+        final (:page, :headers) = await pageOf({
+          'application.yml':
+              'spring.flutter.app.description: Books\n'
+              'spring.flutter.web.page.swipe-to-close: false\n'
+              'spring.flutter.web.page.max-pixel-ratio: 2\n',
+          'application-release.yml':
+              r'spring.flutter.app.title: ${APP_TITLE}'
+              '\n',
+          ...policy,
+        }, const {});
+        expect(page, isNot(contains(r'${APP_TITLE}')));
+        expect(page, contains('<meta name="description" content="Books">'));
+        expect(page, contains(WebPageHead.swipeScript));
+        expect(page, contains(WebPageHead.pixelRatioScript(2)));
+        expect(headers, contains(WebPageHead.hashOf(WebPageHead.swipeScript)));
+        expect(
+          headers,
+          contains(WebPageHead.hashOf(WebPageHead.pixelRatioScript(2))),
+        );
+      });
+
+      test(
+        'files that a released app cannot read leave the title, the '
+        'description and the settings unset, and the build says why',
+        () async {
+          final (:page, :headers) = await pageOf({
+            'application.yml':
+                'spring.flutter.app.title: Shop\n'
+                'spring.flutter.web.page.swipe-to-close: false\n',
+            'application-release.yml': 'spring.profiles.active: prod\n',
+            ...policy,
+          }, const {});
+          expect(page, isNot(contains('<title>Shop</title>')));
+          expect(page, isNot(contains(WebPageHead.swipeScript)));
+          expect(
+            headers,
+            isNot(contains(WebPageHead.hashOf(WebPageHead.swipeScript))),
+          );
+          expect(
+            logged.join('\n'),
+            allOf(
+              contains('WARNING'),
+              contains('a released app cannot read the configuration'),
+              contains("'spring.profiles.active'"),
+              contains('application-release.yml'),
+            ),
+          );
+        },
+      );
 
       test("the app's properties win over a package's YAML", () async {
         final (:page, headers: _) = await pageOf(

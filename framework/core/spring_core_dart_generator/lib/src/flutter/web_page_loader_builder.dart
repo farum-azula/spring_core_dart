@@ -245,7 +245,14 @@ final class WebPageLoaderBuilder implements Builder {
             await _fromPackage(buildStep, path);
       }
     }
-    final environment = configuration.environment;
+    final environment = configuration.page;
+    if (configuration.unreadable case final why?) {
+      log.warning(
+        'The page loader: a released app cannot read the configuration in a '
+        'browser, so the page takes no title, description or settings from '
+        'it. $why',
+      );
+    }
     final wasmAllowList = _wasmAllowList(environment);
     final block =
         (set == null
@@ -340,9 +347,9 @@ final class WebPageLoaderBuilder implements Builder {
     }
   }
 
-  // spring.flutter.app.title and .description as the app reads them in a
-  // browser; none when the config cannot be read (its own builders say
-  // why).
+  // spring.flutter.app.title, .description and spring.flutter.web.page.* as
+  // a released app reads them in a browser. A key it cannot read (a value
+  // only the start knows) counts as not set, by itself.
   static ({
     String? title,
     String? description,
@@ -353,37 +360,30 @@ final class WebPageLoaderBuilder implements Builder {
   _appText(
     StandardEnvironment? environment,
   ) {
-    try {
-      String? value(String key) {
+    String? value(String key) {
+      try {
         final text = environment?.getProperty(key)?.trim();
         return text == null || text.isEmpty ? null : text;
+      } on Exception {
+        return null;
       }
-
-      return (
-        title: value('spring.flutter.app.title'),
-        description: value('spring.flutter.app.description'),
-        swipeToClose:
-            value('spring.flutter.web.page.swipe-to-close')?.toLowerCase() !=
-            'false',
-        maxPixelRatio: switch (double.tryParse(
-          value('spring.flutter.web.page.max-pixel-ratio') ?? '',
-        )) {
-          final max? when max >= 1 => max,
-          _ => null,
-        },
-        translate:
-            value('spring.flutter.web.page.translate')?.toLowerCase() !=
-            'false',
-      );
-    } on Exception {
-      return (
-        title: null,
-        description: null,
-        swipeToClose: true,
-        maxPixelRatio: null,
-        translate: true,
-      );
     }
+
+    return (
+      title: value('spring.flutter.app.title'),
+      description: value('spring.flutter.app.description'),
+      swipeToClose:
+          value('spring.flutter.web.page.swipe-to-close')?.toLowerCase() !=
+          'false',
+      maxPixelRatio: switch (double.tryParse(
+        value('spring.flutter.web.page.max-pixel-ratio') ?? '',
+      )) {
+        final max? when max >= 1 => max,
+        _ => null,
+      },
+      translate:
+          value('spring.flutter.web.page.translate')?.toLowerCase() != 'false',
+    );
   }
 
   // web/_headers from spring.flutter.web.headers.*,
