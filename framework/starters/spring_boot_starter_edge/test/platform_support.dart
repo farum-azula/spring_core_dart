@@ -126,6 +126,26 @@ final class HttpFunctionClient extends FunctionClient {
     Map<String, String> headers = const {},
     List<int>? body,
   }) async {
+    for (var attempt = 1; ; attempt++) {
+      try {
+        return await _send(method, path, headers: headers, body: body);
+      } on IOException {
+        // A server that refuses a body by its size answers and closes without
+        // reading the rest, and the close may reach this client while it
+        // still writes: a broken pipe in place of the answer that was sent.
+        if (body == null || attempt == 5) {
+          rethrow;
+        }
+      }
+    }
+  }
+
+  Future<Answer> _send(
+    String method,
+    String path, {
+    required Map<String, String> headers,
+    required List<int>? body,
+  }) async {
     final request = await _client.openUrl(method, Uri.parse('$base$path'));
     request.followRedirects = false;
     headers.forEach(request.headers.set);
