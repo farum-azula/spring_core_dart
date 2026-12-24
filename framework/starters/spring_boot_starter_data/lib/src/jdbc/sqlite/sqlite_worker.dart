@@ -5,6 +5,15 @@ import 'package:spring_boot_starter_data/src/jdbc/jdbc_driver.dart';
 import 'package:spring_boot_starter_data/src/jdbc/sqlite/sqlite_binding.dart';
 import 'package:spring_boot_starter_data/src/jdbc/sqlite/sqlite_engine.dart';
 
+/// Opens the database of [request] on a worker isolate.
+///
+/// `sqlite_worker_web.dart` has the same function for the web, which has no
+/// isolates: the driver imports the one of its platform.
+Future<SqliteEngine> startSqliteWorker(
+  SqliteBinding binding,
+  SqliteOpenRequest request,
+) => WorkerSqliteEngine.start(binding, request);
+
 /// The engine that runs a connection's database on an isolate of its own, so
 /// SQLite's synchronous calls (a long query, a busy wait) hold that isolate
 /// and not the caller's: the UI isolate of a Flutter app, the event loop of a

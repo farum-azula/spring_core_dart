@@ -1459,7 +1459,8 @@ keep the calls on the UI isolate.
 | Linux | `$XDG_DATA_HOME/<app id>` |
 
 The directory is created when it is missing. Nothing is set on the web
-(that version comes later), nor in a widget test, which has no
+(a database is kept in IndexedDB there: "SQLite in a browser" in the data
+starter's README), nor in a widget test, which has no
 `path_provider` plugin (install a `PathProviderPlatform` fake to test the
 directories). [Every key](https://github.com/farum-azula/spring_dart/blob/main/docs/configuration.md#sqlite-databases).
 

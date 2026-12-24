@@ -219,7 +219,7 @@
       "default": "30s",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 441,
+      "line": 460,
       "class": "DataSourcePoolProperties"
     },
     {
@@ -229,7 +229,7 @@
       "default": "10m",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 445,
+      "line": 464,
       "class": "DataSourcePoolProperties"
     },
     {
@@ -239,7 +239,7 @@
       "default": "30m",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 449,
+      "line": 468,
       "class": "DataSourcePoolProperties"
     },
     {
@@ -249,7 +249,7 @@
       "default": 10,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 433,
+      "line": 452,
       "class": "DataSourcePoolProperties"
     },
     {
@@ -259,7 +259,7 @@
       "default": 0,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 437,
+      "line": 456,
       "class": "DataSourcePoolProperties"
     },
     {
@@ -269,7 +269,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 453,
+      "line": 472,
       "class": "DataSourcePoolProperties"
     },
     {
@@ -279,7 +279,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 412,
+      "line": 431,
       "class": "PostgresqlConfigProperties"
     },
     {
@@ -289,7 +289,7 @@
       "default": "15s",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 409,
+      "line": 428,
       "class": "PostgresqlConfigProperties"
     },
     {
@@ -299,7 +299,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 416,
+      "line": 435,
       "class": "PostgresqlConfigProperties"
     },
     {
@@ -309,7 +309,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 404,
+      "line": 423,
       "class": "PostgresqlConfigProperties"
     },
     {
@@ -319,7 +319,7 @@
       "default": "prefer",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 400,
+      "line": 419,
       "class": "PostgresqlConfigProperties"
     },
     {
@@ -329,7 +329,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 374,
+      "line": 375,
       "class": "SqliteConfigProperties"
     },
     {
@@ -339,7 +339,7 @@
       "default": 5000,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 377,
+      "line": 378,
       "class": "SqliteConfigProperties"
     },
     {
@@ -349,8 +349,18 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 382,
+      "line": 383,
       "class": "SqliteConfigProperties"
+    },
+    {
+      "name": "spring.datasource.sqlite.web.module",
+      "type": "ResourceLocation",
+      "description": "SQLite as a WebAssembly module (`sqlite3.wasm` of the releases of the `sqlite3` package). A path is beside the page (`web/` of the application); also a `resources:` file, or an `https://` address with its `sha256`. Default: `sqlite3.wasm`.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
+      "line": 401,
+      "class": "SqliteWebConfigProperties"
     },
     {
       "name": "spring.datasource.url",
@@ -409,7 +419,7 @@
       "default": "30s",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 441,
+      "line": 460,
       "class": "DataSourcePoolProperties"
     },
     {
@@ -419,7 +429,7 @@
       "default": "10m",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 445,
+      "line": 464,
       "class": "DataSourcePoolProperties"
     },
     {
@@ -429,7 +439,7 @@
       "default": "30m",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 449,
+      "line": 468,
       "class": "DataSourcePoolProperties"
     },
     {
@@ -439,7 +449,7 @@
       "default": 10,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 433,
+      "line": 452,
       "class": "DataSourcePoolProperties"
     },
     {
@@ -449,7 +459,7 @@
       "default": 0,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 437,
+      "line": 456,
       "class": "DataSourcePoolProperties"
     },
     {
@@ -459,7 +469,7 @@
       "default": true,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 453,
+      "line": 472,
       "class": "DataSourcePoolProperties"
     },
     {
@@ -469,7 +479,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 412,
+      "line": 431,
       "class": "PostgresqlConfigProperties"
     },
     {
@@ -479,7 +489,7 @@
       "default": "15s",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 409,
+      "line": 428,
       "class": "PostgresqlConfigProperties"
     },
     {
@@ -489,7 +499,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 416,
+      "line": 435,
       "class": "PostgresqlConfigProperties"
     },
     {
@@ -499,7 +509,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 404,
+      "line": 423,
       "class": "PostgresqlConfigProperties"
     },
     {
@@ -509,7 +519,7 @@
       "default": "prefer",
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 400,
+      "line": 419,
       "class": "PostgresqlConfigProperties"
     },
     {
@@ -773,7 +783,7 @@
       "default": null,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 374,
+      "line": 375,
       "class": "SqliteConfigProperties"
     },
     {
@@ -783,7 +793,7 @@
       "default": 5000,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 377,
+      "line": 378,
       "class": "SqliteConfigProperties"
     },
     {
@@ -793,8 +803,18 @@
       "default": false,
       "deprecated": null,
       "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
-      "line": 382,
+      "line": 383,
       "class": "SqliteConfigProperties"
+    },
+    {
+      "name": "spring.datasources.*.sqlite.web.module",
+      "type": "ResourceLocation",
+      "description": "SQLite as a WebAssembly module (`sqlite3.wasm` of the releases of the `sqlite3` package). A path is beside the page (`web/` of the application); also a `resources:` file, or an `https://` address with its `sha256`. Default: `sqlite3.wasm`.",
+      "default": null,
+      "deprecated": null,
+      "source": "package:spring_boot_starter_data/src/properties/data_properties.dart",
+      "line": 401,
+      "class": "SqliteWebConfigProperties"
     },
     {
       "name": "spring.datasources.*.url",
@@ -3933,5 +3953,15 @@
       ]
     }
   ],
-  "profiles": []
+  "profiles": [],
+  "locations": [
+    {
+      "name": "spring.datasource.sqlite.web.module",
+      "class": "DataSourceConfigProperties"
+    },
+    {
+      "name": "spring.datasources.*.sqlite.web.module",
+      "class": "NamedDataSourcesProperties"
+    }
+  ]
 }

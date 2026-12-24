@@ -6,8 +6,11 @@
 // one the application only reaches (through a package it lists); the driver
 // package is always the application's own.
 //
+// The glue of `sqlite3` is two libraries beside the module's, one for the web
+// and one for the other platforms: the module imports the one of its build.
+//
 // The starter and `sqlite3` are replaced by small fakes: the generated code
-// must compile against the signatures the real template uses.
+// must compile against the signatures the real templates use.
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:build/build.dart';
@@ -22,6 +25,10 @@ import '../support/real_sources.dart';
 const _template =
     'spring_boot_starter_data|'
     'lib/src/jdbc/drivers/sqlite3.dart.tmpl';
+
+const _webTemplate =
+    'spring_boot_starter_data|'
+    'lib/src/jdbc/drivers/sqlite3_web.dart.tmpl';
 
 const _starterFake = '''
 import 'package:spring_core_dart/spring_core_dart.dart';
@@ -77,6 +84,39 @@ class ConditionalOnMissingBean implements Condition {
 
   @override
   bool matches(ConditionContext context) => true;
+}
+''';
+
+const _starterWebFake = '''
+import 'dart:typed_data';
+
+import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
+
+abstract interface class SqliteWebBinding {
+  Future<SqliteWebModule> load(Uint8List module);
+}
+
+abstract interface class SqliteWebModule implements SqliteBinding {
+  Future<SqliteWebFiles> openFiles(String name, SqliteFileLocks locks);
+}
+
+abstract interface class SqliteWebFiles implements SqliteBinding {
+  Future<void> flush();
+  Future<void> close();
+  void discard();
+}
+
+final class SqliteFileLocks {
+  static const none = 0;
+  void wrote() {}
+  bool lock(Object handle, String path, int level) => true;
+  void unlock(Object handle, String path, int level) {}
+  bool isReserved(String path) => false;
+}
+
+final class SqliteWebJdbcDriver implements JdbcDriver {
+  SqliteWebJdbcDriver.inContext(this.binding, DependencyResolver beans);
+  final SqliteWebBinding binding;
 }
 ''';
 
@@ -160,6 +200,105 @@ class _Sqlite3 implements Sqlite3 {
 }
 ''';
 
+// The library of the web, which shares most types with the native one.
+const _wasmFake = '''
+import 'dart:typed_data';
+
+import 'package:sqlite3/sqlite3.dart';
+
+export 'package:sqlite3/sqlite3.dart'
+    show AllowedArgumentCount, IteratingCursor, OpenMode, SqliteException;
+
+typedef CommonDatabase = Database;
+typedef CommonPreparedStatement = PreparedStatement;
+
+abstract class WasmSqlite3 implements Sqlite3 {
+  static Future<WasmSqlite3> load(Uint8List source) =>
+      throw UnimplementedError();
+  void registerVirtualFileSystem(
+    VirtualFileSystem vfs, {
+    bool makeDefault = false,
+  });
+  void unregisterVirtualFileSystem(VirtualFileSystem vfs);
+}
+
+abstract final class SqlError {
+  static const SQLITE_BUSY = 5;
+  static const SQLITE_NOTFOUND = 12;
+}
+
+abstract final class SqlFlag {
+  static const SQLITE_OPEN_DELETEONCLOSE = 8;
+}
+
+final class VfsException implements Exception {
+  const VfsException(this.returnCode);
+  final int returnCode;
+}
+
+base class Sqlite3Filename {
+  Sqlite3Filename(this.path);
+  final String? path;
+}
+
+typedef XOpenResult = ({int outFlags, VirtualFileSystemFile file});
+
+abstract base class VirtualFileSystem {
+  VirtualFileSystem(this.name);
+  final String name;
+  XOpenResult xOpen(Sqlite3Filename path, int flags);
+  void xDelete(String path, int syncDir);
+  int xAccess(String path, int flags);
+  String xFullPathName(String path);
+  void xRandomness(Uint8List target);
+  void xSleep(Duration duration);
+  DateTime xCurrentTime();
+}
+
+abstract interface class VirtualFileSystemFile {
+  void xClose();
+  void xRead(Uint8List target, int fileOffset);
+  void xWrite(Uint8List buffer, int fileOffset);
+  void xTruncate(int size);
+  void xSync(int flags);
+  int xFileSize();
+  void xLock(int mode);
+  void xUnlock(int mode);
+  int xCheckReservedLock();
+  int get xDeviceCharacteristics;
+}
+
+extension type const SqliteFileControl(int op) implements int {}
+
+abstract interface class VirtualFileSystemFileV1
+    implements VirtualFileSystemFile {
+  int xFileControl(SqliteFileControl op, int ptr);
+  int get xSectorSize;
+}
+
+final class InMemoryFileSystem extends VirtualFileSystem {
+  InMemoryFileSystem() : super('dart-memory');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+final class IndexedDbFileSystem extends VirtualFileSystem {
+  IndexedDbFileSystem._() : super('indexeddb');
+
+  static Future<IndexedDbFileSystem> open({
+    required String dbName,
+    bool writeAutomatically = true,
+  }) => throw UnimplementedError();
+
+  Future<void> flush() async {}
+  Future<void> close() async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+''';
+
 const _scan = r'''
 import 'package:spring_core_dart/spring_core_dart.dart';
 import 'package:pkg/spring_gen/src/beans.spring.dart';
@@ -197,7 +336,9 @@ Map<String, Object> _sources({
 }) => {
   'pkg|pubspec.yaml': pubspec ?? _pubspec(),
   'spring_boot_starter_data|lib/spring_boot_starter_data.dart': _starterFake,
+  'spring_boot_starter_data|lib/sqlite_web.dart': _starterWebFake,
   'sqlite3|lib/sqlite3.dart': _sqlite3Fake,
+  'sqlite3|lib/wasm.dart': _wasmFake,
   'pkg|lib/src/beans.dart': _scan,
   'pkg|lib/src/service.dart': _service,
 };
@@ -227,6 +368,8 @@ Map<String, Object> _application({
 Future<String> _build(
   Map<String, Object> sources, {
   bool template = true,
+  bool webTemplate = true,
+  void Function(String line)? onLog,
 }) async {
   final readerWriter = TestReaderWriter(
     rootPackage: 'pkg',
@@ -248,12 +391,16 @@ Future<String> _build(
   if (!template) {
     readerWriter.testing.delete(AssetId.parse(_template));
   }
+  if (!webTemplate) {
+    readerWriter.testing.delete(AssetId.parse(_webTemplate));
+  }
   final result = await testBuilder(
     SpringBuilder(generations: packageGenerations),
     own,
     rootPackage: 'pkg',
     readerWriter: readerWriter,
     flattenOutput: true,
+    onLog: onLog == null ? null : (record) => onLog(record.message),
   );
   expect(result.errors, isEmpty);
   return moduleText(result);
@@ -267,49 +414,88 @@ void main() {
 
     setUpAll(() async => output = await _build(_sources()));
 
-    test('the glue classes are written into the module', () {
-      for (final name in [
-        r'class _$Sqlite3Binding',
-        r'class _$Sqlite3Database',
-        r'class _$Sqlite3Cursor',
-        r'_$sqlite3Guard<T>',
-      ]) {
-        expect(output, contains(name));
+    String file(String name) =>
+        moduleSources(output)['pkg|lib/spring_gen/src/$name'] ??
+        (throw StateError('$name was not written'));
+
+    String module() => file('beans.spring.dart');
+    String native() => file('beans.spring.sqlite_native.dart');
+    String web() => file('beans.spring.sqlite_web.dart');
+
+    // The prefix of the import of [library] in [source].
+    String prefix(String source, String library) => RegExp(
+      "import '${RegExp.escape(library)}'\\s+as (_i\\d+);",
+    ).firstMatch(source)![1]!;
+
+    test('the glue is in two libraries of its own, for the web and for the '
+        'other platforms', () {
+      for (final library in [native(), web()]) {
+        for (final name in [
+          r'class _$Sqlite3Binding',
+          r'class _$Sqlite3Database',
+          r'class _$Sqlite3Cursor',
+          r'_$sqlite3Guard<T>',
+        ]) {
+          expect(library, contains(name));
+        }
+        expect(library, isNot(contains('part of')));
       }
+      expect(module(), isNot(contains('Sqlite3')));
+      expect(module(), isNot(contains('package:sqlite3/')));
+      expect(native(), isNot(contains('wasm')));
+      expect(web(), isNot(contains('package:sqlite3/sqlite3.dart')));
+    });
+
+    test('the module imports the one of its platform', () {
+      expect(
+        _normalize(module()),
+        contains(
+          _normalize(
+            "import 'beans.spring.sqlite_native.dart' "
+            "if (dart.library.js_interop) 'beans.spring.sqlite_web.dart' as",
+          ),
+        ),
+      );
     });
 
     test('the symbols get the library import prefixes', () {
       expect(output, isNot(contains('{{')));
       expect(output, isNot(contains('}}')));
-      final sqlite = RegExp(
-        r"import 'package:sqlite3/sqlite3.dart' as (_i\d+);",
-      ).firstMatch(output);
-      expect(sqlite, isNotNull);
-      final starter = RegExp(
-        "import 'package:spring_boot_starter_data/"
-        r"spring_boot_starter_data.dart'\s+as (_i\d+);",
-      ).firstMatch(output);
-      expect(starter, isNotNull);
-      final s = sqlite![1];
-      final d = starter![1];
-      expect(output, contains('$s.sqlite3.open('));
-      expect(output, contains('$s.OpenMode.values.byName(mode.name)'));
-      expect(output, contains('on $s.SqliteException catch'));
-      expect(output, contains('implements $d.SqliteBinding'));
-      expect(output, contains('$d.SqlError('));
-      expect(output, contains('$d.SqliteJdbcDriver('));
+      const starter =
+          'package:spring_boot_starter_data/spring_boot_starter_data.dart';
+      final s = prefix(native(), 'package:sqlite3/sqlite3.dart');
+      final d = prefix(native(), starter);
+      expect(native(), contains('$s.sqlite3.open('));
+      expect(native(), contains('$s.OpenMode.values.byName(mode.name)'));
+      expect(native(), contains('on $s.SqliteException catch'));
+      expect(native(), contains('implements $d.SqliteBinding'));
+      expect(native(), contains('$d.SqlError('));
+      expect(native(), contains('$d.SqliteJdbcDriver('));
+      final w = prefix(web(), 'package:sqlite3/wasm.dart');
+      final b = prefix(
+        web(),
+        'package:spring_boot_starter_data/sqlite_web.dart',
+      );
+      expect(web(), contains('$w.WasmSqlite3.load('));
+      expect(web(), contains('$w.IndexedDbFileSystem.open('));
+      expect(web(), contains('implements $b.SqliteWebBinding'));
+      expect(web(), contains('$b.SqliteWebJdbcDriver.inContext('));
     });
 
     test('the documentation of the template is not copied', () {
       expect(output, isNot(contains('Placeholder syntax')));
       expect(output, isNot(contains('NOT a Dart library')));
+      expect(output, isNot(contains('this is NOT')));
     });
 
     test('a JdbcDriver bean definition, once per bean name', () {
-      final code = _normalize(output);
+      final code = _normalize(module());
       expect(code, contains("name:r'sqlite3JdbcDriver'"));
       expect(code, contains('BeanDefinition<'));
-      expect(code, contains(r'create:(r)=>_$sqlite3JdbcDriver()'));
+      expect(
+        code,
+        contains(RegExp(r'create:\(r\)=>_i\d+\.sqlite3JdbcDriver\(r\)')),
+      );
       expect(code, contains(".named(r'sqlite3JdbcDriver')"));
       expect(code, contains('JdbcDriver],'));
       expect(RegExp(r'JdbcDriver>\(').allMatches(output), hasLength(1));
@@ -322,22 +508,79 @@ void main() {
             key: value as String,
           ...moduleSources(output),
         },
-        (resolver) async {
-          final library = await resolver.libraryFor(
-            AssetId('pkg', 'lib/spring_gen/src/beans.spring.dart'),
-          );
-          final result = await moduleErrors(library);
-          return [
-            if (result case ErrorsResult(:final diagnostics))
+        (resolver) async => [
+          for (final name in [
+            'beans.spring.dart',
+            'beans.spring.sqlite_native.dart',
+            'beans.spring.sqlite_web.dart',
+          ])
+            if (await moduleErrors(
+                  await resolver.libraryFor(
+                    AssetId('pkg', 'lib/spring_gen/src/$name'),
+                  ),
+                )
+                case ErrorsResult(:final diagnostics))
               for (final diagnostic in diagnostics)
-                if (diagnostic.severity == Severity.error) diagnostic.message,
-          ];
-        },
+                if (diagnostic.severity == Severity.error)
+                  '$name: ${diagnostic.message}',
+        ],
         rootPackage: 'pkg',
         resolverFor: 'pkg|lib/spring_gen/src/beans.spring.dart',
         readAllSourcesFromFilesystem: true,
       );
       expect(errors, isEmpty);
+    });
+  });
+
+  test('with a starter that has no web template yet: the glue is in the '
+      'module', () async {
+    final output = await _build(_sources(), webTemplate: false);
+    expect(
+      moduleSources(output).keys.where((path) => path.contains('sqlite')),
+      isEmpty,
+    );
+    expect(output, contains(r'class _$Sqlite3Binding'));
+    expect(
+      _normalize(output),
+      contains(r'create:(r)=>_$sqlite3JdbcDriver()'),
+    );
+    expect(output, isNot(contains('dart.library')));
+  });
+
+  group('with a sqlite3', () {
+    // What was written over sqlite3 [version], and what the build said of it.
+    Future<(String, List<String>)> built(String version) async {
+      final logged = <String>[];
+      final output = await _build(
+        _sources()
+          ..['sqlite3|pubspec.yaml'] = 'name: sqlite3\nversion: $version\n',
+        onLog: logged.add,
+      );
+      return (output, [...logged.where((line) => line.contains('sqlite3'))]);
+    }
+
+    test('too old for the web: the native glue only, and a line that names '
+        'the version to upgrade to', () async {
+      final (output, logged) = await built('3.7.9');
+      expect(
+        moduleSources(output).keys.where((path) => path.contains('sqlite')),
+        isEmpty,
+      );
+      expect(output, contains(r'class _$Sqlite3Binding'));
+      expect(output, isNot(contains('wasm.dart')));
+      expect(
+        logged.single,
+        allOf(contains('sqlite3 3.7.9'), contains('sqlite3 3.8.0 or later')),
+      );
+    });
+
+    test('of the first version the web needs: both, and no word', () async {
+      final (output, logged) = await built('3.8.0');
+      expect(
+        moduleSources(output).keys.where((path) => path.contains('sqlite')),
+        hasLength(2),
+      );
+      expect(logged, isEmpty);
     });
   });
 
@@ -350,6 +593,11 @@ void main() {
       expect(output, isNot(contains('sqlite3')));
       expect(output, isNot(contains('Sqlite3')));
       expect(output, isNot(contains('JdbcDriver')));
+      expect(output, isNot(contains('dart.library')));
+      expect(
+        moduleSources(output).keys.where((path) => path.contains('sqlite')),
+        isEmpty,
+      );
     }
 
     test('without sqlite3 among the dependencies', () async {

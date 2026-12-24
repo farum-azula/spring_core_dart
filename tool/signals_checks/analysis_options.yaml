@@ -8,6 +8,7 @@ analyzer:
     - "**/*.spring.dart"
     - build/**
     - android/**
+    - web/**
   language:
     strict-casts: true
     strict-raw-types: true

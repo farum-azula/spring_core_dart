@@ -1,0 +1,3 @@
+spring:
+  datasource:
+    url: sqlite:file:notes.db

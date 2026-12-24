@@ -168,6 +168,38 @@ jobs:
           go install github.com/google/osv-scanner/v2/cmd/osv-scanner@latest
           "$(go env GOPATH)/bin/osv-scanner" scan --lockfile=pubspec.lock
 
+  # Every package, on every change: the tags of the six platforms and
+  # is:wasm-ready as pub.dev will show them. What compiles is not what it
+  # shows: it reads them from the imports and the pubspec. What a package
+  # does not support is named with the reason in
+  # tool/pub_dev_tags/lib/exceptions.dart.
+  platforms:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Flutter SDK (stable)
+        run: |
+          git clone https://github.com/flutter/flutter.git --branch stable --depth 1 "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Install dependencies
+        run: |
+          flutter --version
+          dart pub get
+          (cd tool/pub_dev_tags && dart pub get)
+
+      - name: The check itself
+        working-directory: tool/pub_dev_tags
+        run: |
+          dart analyze --fatal-infos
+          dart test
+
+      - name: Every package supports every platform and WebAssembly
+        run: dart run tool/pub_dev_tags/bin/pub_dev_tags.dart
+
   # Fast checks of the whole repository (every change).
   check:
     runs-on: ubuntu-26.04
@@ -968,6 +1000,18 @@ jobs:
         if: needs.changes.outputs.flutter_signals == 'true' || contains(needs.changes.outputs.packages, 'spring_security_core') || contains(needs.changes.outputs.packages, 'spring_boot_starter_data') || contains(needs.changes.outputs.packages, 'spring_boot_starter_cache') || contains(needs.changes.outputs.packages, 'spring_core_dart')
         working-directory: tool/signals_checks
         run: flutter test
+
+      # SQLite in a browser: the driver over a real IndexedDB and real Web
+      # Locks, and an application with its generated code, with both
+      # compilers; then a Flutter app that lists the data starter and
+      # sqlite3, built for the web. The module is downloaded and checked
+      # against the SHA-256 the resolved sqlite3 package lists.
+      - name: SQLite in a browser
+        if: needs.changes.outputs.flutter_signals == 'true' || contains(needs.changes.outputs.packages, 'spring_boot_starter_data') || contains(needs.changes.outputs.packages, 'spring_core_dart')
+        run: |
+          dart run tool/sqlite_wasm.dart
+          (cd framework/starters/spring_boot_starter_data && dart test -p chrome -c dart2js,dart2wasm test/sqlite/web)
+          (cd tool/signals_checks && flutter build web --release --wasm)
 
       # The showcase as an app, its scenes as placeholders. Its device
       # test (integration_test/, the scenes drawing) needs a GPU and is

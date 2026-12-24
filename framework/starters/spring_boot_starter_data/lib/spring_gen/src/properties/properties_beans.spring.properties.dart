@@ -9,10 +9,11 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'package:spring_boot_dart/spring_boot_dart.dart' as _i6;
-import 'package:spring_boot_dart/src/annotations.dart' as _i7;
+import 'package:spring_boot_dart/spring_boot_dart.dart' as _i7;
+import 'package:spring_boot_dart/src/annotations.dart' as _i8;
+import 'package:spring_boot_dart/src/properties/resource_location.dart' as _i5;
 import 'package:spring_boot_starter_data/src/jdbc/postgres/postgres_jdbc_driver.dart'
-    as _i5;
+    as _i6;
 import 'package:spring_boot_starter_data/src/properties/data_properties.dart'
     as _i1;
 import 'package:spring_boot_starter_data/src/schema/database_initializer.dart'
@@ -262,25 +263,37 @@ _i1.DataSourcePoolProperties _$create82(
 Object? _$get83(_i1.SqliteConfigProperties object) => object.baseDirectory;
 Object? _$get84(_i1.SqliteConfigProperties object) => object.busyTimeout;
 Object? _$get85(_i1.SqliteConfigProperties object) => object.isolate;
-_i1.SqliteConfigProperties _$create86(
+Object? _$get86(_i1.SqliteConfigProperties object) => object.web;
+_i1.SqliteConfigProperties _$create87(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.SqliteConfigProperties(
   baseDirectory: named.argumentOr(#baseDirectory, null),
   busyTimeout: named.argumentOr(#busyTimeout, 5000),
   isolate: named.argumentOr(#isolate, false),
+  web: named.argumentOr(#web, const _i1.SqliteWebConfigProperties()),
 );
-Object? _$get87(_i1.PostgresqlConfigProperties object) => object.sslmode;
-Object? _$get88(_i1.PostgresqlConfigProperties object) => object.sslRootCert;
-Object? _$get89(_i1.PostgresqlConfigProperties object) => object.connectTimeout;
-Object? _$get90(_i1.PostgresqlConfigProperties object) =>
+Object? _$get88(_i1.SqliteWebConfigProperties object) => object.module;
+_i1.SqliteWebConfigProperties _$create89(
+  List<Object?> positional,
+  Map<Symbol, Object?> named,
+) => _i1.SqliteWebConfigProperties(
+  module: named.argumentOr(
+    #module,
+    const _i5.ResourceLocation(location: r'sqlite3.wasm'),
+  ),
+);
+Object? _$get90(_i1.PostgresqlConfigProperties object) => object.sslmode;
+Object? _$get91(_i1.PostgresqlConfigProperties object) => object.sslRootCert;
+Object? _$get92(_i1.PostgresqlConfigProperties object) => object.connectTimeout;
+Object? _$get93(_i1.PostgresqlConfigProperties object) =>
     object.applicationName;
-Object? _$get91(_i1.PostgresqlConfigProperties object) => object.searchPath;
-_i1.PostgresqlConfigProperties _$create92(
+Object? _$get94(_i1.PostgresqlConfigProperties object) => object.searchPath;
+_i1.PostgresqlConfigProperties _$create95(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.PostgresqlConfigProperties(
-  sslmode: named.argumentOr(#sslmode, _i5.PostgresSslSetting.prefer),
+  sslmode: named.argumentOr(#sslmode, _i6.PostgresSslSetting.prefer),
   sslRootCert: named.argumentOr(#sslRootCert, null),
   connectTimeout: named.argumentOr(
     #connectTimeout,
@@ -289,23 +302,23 @@ _i1.PostgresqlConfigProperties _$create92(
   applicationName: named.argumentOr(#applicationName, null),
   searchPath: named.argumentOr(#searchPath, null),
 );
-Object? _$get93(_i1.NamedDataSourcesProperties object) => object.datasources;
-_i1.NamedDataSourcesProperties _$create94(
+Object? _$get96(_i1.NamedDataSourcesProperties object) => object.datasources;
+_i1.NamedDataSourcesProperties _$create97(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.NamedDataSourcesProperties(
   datasources: named.argumentOr(#datasources, null),
 );
-Object? _$get95(_i1.NamedDataSourceProperties object) => object.url;
-Object? _$get96(_i1.NamedDataSourceProperties object) => object.username;
-Object? _$get97(_i1.NamedDataSourceProperties object) => object.password;
-Object? _$get98(_i1.NamedDataSourceProperties object) => object.driver;
-Object? _$get99(_i1.NamedDataSourceProperties object) => object.pool;
-Object? _$get100(_i1.NamedDataSourceProperties object) => object.sqlite;
-Object? _$get101(_i1.NamedDataSourceProperties object) => object.postgresql;
-Object? _$get102(_i1.NamedDataSourceProperties object) => object.sql;
-Object? _$get103(_i1.NamedDataSourceProperties object) => object.data;
-_i1.NamedDataSourceProperties _$create104(
+Object? _$get98(_i1.NamedDataSourceProperties object) => object.url;
+Object? _$get99(_i1.NamedDataSourceProperties object) => object.username;
+Object? _$get100(_i1.NamedDataSourceProperties object) => object.password;
+Object? _$get101(_i1.NamedDataSourceProperties object) => object.driver;
+Object? _$get102(_i1.NamedDataSourceProperties object) => object.pool;
+Object? _$get103(_i1.NamedDataSourceProperties object) => object.sqlite;
+Object? _$get104(_i1.NamedDataSourceProperties object) => object.postgresql;
+Object? _$get105(_i1.NamedDataSourceProperties object) => object.sql;
+Object? _$get106(_i1.NamedDataSourceProperties object) => object.data;
+_i1.NamedDataSourceProperties _$create107(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.NamedDataSourceProperties(
@@ -322,15 +335,15 @@ _i1.NamedDataSourceProperties _$create104(
   sql: named.argumentOr(#sql, const _i1.SqlProperties()),
   data: named.argumentOr(#data, const _i1.NamedDataProperties()),
 );
-Object? _$get105(_i1.NamedDataProperties object) => object.jdbc;
-_i1.NamedDataProperties _$create106(
+Object? _$get108(_i1.NamedDataProperties object) => object.jdbc;
+_i1.NamedDataProperties _$create109(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.NamedDataProperties(
   jdbc: named.argumentOr(#jdbc, const _i1.NamedDataJdbcProperties()),
 );
-Object? _$get107(_i1.NamedDataJdbcProperties object) => object.schema;
-_i1.NamedDataJdbcProperties _$create108(
+Object? _$get110(_i1.NamedDataJdbcProperties object) => object.schema;
+_i1.NamedDataJdbcProperties _$create111(
   List<Object?> positional,
   Map<Symbol, Object?> named,
 ) => _i1.NamedDataJdbcProperties(
@@ -340,64 +353,64 @@ _i1.NamedDataJdbcProperties _$create108(
 /// The binding of the `@ConfigurationProperties` classes of the module
 /// `dataConfigBeans`: the descriptions only its binder uses. The module hands
 /// them to the context.
-List<_i6.Introspection<Object>>
+List<_i7.Introspection<Object>>
 get $dataConfigBeansPropertiesIntrospections => [
-  const _i6.Introspection<_i1.DataProperties>(
+  const _i7.Introspection<_i1.DataProperties>(
     className: r'DataProperties',
     properties: [
-      _i6.IntrospectedProperty<_i1.DataProperties>(
+      _i7.IntrospectedProperty<_i1.DataProperties>(
         r'store',
         nullable: true,
-        typeInfo: _i6.ClassType<String>(nullable: true),
+        typeInfo: _i7.ClassType<String>(nullable: true),
         get: _$get0,
       ),
-      _i6.IntrospectedProperty<_i1.DataProperties>(
+      _i7.IntrospectedProperty<_i1.DataProperties>(
         r'jdbc',
-        typeInfo: _i6.ClassType<_i1.DataJdbcProperties>(),
+        typeInfo: _i7.ClassType<_i1.DataJdbcProperties>(),
         get: _$get1,
       ),
-      _i6.IntrospectedProperty<_i1.DataProperties>(
+      _i7.IntrospectedProperty<_i1.DataProperties>(
         r'memory',
-        typeInfo: _i6.ClassType<_i1.DataMemoryProperties>(),
+        typeInfo: _i7.ClassType<_i1.DataMemoryProperties>(),
         get: _$get2,
       ),
-      _i6.IntrospectedProperty<_i1.DataProperties>(
+      _i7.IntrospectedProperty<_i1.DataProperties>(
         r'web',
-        typeInfo: _i6.ClassType<_i1.DataWebProperties>(),
+        typeInfo: _i7.ClassType<_i1.DataWebProperties>(),
         get: _$get3,
       ),
     ],
     annotations: [
-      _i6.ConfigurationProperties(r'spring.data', ignoreInvalidFields: true),
+      _i7.ConfigurationProperties(r'spring.data', ignoreInvalidFields: true),
     ],
     library:
         r'package:spring_boot_starter_data/src/properties/data_properties.dart',
-    parts: {_i6.IntrospectionPart.read, _i6.IntrospectionPart.write},
+    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
     instantiate: _i1.DataProperties.new,
-    constructor: _i6.IntrospectedConstructor<_i1.DataProperties>(
+    constructor: _i7.IntrospectedConstructor<_i1.DataProperties>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'store',
-          type: _i6.ClassType<String>(nullable: true),
+          type: _i7.ClassType<String>(nullable: true),
           symbol: #store,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'jdbc',
-          type: _i6.ClassType<_i1.DataJdbcProperties>(),
+          type: _i7.ClassType<_i1.DataJdbcProperties>(),
           symbol: #jdbc,
           hasDefaultValue: true,
           defaultValue: _i1.DataJdbcProperties(),
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'memory',
-          type: _i6.ClassType<_i1.DataMemoryProperties>(),
+          type: _i7.ClassType<_i1.DataMemoryProperties>(),
           symbol: #memory,
           hasDefaultValue: true,
           defaultValue: _i1.DataMemoryProperties(),
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'web',
-          type: _i6.ClassType<_i1.DataWebProperties>(),
+          type: _i7.ClassType<_i1.DataWebProperties>(),
           symbol: #web,
           hasDefaultValue: true,
           defaultValue: _i1.DataWebProperties(),
@@ -406,95 +419,95 @@ get $dataConfigBeansPropertiesIntrospections => [
       create: _$create4,
     ),
   ),
-  const _i6.Introspection<_i1.DataJdbcProperties>(
+  const _i7.Introspection<_i1.DataJdbcProperties>(
     className: r'DataJdbcProperties',
     properties: [
-      _i6.IntrospectedProperty<_i1.DataJdbcProperties>(
+      _i7.IntrospectedProperty<_i1.DataJdbcProperties>(
         r'schema',
-        typeInfo: _i6.EnumType<_i2.SchemaMode>(_i2.SchemaMode.values),
+        typeInfo: _i7.EnumType<_i2.SchemaMode>(_i2.SchemaMode.values),
         get: _$get5,
       ),
-      _i6.IntrospectedProperty<_i1.DataJdbcProperties>(
+      _i7.IntrospectedProperty<_i1.DataJdbcProperties>(
         r'showSql',
-        typeInfo: _i6.ClassType<bool>(),
+        typeInfo: _i7.ClassType<bool>(),
         get: _$get6,
       ),
-      _i6.IntrospectedProperty<_i1.DataJdbcProperties>(
+      _i7.IntrospectedProperty<_i1.DataJdbcProperties>(
         r'formatSql',
-        typeInfo: _i6.ClassType<bool>(),
+        typeInfo: _i7.ClassType<bool>(),
         get: _$get7,
       ),
-      _i6.IntrospectedProperty<_i1.DataJdbcProperties>(
+      _i7.IntrospectedProperty<_i1.DataJdbcProperties>(
         r'showParameters',
-        typeInfo: _i6.ClassType<bool>(),
+        typeInfo: _i7.ClassType<bool>(),
         get: _$get8,
       ),
-      _i6.IntrospectedProperty<_i1.DataJdbcProperties>(
+      _i7.IntrospectedProperty<_i1.DataJdbcProperties>(
         r'slowQueryThreshold',
         nullable: true,
-        typeInfo: _i6.ClassType<Duration>(nullable: true),
+        typeInfo: _i7.ClassType<Duration>(nullable: true),
         get: _$get9,
       ),
-      _i6.IntrospectedProperty<_i1.DataJdbcProperties>(
+      _i7.IntrospectedProperty<_i1.DataJdbcProperties>(
         r'rateLimit',
-        typeInfo: _i6.ClassType<_i1.DataJdbcRateLimitProperties>(),
+        typeInfo: _i7.ClassType<_i1.DataJdbcRateLimitProperties>(),
         get: _$get10,
       ),
-      _i6.IntrospectedProperty<_i1.DataJdbcProperties>(
+      _i7.IntrospectedProperty<_i1.DataJdbcProperties>(
         r'lockRegistry',
-        typeInfo: _i6.ClassType<_i1.DataJdbcLockRegistryProperties>(),
+        typeInfo: _i7.ClassType<_i1.DataJdbcLockRegistryProperties>(),
         get: _$get11,
       ),
     ],
     library:
         r'package:spring_boot_starter_data/src/properties/data_properties.dart',
-    parts: {_i6.IntrospectionPart.read, _i6.IntrospectionPart.write},
+    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
     instantiate: _i1.DataJdbcProperties.new,
-    constructor: _i6.IntrospectedConstructor<_i1.DataJdbcProperties>(
+    constructor: _i7.IntrospectedConstructor<_i1.DataJdbcProperties>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'schema',
-          type: _i6.EnumType<_i2.SchemaMode>(_i2.SchemaMode.values),
+          type: _i7.EnumType<_i2.SchemaMode>(_i2.SchemaMode.values),
           symbol: #schema,
           hasDefaultValue: true,
           defaultValue: _i2.SchemaMode.validate,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'showSql',
-          type: _i6.ClassType<bool>(),
+          type: _i7.ClassType<bool>(),
           symbol: #showSql,
           hasDefaultValue: true,
           defaultValue: false,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'formatSql',
-          type: _i6.ClassType<bool>(),
+          type: _i7.ClassType<bool>(),
           symbol: #formatSql,
           hasDefaultValue: true,
           defaultValue: false,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'showParameters',
-          type: _i6.ClassType<bool>(),
+          type: _i7.ClassType<bool>(),
           symbol: #showParameters,
           hasDefaultValue: true,
           defaultValue: false,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'slowQueryThreshold',
-          type: _i6.ClassType<Duration>(nullable: true),
+          type: _i7.ClassType<Duration>(nullable: true),
           symbol: #slowQueryThreshold,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'rateLimit',
-          type: _i6.ClassType<_i1.DataJdbcRateLimitProperties>(),
+          type: _i7.ClassType<_i1.DataJdbcRateLimitProperties>(),
           symbol: #rateLimit,
           hasDefaultValue: true,
           defaultValue: _i1.DataJdbcRateLimitProperties(),
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'lockRegistry',
-          type: _i6.ClassType<_i1.DataJdbcLockRegistryProperties>(),
+          type: _i7.ClassType<_i1.DataJdbcLockRegistryProperties>(),
           symbol: #lockRegistry,
           hasDefaultValue: true,
           defaultValue: _i1.DataJdbcLockRegistryProperties(),
@@ -503,74 +516,74 @@ get $dataConfigBeansPropertiesIntrospections => [
       create: _$create12,
     ),
   ),
-  const _i6.Introspection<_i1.DataJdbcRateLimitProperties>(
+  const _i7.Introspection<_i1.DataJdbcRateLimitProperties>(
     className: r'DataJdbcRateLimitProperties',
     properties: [
-      _i6.IntrospectedProperty<_i1.DataJdbcRateLimitProperties>(
+      _i7.IntrospectedProperty<_i1.DataJdbcRateLimitProperties>(
         r'table',
-        typeInfo: _i6.ClassType<String>(),
+        typeInfo: _i7.ClassType<String>(),
         get: _$get13,
       ),
-      _i6.IntrospectedProperty<_i1.DataJdbcRateLimitProperties>(
+      _i7.IntrospectedProperty<_i1.DataJdbcRateLimitProperties>(
         r'createTable',
         nullable: true,
-        typeInfo: _i6.ClassType<bool>(nullable: true),
+        typeInfo: _i7.ClassType<bool>(nullable: true),
         get: _$get14,
       ),
     ],
     library:
         r'package:spring_boot_starter_data/src/properties/data_properties.dart',
-    parts: {_i6.IntrospectionPart.read, _i6.IntrospectionPart.write},
+    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
     instantiate: _i1.DataJdbcRateLimitProperties.new,
-    constructor: _i6.IntrospectedConstructor<_i1.DataJdbcRateLimitProperties>(
+    constructor: _i7.IntrospectedConstructor<_i1.DataJdbcRateLimitProperties>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'table',
-          type: _i6.ClassType<String>(),
+          type: _i7.ClassType<String>(),
           symbol: #table,
           hasDefaultValue: true,
           defaultValue: r'rate_limit',
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'createTable',
-          type: _i6.ClassType<bool>(nullable: true),
+          type: _i7.ClassType<bool>(nullable: true),
           symbol: #createTable,
         ),
       ],
       create: _$create15,
     ),
   ),
-  const _i6.Introspection<_i1.DataJdbcLockRegistryProperties>(
+  const _i7.Introspection<_i1.DataJdbcLockRegistryProperties>(
     className: r'DataJdbcLockRegistryProperties',
     properties: [
-      _i6.IntrospectedProperty<_i1.DataJdbcLockRegistryProperties>(
+      _i7.IntrospectedProperty<_i1.DataJdbcLockRegistryProperties>(
         r'table',
-        typeInfo: _i6.ClassType<String>(),
+        typeInfo: _i7.ClassType<String>(),
         get: _$get16,
       ),
-      _i6.IntrospectedProperty<_i1.DataJdbcLockRegistryProperties>(
+      _i7.IntrospectedProperty<_i1.DataJdbcLockRegistryProperties>(
         r'initializeSchema',
-        typeInfo: _i6.EnumType<_i3.SqlInitMode>(_i3.SqlInitMode.values),
+        typeInfo: _i7.EnumType<_i3.SqlInitMode>(_i3.SqlInitMode.values),
         get: _$get17,
       ),
     ],
     library:
         r'package:spring_boot_starter_data/src/properties/data_properties.dart',
-    parts: {_i6.IntrospectionPart.read, _i6.IntrospectionPart.write},
+    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
     instantiate: _i1.DataJdbcLockRegistryProperties.new,
     constructor:
-        _i6.IntrospectedConstructor<_i1.DataJdbcLockRegistryProperties>(
+        _i7.IntrospectedConstructor<_i1.DataJdbcLockRegistryProperties>(
           parameters: [
-            _i6.IntrospectedParameter(
+            _i7.IntrospectedParameter(
               r'table',
-              type: _i6.ClassType<String>(),
+              type: _i7.ClassType<String>(),
               symbol: #table,
               hasDefaultValue: true,
               defaultValue: r'spring_lock',
             ),
-            _i6.IntrospectedParameter(
+            _i7.IntrospectedParameter(
               r'initializeSchema',
-              type: _i6.EnumType<_i3.SqlInitMode>(_i3.SqlInitMode.values),
+              type: _i7.EnumType<_i3.SqlInitMode>(_i3.SqlInitMode.values),
               symbol: #initializeSchema,
               hasDefaultValue: true,
               defaultValue: _i3.SqlInitMode.embedded,
@@ -579,24 +592,24 @@ get $dataConfigBeansPropertiesIntrospections => [
           create: _$create18,
         ),
   ),
-  const _i6.Introspection<_i1.DataMemoryProperties>(
+  const _i7.Introspection<_i1.DataMemoryProperties>(
     className: r'DataMemoryProperties',
     properties: [
-      _i6.IntrospectedProperty<_i1.DataMemoryProperties>(
+      _i7.IntrospectedProperty<_i1.DataMemoryProperties>(
         r'lockTimeout',
-        typeInfo: _i6.ClassType<Duration>(),
+        typeInfo: _i7.ClassType<Duration>(),
         get: _$get19,
       ),
     ],
     library:
         r'package:spring_boot_starter_data/src/properties/data_properties.dart',
-    parts: {_i6.IntrospectionPart.read, _i6.IntrospectionPart.write},
+    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
     instantiate: _i1.DataMemoryProperties.new,
-    constructor: _i6.IntrospectedConstructor<_i1.DataMemoryProperties>(
+    constructor: _i7.IntrospectedConstructor<_i1.DataMemoryProperties>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'lockTimeout',
-          type: _i6.ClassType<Duration>(),
+          type: _i7.ClassType<Duration>(),
           symbol: #lockTimeout,
           hasDefaultValue: true,
           defaultValue: Duration(seconds: 10),
@@ -605,36 +618,36 @@ get $dataConfigBeansPropertiesIntrospections => [
       create: _$create20,
     ),
   ),
-  const _i6.Introspection<_i1.DataWebProperties>(
+  const _i7.Introspection<_i1.DataWebProperties>(
     className: r'DataWebProperties',
     properties: [
-      _i6.IntrospectedProperty<_i1.DataWebProperties>(
+      _i7.IntrospectedProperty<_i1.DataWebProperties>(
         r'pageable',
-        typeInfo: _i6.ClassType<_i1.DataPageableProperties>(),
+        typeInfo: _i7.ClassType<_i1.DataPageableProperties>(),
         get: _$get21,
       ),
-      _i6.IntrospectedProperty<_i1.DataWebProperties>(
+      _i7.IntrospectedProperty<_i1.DataWebProperties>(
         r'sort',
-        typeInfo: _i6.ClassType<_i1.DataSortProperties>(),
+        typeInfo: _i7.ClassType<_i1.DataSortProperties>(),
         get: _$get22,
       ),
     ],
     library:
         r'package:spring_boot_starter_data/src/properties/data_properties.dart',
-    parts: {_i6.IntrospectionPart.read, _i6.IntrospectionPart.write},
+    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
     instantiate: _i1.DataWebProperties.new,
-    constructor: _i6.IntrospectedConstructor<_i1.DataWebProperties>(
+    constructor: _i7.IntrospectedConstructor<_i1.DataWebProperties>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'pageable',
-          type: _i6.ClassType<_i1.DataPageableProperties>(),
+          type: _i7.ClassType<_i1.DataPageableProperties>(),
           symbol: #pageable,
           hasDefaultValue: true,
           defaultValue: _i1.DataPageableProperties(),
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'sort',
-          type: _i6.ClassType<_i1.DataSortProperties>(),
+          type: _i7.ClassType<_i1.DataSortProperties>(),
           symbol: #sort,
           hasDefaultValue: true,
           defaultValue: _i1.DataSortProperties(),
@@ -643,96 +656,96 @@ get $dataConfigBeansPropertiesIntrospections => [
       create: _$create23,
     ),
   ),
-  const _i6.Introspection<_i1.DataPageableProperties>(
+  const _i7.Introspection<_i1.DataPageableProperties>(
     className: r'DataPageableProperties',
     properties: [
-      _i6.IntrospectedProperty<_i1.DataPageableProperties>(
+      _i7.IntrospectedProperty<_i1.DataPageableProperties>(
         r'defaultPageSize',
-        typeInfo: _i6.ClassType<int>(),
+        typeInfo: _i7.ClassType<int>(),
         get: _$get24,
       ),
-      _i6.IntrospectedProperty<_i1.DataPageableProperties>(
+      _i7.IntrospectedProperty<_i1.DataPageableProperties>(
         r'maxPageSize',
-        typeInfo: _i6.ClassType<int>(),
+        typeInfo: _i7.ClassType<int>(),
         get: _$get25,
       ),
-      _i6.IntrospectedProperty<_i1.DataPageableProperties>(
+      _i7.IntrospectedProperty<_i1.DataPageableProperties>(
         r'oneIndexedParameters',
-        typeInfo: _i6.ClassType<bool>(),
+        typeInfo: _i7.ClassType<bool>(),
         get: _$get26,
       ),
-      _i6.IntrospectedProperty<_i1.DataPageableProperties>(
+      _i7.IntrospectedProperty<_i1.DataPageableProperties>(
         r'pageParameter',
-        typeInfo: _i6.ClassType<String>(),
+        typeInfo: _i7.ClassType<String>(),
         get: _$get27,
       ),
-      _i6.IntrospectedProperty<_i1.DataPageableProperties>(
+      _i7.IntrospectedProperty<_i1.DataPageableProperties>(
         r'sizeParameter',
-        typeInfo: _i6.ClassType<String>(),
+        typeInfo: _i7.ClassType<String>(),
         get: _$get28,
       ),
-      _i6.IntrospectedProperty<_i1.DataPageableProperties>(
+      _i7.IntrospectedProperty<_i1.DataPageableProperties>(
         r'prefix',
-        typeInfo: _i6.ClassType<String>(),
+        typeInfo: _i7.ClassType<String>(),
         get: _$get29,
       ),
-      _i6.IntrospectedProperty<_i1.DataPageableProperties>(
+      _i7.IntrospectedProperty<_i1.DataPageableProperties>(
         r'qualifierDelimiter',
-        typeInfo: _i6.ClassType<String>(),
+        typeInfo: _i7.ClassType<String>(),
         get: _$get30,
       ),
     ],
     library:
         r'package:spring_boot_starter_data/src/properties/data_properties.dart',
-    parts: {_i6.IntrospectionPart.read, _i6.IntrospectionPart.write},
+    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
     instantiate: _i1.DataPageableProperties.new,
-    constructor: _i6.IntrospectedConstructor<_i1.DataPageableProperties>(
+    constructor: _i7.IntrospectedConstructor<_i1.DataPageableProperties>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'defaultPageSize',
-          type: _i6.ClassType<int>(),
+          type: _i7.ClassType<int>(),
           symbol: #defaultPageSize,
           hasDefaultValue: true,
           defaultValue: 20,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'maxPageSize',
-          type: _i6.ClassType<int>(),
+          type: _i7.ClassType<int>(),
           symbol: #maxPageSize,
           hasDefaultValue: true,
           defaultValue: 2000,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'oneIndexedParameters',
-          type: _i6.ClassType<bool>(),
+          type: _i7.ClassType<bool>(),
           symbol: #oneIndexedParameters,
           hasDefaultValue: true,
           defaultValue: false,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'pageParameter',
-          type: _i6.ClassType<String>(),
+          type: _i7.ClassType<String>(),
           symbol: #pageParameter,
           hasDefaultValue: true,
           defaultValue: r'page',
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'sizeParameter',
-          type: _i6.ClassType<String>(),
+          type: _i7.ClassType<String>(),
           symbol: #sizeParameter,
           hasDefaultValue: true,
           defaultValue: r'size',
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'prefix',
-          type: _i6.ClassType<String>(),
+          type: _i7.ClassType<String>(),
           symbol: #prefix,
           hasDefaultValue: true,
           defaultValue: r'',
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'qualifierDelimiter',
-          type: _i6.ClassType<String>(),
+          type: _i7.ClassType<String>(),
           symbol: #qualifierDelimiter,
           hasDefaultValue: true,
           defaultValue: r'_',
@@ -741,24 +754,24 @@ get $dataConfigBeansPropertiesIntrospections => [
       create: _$create31,
     ),
   ),
-  const _i6.Introspection<_i1.DataSortProperties>(
+  const _i7.Introspection<_i1.DataSortProperties>(
     className: r'DataSortProperties',
     properties: [
-      _i6.IntrospectedProperty<_i1.DataSortProperties>(
+      _i7.IntrospectedProperty<_i1.DataSortProperties>(
         r'sortParameter',
-        typeInfo: _i6.ClassType<String>(),
+        typeInfo: _i7.ClassType<String>(),
         get: _$get32,
       ),
     ],
     library:
         r'package:spring_boot_starter_data/src/properties/data_properties.dart',
-    parts: {_i6.IntrospectionPart.read, _i6.IntrospectionPart.write},
+    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
     instantiate: _i1.DataSortProperties.new,
-    constructor: _i6.IntrospectedConstructor<_i1.DataSortProperties>(
+    constructor: _i7.IntrospectedConstructor<_i1.DataSortProperties>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'sortParameter',
-          type: _i6.ClassType<String>(),
+          type: _i7.ClassType<String>(),
           symbol: #sortParameter,
           hasDefaultValue: true,
           defaultValue: r'sort',
@@ -767,27 +780,27 @@ get $dataConfigBeansPropertiesIntrospections => [
       create: _$create33,
     ),
   ),
-  const _i6.Introspection<_i1.JdbcProperties>(
+  const _i7.Introspection<_i1.JdbcProperties>(
     className: r'JdbcProperties',
     properties: [
-      _i6.IntrospectedProperty<_i1.JdbcProperties>(
+      _i7.IntrospectedProperty<_i1.JdbcProperties>(
         r'template',
-        typeInfo: _i6.ClassType<_i1.JdbcTemplateProperties>(),
+        typeInfo: _i7.ClassType<_i1.JdbcTemplateProperties>(),
         get: _$get34,
       ),
     ],
     annotations: [
-      _i6.ConfigurationProperties(r'spring.jdbc', ignoreInvalidFields: true),
+      _i7.ConfigurationProperties(r'spring.jdbc', ignoreInvalidFields: true),
     ],
     library:
         r'package:spring_boot_starter_data/src/properties/data_properties.dart',
-    parts: {_i6.IntrospectionPart.read, _i6.IntrospectionPart.write},
+    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
     instantiate: _i1.JdbcProperties.new,
-    constructor: _i6.IntrospectedConstructor<_i1.JdbcProperties>(
+    constructor: _i7.IntrospectedConstructor<_i1.JdbcProperties>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'template',
-          type: _i6.ClassType<_i1.JdbcTemplateProperties>(),
+          type: _i7.ClassType<_i1.JdbcTemplateProperties>(),
           symbol: #template,
           hasDefaultValue: true,
           defaultValue: _i1.JdbcTemplateProperties(),
@@ -796,64 +809,64 @@ get $dataConfigBeansPropertiesIntrospections => [
       create: _$create35,
     ),
   ),
-  const _i6.Introspection<_i1.JdbcTemplateProperties>(
+  const _i7.Introspection<_i1.JdbcTemplateProperties>(
     className: r'JdbcTemplateProperties',
     properties: [
-      _i6.IntrospectedProperty<_i1.JdbcTemplateProperties>(
+      _i7.IntrospectedProperty<_i1.JdbcTemplateProperties>(
         r'queryTimeout',
         nullable: true,
-        typeInfo: _i6.ClassType<Duration>(nullable: true),
+        typeInfo: _i7.ClassType<Duration>(nullable: true),
         get: _$get36,
       ),
     ],
     library:
         r'package:spring_boot_starter_data/src/properties/data_properties.dart',
-    parts: {_i6.IntrospectionPart.read, _i6.IntrospectionPart.write},
+    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
     instantiate: _i1.JdbcTemplateProperties.new,
-    constructor: _i6.IntrospectedConstructor<_i1.JdbcTemplateProperties>(
+    constructor: _i7.IntrospectedConstructor<_i1.JdbcTemplateProperties>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'queryTimeout',
-          type: _i6.ClassType<Duration>(nullable: true),
+          type: _i7.ClassType<Duration>(nullable: true),
           symbol: #queryTimeout,
         ),
       ],
       create: _$create37,
     ),
   ),
-  const _i6.Introspection<_i1.SqlProperties>(
+  const _i7.Introspection<_i1.SqlProperties>(
     className: r'SqlProperties',
     properties: [
-      _i6.IntrospectedProperty<_i1.SqlProperties>(
+      _i7.IntrospectedProperty<_i1.SqlProperties>(
         r'init',
-        typeInfo: _i6.ClassType<_i3.SqlInitSettings>(),
+        typeInfo: _i7.ClassType<_i3.SqlInitSettings>(),
         get: _$get38,
       ),
-      _i6.IntrospectedProperty<_i1.SqlProperties>(
+      _i7.IntrospectedProperty<_i1.SqlProperties>(
         r'migration',
-        typeInfo: _i6.ClassType<_i4.MigrationSettings>(),
+        typeInfo: _i7.ClassType<_i4.MigrationSettings>(),
         get: _$get39,
       ),
     ],
     annotations: [
-      _i6.ConfigurationProperties(r'spring.sql', ignoreInvalidFields: true),
+      _i7.ConfigurationProperties(r'spring.sql', ignoreInvalidFields: true),
     ],
     library:
         r'package:spring_boot_starter_data/src/properties/data_properties.dart',
-    parts: {_i6.IntrospectionPart.read, _i6.IntrospectionPart.write},
+    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
     instantiate: _i1.SqlProperties.new,
-    constructor: _i6.IntrospectedConstructor<_i1.SqlProperties>(
+    constructor: _i7.IntrospectedConstructor<_i1.SqlProperties>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'init',
-          type: _i6.ClassType<_i3.SqlInitSettings>(),
+          type: _i7.ClassType<_i3.SqlInitSettings>(),
           symbol: #init,
           hasDefaultValue: true,
           defaultValue: _i3.SqlInitSettings(),
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'migration',
-          type: _i6.ClassType<_i4.MigrationSettings>(),
+          type: _i7.ClassType<_i4.MigrationSettings>(),
           symbol: #migration,
           hasDefaultValue: true,
           defaultValue: _i4.MigrationSettings(),
@@ -862,95 +875,95 @@ get $dataConfigBeansPropertiesIntrospections => [
       create: _$create40,
     ),
   ),
-  const _i6.Introspection<_i3.SqlInitSettings>(
+  const _i7.Introspection<_i3.SqlInitSettings>(
     className: r'SqlInitSettings',
     properties: [
-      _i6.IntrospectedProperty<_i3.SqlInitSettings>(
+      _i7.IntrospectedProperty<_i3.SqlInitSettings>(
         r'mode',
-        typeInfo: _i6.EnumType<_i3.SqlInitMode>(_i3.SqlInitMode.values),
+        typeInfo: _i7.EnumType<_i3.SqlInitMode>(_i3.SqlInitMode.values),
         get: _$get41,
       ),
-      _i6.IntrospectedProperty<_i3.SqlInitSettings>(
+      _i7.IntrospectedProperty<_i3.SqlInitSettings>(
         r'schemaLocations',
-        typeInfo: _i6.ListType<String>(_i6.ClassType<String>()),
+        typeInfo: _i7.ListType<String>(_i7.ClassType<String>()),
         get: _$get42,
       ),
-      _i6.IntrospectedProperty<_i3.SqlInitSettings>(
+      _i7.IntrospectedProperty<_i3.SqlInitSettings>(
         r'dataLocations',
-        typeInfo: _i6.ListType<String>(_i6.ClassType<String>()),
+        typeInfo: _i7.ListType<String>(_i7.ClassType<String>()),
         get: _$get43,
       ),
-      _i6.IntrospectedProperty<_i3.SqlInitSettings>(
+      _i7.IntrospectedProperty<_i3.SqlInitSettings>(
         r'platform',
-        typeInfo: _i6.ClassType<String>(),
+        typeInfo: _i7.ClassType<String>(),
         get: _$get44,
       ),
-      _i6.IntrospectedProperty<_i3.SqlInitSettings>(
+      _i7.IntrospectedProperty<_i3.SqlInitSettings>(
         r'continueOnError',
-        typeInfo: _i6.ClassType<bool>(),
+        typeInfo: _i7.ClassType<bool>(),
         get: _$get45,
       ),
-      _i6.IntrospectedProperty<_i3.SqlInitSettings>(
+      _i7.IntrospectedProperty<_i3.SqlInitSettings>(
         r'separator',
-        typeInfo: _i6.ClassType<String>(),
+        typeInfo: _i7.ClassType<String>(),
         get: _$get46,
       ),
-      _i6.IntrospectedProperty<_i3.SqlInitSettings>(
+      _i7.IntrospectedProperty<_i3.SqlInitSettings>(
         r'encoding',
-        typeInfo: _i6.ClassType<String>(),
+        typeInfo: _i7.ClassType<String>(),
         get: _$get47,
       ),
     ],
     library: r'package:spring_boot_starter_data/src/schema/script_database_initializer.dart',
-    parts: {_i6.IntrospectionPart.read, _i6.IntrospectionPart.write},
+    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
     instantiate: _i3.SqlInitSettings.new,
-    constructor: _i6.IntrospectedConstructor<_i3.SqlInitSettings>(
+    constructor: _i7.IntrospectedConstructor<_i3.SqlInitSettings>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'mode',
-          type: _i6.EnumType<_i3.SqlInitMode>(_i3.SqlInitMode.values),
+          type: _i7.EnumType<_i3.SqlInitMode>(_i3.SqlInitMode.values),
           symbol: #mode,
           hasDefaultValue: true,
           defaultValue: _i3.SqlInitMode.embedded,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'schemaLocations',
-          type: _i6.ListType<String>(_i6.ClassType<String>()),
+          type: _i7.ListType<String>(_i7.ClassType<String>()),
           symbol: #schemaLocations,
           hasDefaultValue: true,
           defaultValue: <String>[],
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'dataLocations',
-          type: _i6.ListType<String>(_i6.ClassType<String>()),
+          type: _i7.ListType<String>(_i7.ClassType<String>()),
           symbol: #dataLocations,
           hasDefaultValue: true,
           defaultValue: <String>[],
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'platform',
-          type: _i6.ClassType<String>(),
+          type: _i7.ClassType<String>(),
           symbol: #platform,
           hasDefaultValue: true,
           defaultValue: r'all',
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'continueOnError',
-          type: _i6.ClassType<bool>(),
+          type: _i7.ClassType<bool>(),
           symbol: #continueOnError,
           hasDefaultValue: true,
           defaultValue: false,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'separator',
-          type: _i6.ClassType<String>(),
+          type: _i7.ClassType<String>(),
           symbol: #separator,
           hasDefaultValue: true,
           defaultValue: r';',
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'encoding',
-          type: _i6.ClassType<String>(),
+          type: _i7.ClassType<String>(),
           symbol: #encoding,
           hasDefaultValue: true,
           defaultValue: r'utf-8',
@@ -959,335 +972,335 @@ get $dataConfigBeansPropertiesIntrospections => [
       create: _$create48,
     ),
   ),
-  const _i6.Introspection<_i4.MigrationSettings>(
+  const _i7.Introspection<_i4.MigrationSettings>(
     className: r'MigrationSettings',
     properties: [
-      _i6.IntrospectedProperty<_i4.MigrationSettings>(
+      _i7.IntrospectedProperty<_i4.MigrationSettings>(
         r'enabled',
-        typeInfo: _i6.ClassType<bool>(),
+        typeInfo: _i7.ClassType<bool>(),
         get: _$get49,
       ),
-      _i6.IntrospectedProperty<_i4.MigrationSettings>(
+      _i7.IntrospectedProperty<_i4.MigrationSettings>(
         r'locations',
-        typeInfo: _i6.ListType<String>(_i6.ClassType<String>()),
+        typeInfo: _i7.ListType<String>(_i7.ClassType<String>()),
         get: _$get50,
       ),
-      _i6.IntrospectedProperty<_i4.MigrationSettings>(
+      _i7.IntrospectedProperty<_i4.MigrationSettings>(
         r'table',
-        typeInfo: _i6.ClassType<String>(),
+        typeInfo: _i7.ClassType<String>(),
         get: _$get51,
       ),
-      _i6.IntrospectedProperty<_i4.MigrationSettings>(
+      _i7.IntrospectedProperty<_i4.MigrationSettings>(
         r'validateOnMigrate',
-        typeInfo: _i6.ClassType<bool>(),
+        typeInfo: _i7.ClassType<bool>(),
         get: _$get52,
       ),
-      _i6.IntrospectedProperty<_i4.MigrationSettings>(
+      _i7.IntrospectedProperty<_i4.MigrationSettings>(
         r'outOfOrder',
-        typeInfo: _i6.ClassType<bool>(),
+        typeInfo: _i7.ClassType<bool>(),
         get: _$get53,
       ),
-      _i6.IntrospectedProperty<_i4.MigrationSettings>(
+      _i7.IntrospectedProperty<_i4.MigrationSettings>(
         r'ignoreMigrationPatterns',
-        typeInfo: _i6.ListType<String>(_i6.ClassType<String>()),
+        typeInfo: _i7.ListType<String>(_i7.ClassType<String>()),
         get: _$get54,
       ),
-      _i6.IntrospectedProperty<_i4.MigrationSettings>(
+      _i7.IntrospectedProperty<_i4.MigrationSettings>(
         r'baselineOnMigrate',
-        typeInfo: _i6.ClassType<bool>(),
+        typeInfo: _i7.ClassType<bool>(),
         get: _$get55,
       ),
-      _i6.IntrospectedProperty<_i4.MigrationSettings>(
+      _i7.IntrospectedProperty<_i4.MigrationSettings>(
         r'baselineVersion',
-        typeInfo: _i6.ClassType<String>(),
+        typeInfo: _i7.ClassType<String>(),
         get: _$get56,
       ),
-      _i6.IntrospectedProperty<_i4.MigrationSettings>(
+      _i7.IntrospectedProperty<_i4.MigrationSettings>(
         r'baselineDescription',
-        typeInfo: _i6.ClassType<String>(),
+        typeInfo: _i7.ClassType<String>(),
         get: _$get57,
       ),
-      _i6.IntrospectedProperty<_i4.MigrationSettings>(
+      _i7.IntrospectedProperty<_i4.MigrationSettings>(
         r'target',
-        typeInfo: _i6.ClassType<String>(),
+        typeInfo: _i7.ClassType<String>(),
         get: _$get58,
       ),
-      _i6.IntrospectedProperty<_i4.MigrationSettings>(
+      _i7.IntrospectedProperty<_i4.MigrationSettings>(
         r'placeholders',
-        typeInfo: _i6.MapType<String, String>(
-          _i6.ClassType<String>(),
-          _i6.ClassType<String>(),
+        typeInfo: _i7.MapType<String, String>(
+          _i7.ClassType<String>(),
+          _i7.ClassType<String>(),
         ),
         get: _$get59,
       ),
-      _i6.IntrospectedProperty<_i4.MigrationSettings>(
+      _i7.IntrospectedProperty<_i4.MigrationSettings>(
         r'placeholderReplacement',
-        typeInfo: _i6.ClassType<bool>(),
+        typeInfo: _i7.ClassType<bool>(),
         get: _$get60,
       ),
-      _i6.IntrospectedProperty<_i4.MigrationSettings>(
+      _i7.IntrospectedProperty<_i4.MigrationSettings>(
         r'placeholderPrefix',
-        typeInfo: _i6.ClassType<String>(),
+        typeInfo: _i7.ClassType<String>(),
         get: _$get61,
       ),
-      _i6.IntrospectedProperty<_i4.MigrationSettings>(
+      _i7.IntrospectedProperty<_i4.MigrationSettings>(
         r'placeholderSuffix',
-        typeInfo: _i6.ClassType<String>(),
+        typeInfo: _i7.ClassType<String>(),
         get: _$get62,
       ),
-      _i6.IntrospectedProperty<_i4.MigrationSettings>(
+      _i7.IntrospectedProperty<_i4.MigrationSettings>(
         r'group',
-        typeInfo: _i6.ClassType<bool>(),
+        typeInfo: _i7.ClassType<bool>(),
         get: _$get63,
       ),
-      _i6.IntrospectedProperty<_i4.MigrationSettings>(
+      _i7.IntrospectedProperty<_i4.MigrationSettings>(
         r'connectRetries',
-        typeInfo: _i6.ClassType<int>(),
+        typeInfo: _i7.ClassType<int>(),
         get: _$get64,
       ),
-      _i6.IntrospectedProperty<_i4.MigrationSettings>(
+      _i7.IntrospectedProperty<_i4.MigrationSettings>(
         r'connectRetriesInterval',
-        typeInfo: _i6.ClassType<Duration>(),
+        typeInfo: _i7.ClassType<Duration>(),
         get: _$get65,
       ),
-      _i6.IntrospectedProperty<_i4.MigrationSettings>(
+      _i7.IntrospectedProperty<_i4.MigrationSettings>(
         r'lockTimeout',
-        typeInfo: _i6.ClassType<Duration>(),
+        typeInfo: _i7.ClassType<Duration>(),
         get: _$get66,
       ),
     ],
     library: r'package:spring_boot_starter_data/src/schema/migrations/migration_settings.dart',
-    parts: {_i6.IntrospectionPart.read, _i6.IntrospectionPart.write},
+    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
     instantiate: _i4.MigrationSettings.new,
-    constructor: _i6.IntrospectedConstructor<_i4.MigrationSettings>(
+    constructor: _i7.IntrospectedConstructor<_i4.MigrationSettings>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'enabled',
-          type: _i6.ClassType<bool>(),
+          type: _i7.ClassType<bool>(),
           symbol: #enabled,
           hasDefaultValue: true,
           defaultValue: true,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'locations',
-          type: _i6.ListType<String>(_i6.ClassType<String>()),
+          type: _i7.ListType<String>(_i7.ClassType<String>()),
           symbol: #locations,
           hasDefaultValue: true,
           defaultValue: [r'resources:db/migration'],
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'table',
-          type: _i6.ClassType<String>(),
+          type: _i7.ClassType<String>(),
           symbol: #table,
           hasDefaultValue: true,
           defaultValue: r'schema_history',
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'validateOnMigrate',
-          type: _i6.ClassType<bool>(),
+          type: _i7.ClassType<bool>(),
           symbol: #validateOnMigrate,
           hasDefaultValue: true,
           defaultValue: true,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'outOfOrder',
-          type: _i6.ClassType<bool>(),
+          type: _i7.ClassType<bool>(),
           symbol: #outOfOrder,
           hasDefaultValue: true,
           defaultValue: false,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'ignoreMigrationPatterns',
-          type: _i6.ListType<String>(_i6.ClassType<String>()),
+          type: _i7.ListType<String>(_i7.ClassType<String>()),
           symbol: #ignoreMigrationPatterns,
           hasDefaultValue: true,
           defaultValue: [r'*:future'],
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'baselineOnMigrate',
-          type: _i6.ClassType<bool>(),
+          type: _i7.ClassType<bool>(),
           symbol: #baselineOnMigrate,
           hasDefaultValue: true,
           defaultValue: false,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'baselineVersion',
-          type: _i6.ClassType<String>(),
+          type: _i7.ClassType<String>(),
           symbol: #baselineVersion,
           hasDefaultValue: true,
           defaultValue: r'1',
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'baselineDescription',
-          type: _i6.ClassType<String>(),
+          type: _i7.ClassType<String>(),
           symbol: #baselineDescription,
           hasDefaultValue: true,
           defaultValue: r'<< Baseline >>',
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'target',
-          type: _i6.ClassType<String>(),
+          type: _i7.ClassType<String>(),
           symbol: #target,
           hasDefaultValue: true,
           defaultValue: r'latest',
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'placeholders',
-          type: _i6.MapType<String, String>(
-            _i6.ClassType<String>(),
-            _i6.ClassType<String>(),
+          type: _i7.MapType<String, String>(
+            _i7.ClassType<String>(),
+            _i7.ClassType<String>(),
           ),
           symbol: #placeholders,
           hasDefaultValue: true,
           defaultValue: <String, String>{},
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'placeholderReplacement',
-          type: _i6.ClassType<bool>(),
+          type: _i7.ClassType<bool>(),
           symbol: #placeholderReplacement,
           hasDefaultValue: true,
           defaultValue: true,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'placeholderPrefix',
-          type: _i6.ClassType<String>(),
+          type: _i7.ClassType<String>(),
           symbol: #placeholderPrefix,
           hasDefaultValue: true,
           defaultValue: r'${',
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'placeholderSuffix',
-          type: _i6.ClassType<String>(),
+          type: _i7.ClassType<String>(),
           symbol: #placeholderSuffix,
           hasDefaultValue: true,
           defaultValue: r'}',
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'group',
-          type: _i6.ClassType<bool>(),
+          type: _i7.ClassType<bool>(),
           symbol: #group,
           hasDefaultValue: true,
           defaultValue: false,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'connectRetries',
-          type: _i6.ClassType<int>(),
+          type: _i7.ClassType<int>(),
           symbol: #connectRetries,
           hasDefaultValue: true,
           defaultValue: 0,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'connectRetriesInterval',
-          type: _i6.ClassType<Duration>(),
+          type: _i7.ClassType<Duration>(),
           symbol: #connectRetriesInterval,
           hasDefaultValue: true,
           defaultValue: Duration(seconds: 10),
-          annotations: [_i7.DurationUnit(_i6.ChronoUnit.seconds)],
+          annotations: [_i8.DurationUnit(_i7.ChronoUnit.seconds)],
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'lockTimeout',
-          type: _i6.ClassType<Duration>(),
+          type: _i7.ClassType<Duration>(),
           symbol: #lockTimeout,
           hasDefaultValue: true,
           defaultValue: Duration(minutes: 1),
-          annotations: [_i7.DurationUnit(_i6.ChronoUnit.seconds)],
+          annotations: [_i8.DurationUnit(_i7.ChronoUnit.seconds)],
         ),
       ],
       create: _$create67,
     ),
   ),
-  const _i6.Introspection<_i1.DataSourceConfigProperties>(
+  const _i7.Introspection<_i1.DataSourceConfigProperties>(
     className: r'DataSourceConfigProperties',
     properties: [
-      _i6.IntrospectedProperty<_i1.DataSourceConfigProperties>(
+      _i7.IntrospectedProperty<_i1.DataSourceConfigProperties>(
         r'url',
         nullable: true,
-        typeInfo: _i6.ClassType<String>(nullable: true),
+        typeInfo: _i7.ClassType<String>(nullable: true),
         get: _$get68,
       ),
-      _i6.IntrospectedProperty<_i1.DataSourceConfigProperties>(
+      _i7.IntrospectedProperty<_i1.DataSourceConfigProperties>(
         r'username',
         nullable: true,
-        typeInfo: _i6.ClassType<String>(nullable: true),
+        typeInfo: _i7.ClassType<String>(nullable: true),
         get: _$get69,
       ),
-      _i6.IntrospectedProperty<_i1.DataSourceConfigProperties>(
+      _i7.IntrospectedProperty<_i1.DataSourceConfigProperties>(
         r'password',
         nullable: true,
-        typeInfo: _i6.ClassType<String>(nullable: true),
+        typeInfo: _i7.ClassType<String>(nullable: true),
         get: _$get70,
       ),
-      _i6.IntrospectedProperty<_i1.DataSourceConfigProperties>(
+      _i7.IntrospectedProperty<_i1.DataSourceConfigProperties>(
         r'driver',
         nullable: true,
-        typeInfo: _i6.ClassType<String>(nullable: true),
+        typeInfo: _i7.ClassType<String>(nullable: true),
         get: _$get71,
       ),
-      _i6.IntrospectedProperty<_i1.DataSourceConfigProperties>(
+      _i7.IntrospectedProperty<_i1.DataSourceConfigProperties>(
         r'pool',
-        typeInfo: _i6.ClassType<_i1.DataSourcePoolProperties>(),
+        typeInfo: _i7.ClassType<_i1.DataSourcePoolProperties>(),
         get: _$get72,
       ),
-      _i6.IntrospectedProperty<_i1.DataSourceConfigProperties>(
+      _i7.IntrospectedProperty<_i1.DataSourceConfigProperties>(
         r'sqlite',
-        typeInfo: _i6.ClassType<_i1.SqliteConfigProperties>(),
+        typeInfo: _i7.ClassType<_i1.SqliteConfigProperties>(),
         get: _$get73,
       ),
-      _i6.IntrospectedProperty<_i1.DataSourceConfigProperties>(
+      _i7.IntrospectedProperty<_i1.DataSourceConfigProperties>(
         r'postgresql',
-        typeInfo: _i6.ClassType<_i1.PostgresqlConfigProperties>(),
+        typeInfo: _i7.ClassType<_i1.PostgresqlConfigProperties>(),
         get: _$get74,
       ),
     ],
     annotations: [
-      _i6.ConfigurationProperties(
+      _i7.ConfigurationProperties(
         r'spring.datasource',
         ignoreInvalidFields: true,
       ),
     ],
     library:
         r'package:spring_boot_starter_data/src/properties/data_properties.dart',
-    parts: {_i6.IntrospectionPart.read, _i6.IntrospectionPart.write},
+    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
     instantiate: _i1.DataSourceConfigProperties.new,
-    constructor: _i6.IntrospectedConstructor<_i1.DataSourceConfigProperties>(
+    constructor: _i7.IntrospectedConstructor<_i1.DataSourceConfigProperties>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'url',
-          type: _i6.ClassType<String>(nullable: true),
+          type: _i7.ClassType<String>(nullable: true),
           symbol: #url,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'username',
-          type: _i6.ClassType<String>(nullable: true),
+          type: _i7.ClassType<String>(nullable: true),
           symbol: #username,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'password',
-          type: _i6.ClassType<String>(nullable: true),
+          type: _i7.ClassType<String>(nullable: true),
           symbol: #password,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'driver',
-          type: _i6.ClassType<String>(nullable: true),
+          type: _i7.ClassType<String>(nullable: true),
           symbol: #driver,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'pool',
-          type: _i6.ClassType<_i1.DataSourcePoolProperties>(),
+          type: _i7.ClassType<_i1.DataSourcePoolProperties>(),
           symbol: #pool,
           hasDefaultValue: true,
           defaultValue: _i1.DataSourcePoolProperties(),
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'sqlite',
-          type: _i6.ClassType<_i1.SqliteConfigProperties>(),
+          type: _i7.ClassType<_i1.SqliteConfigProperties>(),
           symbol: #sqlite,
           hasDefaultValue: true,
           defaultValue: _i1.SqliteConfigProperties(),
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'postgresql',
-          type: _i6.ClassType<_i1.PostgresqlConfigProperties>(),
+          type: _i7.ClassType<_i1.PostgresqlConfigProperties>(),
           symbol: #postgresql,
           hasDefaultValue: true,
           defaultValue: _i1.PostgresqlConfigProperties(),
@@ -1296,84 +1309,84 @@ get $dataConfigBeansPropertiesIntrospections => [
       create: _$create75,
     ),
   ),
-  const _i6.Introspection<_i1.DataSourcePoolProperties>(
+  const _i7.Introspection<_i1.DataSourcePoolProperties>(
     className: r'DataSourcePoolProperties',
     properties: [
-      _i6.IntrospectedProperty<_i1.DataSourcePoolProperties>(
+      _i7.IntrospectedProperty<_i1.DataSourcePoolProperties>(
         r'maxSize',
-        typeInfo: _i6.ClassType<int>(),
+        typeInfo: _i7.ClassType<int>(),
         get: _$get76,
       ),
-      _i6.IntrospectedProperty<_i1.DataSourcePoolProperties>(
+      _i7.IntrospectedProperty<_i1.DataSourcePoolProperties>(
         r'minIdle',
-        typeInfo: _i6.ClassType<int>(),
+        typeInfo: _i7.ClassType<int>(),
         get: _$get77,
       ),
-      _i6.IntrospectedProperty<_i1.DataSourcePoolProperties>(
+      _i7.IntrospectedProperty<_i1.DataSourcePoolProperties>(
         r'connectionTimeout',
-        typeInfo: _i6.ClassType<Duration>(),
+        typeInfo: _i7.ClassType<Duration>(),
         get: _$get78,
       ),
-      _i6.IntrospectedProperty<_i1.DataSourcePoolProperties>(
+      _i7.IntrospectedProperty<_i1.DataSourcePoolProperties>(
         r'idleTimeout',
-        typeInfo: _i6.ClassType<Duration>(),
+        typeInfo: _i7.ClassType<Duration>(),
         get: _$get79,
       ),
-      _i6.IntrospectedProperty<_i1.DataSourcePoolProperties>(
+      _i7.IntrospectedProperty<_i1.DataSourcePoolProperties>(
         r'maxLifetime',
-        typeInfo: _i6.ClassType<Duration>(),
+        typeInfo: _i7.ClassType<Duration>(),
         get: _$get80,
       ),
-      _i6.IntrospectedProperty<_i1.DataSourcePoolProperties>(
+      _i7.IntrospectedProperty<_i1.DataSourcePoolProperties>(
         r'validation',
-        typeInfo: _i6.ClassType<bool>(),
+        typeInfo: _i7.ClassType<bool>(),
         get: _$get81,
       ),
     ],
     library:
         r'package:spring_boot_starter_data/src/properties/data_properties.dart',
-    parts: {_i6.IntrospectionPart.read, _i6.IntrospectionPart.write},
+    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
     instantiate: _i1.DataSourcePoolProperties.new,
-    constructor: _i6.IntrospectedConstructor<_i1.DataSourcePoolProperties>(
+    constructor: _i7.IntrospectedConstructor<_i1.DataSourcePoolProperties>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'maxSize',
-          type: _i6.ClassType<int>(),
+          type: _i7.ClassType<int>(),
           symbol: #maxSize,
           hasDefaultValue: true,
           defaultValue: 10,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'minIdle',
-          type: _i6.ClassType<int>(),
+          type: _i7.ClassType<int>(),
           symbol: #minIdle,
           hasDefaultValue: true,
           defaultValue: 0,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'connectionTimeout',
-          type: _i6.ClassType<Duration>(),
+          type: _i7.ClassType<Duration>(),
           symbol: #connectionTimeout,
           hasDefaultValue: true,
           defaultValue: Duration(seconds: 30),
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'idleTimeout',
-          type: _i6.ClassType<Duration>(),
+          type: _i7.ClassType<Duration>(),
           symbol: #idleTimeout,
           hasDefaultValue: true,
           defaultValue: Duration(minutes: 10),
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'maxLifetime',
-          type: _i6.ClassType<Duration>(),
+          type: _i7.ClassType<Duration>(),
           symbol: #maxLifetime,
           hasDefaultValue: true,
           defaultValue: Duration(minutes: 30),
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'validation',
-          type: _i6.ClassType<bool>(),
+          type: _i7.ClassType<bool>(),
           symbol: #validation,
           hasDefaultValue: true,
           defaultValue: true,
@@ -1382,334 +1395,372 @@ get $dataConfigBeansPropertiesIntrospections => [
       create: _$create82,
     ),
   ),
-  const _i6.Introspection<_i1.SqliteConfigProperties>(
+  const _i7.Introspection<_i1.SqliteConfigProperties>(
     className: r'SqliteConfigProperties',
     properties: [
-      _i6.IntrospectedProperty<_i1.SqliteConfigProperties>(
+      _i7.IntrospectedProperty<_i1.SqliteConfigProperties>(
         r'baseDirectory',
         nullable: true,
-        typeInfo: _i6.ClassType<String>(nullable: true),
+        typeInfo: _i7.ClassType<String>(nullable: true),
         get: _$get83,
       ),
-      _i6.IntrospectedProperty<_i1.SqliteConfigProperties>(
+      _i7.IntrospectedProperty<_i1.SqliteConfigProperties>(
         r'busyTimeout',
-        typeInfo: _i6.ClassType<int>(),
+        typeInfo: _i7.ClassType<int>(),
         get: _$get84,
       ),
-      _i6.IntrospectedProperty<_i1.SqliteConfigProperties>(
+      _i7.IntrospectedProperty<_i1.SqliteConfigProperties>(
         r'isolate',
-        typeInfo: _i6.ClassType<bool>(),
+        typeInfo: _i7.ClassType<bool>(),
         get: _$get85,
+      ),
+      _i7.IntrospectedProperty<_i1.SqliteConfigProperties>(
+        r'web',
+        typeInfo: _i7.ClassType<_i1.SqliteWebConfigProperties>(),
+        get: _$get86,
       ),
     ],
     library:
         r'package:spring_boot_starter_data/src/properties/data_properties.dart',
-    parts: {_i6.IntrospectionPart.read, _i6.IntrospectionPart.write},
+    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
     instantiate: _i1.SqliteConfigProperties.new,
-    constructor: _i6.IntrospectedConstructor<_i1.SqliteConfigProperties>(
+    constructor: _i7.IntrospectedConstructor<_i1.SqliteConfigProperties>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'baseDirectory',
-          type: _i6.ClassType<String>(nullable: true),
+          type: _i7.ClassType<String>(nullable: true),
           symbol: #baseDirectory,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'busyTimeout',
-          type: _i6.ClassType<int>(),
+          type: _i7.ClassType<int>(),
           symbol: #busyTimeout,
           hasDefaultValue: true,
           defaultValue: 5000,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'isolate',
-          type: _i6.ClassType<bool>(),
+          type: _i7.ClassType<bool>(),
           symbol: #isolate,
           hasDefaultValue: true,
           defaultValue: false,
         ),
+        _i7.IntrospectedParameter(
+          r'web',
+          type: _i7.ClassType<_i1.SqliteWebConfigProperties>(),
+          symbol: #web,
+          hasDefaultValue: true,
+          defaultValue: _i1.SqliteWebConfigProperties(),
+        ),
       ],
-      create: _$create86,
+      create: _$create87,
     ),
   ),
-  const _i6.Introspection<_i1.PostgresqlConfigProperties>(
-    className: r'PostgresqlConfigProperties',
+  const _i7.Introspection<_i1.SqliteWebConfigProperties>(
+    className: r'SqliteWebConfigProperties',
     properties: [
-      _i6.IntrospectedProperty<_i1.PostgresqlConfigProperties>(
-        r'sslmode',
-        typeInfo: _i6.EnumType<_i5.PostgresSslSetting>(
-          _i5.PostgresSslSetting.values,
-        ),
-        get: _$get87,
-      ),
-      _i6.IntrospectedProperty<_i1.PostgresqlConfigProperties>(
-        r'sslRootCert',
-        nullable: true,
-        typeInfo: _i6.ClassType<String>(nullable: true),
+      _i7.IntrospectedProperty<_i1.SqliteWebConfigProperties>(
+        r'module',
+        typeInfo: _i7.ClassType<_i5.ResourceLocation>(),
         get: _$get88,
-      ),
-      _i6.IntrospectedProperty<_i1.PostgresqlConfigProperties>(
-        r'connectTimeout',
-        typeInfo: _i6.ClassType<Duration>(),
-        get: _$get89,
-      ),
-      _i6.IntrospectedProperty<_i1.PostgresqlConfigProperties>(
-        r'applicationName',
-        nullable: true,
-        typeInfo: _i6.ClassType<String>(nullable: true),
-        get: _$get90,
-      ),
-      _i6.IntrospectedProperty<_i1.PostgresqlConfigProperties>(
-        r'searchPath',
-        nullable: true,
-        typeInfo: _i6.ClassType<String>(nullable: true),
-        get: _$get91,
       ),
     ],
     library:
         r'package:spring_boot_starter_data/src/properties/data_properties.dart',
-    parts: {_i6.IntrospectionPart.read, _i6.IntrospectionPart.write},
-    instantiate: _i1.PostgresqlConfigProperties.new,
-    constructor: _i6.IntrospectedConstructor<_i1.PostgresqlConfigProperties>(
+    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
+    instantiate: _i1.SqliteWebConfigProperties.new,
+    constructor: _i7.IntrospectedConstructor<_i1.SqliteWebConfigProperties>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
+          r'module',
+          type: _i7.ClassType<_i5.ResourceLocation>(),
+          symbol: #module,
+          hasDefaultValue: true,
+          defaultValue: _i5.ResourceLocation(location: r'sqlite3.wasm'),
+        ),
+      ],
+      create: _$create89,
+    ),
+  ),
+  const _i7.Introspection<_i1.PostgresqlConfigProperties>(
+    className: r'PostgresqlConfigProperties',
+    properties: [
+      _i7.IntrospectedProperty<_i1.PostgresqlConfigProperties>(
+        r'sslmode',
+        typeInfo: _i7.EnumType<_i6.PostgresSslSetting>(
+          _i6.PostgresSslSetting.values,
+        ),
+        get: _$get90,
+      ),
+      _i7.IntrospectedProperty<_i1.PostgresqlConfigProperties>(
+        r'sslRootCert',
+        nullable: true,
+        typeInfo: _i7.ClassType<String>(nullable: true),
+        get: _$get91,
+      ),
+      _i7.IntrospectedProperty<_i1.PostgresqlConfigProperties>(
+        r'connectTimeout',
+        typeInfo: _i7.ClassType<Duration>(),
+        get: _$get92,
+      ),
+      _i7.IntrospectedProperty<_i1.PostgresqlConfigProperties>(
+        r'applicationName',
+        nullable: true,
+        typeInfo: _i7.ClassType<String>(nullable: true),
+        get: _$get93,
+      ),
+      _i7.IntrospectedProperty<_i1.PostgresqlConfigProperties>(
+        r'searchPath',
+        nullable: true,
+        typeInfo: _i7.ClassType<String>(nullable: true),
+        get: _$get94,
+      ),
+    ],
+    library:
+        r'package:spring_boot_starter_data/src/properties/data_properties.dart',
+    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
+    instantiate: _i1.PostgresqlConfigProperties.new,
+    constructor: _i7.IntrospectedConstructor<_i1.PostgresqlConfigProperties>(
+      parameters: [
+        _i7.IntrospectedParameter(
           r'sslmode',
-          type: _i6.EnumType<_i5.PostgresSslSetting>(
-            _i5.PostgresSslSetting.values,
+          type: _i7.EnumType<_i6.PostgresSslSetting>(
+            _i6.PostgresSslSetting.values,
           ),
           symbol: #sslmode,
           hasDefaultValue: true,
-          defaultValue: _i5.PostgresSslSetting.prefer,
+          defaultValue: _i6.PostgresSslSetting.prefer,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'sslRootCert',
-          type: _i6.ClassType<String>(nullable: true),
+          type: _i7.ClassType<String>(nullable: true),
           symbol: #sslRootCert,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'connectTimeout',
-          type: _i6.ClassType<Duration>(),
+          type: _i7.ClassType<Duration>(),
           symbol: #connectTimeout,
           hasDefaultValue: true,
           defaultValue: Duration(seconds: 15),
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'applicationName',
-          type: _i6.ClassType<String>(nullable: true),
+          type: _i7.ClassType<String>(nullable: true),
           symbol: #applicationName,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'searchPath',
-          type: _i6.ClassType<String>(nullable: true),
+          type: _i7.ClassType<String>(nullable: true),
           symbol: #searchPath,
         ),
       ],
-      create: _$create92,
+      create: _$create95,
     ),
   ),
-  const _i6.Introspection<_i1.NamedDataSourcesProperties>(
+  const _i7.Introspection<_i1.NamedDataSourcesProperties>(
     className: r'NamedDataSourcesProperties',
     properties: [
-      _i6.IntrospectedProperty<_i1.NamedDataSourcesProperties>(
+      _i7.IntrospectedProperty<_i1.NamedDataSourcesProperties>(
         r'datasources',
         nullable: true,
-        typeInfo: _i6.MapType<String, _i1.NamedDataSourceProperties>(
-          _i6.ClassType<String>(),
-          _i6.ClassType<_i1.NamedDataSourceProperties>(),
+        typeInfo: _i7.MapType<String, _i1.NamedDataSourceProperties>(
+          _i7.ClassType<String>(),
+          _i7.ClassType<_i1.NamedDataSourceProperties>(),
           nullable: true,
         ),
-        get: _$get93,
+        get: _$get96,
       ),
     ],
     annotations: [
-      _i6.ConfigurationProperties(r'spring', ignoreInvalidFields: true),
+      _i7.ConfigurationProperties(r'spring', ignoreInvalidFields: true),
     ],
     library:
         r'package:spring_boot_starter_data/src/properties/data_properties.dart',
-    parts: {_i6.IntrospectionPart.read, _i6.IntrospectionPart.write},
+    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
     instantiate: _i1.NamedDataSourcesProperties.new,
-    constructor: _i6.IntrospectedConstructor<_i1.NamedDataSourcesProperties>(
+    constructor: _i7.IntrospectedConstructor<_i1.NamedDataSourcesProperties>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'datasources',
-          type: _i6.MapType<String, _i1.NamedDataSourceProperties>(
-            _i6.ClassType<String>(),
-            _i6.ClassType<_i1.NamedDataSourceProperties>(),
+          type: _i7.MapType<String, _i1.NamedDataSourceProperties>(
+            _i7.ClassType<String>(),
+            _i7.ClassType<_i1.NamedDataSourceProperties>(),
             nullable: true,
           ),
           symbol: #datasources,
         ),
       ],
-      create: _$create94,
+      create: _$create97,
     ),
   ),
-  const _i6.Introspection<_i1.NamedDataSourceProperties>(
+  const _i7.Introspection<_i1.NamedDataSourceProperties>(
     className: r'NamedDataSourceProperties',
     properties: [
-      _i6.IntrospectedProperty<_i1.NamedDataSourceProperties>(
+      _i7.IntrospectedProperty<_i1.NamedDataSourceProperties>(
         r'url',
         nullable: true,
-        typeInfo: _i6.ClassType<String>(nullable: true),
-        get: _$get95,
-      ),
-      _i6.IntrospectedProperty<_i1.NamedDataSourceProperties>(
-        r'username',
-        nullable: true,
-        typeInfo: _i6.ClassType<String>(nullable: true),
-        get: _$get96,
-      ),
-      _i6.IntrospectedProperty<_i1.NamedDataSourceProperties>(
-        r'password',
-        nullable: true,
-        typeInfo: _i6.ClassType<String>(nullable: true),
-        get: _$get97,
-      ),
-      _i6.IntrospectedProperty<_i1.NamedDataSourceProperties>(
-        r'driver',
-        nullable: true,
-        typeInfo: _i6.ClassType<String>(nullable: true),
+        typeInfo: _i7.ClassType<String>(nullable: true),
         get: _$get98,
       ),
-      _i6.IntrospectedProperty<_i1.NamedDataSourceProperties>(
-        r'pool',
-        typeInfo: _i6.ClassType<_i1.DataSourcePoolProperties>(),
+      _i7.IntrospectedProperty<_i1.NamedDataSourceProperties>(
+        r'username',
+        nullable: true,
+        typeInfo: _i7.ClassType<String>(nullable: true),
         get: _$get99,
       ),
-      _i6.IntrospectedProperty<_i1.NamedDataSourceProperties>(
-        r'sqlite',
-        typeInfo: _i6.ClassType<_i1.SqliteConfigProperties>(),
+      _i7.IntrospectedProperty<_i1.NamedDataSourceProperties>(
+        r'password',
+        nullable: true,
+        typeInfo: _i7.ClassType<String>(nullable: true),
         get: _$get100,
       ),
-      _i6.IntrospectedProperty<_i1.NamedDataSourceProperties>(
-        r'postgresql',
-        typeInfo: _i6.ClassType<_i1.PostgresqlConfigProperties>(),
+      _i7.IntrospectedProperty<_i1.NamedDataSourceProperties>(
+        r'driver',
+        nullable: true,
+        typeInfo: _i7.ClassType<String>(nullable: true),
         get: _$get101,
       ),
-      _i6.IntrospectedProperty<_i1.NamedDataSourceProperties>(
-        r'sql',
-        typeInfo: _i6.ClassType<_i1.SqlProperties>(),
+      _i7.IntrospectedProperty<_i1.NamedDataSourceProperties>(
+        r'pool',
+        typeInfo: _i7.ClassType<_i1.DataSourcePoolProperties>(),
         get: _$get102,
       ),
-      _i6.IntrospectedProperty<_i1.NamedDataSourceProperties>(
-        r'data',
-        typeInfo: _i6.ClassType<_i1.NamedDataProperties>(),
+      _i7.IntrospectedProperty<_i1.NamedDataSourceProperties>(
+        r'sqlite',
+        typeInfo: _i7.ClassType<_i1.SqliteConfigProperties>(),
         get: _$get103,
+      ),
+      _i7.IntrospectedProperty<_i1.NamedDataSourceProperties>(
+        r'postgresql',
+        typeInfo: _i7.ClassType<_i1.PostgresqlConfigProperties>(),
+        get: _$get104,
+      ),
+      _i7.IntrospectedProperty<_i1.NamedDataSourceProperties>(
+        r'sql',
+        typeInfo: _i7.ClassType<_i1.SqlProperties>(),
+        get: _$get105,
+      ),
+      _i7.IntrospectedProperty<_i1.NamedDataSourceProperties>(
+        r'data',
+        typeInfo: _i7.ClassType<_i1.NamedDataProperties>(),
+        get: _$get106,
       ),
     ],
     library:
         r'package:spring_boot_starter_data/src/properties/data_properties.dart',
-    parts: {_i6.IntrospectionPart.read, _i6.IntrospectionPart.write},
+    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
     instantiate: _i1.NamedDataSourceProperties.new,
-    constructor: _i6.IntrospectedConstructor<_i1.NamedDataSourceProperties>(
+    constructor: _i7.IntrospectedConstructor<_i1.NamedDataSourceProperties>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'url',
-          type: _i6.ClassType<String>(nullable: true),
+          type: _i7.ClassType<String>(nullable: true),
           symbol: #url,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'username',
-          type: _i6.ClassType<String>(nullable: true),
+          type: _i7.ClassType<String>(nullable: true),
           symbol: #username,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'password',
-          type: _i6.ClassType<String>(nullable: true),
+          type: _i7.ClassType<String>(nullable: true),
           symbol: #password,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'driver',
-          type: _i6.ClassType<String>(nullable: true),
+          type: _i7.ClassType<String>(nullable: true),
           symbol: #driver,
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'pool',
-          type: _i6.ClassType<_i1.DataSourcePoolProperties>(),
+          type: _i7.ClassType<_i1.DataSourcePoolProperties>(),
           symbol: #pool,
           hasDefaultValue: true,
           defaultValue: _i1.DataSourcePoolProperties(),
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'sqlite',
-          type: _i6.ClassType<_i1.SqliteConfigProperties>(),
+          type: _i7.ClassType<_i1.SqliteConfigProperties>(),
           symbol: #sqlite,
           hasDefaultValue: true,
           defaultValue: _i1.SqliteConfigProperties(),
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'postgresql',
-          type: _i6.ClassType<_i1.PostgresqlConfigProperties>(),
+          type: _i7.ClassType<_i1.PostgresqlConfigProperties>(),
           symbol: #postgresql,
           hasDefaultValue: true,
           defaultValue: _i1.PostgresqlConfigProperties(),
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'sql',
-          type: _i6.ClassType<_i1.SqlProperties>(),
+          type: _i7.ClassType<_i1.SqlProperties>(),
           symbol: #sql,
           hasDefaultValue: true,
           defaultValue: _i1.SqlProperties(),
         ),
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'data',
-          type: _i6.ClassType<_i1.NamedDataProperties>(),
+          type: _i7.ClassType<_i1.NamedDataProperties>(),
           symbol: #data,
           hasDefaultValue: true,
           defaultValue: _i1.NamedDataProperties(),
         ),
       ],
-      create: _$create104,
+      create: _$create107,
     ),
   ),
-  const _i6.Introspection<_i1.NamedDataProperties>(
+  const _i7.Introspection<_i1.NamedDataProperties>(
     className: r'NamedDataProperties',
     properties: [
-      _i6.IntrospectedProperty<_i1.NamedDataProperties>(
+      _i7.IntrospectedProperty<_i1.NamedDataProperties>(
         r'jdbc',
-        typeInfo: _i6.ClassType<_i1.NamedDataJdbcProperties>(),
-        get: _$get105,
+        typeInfo: _i7.ClassType<_i1.NamedDataJdbcProperties>(),
+        get: _$get108,
       ),
     ],
     library:
         r'package:spring_boot_starter_data/src/properties/data_properties.dart',
-    parts: {_i6.IntrospectionPart.read, _i6.IntrospectionPart.write},
+    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
     instantiate: _i1.NamedDataProperties.new,
-    constructor: _i6.IntrospectedConstructor<_i1.NamedDataProperties>(
+    constructor: _i7.IntrospectedConstructor<_i1.NamedDataProperties>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'jdbc',
-          type: _i6.ClassType<_i1.NamedDataJdbcProperties>(),
+          type: _i7.ClassType<_i1.NamedDataJdbcProperties>(),
           symbol: #jdbc,
           hasDefaultValue: true,
           defaultValue: _i1.NamedDataJdbcProperties(),
         ),
       ],
-      create: _$create106,
+      create: _$create109,
     ),
   ),
-  const _i6.Introspection<_i1.NamedDataJdbcProperties>(
+  const _i7.Introspection<_i1.NamedDataJdbcProperties>(
     className: r'NamedDataJdbcProperties',
     properties: [
-      _i6.IntrospectedProperty<_i1.NamedDataJdbcProperties>(
+      _i7.IntrospectedProperty<_i1.NamedDataJdbcProperties>(
         r'schema',
-        typeInfo: _i6.EnumType<_i2.SchemaMode>(_i2.SchemaMode.values),
-        get: _$get107,
+        typeInfo: _i7.EnumType<_i2.SchemaMode>(_i2.SchemaMode.values),
+        get: _$get110,
       ),
     ],
     library:
         r'package:spring_boot_starter_data/src/properties/data_properties.dart',
-    parts: {_i6.IntrospectionPart.read, _i6.IntrospectionPart.write},
+    parts: {_i7.IntrospectionPart.read, _i7.IntrospectionPart.write},
     instantiate: _i1.NamedDataJdbcProperties.new,
-    constructor: _i6.IntrospectedConstructor<_i1.NamedDataJdbcProperties>(
+    constructor: _i7.IntrospectedConstructor<_i1.NamedDataJdbcProperties>(
       parameters: [
-        _i6.IntrospectedParameter(
+        _i7.IntrospectedParameter(
           r'schema',
-          type: _i6.EnumType<_i2.SchemaMode>(_i2.SchemaMode.values),
+          type: _i7.EnumType<_i2.SchemaMode>(_i2.SchemaMode.values),
           symbol: #schema,
           hasDefaultValue: true,
           defaultValue: _i2.SchemaMode.validate,
         ),
       ],
-      create: _$create108,
+      create: _$create111,
     ),
   ),
 ];

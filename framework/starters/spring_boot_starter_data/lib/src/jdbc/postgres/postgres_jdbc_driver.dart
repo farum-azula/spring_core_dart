@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_data/src/exceptions.dart';
+import 'package:spring_boot_starter_data/src/jdbc/data_source_properties.dart';
 import 'package:spring_boot_starter_data/src/jdbc/jdbc_driver.dart';
 import 'package:spring_boot_starter_data/src/jdbc/postgres/postgres_binding.dart';
 import 'package:spring_boot_starter_data/src/jdbc/postgres/postgres_dialect.dart';
@@ -109,6 +110,18 @@ final class PostgresJdbcDriver implements JdbcDriver {
             'host name, so a connection that cannot be encrypted is refused',
           );
         }
+      } on UnsupportedError catch (error) {
+        throw DataSourceConfigurationException(
+          'PostgreSQL cannot be reached from here: the platform opens no TCP '
+          'sockets, as a browser does not ($error)',
+          property: '${settings.propertyPrefix}url',
+          action:
+              'In a browser, read the data through an API of a server that '
+              'has the database, or through the Supabase starter '
+              '(spring_boot_starter_supabase), which speaks HTTPS; a database '
+              'of the browser itself is sqlite:file:app.db.',
+          cause: error,
+        );
       }
     }
     final connection = _PostgresConnection(session!);

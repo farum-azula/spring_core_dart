@@ -35,7 +35,14 @@ import 'package:spring_core_dart_generator/src/core/builder/spring_builder.dart'
 /// files do not define, whatever its default, and the prefix of a
 /// `ProtocolResolver` bean. The locations of a feature whose
 /// auto-configuration the build leaves out are not read, so not checked.
-Future<void> checkResourceLocations(ModuleBuild build) async {
+///
+/// A path without a prefix of the properties [besidePage]
+/// ([PackageGeneration.pageLocations]) is a file beside the page of the
+/// application, which the build does not look for.
+Future<void> checkResourceLocations(
+  ModuleBuild build, {
+  Set<String> besidePage = const {},
+}) async {
   if (!build.application || build.resources.isEmpty) {
     return;
   }
@@ -43,7 +50,10 @@ Future<void> checkResourceLocations(ModuleBuild build) async {
   if (properties.isEmpty) {
     return;
   }
-  final problems = await _ResourceLocationCheck(build).run(properties);
+  final problems = await _ResourceLocationCheck(
+    build,
+    besidePage,
+  ).run(properties);
   if (problems.isEmpty) {
     return;
   }
@@ -115,9 +125,11 @@ final class _LocationProperty {
 }
 
 final class _ResourceLocationCheck {
-  _ResourceLocationCheck(this._build);
+  _ResourceLocationCheck(this._build, this._besidePage);
 
   final ModuleBuild _build;
+
+  final Set<String> _besidePage;
 
   ConfigFiles get _files => _build.configuration;
 
@@ -178,7 +190,11 @@ final class _ResourceLocationCheck {
         continue;
       }
       for (final (reading, node) in nodes) {
-        for (final (name, problem) in await _problems(node, reading)) {
+        for (final (name, problem) in await _problems(
+          node,
+          reading,
+          besidePage: _besidePage.contains(property.name),
+        )) {
           found.putIfAbsent((name, problem), () => []).add(reading);
         }
       }
@@ -219,8 +235,9 @@ final class _ResourceLocationCheck {
   // what stands below the property is then not read.
   Future<List<(String, String)>> _problems(
     ConfigNode node,
-    ConfigReading reading,
-  ) async {
+    ConfigReading reading, {
+    required bool besidePage,
+  }) async {
     final plain = node.text ?? '';
     final isPlain = plain.trim().isNotEmpty;
     String? valueOf(String? text) {
@@ -231,7 +248,7 @@ final class _ResourceLocationCheck {
     final location = valueOf(isPlain ? plain : node['location']);
     final sha256 = valueOf(isPlain ? null : node['sha256']);
     return [
-      if (location != null)
+      if (location != null && !(besidePage && !location.contains(':')))
         if (await _locationProblem('$node', location, reading)
             case final problem?)
           ('$node', problem),

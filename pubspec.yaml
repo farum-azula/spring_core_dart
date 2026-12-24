@@ -47,6 +47,8 @@ workspace:
 dev_dependencies:
   # tool/trailing_commas.dart reads the sources it adds commas to.
   analyzer: ">=14.3.0 <15.0.0"
+  # The hash of the module tool/sqlite_wasm.dart downloads.
+  crypto: ^3.0.6
   lints: ^6.0.0
   melos: ^8.9.0
   # tool/ and its tests (tool/test/).

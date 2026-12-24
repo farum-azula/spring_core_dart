@@ -36,10 +36,12 @@ import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i11;
 import 'package:spring_boot_starter_web/src/isolates/isolate_scaler.dart'
     as _i16;
 import 'package:spring_core_dart/spring_core_dart.dart' as _i3;
-import 'package:sqlite3/sqlite3.dart' as _i22;
 
-import 'app.spring.introspection.dart' as _i20;
-import 'app.spring.properties.dart' as _i21;
+import 'app.spring.introspection.dart' as _i21;
+import 'app.spring.properties.dart' as _i22;
+import 'app.spring.sqlite_native.dart'
+    if (dart.library.js_interop) 'app.spring.sqlite_web.dart'
+    as _i20;
 
 /// Implements `ItemRepository`: `SimpleRepository` has the CRUD methods.
 class _$ItemRepositoryImpl extends _i1.SimpleRepository<_i2.Item, int>
@@ -664,7 +666,7 @@ _i3.BeanModule get $appBeans => _i3.BeanModule(
       source: r'package:spring_boot_starter_data#sqlite3',
       types: const [_i1.JdbcDriver],
       conditions: [_i1.ConditionalOnMissingBean.named(r'sqlite3JdbcDriver')],
-      create: (r) => _$sqlite3JdbcDriver(),
+      create: (r) => _i20.sqlite3JdbcDriver(r),
     ),
     _i3.BeanDefinition<_i1.JdbcDriver>(
       name: r'postgresJdbcDriver',
@@ -707,126 +709,10 @@ _i3.BeanModule get $appBeans => _i3.BeanModule(
     ),
   },
   introspections: [
-    ..._i20.$appBeansIntrospections,
-    ..._i21.$appBeansPropertiesIntrospections,
+    ..._i21.$appBeansIntrospections,
+    ..._i22.$appBeansPropertiesIntrospections,
   ],
 );
-
-final class _$Sqlite3Binding implements _i1.SqliteBinding {
-  const _$Sqlite3Binding();
-
-  @override
-  _i1.SqliteDatabase open(
-    String filename, {
-    _i1.SqliteOpenMode mode = _i1.SqliteOpenMode.readWriteCreate,
-    bool uri = false,
-  }) => _$sqlite3Guard(
-    () => _$Sqlite3Database(
-      _i22.sqlite3.open(
-        filename,
-        mode: _i22.OpenMode.values.byName(mode.name),
-        uri: uri,
-      ),
-    ),
-  );
-}
-
-final class _$Sqlite3Database implements _i1.SqliteDatabase {
-  _$Sqlite3Database(this._database);
-
-  final _i22.Database _database;
-
-  @override
-  void execute(String sql, [List<Object?> parameters = const []]) =>
-      _$sqlite3Guard(() => _database.execute(sql, parameters));
-
-  @override
-  ({List<String> columns, List<List<Object?>> rows}) select(
-    String sql, [
-    List<Object?> parameters = const [],
-  ]) => _$sqlite3Guard(() {
-    final result = _database.select(sql, parameters);
-    return (columns: result.columnNames, rows: result.rows);
-  });
-
-  @override
-  _i1.SqliteCursor cursor(String sql, [List<Object?> parameters = const []]) =>
-      _$sqlite3Guard(() {
-        final statement = _database.prepare(sql);
-        try {
-          return _$Sqlite3Cursor(statement, statement.selectCursor(parameters));
-        } on Object {
-          statement.close();
-          rethrow;
-        }
-      });
-
-  @override
-  void createFunction(
-    String name,
-    int argumentCount,
-    Object? Function(List<Object?> arguments) function,
-  ) => _$sqlite3Guard(
-    () => _database.createFunction(
-      functionName: name,
-      function: function,
-      argumentCount: _i22.AllowedArgumentCount(argumentCount),
-      deterministic: true,
-    ),
-  );
-
-  @override
-  int get updatedRows => _database.updatedRows;
-
-  @override
-  int get lastInsertRowId => _database.lastInsertRowId;
-
-  @override
-  bool get autocommit => _database.autocommit;
-
-  @override
-  void close() => _$sqlite3Guard(_database.close);
-}
-
-final class _$Sqlite3Cursor implements _i1.SqliteCursor {
-  _$Sqlite3Cursor(this._statement, this._cursor);
-
-  final _i22.PreparedStatement _statement;
-  final _i22.IteratingCursor _cursor;
-
-  @override
-  List<String> get columns => _cursor.columnNames;
-
-  @override
-  List<Object?>? next() => _$sqlite3Guard(
-    () => _cursor.moveNext()
-        ? [
-            for (var i = 0; i < _cursor.columnNames.length; i++)
-              _cursor.current.columnAt(i),
-          ]
-        : null,
-  );
-
-  @override
-  void close() => _statement.close();
-}
-
-// SqliteException as the SqlError the driver understands: its message (never
-// the statement's values) and its result codes.
-T _$sqlite3Guard<T>(T Function() action) {
-  try {
-    return action();
-  } on _i22.SqliteException catch (e) {
-    throw _i1.SqlError(
-      e.message,
-      vendorCode: e.resultCode,
-      extendedCode: e.extendedResultCode,
-    );
-  }
-}
-
-_i1.JdbcDriver _$sqlite3JdbcDriver() =>
-    _i1.SqliteJdbcDriver(const _$Sqlite3Binding());
 
 final class _$PostgresBinding implements _i1.PostgresBinding {
   const _$PostgresBinding();

@@ -336,7 +336,14 @@ void main() {
     expect(postgres.propertyNames, contains('sslmode'));
     expect(
       sqlite.propertyNames,
-      unorderedEquals(['base-directory', 'isolate', 'busy-timeout']),
+      unorderedEquals([
+        'base-directory',
+        'isolate',
+        'busy-timeout',
+        'web.module',
+        'web.module.location',
+        'web.module.sha256',
+      ]),
     );
   });
 }

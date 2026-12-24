@@ -13,6 +13,7 @@ targets:
           - test/resilience/app/**
           - test/integration/app/**
           - test/sqlite/app/**
+          - test/sqlite/web/app/**
           - test/postgres/app/**
           - test/autoconfig/app/**
           - test/repository/jdbc/app/**

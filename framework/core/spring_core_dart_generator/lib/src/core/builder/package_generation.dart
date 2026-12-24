@@ -124,6 +124,12 @@ abstract class PackageGeneration {
   /// option `dart_defines_secrets`).
   List<String> get publicDefines => const [];
 
+  /// The names of the starter's properties of type `ResourceLocation` whose
+  /// path without a prefix is beside the page of an application compiled for
+  /// the web (`spring.datasource.sqlite.web.module`), not in its
+  /// `lib/resources/`: the build does not look for such a file there.
+  Set<String> get pageLocations => const {};
+
   /// Text whose presence in a library of `lib/` or `bin/` makes the
   /// package one with Spring code, for which `spring_metadata.json` is
   /// written (`@ScreenRoute`), besides the core's own markers.
@@ -306,6 +312,13 @@ abstract class PackageGeneration {
   /// [ModuleEmission.hasApplicationPart]): the readers of the widgets'
   /// fields. Asked after the build has analysed the module's advice.
   Map<String, Iterable<Spec>> partFiles(ModuleEmission emission) => const {};
+
+  /// The declarations of the libraries the part writes beside the module's,
+  /// by the file's ending (one of `packageLibraryExtensions`): the code of
+  /// the SQLite driver, once for the web and once for the other platforms.
+  /// A library names what it uses through `refer`, as the module does, and
+  /// the module refers to it with [ModuleEmission.platformReference].
+  Map<String, Iterable<Spec>> libraryFiles(ModuleEmission emission) => const {};
 
   /// How [bean], a bean of the module whose creation is a [PackageCreation],
   /// is made: the body of its definition's `create: (r) => ...`

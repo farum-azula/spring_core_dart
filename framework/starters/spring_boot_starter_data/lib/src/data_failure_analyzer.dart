@@ -2,6 +2,8 @@ import 'package:spring_boot_dart/spring_boot_dart.dart';
 import 'package:spring_boot_starter_data/src/exceptions.dart';
 import 'package:spring_boot_starter_data/src/jdbc/data_source.dart';
 import 'package:spring_boot_starter_data/src/jdbc/data_source_properties.dart';
+import 'package:spring_boot_starter_data/src/jdbc/driver_failure.dart';
+import 'package:spring_boot_starter_data/src/jdbc/jdbc_driver.dart';
 import 'package:spring_boot_starter_data/src/schema/schema_exceptions.dart';
 
 /// Explains the startup failures of the database as an
@@ -121,6 +123,14 @@ final class DataFailureAnalyzer implements FailureAnalyzer {
         'Start the application with `await runApplicationAsync(args)` '
             '(SpringApplication.runAsync) instead of runApplication(args); '
             'in a test, ApplicationContextRunner.runAsync.',
+        failure,
+      ),
+    CannotGetJdbcConnectionException(
+      cause: SqlError(cause: DriverFailure(:final message, :final action)),
+    ) =>
+      FailureAnalysis(
+        'The application could not open its database. $message',
+        action,
         failure,
       ),
     CannotGetJdbcConnectionException(:final message) => FailureAnalysis(

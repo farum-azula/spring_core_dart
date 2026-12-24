@@ -392,6 +392,8 @@ class SpringBuilder implements Builder {
         ...applicationPartExtensions,
       ])
         moduleFileId(output, extension): formatted.parts[extension],
+      for (final extension in packageLibraryExtensions)
+        moduleFileId(output, extension): formatted.libraries[extension],
     };
     for (final MapEntry(key: id, value: source) in files.entries) {
       if (source == null) {
@@ -671,7 +673,12 @@ class SpringBuilder implements Builder {
     // The conditions of the described classes' @ValidWhen.
     await compileValidWhenConditions(build);
     // The locations the application's configuration names.
-    await checkResourceLocations(build);
+    await checkResourceLocations(
+      build,
+      besidePage: {
+        for (final generation in started) ...generation.pageLocations,
+      },
+    );
     for (final generation in started) {
       await generation.checkModule(build);
     }
@@ -1547,6 +1554,7 @@ class SpringBuilder implements Builder {
       ?sources.proxies,
       ?sources.spel,
       ?sources.parts[environmentExtension],
+      ...sources.libraries.values,
       // With the placeholder still in it: the debug auto-configurations.
       ?sources.parts[debugExtension],
     ].join();
@@ -1564,6 +1572,7 @@ class SpringBuilder implements Builder {
             "$_fingerprint = '${_fnv1a(code)}'",
           ),
       },
+      libraries: sources.libraries,
     );
   }
 

@@ -66,6 +66,17 @@ const spelExtension = '.spring.spel.dart';
 /// `.spring.dart` with the generated subclass each such bean is made as.
 const signalsExtension = '.spring.signals.dart';
 
+/// The ending of the SQLite driver's code beside a module
+/// (`lib/spring_gen/src/app.spring.sqlite_native.dart`): a library over
+/// `package:sqlite3/sqlite3.dart`, which the module imports everywhere but
+/// on the web.
+const sqliteNativeExtension = '.spring.sqlite_native.dart';
+
+/// The ending of the twin of [sqliteNativeExtension] the module imports on
+/// the web (`lib/spring_gen/src/app.spring.sqlite_web.dart`), over
+/// `package:sqlite3/wasm.dart`.
+const sqliteWebExtension = '.spring.sqlite_web.dart';
+
 /// The ending of what only debug builds of an application use
 /// (`bin/spring_gen/main.spring.debug.dart`): a part of the
 /// `@SpringBootApplication`'s `.spring.dart` with the fingerprint of the
@@ -94,6 +105,13 @@ const List<String> applicationPartExtensions = [
 /// (`PackageGeneration.partFiles`), written beside the application's.
 const List<String> packagePartExtensions = [signalsExtension];
 
+/// The endings of the libraries a package's part of the build writes
+/// (`PackageGeneration.libraryFiles`), beside the module's.
+const List<String> packageLibraryExtensions = [
+  sqliteNativeExtension,
+  sqliteWebExtension,
+];
+
 /// The endings of the files a module's library has beside it, in the
 /// order the build lists them ([moduleFileId]).
 const List<String> moduleFileExtensions = [
@@ -103,6 +121,7 @@ const List<String> moduleFileExtensions = [
   spelExtension,
   ...packagePartExtensions,
   ...applicationPartExtensions,
+  ...packageLibraryExtensions,
 ];
 
 /// The file of [module], a generated `.spring.dart`, that ends with

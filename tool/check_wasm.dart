@@ -1,9 +1,17 @@
-// Every package an app can run in a browser compiles to WebAssembly
-// (docs/dependencies.md, "WebAssembly"): for each package of
-// [wasmPackages], writes a program importing every public library of the
-// package (`lib/*.dart`) and compiles it with `dart compile wasm`; an
-// import Wasm cannot have (`dart:html`, `dart:js`, `dart:js_util`,
-// `package:js`, `dart:ffi` outside a conditional import, ...) fails it.
+// Every package compiles to WebAssembly (docs/dependencies.md,
+// "WebAssembly"): for each package of framework/, writes a program importing
+// every public library of the package (`lib/*.dart`) and compiles it with
+// `dart compile wasm`; an import Wasm cannot have (`dart:html`, `dart:js`,
+// `dart:js_util`, `package:js`, `dart:ffi` outside a conditional import, ...)
+// fails it. What is not compiled is in [notCompiled], with the reason.
+//
+// The server's packages are compiled too: their modules are left out of a
+// browser build (`ModulePlatform.native`), but an application that shares
+// its code between a server and a Flutter web app lists them, and its
+// generated file imports their auto-configuration libraries.
+//
+// What pub.dev shows of the platforms is another check:
+// tool/pub_dev_tags.
 //
 //   dart run tool/check_wasm.dart                  # the Dart packages
 //   dart run tool/check_wasm.dart spring_core_dart # some of them
@@ -11,7 +19,8 @@
 //
 // With --flutter (the Flutter SDK: CI runs it in the `flutter` job) it
 // builds, for each app of [flutterApps], a program importing every public
-// library of its Flutter starters with `flutter build web --wasm`.
+// library of its Flutter starters with `flutter build web --wasm`. A Flutter
+// starter that is in no app fails it.
 //
 // `dart:io` compiles to Wasm (its calls throw in a browser): code that
 // needs it sits behind a conditional import or a platform check, which
@@ -20,33 +29,13 @@ import 'dart:io';
 
 import 'package_dirs.dart';
 
-/// The packages of the repository an app can run in a browser.
-const wasmPackages = [
-  'spring_core_dart',
-  'spring_boot_dart',
-  'spring_boot_starter_logging',
-  'spring_boot_starter_scheduling',
-  'spring_boot_starter_cache',
-  'spring_boot_starter_restclient',
-  'spring_boot_starter_ai',
-  'spring_boot_starter_websocket',
-  'spring_boot_starter_supabase',
-  'spring_boot_starter_data',
-  'spring_security_core',
-  'spring_search_core',
-  'spring_messaging_core',
-  'spring_ffi_core',
-  'spring_boot_starter_telegram',
-  // The server's: their modules are left out of a browser build
-  // (`ModulePlatform.native`), but an application that shares its code
-  // between a server and a Flutter web app lists them, and its generated
-  // file imports their auto-configuration libraries.
-  'spring_boot_starter_web',
-  'spring_boot_actuator',
-  'spring_boot_starter_actuator',
-  'spring_boot_starter_oauth2_client',
-  'spring_boot_starter_security',
-];
+/// The packages this does not compile, each with the reason. Every other
+/// one is compiled, so a new package is checked without being listed.
+const notCompiled = {
+  'spring_boot_starter_feign':
+      'frozen at its last release (tool/version.dart), replaced by '
+      'spring_boot_starter_restclient',
+};
 
 /// The apps the Flutter starters are built in, with the starters each
 /// imports.
@@ -75,6 +64,8 @@ const flutterApps = {
   // The generative UI starter, with the AI starter and A2UI (antlr4,
   // video_player) under it.
   'example/ai_chat': ['spring_boot_starter_flutter_ai'],
+  // The signals starter, with the data, cache and security packages.
+  'tool/signals_checks': ['spring_boot_starter_flutter_signals'],
 };
 
 Future<void> main(List<String> args) async {
@@ -85,13 +76,20 @@ Future<void> main(List<String> args) async {
   ];
   final failures = <String>[];
   if (flutter) {
+    final built = {for (final starters in flutterApps.values) ...starters};
+    for (final package in _packages(flutter: true)) {
+      if (!built.contains(package)) {
+        stdout.writeln('✗ $package is in no app of flutterApps');
+        failures.add(package);
+      }
+    }
     for (final MapEntry(key: app, value: packages) in flutterApps.entries) {
       if (!await _flutter(app, packages)) {
         failures.add(app);
       }
     }
   } else {
-    for (final package in chosen.isEmpty ? wasmPackages : chosen) {
+    for (final package in chosen.isEmpty ? _packages(flutter: false) : chosen) {
       if (!await _dart(package)) {
         failures.add(package);
       }
@@ -105,6 +103,15 @@ Future<void> main(List<String> args) async {
     exit(1);
   }
 }
+
+/// The packages to compile: with the Flutter SDK, or with Dart's alone.
+Iterable<String> _packages({required bool flutter}) => packageDirs().entries
+    .where((package) => !notCompiled.containsKey(package.key))
+    .where((package) => _usesFlutter(package.value) == flutter)
+    .map((package) => package.key);
+
+bool _usesFlutter(String directory) =>
+    File('$directory/pubspec.yaml').readAsStringSync().contains('sdk: flutter');
 
 // `import 'package:p/x.dart' as _x;` for every public library of [package].
 String _imports(String package) {

@@ -12,7 +12,7 @@
 import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i59;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
 import 'package:spring_boot_starter_ai/spring_boot_starter_ai.dart' as _i8;
-import 'package:spring_boot_starter_ai/src/a2ui/a2ui.dart' as _i11;
+import 'package:spring_boot_starter_ai/src/a2ui/a2ui.dart' as _i12;
 import 'package:spring_boot_starter_ai/src/a2ui/a2ui_agent.dart' as _i7;
 import 'package:spring_boot_starter_ai/src/a2ui/a2ui_component_schema.dart'
     as _i4;
@@ -20,89 +20,89 @@ import 'package:spring_boot_starter_ai/src/a2ui/a2ui_function.dart' as _i5;
 import 'package:spring_boot_starter_ai/src/a2ui_protocol/a2ui_messages.dart'
     as _i6;
 import 'package:spring_boot_starter_ai/src/a2ui_protocol/a2ui_protocol.dart'
-    as _i12;
-import 'package:spring_boot_starter_ai/src/a2ui_remote/a2ui_remote.dart'
     as _i13;
-import 'package:spring_boot_starter_ai/src/anthropic/anthropic.dart' as _i14;
+import 'package:spring_boot_starter_ai/src/a2ui_remote/a2ui_remote.dart'
+    as _i14;
+import 'package:spring_boot_starter_ai/src/anthropic/anthropic.dart' as _i15;
 import 'package:spring_boot_starter_ai/src/autoconfigure/autoconfigure.dart'
-    as _i15;
-import 'package:spring_boot_starter_ai/src/chat_client_completion_logging/chat_client_completion_logging.dart'
     as _i16;
-import 'package:spring_boot_starter_ai/src/chat_client_prompt_logging/chat_client_prompt_logging.dart'
+import 'package:spring_boot_starter_ai/src/chat_client_completion_logging/chat_client_completion_logging.dart'
     as _i17;
-import 'package:spring_boot_starter_ai/src/chat_completion_logging/chat_completion_logging.dart'
+import 'package:spring_boot_starter_ai/src/chat_client_prompt_logging/chat_client_prompt_logging.dart'
     as _i18;
-import 'package:spring_boot_starter_ai/src/chat_prompt_logging/chat_prompt_logging.dart'
+import 'package:spring_boot_starter_ai/src/chat_completion_logging/chat_completion_logging.dart'
     as _i19;
-import 'package:spring_boot_starter_ai/src/deepseek/deepseek.dart' as _i20;
+import 'package:spring_boot_starter_ai/src/chat_prompt_logging/chat_prompt_logging.dart'
+    as _i20;
+import 'package:spring_boot_starter_ai/src/deepseek/deepseek.dart' as _i21;
 import 'package:spring_boot_starter_ai/src/error_logging/error_logging.dart'
-    as _i21;
-import 'package:spring_boot_starter_ai/src/google_genai/google_genai.dart'
     as _i22;
-import 'package:spring_boot_starter_ai/src/google_genai_embedding/google_genai_embedding.dart'
+import 'package:spring_boot_starter_ai/src/google_genai/google_genai.dart'
     as _i23;
-import 'package:spring_boot_starter_ai/src/google_genai_image/google_genai_image.dart'
+import 'package:spring_boot_starter_ai/src/google_genai_embedding/google_genai_embedding.dart'
     as _i24;
-import 'package:spring_boot_starter_ai/src/google_genai_transcription/google_genai_transcription.dart'
+import 'package:spring_boot_starter_ai/src/google_genai_image/google_genai_image.dart'
     as _i25;
-import 'package:spring_boot_starter_ai/src/google_genai_tts/google_genai_tts.dart'
+import 'package:spring_boot_starter_ai/src/google_genai_transcription/google_genai_transcription.dart'
     as _i26;
-import 'package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_autoconfigure.dart'
+import 'package:spring_boot_starter_ai/src/google_genai_tts/google_genai_tts.dart'
     as _i27;
-import 'package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_autoconfigure.dart'
+import 'package:spring_boot_starter_ai/src/mcp_client_autoconfigure/mcp_client_autoconfigure.dart'
     as _i28;
-import 'package:spring_boot_starter_ai/src/mcp_server_stdio/mcp_server_stdio.dart'
+import 'package:spring_boot_starter_ai/src/mcp_server_autoconfigure/mcp_server_autoconfigure.dart'
     as _i29;
-import 'package:spring_boot_starter_ai/src/mistral_ai/mistral_ai.dart' as _i30;
+import 'package:spring_boot_starter_ai/src/mcp_server_stdio/mcp_server_stdio.dart'
+    as _i30;
+import 'package:spring_boot_starter_ai/src/mistral_ai/mistral_ai.dart' as _i31;
 import 'package:spring_boot_starter_ai/src/mistral_ai_embedding/mistral_ai_embedding.dart'
-    as _i31;
-import 'package:spring_boot_starter_ai/src/mistral_ai_moderation/mistral_ai_moderation.dart'
     as _i32;
-import 'package:spring_boot_starter_ai/src/mistral_ai_ocr/mistral_ai_ocr.dart'
+import 'package:spring_boot_starter_ai/src/mistral_ai_moderation/mistral_ai_moderation.dart'
     as _i33;
-import 'package:spring_boot_starter_ai/src/ollama/ollama.dart' as _i34;
+import 'package:spring_boot_starter_ai/src/mistral_ai_ocr/mistral_ai_ocr.dart'
+    as _i34;
+import 'package:spring_boot_starter_ai/src/ollama/ollama.dart' as _i35;
 import 'package:spring_boot_starter_ai/src/ollama_decision/ollama_decision.dart'
-    as _i35;
-import 'package:spring_boot_starter_ai/src/ollama_embedding/ollama_embedding.dart'
     as _i36;
-import 'package:spring_boot_starter_ai/src/openai/openai.dart' as _i37;
+import 'package:spring_boot_starter_ai/src/ollama_embedding/ollama_embedding.dart'
+    as _i37;
+import 'package:spring_boot_starter_ai/src/openai/openai.dart' as _i38;
 import 'package:spring_boot_starter_ai/src/openai_audio_speech/openai_audio_speech.dart'
-    as _i38;
-import 'package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription.dart'
     as _i39;
-import 'package:spring_boot_starter_ai/src/openai_completions/openai_completions.dart'
+import 'package:spring_boot_starter_ai/src/openai_audio_transcription/openai_audio_transcription.dart'
     as _i40;
-import 'package:spring_boot_starter_ai/src/openai_decision/openai_decision.dart'
+import 'package:spring_boot_starter_ai/src/openai_completions/openai_completions.dart'
     as _i41;
-import 'package:spring_boot_starter_ai/src/openai_embedding/openai_embedding.dart'
+import 'package:spring_boot_starter_ai/src/openai_decision/openai_decision.dart'
     as _i42;
-import 'package:spring_boot_starter_ai/src/openai_image/openai_image.dart'
+import 'package:spring_boot_starter_ai/src/openai_embedding/openai_embedding.dart'
     as _i43;
-import 'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation.dart'
+import 'package:spring_boot_starter_ai/src/openai_image/openai_image.dart'
     as _i44;
-import 'package:spring_boot_starter_ai/src/openai_responses/openai_responses.dart'
+import 'package:spring_boot_starter_ai/src/openai_moderation/openai_moderation.dart'
     as _i45;
-import 'package:spring_boot_starter_ai/src/session_autoconfigure/session_autoconfigure.dart'
+import 'package:spring_boot_starter_ai/src/openai_responses/openai_responses.dart'
     as _i46;
-import 'package:spring_boot_starter_ai/src/session_jdbc/session_jdbc.dart'
+import 'package:spring_boot_starter_ai/src/session_autoconfigure/session_autoconfigure.dart'
     as _i47;
-import 'package:spring_boot_starter_ai/src/supabase_embedding/supabase_embedding.dart'
+import 'package:spring_boot_starter_ai/src/session_jdbc/session_jdbc.dart'
     as _i48;
-import 'package:spring_boot_starter_ai/src/systemone_decision/systemone_decision.dart'
+import 'package:spring_boot_starter_ai/src/supabase_embedding/supabase_embedding.dart'
     as _i49;
-import 'package:spring_boot_starter_ai/src/tokenizer/bert_base_uncased/bert_base_uncased.dart'
+import 'package:spring_boot_starter_ai/src/systemone_decision/systemone_decision.dart'
     as _i50;
-import 'package:spring_boot_starter_ai/src/tokenizer/cl100k/cl100k.dart'
+import 'package:spring_boot_starter_ai/src/tokenizer/bert_base_uncased/bert_base_uncased.dart'
     as _i51;
-import 'package:spring_boot_starter_ai/src/tokenizer/o200k/o200k.dart' as _i52;
+import 'package:spring_boot_starter_ai/src/tokenizer/cl100k/cl100k.dart'
+    as _i52;
+import 'package:spring_boot_starter_ai/src/tokenizer/o200k/o200k.dart' as _i53;
 import 'package:spring_boot_starter_ai/src/toolsearch_autoconfigure/toolsearch_autoconfigure.dart'
-    as _i53;
-import 'package:spring_boot_starter_ai/src/toolsearch_decision/toolsearch_decision.dart'
     as _i54;
-import 'package:spring_boot_starter_ai/src/toolsearch_lucene/toolsearch_lucene.dart'
+import 'package:spring_boot_starter_ai/src/toolsearch_decision/toolsearch_decision.dart'
     as _i55;
-import 'package:spring_boot_starter_ai/src/vectorstore_response_logging/vectorstore_response_logging.dart'
+import 'package:spring_boot_starter_ai/src/toolsearch_lucene/toolsearch_lucene.dart'
     as _i56;
+import 'package:spring_boot_starter_ai/src/vectorstore_response_logging/vectorstore_response_logging.dart'
+    as _i57;
 import 'package:spring_boot_starter_data/spring_auto_configuration.dart' as _i2;
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart' as _i9;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
@@ -110,11 +110,13 @@ import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
 import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
     as _i61;
 import 'package:spring_boot_starter_web/spring_auto_configuration.dart' as _i62;
-import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i10;
-import 'package:sqlite3/sqlite3.dart' as _i58;
+import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i11;
 
 import '../../../a2ui/app/a2ui_app.dart' as _i3;
-import 'a2ui_app.spring.introspection.dart' as _i57;
+import 'a2ui_app.spring.introspection.dart' as _i58;
+import 'a2ui_app.spring.sqlite_native.dart'
+    if (dart.library.js_interop) 'a2ui_app.spring.sqlite_web.dart'
+    as _i10;
 
 part 'a2ui_app.spring.debug.dart';
 part 'a2ui_app.spring.env.dart';
@@ -362,21 +364,21 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'package:spring_boot_starter_data#sqlite3',
       types: const [_i9.JdbcDriver],
       conditions: [_i9.ConditionalOnMissingBean.named(r'sqlite3JdbcDriver')],
-      create: (r) => _$sqlite3JdbcDriver(),
+      create: (r) => _i10.sqlite3JdbcDriver(r),
     ),
-    _i1.BeanDefinition<_i10.HandlerExceptionResolver>(
+    _i1.BeanDefinition<_i11.HandlerExceptionResolver>(
       name: r'dataAccessExceptionResolver',
       source: r'package:spring_boot_starter_data#spring_boot_starter_web',
-      types: const [_i10.HandlerExceptionResolver],
+      types: const [_i11.HandlerExceptionResolver],
       conditions: [
         _i9.ConditionalOnMissingBean.named(r'dataAccessExceptionResolver'),
       ],
       create: (r) => _$dataAccessExceptionResolver(),
     ),
-    _i1.BeanDefinition<_i10.WebMvcConfigurer>(
+    _i1.BeanDefinition<_i11.WebMvcConfigurer>(
       name: r'pagingArgumentResolvers',
       source: r'package:spring_boot_starter_data#spring_boot_starter_web',
-      types: const [_i10.WebMvcConfigurer],
+      types: const [_i11.WebMvcConfigurer],
       conditions: [
         _i9.ConditionalOnMissingBean.named(r'pagingArgumentResolvers'),
       ],
@@ -384,214 +386,98 @@ _i1.BeanModule get $application => _i1.BeanModule(
     ),
   ],
   imports: [
-    _i11.a2uiBeans,
-    _i12.a2uiProtocolBeans,
-    _i13.a2uiRemoteBeans,
-    _i14.anthropicBeans,
-    _i15.aiBeans,
-    _i16.chatClientCompletionLoggingBeans,
-    _i17.chatClientPromptLoggingBeans,
-    _i18.chatCompletionLoggingBeans,
-    _i19.chatPromptLoggingBeans,
-    _i20.deepSeekBeans,
-    _i21.errorLoggingBeans,
-    _i22.googleGenAiBeans,
-    _i23.googleGenAiEmbeddingBeans,
-    _i24.googleGenAiImageBeans,
-    _i25.googleGenAiTranscriptionBeans,
-    _i26.googleGenAiTextToSpeechBeans,
-    _i27.mcpClientAutoconfigureBeans,
-    _i28.mcpServerAutoconfigureBeans,
-    _i29.mcpServerStdioBeans,
-    _i30.mistralAiBeans,
-    _i31.mistralAiEmbeddingBeans,
-    _i32.mistralAiModerationBeans,
-    _i33.mistralAiOcrBeans,
-    _i34.ollamaBeans,
-    _i35.ollamaDecisionBeans,
-    _i36.ollamaEmbeddingBeans,
-    _i37.openAiBeans,
-    _i38.openAiAudioSpeechBeans,
-    _i39.openAiAudioTranscriptionBeans,
-    _i40.openAiCompletionsBeans,
-    _i41.openAiDecisionBeans,
-    _i42.openAiEmbeddingBeans,
-    _i43.openAiImageBeans,
-    _i44.openAiModerationBeans,
-    _i45.openAiResponsesBeans,
-    _i46.sessionBeans,
-    _i47.sessionJdbcBeans,
-    _i48.supabaseEmbeddingBeans,
-    _i49.systemOneDecisionBeans,
-    _i50.bertBaseUncasedTokenizerBeans,
-    _i51.cl100kTokenizerBeans,
-    _i52.o200kTokenizerBeans,
-    _i53.toolSearchBeans,
-    _i54.toolSearchDecisionBeans,
-    _i55.toolSearchLuceneBeans,
-    _i56.vectorStoreResponseLoggingBeans,
+    _i12.a2uiBeans,
+    _i13.a2uiProtocolBeans,
+    _i14.a2uiRemoteBeans,
+    _i15.anthropicBeans,
+    _i16.aiBeans,
+    _i17.chatClientCompletionLoggingBeans,
+    _i18.chatClientPromptLoggingBeans,
+    _i19.chatCompletionLoggingBeans,
+    _i20.chatPromptLoggingBeans,
+    _i21.deepSeekBeans,
+    _i22.errorLoggingBeans,
+    _i23.googleGenAiBeans,
+    _i24.googleGenAiEmbeddingBeans,
+    _i25.googleGenAiImageBeans,
+    _i26.googleGenAiTranscriptionBeans,
+    _i27.googleGenAiTextToSpeechBeans,
+    _i28.mcpClientAutoconfigureBeans,
+    _i29.mcpServerAutoconfigureBeans,
+    _i30.mcpServerStdioBeans,
+    _i31.mistralAiBeans,
+    _i32.mistralAiEmbeddingBeans,
+    _i33.mistralAiModerationBeans,
+    _i34.mistralAiOcrBeans,
+    _i35.ollamaBeans,
+    _i36.ollamaDecisionBeans,
+    _i37.ollamaEmbeddingBeans,
+    _i38.openAiBeans,
+    _i39.openAiAudioSpeechBeans,
+    _i40.openAiAudioTranscriptionBeans,
+    _i41.openAiCompletionsBeans,
+    _i42.openAiDecisionBeans,
+    _i43.openAiEmbeddingBeans,
+    _i44.openAiImageBeans,
+    _i45.openAiModerationBeans,
+    _i46.openAiResponsesBeans,
+    _i47.sessionBeans,
+    _i48.sessionJdbcBeans,
+    _i49.supabaseEmbeddingBeans,
+    _i50.systemOneDecisionBeans,
+    _i51.bertBaseUncasedTokenizerBeans,
+    _i52.cl100kTokenizerBeans,
+    _i53.o200kTokenizerBeans,
+    _i54.toolSearchBeans,
+    _i55.toolSearchDecisionBeans,
+    _i56.toolSearchLuceneBeans,
+    _i57.vectorStoreResponseLoggingBeans,
   ],
-  introspections: [..._i57.$applicationIntrospections],
+  introspections: [..._i58.$applicationIntrospections],
 );
 
-final class _$Sqlite3Binding implements _i9.SqliteBinding {
-  const _$Sqlite3Binding();
-
-  @override
-  _i9.SqliteDatabase open(
-    String filename, {
-    _i9.SqliteOpenMode mode = _i9.SqliteOpenMode.readWriteCreate,
-    bool uri = false,
-  }) => _$sqlite3Guard(
-    () => _$Sqlite3Database(
-      _i58.sqlite3.open(
-        filename,
-        mode: _i58.OpenMode.values.byName(mode.name),
-        uri: uri,
-      ),
-    ),
-  );
-}
-
-final class _$Sqlite3Database implements _i9.SqliteDatabase {
-  _$Sqlite3Database(this._database);
-
-  final _i58.Database _database;
-
-  @override
-  void execute(String sql, [List<Object?> parameters = const []]) =>
-      _$sqlite3Guard(() => _database.execute(sql, parameters));
-
-  @override
-  ({List<String> columns, List<List<Object?>> rows}) select(
-    String sql, [
-    List<Object?> parameters = const [],
-  ]) => _$sqlite3Guard(() {
-    final result = _database.select(sql, parameters);
-    return (columns: result.columnNames, rows: result.rows);
-  });
-
-  @override
-  _i9.SqliteCursor cursor(String sql, [List<Object?> parameters = const []]) =>
-      _$sqlite3Guard(() {
-        final statement = _database.prepare(sql);
-        try {
-          return _$Sqlite3Cursor(statement, statement.selectCursor(parameters));
-        } on Object {
-          statement.close();
-          rethrow;
-        }
-      });
-
-  @override
-  void createFunction(
-    String name,
-    int argumentCount,
-    Object? Function(List<Object?> arguments) function,
-  ) => _$sqlite3Guard(
-    () => _database.createFunction(
-      functionName: name,
-      function: function,
-      argumentCount: _i58.AllowedArgumentCount(argumentCount),
-      deterministic: true,
-    ),
-  );
-
-  @override
-  int get updatedRows => _database.updatedRows;
-
-  @override
-  int get lastInsertRowId => _database.lastInsertRowId;
-
-  @override
-  bool get autocommit => _database.autocommit;
-
-  @override
-  void close() => _$sqlite3Guard(_database.close);
-}
-
-final class _$Sqlite3Cursor implements _i9.SqliteCursor {
-  _$Sqlite3Cursor(this._statement, this._cursor);
-
-  final _i58.PreparedStatement _statement;
-  final _i58.IteratingCursor _cursor;
-
-  @override
-  List<String> get columns => _cursor.columnNames;
-
-  @override
-  List<Object?>? next() => _$sqlite3Guard(
-    () => _cursor.moveNext()
-        ? [
-            for (var i = 0; i < _cursor.columnNames.length; i++)
-              _cursor.current.columnAt(i),
-          ]
-        : null,
-  );
-
-  @override
-  void close() => _statement.close();
-}
-
-// SqliteException as the SqlError the driver understands: its message (never
-// the statement's values) and its result codes.
-T _$sqlite3Guard<T>(T Function() action) {
-  try {
-    return action();
-  } on _i58.SqliteException catch (e) {
-    throw _i9.SqlError(
-      e.message,
-      vendorCode: e.resultCode,
-      extendedCode: e.extendedResultCode,
-    );
-  }
-}
-
-_i9.JdbcDriver _$sqlite3JdbcDriver() =>
-    _i9.SqliteJdbcDriver(const _$Sqlite3Binding());
-
 final class _$DataAccessExceptionResolver
-    implements _i10.HandlerExceptionResolver {
+    implements _i11.HandlerExceptionResolver {
   const _$DataAccessExceptionResolver();
 
   @override
-  _i10.ErrorResponse? resolveException(
-    _i10.ServerHttpRequest request,
+  _i11.ErrorResponse? resolveException(
+    _i11.ServerHttpRequest request,
     Object error, {
-    _i10.HandlerMethod? handler,
+    _i11.HandlerMethod? handler,
   }) => switch (error) {
-    _i9.OptimisticLockingFailureException() => _i10.ResponseStatusException(
-      _i10.HttpStatus.conflict,
+    _i9.OptimisticLockingFailureException() => _i11.ResponseStatusException(
+      _i11.HttpStatus.conflict,
       'The resource was changed by someone else',
       error,
     ),
-    _i9.DuplicateKeyException() => _i10.ResponseStatusException(
-      _i10.HttpStatus.conflict,
+    _i9.DuplicateKeyException() => _i11.ResponseStatusException(
+      _i11.HttpStatus.conflict,
       'The resource already exists',
       error,
     ),
-    _i9.PermissionDeniedDataAccessException() => _i10.ResponseStatusException(
-      _i10.HttpStatus.forbidden,
+    _i9.PermissionDeniedDataAccessException() => _i11.ResponseStatusException(
+      _i11.HttpStatus.forbidden,
       'Access denied',
       error,
     ),
-    _i9.EmptyResultDataAccessException() => _i10.ResponseStatusException(
-      _i10.HttpStatus.notFound,
+    _i9.EmptyResultDataAccessException() => _i11.ResponseStatusException(
+      _i11.HttpStatus.notFound,
       'Not found',
       error,
     ),
-    _i9.PropertyReferenceException() => _i10.ResponseStatusException(
-      _i10.HttpStatus.badRequest,
+    _i9.PropertyReferenceException() => _i11.ResponseStatusException(
+      _i11.HttpStatus.badRequest,
       'Invalid sort property',
       error,
     ),
-    _i9.InvalidPagingRequestException() => _i10.ResponseStatusException(
-      _i10.HttpStatus.badRequest,
+    _i9.InvalidPagingRequestException() => _i11.ResponseStatusException(
+      _i11.HttpStatus.badRequest,
       'Invalid page or sort request',
       error,
     ),
-    _i9.InvalidDataArgumentException() => _i10.ResponseStatusException(
-      _i10.HttpStatus.badRequest,
+    _i9.InvalidDataArgumentException() => _i11.ResponseStatusException(
+      _i11.HttpStatus.badRequest,
       'Invalid request value',
       error,
     ),
@@ -599,17 +485,17 @@ final class _$DataAccessExceptionResolver
   };
 }
 
-_i10.HandlerExceptionResolver _$dataAccessExceptionResolver() =>
+_i11.HandlerExceptionResolver _$dataAccessExceptionResolver() =>
     const _$DataAccessExceptionResolver();
 
 final class _$PagingArgumentResolver
-    implements _i10.HandlerMethodArgumentResolver {
+    implements _i11.HandlerMethodArgumentResolver {
   const _$PagingArgumentResolver(this._paging);
 
   final _i9.WebPaging _paging;
 
   @override
-  bool supportsParameter(_i10.MethodParameter parameter) {
+  bool supportsParameter(_i11.MethodParameter parameter) {
     final type = parameter.type.type;
     if (type == _i9.Pageable) {
       // Spring: two Pageable parameters need a @Qualifier each, or they
@@ -632,9 +518,9 @@ final class _$PagingArgumentResolver
 
   @override
   Object? resolveArgument(
-    _i10.MethodParameter parameter,
-    _i10.ServerHttpRequest request,
-    _i10.ServerHttpResponse response,
+    _i11.MethodParameter parameter,
+    _i11.ServerHttpRequest request,
+    _i11.ServerHttpResponse response,
   ) {
     final qualifier = parameter.annotation<_i9.Qualifier>()?.value;
     final defaults = parameter.annotations
@@ -658,18 +544,18 @@ final class _$PagingArgumentResolver
   }
 }
 
-final class _$PagingWebMvcConfigurer with _i10.WebMvcConfigurer {
+final class _$PagingWebMvcConfigurer with _i11.WebMvcConfigurer {
   const _$PagingWebMvcConfigurer(this._resolver);
 
   final _$PagingArgumentResolver _resolver;
 
   @override
   void addArgumentResolvers(
-    List<_i10.HandlerMethodArgumentResolver> resolvers,
+    List<_i11.HandlerMethodArgumentResolver> resolvers,
   ) => resolvers.add(_resolver);
 }
 
-_i10.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
+_i11.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
     _$PagingWebMvcConfigurer(
       _$PagingArgumentResolver(
         _i9.WebPaging(_i9.WebPagingProperties.of(environment)),

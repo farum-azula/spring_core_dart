@@ -1,3 +1,11 @@
+## Unreleased
+
+- **Fixed:** the package is one for the web and for WebAssembly on pub.dev, as its code is, and so are the packages over it (`spring_boot_starter_ai`): the worker isolate of a SQLite connection is imported only where there are isolates. On the web, `spring.datasource.sqlite.isolate: true` is ignored.
+- **Added:** SQLite in a browser. An application that lists `sqlite3` runs its `sqlite:` data source when it is compiled for the web too, with dart2js and dart2wasm, with the same code: repositories, `@Transactional`, migrations, `JdbcClient`. It needs `sqlite3` 3.8.0 or later, and `sqlite3.wasm` of its release beside the page (`web/`); `spring.datasource.sqlite.web.module` names another place. A file database is kept in IndexedDB, and a commit completes once it is stored there; one tab at a time has it (the Web Locks API), the next one waits `busy-timeout` and fails with a message that says so; the connections of a pool share one module, one copy of the file and one lock. A start without the module, or with a web page in its place, says which file is missing, where to get it and where to put it. See "SQLite in a browser" in the README for the limits. `package:spring_boot_starter_data/sqlite_web.dart` is the library the generated code uses.
+- **Added:** a start with a PostgreSQL URL where there are no TCP sockets (a browser) says so and names what to use instead.
+- **Added:** `ConnectionSettings.propertyPrefix`, the prefix of the data source's keys (`spring.datasources.archive.`), for the messages of a driver.
+- **Fixed:** a connection that fails to open with another error than a `SqlError` (a wrong setting) gives its place in the pool back. Before, each such failure took one connection of `max-size` away, until the pool had none.
+
 ## 0.12.5
 
 - **Changed:** the repository is now `farum-azula/spring_dart`; the package's `repository` and the links of its README point there. Nothing in the code changed.

@@ -22,7 +22,7 @@ import 'package:debug_tour/src/pages/assistant_page.dart' as _i26;
 import 'package:debug_tour/src/pages/notes_page.dart' as _i27;
 import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i32;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i8;
-import 'package:spring_boot_dart/src/annotations.dart' as _i29;
+import 'package:spring_boot_dart/src/annotations.dart' as _i30;
 import 'package:spring_boot_dart/src/properties/boot_properties.dart' as _i2;
 import 'package:spring_boot_starter_ai/spring_auto_configuration.dart' as _i33;
 import 'package:spring_boot_starter_ai/src/a2ui/a2ui_component_schema.dart'
@@ -65,9 +65,11 @@ import 'package:spring_boot_starter_logging/src/properties/logging_properties.da
 import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
     as _i40;
 import 'package:spring_core_dart/spring_core_dart.dart' as _i1;
-import 'package:sqlite3/sqlite3.dart' as _i31;
 
-import 'main.spring.introspection.dart' as _i30;
+import 'main.spring.introspection.dart' as _i31;
+import 'main.spring.sqlite_native.dart'
+    if (dart.library.js_interop) 'main.spring.sqlite_web.dart'
+    as _i29;
 
 part 'main.spring.debug.dart';
 part 'main.spring.env.dart';
@@ -337,7 +339,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'package:spring_boot_starter_data#sqlite3',
       types: const [_i10.JdbcDriver],
       conditions: [_i10.ConditionalOnMissingBean.named(r'sqlite3JdbcDriver')],
-      create: (r) => _$sqlite3JdbcDriver(),
+      create: (r) => _i29.sqlite3JdbcDriver(r),
     ),
   ],
   resources: const {
@@ -357,7 +359,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               _$target1,
               kind: _i1.MemberKind.getter,
               returnType: r'Duration',
-              annotations: [_i29.DurationUnit(_i1.ChronoUnit.seconds)],
+              annotations: [_i30.DurationUnit(_i1.ChronoUnit.seconds)],
               annotationTypes: [r'DurationUnit'],
             ),
             _i1.MethodSignature.of(
@@ -365,7 +367,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               _$target1,
               kind: _i1.MemberKind.setter,
               returnType: r'Duration',
-              annotations: [_i29.DurationUnit(_i1.ChronoUnit.seconds)],
+              annotations: [_i30.DurationUnit(_i1.ChronoUnit.seconds)],
               annotationTypes: [r'DurationUnit'],
             ),
           ],
@@ -383,7 +385,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               _$target2,
               kind: _i1.MemberKind.getter,
               returnType: r'String',
-              annotations: [_i29.RawValue()],
+              annotations: [_i30.RawValue()],
               annotationTypes: [r'RawValue'],
             ),
             _i1.MethodSignature.of(
@@ -391,7 +393,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
               _$target2,
               kind: _i1.MemberKind.setter,
               returnType: r'String',
-              annotations: [_i29.RawValue()],
+              annotations: [_i30.RawValue()],
               annotationTypes: [r'RawValue'],
             ),
           ],
@@ -402,124 +404,8 @@ _i1.BeanModule get $application => _i1.BeanModule(
           ),
         ),
   },
-  introspections: [..._i30.$applicationIntrospections],
+  introspections: [..._i31.$applicationIntrospections],
 );
-
-final class _$Sqlite3Binding implements _i10.SqliteBinding {
-  const _$Sqlite3Binding();
-
-  @override
-  _i10.SqliteDatabase open(
-    String filename, {
-    _i10.SqliteOpenMode mode = _i10.SqliteOpenMode.readWriteCreate,
-    bool uri = false,
-  }) => _$sqlite3Guard(
-    () => _$Sqlite3Database(
-      _i31.sqlite3.open(
-        filename,
-        mode: _i31.OpenMode.values.byName(mode.name),
-        uri: uri,
-      ),
-    ),
-  );
-}
-
-final class _$Sqlite3Database implements _i10.SqliteDatabase {
-  _$Sqlite3Database(this._database);
-
-  final _i31.Database _database;
-
-  @override
-  void execute(String sql, [List<Object?> parameters = const []]) =>
-      _$sqlite3Guard(() => _database.execute(sql, parameters));
-
-  @override
-  ({List<String> columns, List<List<Object?>> rows}) select(
-    String sql, [
-    List<Object?> parameters = const [],
-  ]) => _$sqlite3Guard(() {
-    final result = _database.select(sql, parameters);
-    return (columns: result.columnNames, rows: result.rows);
-  });
-
-  @override
-  _i10.SqliteCursor cursor(String sql, [List<Object?> parameters = const []]) =>
-      _$sqlite3Guard(() {
-        final statement = _database.prepare(sql);
-        try {
-          return _$Sqlite3Cursor(statement, statement.selectCursor(parameters));
-        } on Object {
-          statement.close();
-          rethrow;
-        }
-      });
-
-  @override
-  void createFunction(
-    String name,
-    int argumentCount,
-    Object? Function(List<Object?> arguments) function,
-  ) => _$sqlite3Guard(
-    () => _database.createFunction(
-      functionName: name,
-      function: function,
-      argumentCount: _i31.AllowedArgumentCount(argumentCount),
-      deterministic: true,
-    ),
-  );
-
-  @override
-  int get updatedRows => _database.updatedRows;
-
-  @override
-  int get lastInsertRowId => _database.lastInsertRowId;
-
-  @override
-  bool get autocommit => _database.autocommit;
-
-  @override
-  void close() => _$sqlite3Guard(_database.close);
-}
-
-final class _$Sqlite3Cursor implements _i10.SqliteCursor {
-  _$Sqlite3Cursor(this._statement, this._cursor);
-
-  final _i31.PreparedStatement _statement;
-  final _i31.IteratingCursor _cursor;
-
-  @override
-  List<String> get columns => _cursor.columnNames;
-
-  @override
-  List<Object?>? next() => _$sqlite3Guard(
-    () => _cursor.moveNext()
-        ? [
-            for (var i = 0; i < _cursor.columnNames.length; i++)
-              _cursor.current.columnAt(i),
-          ]
-        : null,
-  );
-
-  @override
-  void close() => _statement.close();
-}
-
-// SqliteException as the SqlError the driver understands: its message (never
-// the statement's values) and its result codes.
-T _$sqlite3Guard<T>(T Function() action) {
-  try {
-    return action();
-  } on _i31.SqliteException catch (e) {
-    throw _i10.SqlError(
-      e.message,
-      vendorCode: e.resultCode,
-      extendedCode: e.extendedResultCode,
-    );
-  }
-}
-
-_i10.JdbcDriver _$sqlite3JdbcDriver() =>
-    _i10.SqliteJdbcDriver(const _$Sqlite3Binding());
 
 /// The `@SpringBootApplication` of the current code (a getter, so it is
 /// up to date after a hot reload).

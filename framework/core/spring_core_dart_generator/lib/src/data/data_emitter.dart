@@ -45,7 +45,7 @@ final class DataEmitter {
   List<Expression> beanDefinitions() => [
     if (data.entities.isNotEmpty) entityIntrospectionsBean(emission.moduleName),
     if (data.callbackClasses.isNotEmpty) callbackTypesBean(emission.moduleName),
-    for (final glue in data.glue) glue.definition,
+    for (final glue in data.glue) glue.definition(emission),
   ];
 
   /// The `EntityCallbackTypes` bean of the module: for a callback of one of

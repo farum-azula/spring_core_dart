@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:spring_boot_starter_data/spring_boot_starter_data.dart';
 import 'package:spring_boot_starter_data/src/data_auto_configuration.dart'
     show memoryLockTimeout;
+import 'package:spring_boot_starter_data/src/jdbc/sqlite/sqlite_settings.dart';
+import 'package:spring_boot_starter_data/src/jdbc/sqlite/web/sqlite_module_source.dart';
 import 'package:test/test.dart';
 
 import 'sqlite/support.dart';
@@ -128,7 +130,10 @@ void main() {
       final driver = await startDriver();
       expect(
         keysBelow('spring.datasource.sqlite.'),
-        driver.propertyNames.toSet(),
+        // `web.module` is a location: one key, or a block of two.
+        driver.propertyNames.toSet()..removeWhere(
+          (name) => name.startsWith('${SqliteSettings.webModule}.'),
+        ),
       );
       const sqlite = SqliteConfigProperties();
       expect(
@@ -136,6 +141,10 @@ void main() {
         SqliteJdbcDriver.defaultBusyTimeout,
       );
       expect(sqlite.isolate, isFalse);
+      expect(
+        sqlite.web.module.location,
+        SqliteModuleSource.defaultLocation,
+      );
     });
 
     test('the PostgreSQL keys and defaults are those of the driver', () {

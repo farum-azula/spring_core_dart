@@ -32,9 +32,11 @@ import 'package:spring_boot_starter_data/src/transaction/transaction_definition.
     as _i13;
 import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
     as _i20;
-import 'package:sqlite3/sqlite3.dart' as _i16;
 
 import '../example.dart' as _i2;
+import 'example.spring.sqlite_native.dart'
+    if (dart.library.js_interop) 'example.spring.sqlite_web.dart'
+    as _i16;
 
 part 'example.spring.debug.dart';
 part 'example.spring.env.dart';
@@ -1382,7 +1384,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'package:spring_boot_starter_data#sqlite3',
       types: const [_i6.JdbcDriver],
       conditions: [_i6.ConditionalOnMissingBean.named(r'sqlite3JdbcDriver')],
-      create: (r) => _$sqlite3JdbcDriver(),
+      create: (r) => _i16.sqlite3JdbcDriver(r),
     ),
     _i1.BeanDefinition<_i6.JdbcDriver>(
       name: r'postgresJdbcDriver',
@@ -1418,122 +1420,6 @@ _i1.BeanModule get $application => _i1.BeanModule(
   typeTests: {_i2.Book: (value) => value is _i2.Book},
   typeDepths: {_i2.Book: 1},
 );
-
-final class _$Sqlite3Binding implements _i6.SqliteBinding {
-  const _$Sqlite3Binding();
-
-  @override
-  _i6.SqliteDatabase open(
-    String filename, {
-    _i6.SqliteOpenMode mode = _i6.SqliteOpenMode.readWriteCreate,
-    bool uri = false,
-  }) => _$sqlite3Guard(
-    () => _$Sqlite3Database(
-      _i16.sqlite3.open(
-        filename,
-        mode: _i16.OpenMode.values.byName(mode.name),
-        uri: uri,
-      ),
-    ),
-  );
-}
-
-final class _$Sqlite3Database implements _i6.SqliteDatabase {
-  _$Sqlite3Database(this._database);
-
-  final _i16.Database _database;
-
-  @override
-  void execute(String sql, [List<Object?> parameters = const []]) =>
-      _$sqlite3Guard(() => _database.execute(sql, parameters));
-
-  @override
-  ({List<String> columns, List<List<Object?>> rows}) select(
-    String sql, [
-    List<Object?> parameters = const [],
-  ]) => _$sqlite3Guard(() {
-    final result = _database.select(sql, parameters);
-    return (columns: result.columnNames, rows: result.rows);
-  });
-
-  @override
-  _i6.SqliteCursor cursor(String sql, [List<Object?> parameters = const []]) =>
-      _$sqlite3Guard(() {
-        final statement = _database.prepare(sql);
-        try {
-          return _$Sqlite3Cursor(statement, statement.selectCursor(parameters));
-        } on Object {
-          statement.close();
-          rethrow;
-        }
-      });
-
-  @override
-  void createFunction(
-    String name,
-    int argumentCount,
-    Object? Function(List<Object?> arguments) function,
-  ) => _$sqlite3Guard(
-    () => _database.createFunction(
-      functionName: name,
-      function: function,
-      argumentCount: _i16.AllowedArgumentCount(argumentCount),
-      deterministic: true,
-    ),
-  );
-
-  @override
-  int get updatedRows => _database.updatedRows;
-
-  @override
-  int get lastInsertRowId => _database.lastInsertRowId;
-
-  @override
-  bool get autocommit => _database.autocommit;
-
-  @override
-  void close() => _$sqlite3Guard(_database.close);
-}
-
-final class _$Sqlite3Cursor implements _i6.SqliteCursor {
-  _$Sqlite3Cursor(this._statement, this._cursor);
-
-  final _i16.PreparedStatement _statement;
-  final _i16.IteratingCursor _cursor;
-
-  @override
-  List<String> get columns => _cursor.columnNames;
-
-  @override
-  List<Object?>? next() => _$sqlite3Guard(
-    () => _cursor.moveNext()
-        ? [
-            for (var i = 0; i < _cursor.columnNames.length; i++)
-              _cursor.current.columnAt(i),
-          ]
-        : null,
-  );
-
-  @override
-  void close() => _statement.close();
-}
-
-// SqliteException as the SqlError the driver understands: its message (never
-// the statement's values) and its result codes.
-T _$sqlite3Guard<T>(T Function() action) {
-  try {
-    return action();
-  } on _i16.SqliteException catch (e) {
-    throw _i6.SqlError(
-      e.message,
-      vendorCode: e.resultCode,
-      extendedCode: e.extendedResultCode,
-    );
-  }
-}
-
-_i6.JdbcDriver _$sqlite3JdbcDriver() =>
-    _i6.SqliteJdbcDriver(const _$Sqlite3Binding());
 
 final class _$PostgresBinding implements _i6.PostgresBinding {
   const _$PostgresBinding();

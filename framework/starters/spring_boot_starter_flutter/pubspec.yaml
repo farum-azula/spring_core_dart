@@ -17,6 +17,16 @@ environment:
   # cupertino_ui). Plugins must name one.
   flutter: '>=3.50.0'
 
+# Every platform, said here because the plugin below is of the desktops
+# alone: without this list pub.dev takes the plugin's platforms for the
+# package's, and for those of every package that depends on it.
+platforms:
+  android:
+  ios:
+  linux:
+  macos:
+  web:
+  windows:
 
 dependencies:
   flutter:

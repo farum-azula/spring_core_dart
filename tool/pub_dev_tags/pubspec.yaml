@@ -1,0 +1,17 @@
+name: pub_dev_tags
+description: "The platform and WebAssembly tags pub.dev will give each package of the repository, read with pub.dev's own analyzer before the release."
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+# Outside the workspace: pana pins an analyzer of its own.
+dependencies:
+  # An exact version: the tags come from a library of its lib/src/. Raise it
+  # to the one pub.dev runs ("Analyzed with Pana", at the end of a package's
+  # Scores page).
+  pana: 0.23.20
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.26.0

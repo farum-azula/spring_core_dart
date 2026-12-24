@@ -367,6 +367,7 @@ final class SqliteConfigProperties {
     this.baseDirectory,
     this.busyTimeout = 5000,
     this.isolate = false,
+    this.web = const SqliteWebConfigProperties(),
   });
 
   /// Where relative `sqlite:file:` names are looked for; in a Flutter app
@@ -380,6 +381,24 @@ final class SqliteConfigProperties {
   /// query or a busy wait does not hold the caller's isolate (the UI's, the
   /// web server's); in a Flutter app the starter sets it to `true`.
   final bool isolate;
+
+  /// What an application compiled for the web needs on top.
+  final SqliteWebConfigProperties web;
+}
+
+/// The settings of SQLite in a browser, `sqlite.web.*` of a data source. The
+/// other platforms ignore them.
+final class SqliteWebConfigProperties {
+  /// Settings with these values.
+  const SqliteWebConfigProperties({
+    this.module = const ResourceLocation(location: 'sqlite3.wasm'),
+  });
+
+  /// SQLite as a WebAssembly module (`sqlite3.wasm` of the releases of the
+  /// `sqlite3` package). A path is beside the page (`web/` of the
+  /// application); also a `resources:` file, or an `https://` address with
+  /// its `sha256`. Default: `sqlite3.wasm`.
+  final ResourceLocation module;
 }
 
 /// The PostgreSQL driver's settings, `postgresql.*` of a data source (also

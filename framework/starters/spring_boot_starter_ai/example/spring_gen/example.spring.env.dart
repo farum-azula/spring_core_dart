@@ -2791,6 +2791,10 @@ const Map<String, String> _$dartDefines = {
     'SPRING_DATASOURCE_SQLITE_ISOLATE': String.fromEnvironment(
       'SPRING_DATASOURCE_SQLITE_ISOLATE',
     ),
+  if (bool.hasEnvironment('SPRING_DATASOURCE_SQLITE_WEB_MODULE'))
+    'SPRING_DATASOURCE_SQLITE_WEB_MODULE': String.fromEnvironment(
+      'SPRING_DATASOURCE_SQLITE_WEB_MODULE',
+    ),
   if (bool.hasEnvironment('SPRING_DATASOURCE_URL'))
     'SPRING_DATASOURCE_URL': String.fromEnvironment('SPRING_DATASOURCE_URL'),
   if (bool.hasEnvironment('SPRING_DATASOURCE_USERNAME'))
@@ -6413,6 +6417,10 @@ const Map<String, String> _$dartDefines = {
   if (bool.hasEnvironment('spring.datasource.sqlite.isolate'))
     'spring.datasource.sqlite.isolate': String.fromEnvironment(
       'spring.datasource.sqlite.isolate',
+    ),
+  if (bool.hasEnvironment('spring.datasource.sqlite.web.module'))
+    'spring.datasource.sqlite.web.module': String.fromEnvironment(
+      'spring.datasource.sqlite.web.module',
     ),
   if (bool.hasEnvironment('spring.datasource.url'))
     'spring.datasource.url': String.fromEnvironment('spring.datasource.url'),

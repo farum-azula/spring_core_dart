@@ -61,6 +61,10 @@ Expression _str(String value) => literalString(value, raw: true);
 /// - `<library>.spring.properties.dart`, a library: the binding of its
 ///   `@ConfigurationProperties` classes, the descriptions only their binder
 ///   uses (`onlyForBinding`), in a getter `$<name>PropertiesIntrospections`;
+/// - `<library>.spring.sqlite_native.dart` and
+///   `<library>.spring.sqlite_web.dart`, libraries of the data starter's part
+///   (`PackageGeneration.libraryFiles`): the code of the SQLite driver over
+///   `package:sqlite3`, of which the module imports the one of its platform;
 /// - the parts of an application's library the builder fills
 ///   (`partDeclarations`): `<library>.spring.debug.dart`, what only debug
 ///   builds use, which the library refers to only under `!dart.vm.product`
@@ -658,6 +662,12 @@ class ModuleEmitter {
           in allPartDeclarations.entries)
         extension: ?_partSource(declarations, emitter),
     };
+    final libraries = {
+      for (final generation in generations)
+        for (final MapEntry(key: extension, value: specs)
+            in generation.libraryFiles(emission).entries)
+          if (specs.isNotEmpty) extension: _librarySource(extension, specs),
+    };
     final source =
         '$generatedHeader'
         '${parts.isEmpty ? '' : '// ignore_for_file: unused_import\n'}\n'
@@ -669,7 +679,29 @@ class ModuleEmitter {
       proxies: proxiesSource,
       spel: spelSource,
       parts: partSources,
+      libraries: libraries,
     );
+  }
+
+  // The source of the library with the ending [extension] beside the
+  // module's, with [declarations] and imports of its own.
+  String _librarySource(String extension, Iterable<Spec> declarations) =>
+      CodeWriter(
+        moduleFileId(output, extension),
+        dependencies: dependencies,
+      ).source(Library((library) => library.body.addAll(declarations)));
+
+  // The declaration [name] of the library ending with [standard] beside the
+  // module's, or on the web of the one ending with [web].
+  Reference _platformReference(
+    String name, {
+    required String standard,
+    required String web,
+  }) {
+    String file(String extension) =>
+        p.url.basename(moduleFileId(output, extension).path);
+    _writer.webLibraries[file(standard)] = file(web);
+    return refer(name, file(standard));
   }
 
   // The source of a part of the module's library with [declarations],
@@ -3341,6 +3373,16 @@ final class ModuleEmission {
   /// (`BeanDefinition`).
   Reference spring(String name) => _spring(name);
 
+  /// A reference to [name], which two of the part's libraries beside the
+  /// module's declare ([PackageGeneration.libraryFiles]): the one ending
+  /// with [web] is imported on the web, the one ending with [standard]
+  /// everywhere else, so a build has the code of its platform only.
+  Reference platformReference(
+    String name, {
+    required String standard,
+    required String web,
+  }) => _emitter._platformReference(name, standard: standard, web: web);
+
   /// [condition], read on [element], as a bean definition's condition:
   /// a `ProfileCondition`, a `ConditionGroup`, a condition annotation.
   Expression condition(ConditionModel condition, Element element) =>
@@ -3440,6 +3482,7 @@ final class ModuleSources {
     this.proxies,
     this.spel,
     this.parts = const {},
+    this.libraries = const {},
   });
 
   /// `<library>.spring.dart`: the bean definitions and the wiring, which
@@ -3472,6 +3515,12 @@ final class ModuleSources {
   /// is not there.
   final Map<String, String> parts;
 
+  /// The libraries of the packages' parts beside the module's, by their
+  /// ending ([packageLibraryExtensions]):
+  /// `<library>.spring.sqlite_native.dart` and
+  /// `<library>.spring.sqlite_web.dart` with the code of the SQLite driver.
+  final Map<String, String> libraries;
+
   /// These sources, each formatted by [format].
   ModuleSources formatted(DartFormat format) => ModuleSources(
     format.format(module),
@@ -3479,11 +3528,17 @@ final class ModuleSources {
     properties: _formatted(properties, format),
     proxies: _formatted(proxies, format),
     spel: _formatted(spel, format),
-    parts: {
-      for (final MapEntry(key: extension, value: source) in parts.entries)
-        extension: format.format(source),
-    },
+    parts: _formattedFiles(parts, format),
+    libraries: _formattedFiles(libraries, format),
   );
+
+  static Map<String, String> _formattedFiles(
+    Map<String, String> files,
+    DartFormat format,
+  ) => {
+    for (final MapEntry(key: extension, value: source) in files.entries)
+      extension: format.format(source),
+  };
 
   static String? _formatted(String? source, DartFormat format) =>
       source == null ? null : format.format(source);

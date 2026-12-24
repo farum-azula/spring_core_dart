@@ -189,8 +189,8 @@ final class ProjectFiles {
   // A Dart file of the sources, not one the generator writes: a module's
   // `.spring.dart`, `.g.dart`, and the files beside a module's
   // `.spring.dart` (its descriptions, the binding of its
-  // `@ConfigurationProperties` classes, its proxies, its compiled SpEL, an
-  // app's debug part).
+  // `@ConfigurationProperties` classes, its proxies, its compiled SpEL, its
+  // beans on signals, the SQLite driver's code, an app's debug part).
   static bool _isSource(String name) =>
       name.endsWith('.dart') &&
       !name.endsWith('.spring.dart') &&
@@ -199,6 +199,9 @@ final class ProjectFiles {
       !name.endsWith('.spring.properties.dart') &&
       !name.endsWith('.spring.proxies.dart') &&
       !name.endsWith('.spring.spel.dart') &&
+      !name.endsWith('.spring.signals.dart') &&
+      !name.endsWith('.spring.sqlite_native.dart') &&
+      !name.endsWith('.spring.sqlite_web.dart') &&
       !name.endsWith('.spring.debug.dart') &&
       !name.endsWith('.spring.env.dart');
 

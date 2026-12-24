@@ -352,6 +352,40 @@ final BeanModule pkgAutoConfiguration = BeanModule(
     });
   });
 
+  // `sqlite3.wasm`, which a browser reads beside the page.
+  group('a location of the page', () {
+    const property = 'spring.datasource.sqlite.web.module';
+
+    Future<String> errors(String value) async {
+      final result = await _build(
+        '$property: $value\n',
+        packages: {
+          'spring_boot_starter_data': {
+            'pubspec.yaml': 'name: spring_boot_starter_data\n',
+            'lib/spring_gen/spring_metadata.json': _metadata([property]),
+          },
+        },
+        dependencies: ['spring_boot_starter_data'],
+      );
+      return result.errors;
+    }
+
+    test('is not looked for in lib/resources/', () async {
+      expect(await errors('db/sqlite3.wasm'), isEmpty);
+    });
+
+    test('is checked as any other once it has a prefix', () async {
+      expect(
+        await errors('resources:sqlite3.wasm'),
+        contains('there is no file sqlite3.wasm'),
+      );
+      expect(
+        await errors('http://cdn.example/sqlite3.wasm'),
+        contains(property),
+      );
+    });
+  });
+
   test('an insecure address and a bad sha256, in one report', () async {
     final build = await _build('''
 app.files.report:

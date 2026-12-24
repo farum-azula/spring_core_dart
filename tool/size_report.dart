@@ -505,14 +505,17 @@ Future<void> main(List<String> args) async {
 /// Whether [path] (a file or a library URI) is generated code of a module:
 /// a `*.spring.dart`, or one of the files beside it (its descriptions, the
 /// binding of its `@ConfigurationProperties` classes, its proxies, its
-/// compiled SpEL, an application's debug part and the part of its
-/// `--dart-define` values).
+/// compiled SpEL, its beans on signals, the SQLite driver's code, an
+/// application's debug part and the part of its `--dart-define` values).
 bool isGeneratedLibrary(String path) =>
     path.contains('.spring.dart') ||
     path.endsWith('.spring.introspection.dart') ||
     path.endsWith('.spring.properties.dart') ||
     path.endsWith('.spring.proxies.dart') ||
     path.endsWith('.spring.spel.dart') ||
+    path.endsWith('.spring.signals.dart') ||
+    path.endsWith('.spring.sqlite_native.dart') ||
+    path.endsWith('.spring.sqlite_web.dart') ||
     path.endsWith('.spring.debug.dart') ||
     path.endsWith('.spring.env.dart');
 

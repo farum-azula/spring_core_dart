@@ -12,7 +12,7 @@
 import 'dart:async' as _i10;
 import 'dart:io' as _i9;
 
-import 'package:load_bench/src/app.dart' as _i6;
+import 'package:load_bench/src/app.dart' as _i7;
 import 'package:postgres/postgres.dart' as _i8;
 import 'package:spring_boot_dart/spring_auto_configuration.dart' as _i11;
 import 'package:spring_boot_dart/spring_boot_dart.dart' as _i1;
@@ -27,10 +27,13 @@ import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
 import 'package:spring_boot_starter_security/spring_auto_configuration.dart'
     as _i15;
 import 'package:spring_boot_starter_web/spring_auto_configuration.dart' as _i16;
-import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i5;
+import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i6;
 import 'package:spring_core_dart/spring_core_dart.dart' as _i3;
 import 'package:spring_security_core/spring_auto_configuration.dart' as _i17;
-import 'package:sqlite3/sqlite3.dart' as _i7;
+
+import 'main.spring.sqlite_native.dart'
+    if (dart.library.js_interop) 'main.spring.sqlite_web.dart'
+    as _i5;
 
 part 'main.spring.debug.dart';
 part 'main.spring.env.dart';
@@ -44,7 +47,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
       source: r'package:spring_boot_starter_data#sqlite3',
       types: const [_i4.JdbcDriver],
       conditions: [_i4.ConditionalOnMissingBean.named(r'sqlite3JdbcDriver')],
-      create: (r) => _$sqlite3JdbcDriver(),
+      create: (r) => _i5.sqlite3JdbcDriver(r),
     ),
     _i3.BeanDefinition<_i4.JdbcDriver>(
       name: r'postgresJdbcDriver',
@@ -53,26 +56,26 @@ _i3.BeanModule get $application => _i3.BeanModule(
       conditions: [_i4.ConditionalOnMissingBean.named(r'postgresJdbcDriver')],
       create: (r) => _$postgresJdbcDriver(),
     ),
-    _i3.BeanDefinition<_i5.HandlerExceptionResolver>(
+    _i3.BeanDefinition<_i6.HandlerExceptionResolver>(
       name: r'dataAccessExceptionResolver',
       source: r'package:spring_boot_starter_data#spring_boot_starter_web',
-      types: const [_i5.HandlerExceptionResolver],
+      types: const [_i6.HandlerExceptionResolver],
       conditions: [
         _i4.ConditionalOnMissingBean.named(r'dataAccessExceptionResolver'),
       ],
       create: (r) => _$dataAccessExceptionResolver(),
     ),
-    _i3.BeanDefinition<_i5.WebMvcConfigurer>(
+    _i3.BeanDefinition<_i6.WebMvcConfigurer>(
       name: r'pagingArgumentResolvers',
       source: r'package:spring_boot_starter_data#spring_boot_starter_web',
-      types: const [_i5.WebMvcConfigurer],
+      types: const [_i6.WebMvcConfigurer],
       conditions: [
         _i4.ConditionalOnMissingBean.named(r'pagingArgumentResolvers'),
       ],
       create: (r) => _$pagingArgumentResolvers(r.dependency<_i3.Environment>()),
     ),
   ],
-  imports: [_i6.appBeans],
+  imports: [_i7.appBeans],
   resources: const {
     r'application.properties': _i3.EmbeddedResource.text(
       '# The load bench server: what every run shares. tool/load.dart passes the\n# port, the directories and anything given with --server-arg on the\n# command line (--server.port=18080, --bench.directory=...).\n\nspring.application.name=load-bench\n# Close the context on Ctrl+C / SIGTERM: the tool stops the server so.\nspring.main.register-shutdown-hook=true\nspring.main.banner-mode=off\n\n# --- The web server ---------------------------------------------------------\nserver.port=18080\nserver.address=127.0.0.1\n# Graceful, the default: an isolate that leaves the pool finishes its\n# requests first, which the scaling scenarios measure.\nserver.shutdown=graceful\nspring.lifecycle.timeout-per-shutdown-phase=5s\n# Uploads: the raw ones read the body as a stream with bench.upload.max-size\n# as their limit; the multipart ones use the two keys below.\nspring.web.multipart.max-file-size=2GB\nspring.web.multipart.max-request-size=2GB\n# lib/resources/static/hello.txt is GET /static/hello.txt.\nspring.mvc.static-path-pattern=/static/**\n\n# --- Security: a bearer token on /secure/** ----------------------------------\n# The server signs a token with this secret at startup (GET /bench/info\n# hands it to the load tool) and checks it on every request. A secret of\n# the bench only: it protects nothing.\nbench.security.jwt-secret=load-bench-secret-of-at-least-32-bytes\nbench.security.token-lifetime=24h\n\n# --- The database (spring_boot_starter_data on SQLite) -----------------------\n# A file, so every connection (and every server isolate) sees the same\n# rows; db/migration/V1__items.sql creates and fills the table.\nspring.datasource.url=sqlite:file:\${bench.directory}/load_bench.db\nspring.datasource.pool.max-size=4\n# The schema of each database: db/migration/sqlite or db/migration/postgresql.\n# PostgreSQL instead of the SQLite file, for example in Docker:\n#   --spring.datasource.url=postgresql://postgres:bench@localhost:55432/bench\nspring.sql.migration.locations=resources:db/migration/{vendor}\n\n# --- The bench (BenchProperties) ----------------------------------------------\n# Where the files to download are generated and the uploads are written.\n# Relative to where the server runs; created at startup.\nbench.directory=build/load_bench\nbench.files.small-size=4KB\nbench.files.medium-size=10MB\nbench.files.huge-size=512MB\nbench.upload.max-size=2GB\nbench.json.items=50\n\n# Warnings only: a log line per request would be measured too.\nlogging.level.root=warn\n',
@@ -88,122 +91,6 @@ _i3.BeanModule get $application => _i3.BeanModule(
     ),
   },
 );
-
-final class _$Sqlite3Binding implements _i4.SqliteBinding {
-  const _$Sqlite3Binding();
-
-  @override
-  _i4.SqliteDatabase open(
-    String filename, {
-    _i4.SqliteOpenMode mode = _i4.SqliteOpenMode.readWriteCreate,
-    bool uri = false,
-  }) => _$sqlite3Guard(
-    () => _$Sqlite3Database(
-      _i7.sqlite3.open(
-        filename,
-        mode: _i7.OpenMode.values.byName(mode.name),
-        uri: uri,
-      ),
-    ),
-  );
-}
-
-final class _$Sqlite3Database implements _i4.SqliteDatabase {
-  _$Sqlite3Database(this._database);
-
-  final _i7.Database _database;
-
-  @override
-  void execute(String sql, [List<Object?> parameters = const []]) =>
-      _$sqlite3Guard(() => _database.execute(sql, parameters));
-
-  @override
-  ({List<String> columns, List<List<Object?>> rows}) select(
-    String sql, [
-    List<Object?> parameters = const [],
-  ]) => _$sqlite3Guard(() {
-    final result = _database.select(sql, parameters);
-    return (columns: result.columnNames, rows: result.rows);
-  });
-
-  @override
-  _i4.SqliteCursor cursor(String sql, [List<Object?> parameters = const []]) =>
-      _$sqlite3Guard(() {
-        final statement = _database.prepare(sql);
-        try {
-          return _$Sqlite3Cursor(statement, statement.selectCursor(parameters));
-        } on Object {
-          statement.close();
-          rethrow;
-        }
-      });
-
-  @override
-  void createFunction(
-    String name,
-    int argumentCount,
-    Object? Function(List<Object?> arguments) function,
-  ) => _$sqlite3Guard(
-    () => _database.createFunction(
-      functionName: name,
-      function: function,
-      argumentCount: _i7.AllowedArgumentCount(argumentCount),
-      deterministic: true,
-    ),
-  );
-
-  @override
-  int get updatedRows => _database.updatedRows;
-
-  @override
-  int get lastInsertRowId => _database.lastInsertRowId;
-
-  @override
-  bool get autocommit => _database.autocommit;
-
-  @override
-  void close() => _$sqlite3Guard(_database.close);
-}
-
-final class _$Sqlite3Cursor implements _i4.SqliteCursor {
-  _$Sqlite3Cursor(this._statement, this._cursor);
-
-  final _i7.PreparedStatement _statement;
-  final _i7.IteratingCursor _cursor;
-
-  @override
-  List<String> get columns => _cursor.columnNames;
-
-  @override
-  List<Object?>? next() => _$sqlite3Guard(
-    () => _cursor.moveNext()
-        ? [
-            for (var i = 0; i < _cursor.columnNames.length; i++)
-              _cursor.current.columnAt(i),
-          ]
-        : null,
-  );
-
-  @override
-  void close() => _statement.close();
-}
-
-// SqliteException as the SqlError the driver understands: its message (never
-// the statement's values) and its result codes.
-T _$sqlite3Guard<T>(T Function() action) {
-  try {
-    return action();
-  } on _i7.SqliteException catch (e) {
-    throw _i4.SqlError(
-      e.message,
-      vendorCode: e.resultCode,
-      extendedCode: e.extendedResultCode,
-    );
-  }
-}
-
-_i4.JdbcDriver _$sqlite3JdbcDriver() =>
-    _i4.SqliteJdbcDriver(const _$Sqlite3Binding());
 
 final class _$PostgresBinding implements _i4.PostgresBinding {
   const _$PostgresBinding();
@@ -365,47 +252,47 @@ _i4.JdbcDriver _$postgresJdbcDriver() =>
     _i4.PostgresJdbcDriver(const _$PostgresBinding());
 
 final class _$DataAccessExceptionResolver
-    implements _i5.HandlerExceptionResolver {
+    implements _i6.HandlerExceptionResolver {
   const _$DataAccessExceptionResolver();
 
   @override
-  _i5.ErrorResponse? resolveException(
-    _i5.ServerHttpRequest request,
+  _i6.ErrorResponse? resolveException(
+    _i6.ServerHttpRequest request,
     Object error, {
-    _i5.HandlerMethod? handler,
+    _i6.HandlerMethod? handler,
   }) => switch (error) {
-    _i4.OptimisticLockingFailureException() => _i5.ResponseStatusException(
-      _i5.HttpStatus.conflict,
+    _i4.OptimisticLockingFailureException() => _i6.ResponseStatusException(
+      _i6.HttpStatus.conflict,
       'The resource was changed by someone else',
       error,
     ),
-    _i4.DuplicateKeyException() => _i5.ResponseStatusException(
-      _i5.HttpStatus.conflict,
+    _i4.DuplicateKeyException() => _i6.ResponseStatusException(
+      _i6.HttpStatus.conflict,
       'The resource already exists',
       error,
     ),
-    _i4.PermissionDeniedDataAccessException() => _i5.ResponseStatusException(
-      _i5.HttpStatus.forbidden,
+    _i4.PermissionDeniedDataAccessException() => _i6.ResponseStatusException(
+      _i6.HttpStatus.forbidden,
       'Access denied',
       error,
     ),
-    _i4.EmptyResultDataAccessException() => _i5.ResponseStatusException(
-      _i5.HttpStatus.notFound,
+    _i4.EmptyResultDataAccessException() => _i6.ResponseStatusException(
+      _i6.HttpStatus.notFound,
       'Not found',
       error,
     ),
-    _i4.PropertyReferenceException() => _i5.ResponseStatusException(
-      _i5.HttpStatus.badRequest,
+    _i4.PropertyReferenceException() => _i6.ResponseStatusException(
+      _i6.HttpStatus.badRequest,
       'Invalid sort property',
       error,
     ),
-    _i4.InvalidPagingRequestException() => _i5.ResponseStatusException(
-      _i5.HttpStatus.badRequest,
+    _i4.InvalidPagingRequestException() => _i6.ResponseStatusException(
+      _i6.HttpStatus.badRequest,
       'Invalid page or sort request',
       error,
     ),
-    _i4.InvalidDataArgumentException() => _i5.ResponseStatusException(
-      _i5.HttpStatus.badRequest,
+    _i4.InvalidDataArgumentException() => _i6.ResponseStatusException(
+      _i6.HttpStatus.badRequest,
       'Invalid request value',
       error,
     ),
@@ -413,17 +300,17 @@ final class _$DataAccessExceptionResolver
   };
 }
 
-_i5.HandlerExceptionResolver _$dataAccessExceptionResolver() =>
+_i6.HandlerExceptionResolver _$dataAccessExceptionResolver() =>
     const _$DataAccessExceptionResolver();
 
 final class _$PagingArgumentResolver
-    implements _i5.HandlerMethodArgumentResolver {
+    implements _i6.HandlerMethodArgumentResolver {
   const _$PagingArgumentResolver(this._paging);
 
   final _i4.WebPaging _paging;
 
   @override
-  bool supportsParameter(_i5.MethodParameter parameter) {
+  bool supportsParameter(_i6.MethodParameter parameter) {
     final type = parameter.type.type;
     if (type == _i4.Pageable) {
       // Spring: two Pageable parameters need a @Qualifier each, or they
@@ -446,9 +333,9 @@ final class _$PagingArgumentResolver
 
   @override
   Object? resolveArgument(
-    _i5.MethodParameter parameter,
-    _i5.ServerHttpRequest request,
-    _i5.ServerHttpResponse response,
+    _i6.MethodParameter parameter,
+    _i6.ServerHttpRequest request,
+    _i6.ServerHttpResponse response,
   ) {
     final qualifier = parameter.annotation<_i4.Qualifier>()?.value;
     final defaults = parameter.annotations
@@ -472,18 +359,18 @@ final class _$PagingArgumentResolver
   }
 }
 
-final class _$PagingWebMvcConfigurer with _i5.WebMvcConfigurer {
+final class _$PagingWebMvcConfigurer with _i6.WebMvcConfigurer {
   const _$PagingWebMvcConfigurer(this._resolver);
 
   final _$PagingArgumentResolver _resolver;
 
   @override
   void addArgumentResolvers(
-    List<_i5.HandlerMethodArgumentResolver> resolvers,
+    List<_i6.HandlerMethodArgumentResolver> resolvers,
   ) => resolvers.add(_resolver);
 }
 
-_i5.WebMvcConfigurer _$pagingArgumentResolvers(_i3.Environment environment) =>
+_i6.WebMvcConfigurer _$pagingArgumentResolvers(_i3.Environment environment) =>
     _$PagingWebMvcConfigurer(
       _$PagingArgumentResolver(
         _i4.WebPaging(_i4.WebPagingProperties.of(environment)),

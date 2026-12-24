@@ -318,7 +318,6 @@ class PooledDataSource extends DataSource {
       final connection = await attempt.timeout(timeout);
       _born[connection] = DateTime.now();
       if (_closed) {
-        _total--;
         unawaited(_closeQuietly(connection));
         throw CannotGetJdbcConnectionException(
           '$name - The connection pool is closed',
@@ -344,6 +343,10 @@ class PooledDataSource extends DataSource {
       _total--;
       _wake();
       throw _cannotConnect(this, error);
+    } on Object {
+      _total--;
+      _wake();
+      rethrow;
     }
   }
 

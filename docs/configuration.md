@@ -5085,8 +5085,9 @@ the app's directory as `base-directory`, so `sqlite:file:books.db` is a
 file there, and `isolate=true`, so each connection runs on an isolate of
 its own. They have the lowest precedence of all: a property of your own
 (a file, `--dart-define`, `defaultProperties`) wins. Without a data
-source, nothing is set. The web has no such directory yet: nothing is set
-there.
+source, nothing is set. The web has no such directory and no isolates:
+nothing is set there, and the database is kept in IndexedDB
+([SQLite in a browser](#sqlite-in-a-browser)).
 
 <table>
 <tr><th>YAML</th><th>.properties</th></tr>
@@ -6933,6 +6934,7 @@ spring.data.jdbc.slow-query-threshold=500ms
 | `spring.datasource.sqlite.busy-timeout` | `5000` | milliseconds a connection waits for SQLite's lock |
 | `spring.datasource.sqlite.base-directory` | working directory | where relative `sqlite:file:` names are looked for; in a Flutter app the starter sets it ([SQLite databases](#sqlite-databases)) |
 | `spring.datasource.sqlite.isolate` | `false` | `true` opens each connection inside an isolate of its own, so a long query or a busy wait does not hold the caller's isolate (the UI's, the web server's); in a Flutter app the starter sets it to `true` |
+| `spring.datasource.sqlite.web.module` | `sqlite3.wasm` | SQLite as a WebAssembly module, for an application compiled for the web ([SQLite in a browser](#sqlite-in-a-browser)): a path beside the page, a `resources:` file, or an `https://` address with its `sha256`; the other platforms ignore it |
 | `spring.datasource.sqlite.location` | `support` | read by the Flutter starter only: `support`, `cache` or `documents`, the directory it sets `base-directory` to ([SQLite databases](#sqlite-databases)) |
 | `spring.datasource.postgresql.sslmode` | `prefer` | `disable`, `allow`, `prefer`, `require`, `verify-ca`, `verify-full`; also `spring.datasource.postgres.*` ([PostgreSQL](#postgresql)); every driver key is read through the environment, so it is also an environment variable (`SPRING_DATASOURCE_POSTGRESQL_SSLMODE=verify-full`, `SPRING_DATASOURCES_SHOP_SQLITE_BUSYTIMEOUT=2000`), a command line argument or a file entry, and a name the driver does not know is refused; a driver's keys are read under the URL's scheme and under the driver's name (`spring.datasource.sqlite3.busy-timeout` is `sqlite.busy-timeout`), the driver's name winning |
 | `spring.datasource.postgresql.ssl-root-cert` | system roots | PEM file of the certificate authorities a `verify-*` mode checks the server against |
@@ -6984,6 +6986,54 @@ The other way is not there yet: the table the runner creates has no
 default for `installed_on`, which Flyway's inserts leave out. Rows
 written before 0.11.1 carry the runner's earlier checksum, which it
 still accepts.
+
+### SQLite in a browser
+
+An application compiled for the web, with dart2js or dart2wasm, runs its
+`sqlite:` data sources with the same code and the same URL. It lists
+`sqlite3` (3.8.0 or later), and has `sqlite3.wasm` of the
+[`sqlite3` release](https://github.com/simolus3/sqlite3.dart/releases) in
+`pubspec.lock` beside its page: `web/sqlite3.wasm`. Another place is a
+property, of the main data source or of a named one
+(`spring.datasources.<name>.sqlite.web.module`):
+
+```yaml
+spring:
+  datasource:
+    url: sqlite:file:notes.db
+    sqlite:
+      web:
+        module: assets/sqlite3.wasm
+```
+
+A path is beside the page, `resources:` is a file of the application, and an
+address on another server is a map of `location` and `sha256`, checked before
+the module runs.
+
+- `sqlite:file:` is kept in IndexedDB, `sqlite::memory:` in the page's
+  memory. While it is open the whole database is in memory.
+- A commit completes when IndexedDB has it, and fails when the browser
+  refuses it.
+- A second connection cannot write beside an open transaction that has read
+  or written: a `requiresNew` method that writes, called inside one, waits
+  `sqlite.busy-timeout` and fails as busy.
+- One tab at a time has the database. Another waits
+  `sqlite.busy-timeout`, then fails and says why. This needs the Web Locks
+  API: an `https://` page or `localhost`.
+- Queries run on the page's thread. `sqlite.isolate` and the URI parameters
+  other than `mode` are ignored, with a warning when they are set.
+- Integers above 2^53 come as `BigInt` with dart2js and as `int` with
+  dart2wasm.
+- `ATTACH` opens a file kept within the database that attaches it, not the
+  file of another data source.
+- With a Content-Security-Policy, `script-src` needs `'wasm-unsafe-eval'`.
+- The data is not encrypted, and the text of deleted rows stays in it until
+  `VACUUM`: run it after deleting what a user leaves behind.
+- It must not be the only copy of important data: the author of `sqlite3`
+  calls the web library not ready for production and its storage format may
+  change, and a browser may delete a site's data.
+
+A `postgresql:` URL stops the start in a browser: it opens no TCP sockets.
 
 ### PostgreSQL
 

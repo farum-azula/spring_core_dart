@@ -1,5 +1,9 @@
 import 'package:build/build.dart';
 import 'package:code_builder/code_builder.dart';
+import 'package:pub_semver/pub_semver.dart';
+import 'package:spring_core_dart_generator/src/core/beans/module_emitter.dart';
+import 'package:spring_core_dart_generator/src/core/builder/generated_path.dart';
+import 'package:yaml/yaml.dart';
 
 // The package whose assets hold the templates, and the library everything
 // the glue and its bean definition name is imported from.
@@ -44,6 +48,8 @@ final class DriverGlue {
     this.typeUrl = _starterUrl,
     this.takesEnvironment = false,
     this.direct = false,
+    this.webTemplate,
+    this.webSince,
   });
 
   /// The dependency that switches it on (`sqlite3`).
@@ -56,6 +62,20 @@ final class DriverGlue {
   /// The template's path inside the starter (`lib/src/jdbc/drivers/
   /// sqlite3.dart.tmpl`).
   final String template;
+
+  /// The template of the web, when the package has another library there
+  /// (`lib/src/jdbc/drivers/sqlite3_web.dart.tmpl`, over
+  /// `package:sqlite3/wasm.dart`): its [factory] takes the resolver of the
+  /// bean. The two are then written into libraries of their own beside the
+  /// module's, which imports the one of its platform; without it, or with a
+  /// starter that has no such file yet, [template] goes into the module's
+  /// library.
+  final String? webTemplate;
+
+  /// The first version of [package] that [webTemplate] works with: its code
+  /// does not compile over an older one, or loses data. With an older one
+  /// the module gets [template] only, and a line of the log says so.
+  final String? webSince;
 
   /// The name of the bean (`sqlite3JdbcDriver`); a module registers it only
   /// when no bean of this name exists yet, so several modules of one
@@ -84,6 +104,9 @@ const driverGlues = [
     beanName: 'sqlite3JdbcDriver',
     factory: r'_$sqlite3JdbcDriver',
     direct: true,
+    webTemplate: 'lib/src/jdbc/drivers/sqlite3_web.dart.tmpl',
+    // Before 3.6.0 a commit is not waited for while another is stored.
+    webSince: '3.8.0',
   ),
   DriverGlue(
     package: 'postgres',
@@ -116,16 +139,107 @@ const driverGlues = [
   ),
 ];
 
-/// What the generator adds to a module for one driver.
+/// What the generator adds to a module for one entry of [driverGlues].
 final class DriverGlueOutput {
-  /// The template's [code] and the bean [definition] using it.
-  DriverGlueOutput(this.code, this.definition);
+  /// The [code] of the template and of its [webCode], when the platform
+  /// decides between them, for the bean of [glue].
+  DriverGlueOutput(this.glue, this.code, {this.webCode});
+
+  /// The entry.
+  final DriverGlue glue;
 
   /// The template with its placeholders resolved, as a top-level spec.
   final Spec code;
 
+  /// The template of the web, likewise; null when [code] is for every
+  /// platform and goes into the module's library.
+  final Spec? webCode;
+
+  // The function the two libraries declare: what the module's library can
+  // call, as the templates' own are private.
+  String get _create => glue.beanName;
+
+  /// The declarations of the library for every platform but the web.
+  List<Spec> get standardLibrary => [
+    _factory('The driver over the native library of SQLite.', const []),
+    code,
+  ];
+
+  /// The declarations of the library for the web.
+  List<Spec> get webLibrary => [
+    _factory('The driver over SQLite as a WebAssembly module.', [
+      refer('resolver'),
+    ]),
+    ?webCode,
+  ];
+
+  // `JdbcDriver sqlite3JdbcDriver(DependencyResolver resolver) => ...`.
+  Method _factory(String docs, List<Expression> arguments) => Method(
+    (m) => m
+      ..docs.add('/// $docs')
+      ..returns = refer(glue.type, glue.typeUrl)
+      ..name = _create
+      ..requiredParameters.add(
+        Parameter(
+          (p) => p
+            ..name = 'resolver'
+            ..type = refer('DependencyResolver', _springUrl),
+        ),
+      )
+      ..lambda = true
+      ..body = refer(glue.factory).call(arguments).code,
+  );
+
   /// The `BeanDefinition` for the module's list.
-  final Expression definition;
+  Expression definition(ModuleEmission emission) {
+    final driver = refer(glue.type, glue.typeUrl);
+    return refer('BeanDefinition', _springUrl).newInstance(
+      [],
+      {
+        'name': literalString(glue.beanName, raw: true),
+        'source': literalString(
+          'package:spring_boot_starter_data#${glue.package}',
+          raw: true,
+        ),
+        'types': literalConstList([driver]),
+        'conditions': literalList([
+          refer(
+            'ConditionalOnMissingBean',
+            _starterUrl,
+          ).newInstanceNamed('named', [
+            literalString(glue.beanName, raw: true),
+          ]),
+        ]),
+        'create': Method(
+          (m) => m
+            ..requiredParameters.add(Parameter((p) => p..name = 'r'))
+            ..lambda = true
+            ..body = _creation(emission).code,
+        ).closure,
+      },
+      [driver],
+    );
+  }
+
+  Expression _creation(ModuleEmission emission) {
+    if (webCode != null) {
+      return emission
+          .platformReference(
+            _create,
+            standard: sqliteNativeExtension,
+            web: sqliteWebExtension,
+          )
+          .call([refer('r')]);
+    }
+    return refer(glue.factory).call([
+      if (glue.takesEnvironment)
+        refer('r').property('dependency').call(
+          [],
+          {},
+          [refer('Environment', _springUrl)],
+        ),
+    ]);
+  }
 }
 
 // `{{package:sqlite3/sqlite3.dart#Database}}`, `{{dart:io#SecurityContext}}`
@@ -168,18 +282,59 @@ Future<List<DriverGlueOutput>> driverGlueFor(
     if (!(glue.direct ? dependencies : reached).contains(glue.package)) {
       continue;
     }
-    final asset = AssetId(_starterPackage, glue.template);
-    if (!await buildStep.canRead(asset)) {
-      continue;
+    if (await _template(buildStep, glue.template) case final code?) {
+      outputs.add(
+        DriverGlueOutput(glue, code, webCode: await _webCode(buildStep, glue)),
+      );
     }
-    outputs.add(
-      DriverGlueOutput(
-        _resolve(await buildStep.readAsString(asset)),
-        _definition(glue),
-      ),
-    );
   }
   return outputs;
+}
+
+// The code of [glue] for the web; null when there is none, or when the
+// driver package is too old for it.
+Future<Code?> _webCode(BuildStep buildStep, DriverGlue glue) async {
+  final path = glue.webTemplate;
+  final since = glue.webSince;
+  if (path == null) {
+    return null;
+  }
+  if (since != null) {
+    final version = await _versionOf(buildStep, glue.package);
+    if (version != null && version < Version.parse(since)) {
+      log.warning(
+        '${glue.package} $version runs on every platform but the web: '
+        '${glue.package} $since or later is needed to compile this '
+        'application for a browser (dart pub upgrade ${glue.package}).',
+      );
+      return null;
+    }
+  }
+  return await _template(buildStep, path);
+}
+
+// The version of [package] the application resolved, as its pubspec says;
+// null when it says none.
+Future<Version?> _versionOf(BuildStep buildStep, String package) async {
+  final pubspec = AssetId(package, 'pubspec.yaml');
+  if (!await buildStep.canRead(pubspec)) {
+    return null;
+  }
+  try {
+    final yaml = loadYaml(await buildStep.readAsString(pubspec));
+    return yaml is Map ? Version.parse('${yaml['version']}') : null;
+  } on FormatException {
+    return null;
+  }
+}
+
+// The template [path] of the starter, resolved; null when the starter has
+// none.
+Future<Code?> _template(BuildStep buildStep, String path) async {
+  final asset = AssetId(_starterPackage, path);
+  return await buildStep.canRead(asset)
+      ? _resolve(await buildStep.readAsString(asset))
+      : null;
 }
 
 /// [template] without its leading comment block (the documentation of the
@@ -197,42 +352,5 @@ Code _resolve(String template) {
       _placeholder,
       (match) => allocate(refer(match[2]!, match[1])),
     ),
-  );
-}
-
-Expression _definition(DriverGlue glue) {
-  final driver = refer(glue.type, glue.typeUrl);
-  return refer('BeanDefinition', _springUrl).newInstance(
-    [],
-    {
-      'name': literalString(glue.beanName, raw: true),
-      'source': literalString(
-        'package:spring_boot_starter_data#${glue.package}',
-        raw: true,
-      ),
-      'types': literalConstList([driver]),
-      'conditions': literalList([
-        refer(
-          'ConditionalOnMissingBean',
-          _starterUrl,
-        ).newInstanceNamed('named', [
-          literalString(glue.beanName, raw: true),
-        ]),
-      ]),
-      'create': Method(
-        (m) => m
-          ..requiredParameters.add(Parameter((p) => p..name = 'r'))
-          ..lambda = true
-          ..body = refer(glue.factory).call([
-            if (glue.takesEnvironment)
-              refer('r').property('dependency').call(
-                [],
-                {},
-                [refer('Environment', _springUrl)],
-              ),
-          ]).code,
-      ).closure,
-    },
-    [driver],
   );
 }

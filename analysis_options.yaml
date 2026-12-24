@@ -4,6 +4,8 @@ analyzer:
   exclude:
     # A Flutter package outside the workspace, analyzed by the `flutter` job.
     - tool/signals_checks/**
+    # Outside the workspace too, analyzed by the job that runs it.
+    - tool/pub_dev_tags/**
 
 linter:
   rules:

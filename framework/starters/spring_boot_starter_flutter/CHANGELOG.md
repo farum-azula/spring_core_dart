@@ -1,3 +1,7 @@
+## Unreleased
+
+- **Fixed:** pub.dev lists the package for Android, iOS and the web too, and so the packages over it: the `pubspec.yaml` names every platform, where it only had the desktops of the plugin that draws the window's title bar.
+
 ## 0.12.5
 
 - **Fixed:** a `@Shortcut` method of a bean behind a proxy of its interfaces only (a `final` or `sealed` class) is called on the bean when the proxy advises nothing of it, and refused with an `AopConfigException` when it does; it failed with a `TypeError`. Advice that matches a `@Shortcut` method none of the interfaces declares, which the proxy has no member for, fails the build, or the start when the build cannot read it.

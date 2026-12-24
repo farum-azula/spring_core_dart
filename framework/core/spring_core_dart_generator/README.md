@@ -123,11 +123,12 @@ some of it (they are outputs of the main builder in `build.yaml`):
 
 | File | Holds |
 |---|---|
-| `<library>.spring.dart` | the bean definitions and the wiring; it imports the two libraries below and hands their lists to the module's `introspections:` |
+| `<library>.spring.dart` | the bean definitions and the wiring; it imports the next two libraries and hands their lists to the module's `introspections:` |
 | `<library>.spring.introspection.dart` | a library with the descriptions (`Introspection`) of the classes the module uses, in a getter `$<module>Introspections` (`$appBeansIntrospections`); the object methods' `copyWith`. A unit test registers them without a context: `Introspector.shared.registerAll($appBeansIntrospections)` |
 | `<library>.spring.properties.dart` | the binding of the `@ConfigurationProperties` classes: the descriptions only their binder uses, in `$<module>PropertiesIntrospections` |
 | `<library>.spring.proxies.dart` | a part of the module's library: the AOP proxy classes and the lazy-resolution proxies |
 | `<library>.spring.spel.dart` | a part of the module's library: the compiled SpEL of its annotations, a top-level function per distinct expression named after it (`_$spelHasRoleAdmin`), shared by every place of the library that compiled the same code; none with `spring.expression.compiler.mode: off` |
+| `<library>.spring.sqlite_native.dart`, `<library>.spring.sqlite_web.dart` | for a module whose package lists `sqlite3` beside the data starter, two libraries with the code of the SQLite driver: over `package:sqlite3/sqlite3.dart`, and over `package:sqlite3/wasm.dart`. The module imports the second on the web and the first everywhere else, so a build has one of them. With `sqlite3` older than 3.8.0 the code stays in the module, for every platform but the web |
 | `<library>.spring.debug.dart` | for a `@SpringBootApplication` only, a part of its library: what only debug builds use (below) |
 | `<library>.spring.env.dart` | for a `@SpringBootApplication` only, a part of its library: `_$dartDefines`, the constant map of the `--dart-define` flags it may read (below) |
 

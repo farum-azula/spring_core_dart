@@ -1305,6 +1305,7 @@ startup, but does not hold back early queries.
 | `spring.datasource.sqlite.busy-timeout` | `5000` | milliseconds a connection waits for a lock |
 | `spring.datasource.sqlite.base-directory` | working directory | where relative `sqlite:file:` names are looked for; beats `SqliteJdbcDriver.baseDirectory` |
 | `spring.datasource.sqlite.isolate` | `false` | `true` opens each connection inside an isolate of its own; beats `SqliteJdbcDriver(isolate:)` |
+| `spring.datasource.sqlite.web.module` | `sqlite3.wasm` | in a browser: SQLite as a WebAssembly module, a path beside the page, a `resources:` file, or an `https://` address with its `sha256` (`web.module.location` and `web.module.sha256`); ignored on the other platforms (see "SQLite in a browser") |
 | `spring.datasource.postgresql.sslmode` | `prefer` | `disable`, `allow`, `prefer`, `require`, `verify-ca`, `verify-full`; `ssl-root-cert`, `connect-timeout`, `application-name` and `search-path` sit beside it. Like every `postgresql.*` and `sqlite.*` key, also set by a variable (`SPRING_DATASOURCE_POSTGRESQL_SSLMODE=verify-full`, `SPRING_DATASOURCES_SHOP_POSTGRESQL_SSLMODE` for a named database) |
 | `spring.datasource.sqlite.location` | `support` | read by the Flutter starter only: `support`, `cache` or `documents`, the directory it sets `base-directory` to |
 | `spring.datasources.<name>.*` | | the same keys for a named database, also `sql.init.*`, `sql.migration.*`, `data.jdbc.schema` |
@@ -1419,6 +1420,86 @@ turns it on and points `spring.datasource.sqlite.base-directory` at the
 app's own directory (`spring.datasource.sqlite.location`: `support`,
 `cache` or `documents`): it only sets these properties, the starters do not
 depend on each other.
+
+**SQLite in a browser.** An application compiled for the web, with dart2js
+or dart2wasm, runs its `sqlite:` data source too: the same URL, repositories,
+`@Transactional` methods, migrations and `JdbcClient`. Two things to do: list
+`sqlite3` (3.8.0 or later) in the dependencies, and download
+`sqlite3.wasm` from the
+[release of `sqlite3`](https://github.com/simolus3/sqlite3.dart/releases) of
+the version in `pubspec.lock` (`sqlite3-3.9.4`) into the application's `web/`
+folder, beside `index.html`. Change the file when that version changes.
+
+```dart
+@Table('notes')
+class const Note({
+  required final String title,
+  @Id() final int? id,
+});
+
+abstract interface class NoteRepository
+    implements ListCrudRepository<Note, int> {}
+
+@Service()
+class Notebook(final NoteRepository _notes) {
+  @Transactional()
+  Future<void> writeAll(List<String> titles) async {
+    for (final title in titles) {
+      await _notes.save(Note(title: title));
+    }
+  }
+}
+```
+
+```yaml
+# lib/resources/application.yml: the same file on a phone and in a browser
+spring:
+  datasource:
+    url: sqlite:file:notes.db
+```
+
+- **Where the data is.** `sqlite:file:` is an IndexedDB database of the site
+  and survives a reload; `sqlite::memory:` is gone with the page. The whole
+  database is also in memory while it is open, so this is for megabytes, not
+  gigabytes.
+- **A commit is durable when it returns.** `commit`, and a statement outside a
+  transaction, completes once IndexedDB has the change; when the browser
+  refuses it (no space left), the call fails and the next connection starts
+  from what is stored. Reads wait for nothing. Each such write costs a write
+  to IndexedDB, so put many of them in one transaction.
+- **A second connection cannot write beside an open transaction** that has
+  read or written: there is no WAL. A `requiresNew` method that writes, called
+  inside such a transaction, waits `busy-timeout` and fails as busy: call it
+  before or after.
+- **One tab at a time.** The database is locked (Web Locks API) while a
+  connection is open. A second tab waits
+  `spring.datasource.sqlite.busy-timeout`, then its start fails, saying the
+  database is open in another tab. The browser offers the locks to
+  `https://` pages and `localhost` only: elsewhere the start is refused.
+- **Queries run on the page's thread.** There are no worker isolates: a long
+  query stops the interface. `sqlite.isolate` and the SQLite URI
+  parameters other than `mode` are ignored, with one warning when they are
+  set. A stream reads all its rows before it gives the first one.
+- **Integers above 2^53** come as `BigInt` with dart2js, whose `int` does not
+  hold them, and as `int` with dart2wasm. Keep such values as `TEXT`.
+- **`ATTACH`** opens a file kept within the database that attaches it, not the
+  file of another data source, which cannot be attached.
+- **With a Content-Security-Policy**, `script-src` needs
+  `'wasm-unsafe-eval'`.
+
+Do not keep the only copy of important data here. The author of `sqlite3`
+calls its web library not ready for production, and says the format of its
+storage may change; the browser may delete a site's data when space runs out
+or when the user clears it, and a power cut may lose the last commit.
+
+The data is not encrypted: every script of the site, and whoever uses the
+browser's profile, can read it, so keep no secrets in it. When a user signs
+out, delete the rows and then run `VACUUM` (outside a transaction): SQLite
+leaves the text of deleted rows in the file until then.
+
+PostgreSQL cannot be reached from a browser, which opens no TCP sockets: the
+start says so. Use an API of your server, or
+[`spring_boot_starter_supabase`](https://pub.dev/packages/spring_boot_starter_supabase).
 
 **What the logs hold.** Statements are logged at debug without values. The
 values are logged at trace (`spring.jdbc.core.StatementCreatorUtils`), or at

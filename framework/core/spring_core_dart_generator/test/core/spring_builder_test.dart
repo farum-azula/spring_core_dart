@@ -18,8 +18,8 @@ void main() {
     expect(springCoreDartBuilder(BuilderOptions.empty), isA<SpringBuilder>());
     // A module's library, and beside it its descriptions, the binding of
     // its @ConfigurationProperties classes, its proxies, its compiled SpEL,
-    // its beans on signals, an application's debug part and the part of its
-    // --dart-define values.
+    // its beans on signals, an application's debug part, the part of its
+    // --dart-define values and the SQLite driver of each platform.
     List<String> module(String root) => [
       '$root/spring_gen/{{}}.spring.dart',
       '$root/spring_gen/{{}}.spring.introspection.dart',
@@ -29,6 +29,8 @@ void main() {
       '$root/spring_gen/{{}}.spring.signals.dart',
       '$root/spring_gen/{{}}.spring.debug.dart',
       '$root/spring_gen/{{}}.spring.env.dart',
+      '$root/spring_gen/{{}}.spring.sqlite_native.dart',
+      '$root/spring_gen/{{}}.spring.sqlite_web.dart',
     ];
     expect(SpringBuilder().buildExtensions, {
       '^lib/{{}}.dart': module('lib'),

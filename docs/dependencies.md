@@ -125,6 +125,12 @@ holds for a module of `ModulePlatform.server` (the Supabase starter's
 admin API and resource server defaults), which no Flutter app has, on any
 platform.
 
+pub.dev shows it, too: `tool/pub_dev_tags` reads each package's tags with
+pub.dev's own tagger, and CI fails on a package that misses one of the six
+platforms or `is:wasm-ready`, unless `lib/exceptions.dart` of the tool names
+the tag and the reason. A dependency that takes a tag from the package
+above it does not come in.
+
 - No `dart:html`, `dart:js`, `dart:js_util`, `dart:indexed_db`,
   `dart:svg`, `dart:web_audio`, `dart:web_gl` and no `package:js`: the
   browser is reached with `dart:js_interop` and `dart:js_interop_unsafe`.
@@ -191,8 +197,8 @@ are checked this way ([below](#a2uis-third-party-packages)).
 | `flutter_scene` | ⚠️ `bdero.dev` (Brandon DeRosier) | **Third-party, allowed for one starter.** The 3D engine on Flutter GPU: WebGL2 in a browser, Impeller elsewhere. `spring_boot_starter_flutter_scene` is built on it; nothing else of the family depends on it, and an app without that starter does not get it. It brings packages of its own, allowed through it only: `scene` and `flutter_gpu_shaders` (`bdero.dev`), `image` and `archive` (`taosengine.com`), `posix` (`onepub.dev`), `flat_buffers` (no publisher on pub.dev), and the Dart team's `data_assets`, `web`, `yaml_edit`; `flutter_gpu` is the Flutter SDK's. | `spring_boot_starter_flutter_scene`; the scene showcase (`example/scene`, not published) |
 | `signals_core` | ⚠️ `rodydavis.com` (Rody Davis) | **Third-party, allowed for one starter.** Reactive state: a Dart port of Preact signals. `spring_boot_starter_flutter_signals` is built on its signals, computed values and effects; nothing else of the family depends on it. It brings `preact_signals` (the same publisher), allowed through it only. | `spring_boot_starter_flutter_signals` |
 | `a2ui_core` | `labs.flutter.dev` (the Flutter team's labs) | **For the AI starters alone.** A2UI's messages and surfaces: the catalog and the agent of `spring_boot_starter_ai` (behind `spring.ai.a2ui.enabled`), the rendering of `spring_boot_starter_flutter_ai`. ⚠️ Through it **third-party** `preact_signals` (`rodydavis.com`), allowed with the starter's release (`brings`); the rest below it is checked. | `spring_boot_starter_ai`, `spring_boot_starter_flutter_ai`; `spring_boot_starter_telegram` (dev), whose tests read its A2UI catalog |
-| `a2ui_flutter` | `labs.flutter.dev` | For `spring_boot_starter_flutter_ai` alone: A2UI's rendering and basic catalog. It brings only packages of the Flutter and Dart teams (`video_player`, `path_parsing`), checked below it (an empty `brings`). | `spring_boot_starter_flutter_ai` |
-| `a2ui_agent` | `labs.flutter.dev` | For the AI starters alone: the model's prompt and the parsing of its reply. ⚠️ Through it **third-party** `antlr4` (`lingyu.li`), the parser of the Express format (`brings`); the rest below it is checked. | `spring_boot_starter_ai`, `spring_boot_starter_flutter_ai` |
+| `a2ui_flutter` | `labs.flutter.dev` | For `spring_boot_starter_flutter_ai` alone: A2UI's rendering and basic catalog. It brings only packages of the Flutter and Dart teams (`video_player`, `path_parsing`), checked below it (an empty `brings`). The basic catalog, with `video_player`, is behind `a2ui_basic_widgets.dart` alone, so the main library keeps every platform's tag. | `spring_boot_starter_flutter_ai` |
+| `a2ui_agent` | `labs.flutter.dev` | For the AI starters alone: the model's prompt and the parsing of its reply. ⚠️ Through it **third-party** `antlr4` (`lingyu.li`), the parser of the Express format (`brings`); the rest below it is checked. Behind each starter's `a2ui_agent.dart` alone: `antlr4` would cost the main libraries `is:wasm-ready`. | `spring_boot_starter_ai`, `spring_boot_starter_flutter_ai` |
 | `json_schema_builder` | `labs.flutter.dev` | For the AI starters alone: A2UI's component schemas. ⚠️ Through it **third-party** `decimal`, `rational` and `email_validator`, without a verified publisher, which run in the app or the server when A2UI validates a model's reply (`brings`; [below](#a2uis-third-party-packages)); the rest below it is checked. | `spring_boot_starter_ai`, `spring_boot_starter_flutter_ai`; `spring_boot_starter_telegram` (dev, through `a2ui_core`) |
 | `flutter_bloc` | ⚠️ `bloclibrary.dev` (Felix Angelov) | **Third-party, in one example only.** Bloc and Cubit. The Bloc showcase (`example/bloc`, not published) shows them as beans of an app, with no starter for them; no package of the family depends on it, and it brings `bloc`, `provider` and `nested`, allowed through it only. | the Bloc showcase (`example/bloc`) only |
 | `node_preamble` | none | `package:test` (Dart team) pulls it for browser tests. It has no publisher on pub.dev. | any package (through `test`) |
@@ -386,6 +392,7 @@ in its `pubspec.yaml`.
 | `combination_checks` (`tool/combination_checks`) | An application whose methods carry method security, the cache, `@Transactional` and `@Retryable` together, with an `@Async` listener: the tests of the advice stacked on one method | no | `spring_security_core`, the cache, data and scheduling starters (which bring the rest), `sqlite3` (⚠️ [an exception](#2-exceptions)) | `build_runner`, `spring_boot_starter_test`, `spring_core_dart_generator`, `test` |
 | `spel_attribute_checks` (`tool/spel_attribute_checks`) | An application that declares annotations of its own whose fields hold SpEL (`@SpelAttribute`), with the aspects and the bean post-processor that evaluate them: the tests of an application's own compiled expressions | no | `spring_boot_dart` (which brings the rest) | `build_runner`, `spring_boot_starter_test`, `spring_core_dart_generator`, `test` |
 | `spring_inventory` (`tool/spring_inventory`) | The inventory of Spring's public API and configuration properties against the port's ([Spring parity](../roadmap/spring_parity.md)) | no | `analyzer`, `yaml` | `test` |
+| `pub_dev_tags` (`tool/pub_dev_tags`) | The check that pub.dev shows every package for all six platforms and as `is:wasm-ready`, with pub.dev's own tagger; outside the workspace | no | `pana` (exact version) | `lints`, `test` |
 | `spring_core_dart_workspace` (root) | The pub workspace | no | — | `lints`, `melos`, `path`, `test`, `very_good_analysis`, `yaml` |
 
 Discontinued, no longer part of the family: `spring_boot_starter_feign`,
@@ -836,7 +843,7 @@ pub workspace and the Flutter packages). Columns:
 | `conventional_commit` | ⚠️ `invertase.io` — only through `melos` | melos only | — | `melos` |
 | `convert` | `dart.dev` | app (security), codegen, tests, language server | `typed_data` | `analyzer`, `build_runner`, `pointycastle`, `shelf_static` |
 | `coverage` | `tools.dart.dev` | tests | `args`, `cli_config`, `cli_util`, `glob`, `logging`, `meta`, `package_config`, `path`, `source_maps`, `stack_trace`, `vm_service`, `yaml` | `spring_core_dart` (dev), `spring_core_dart_generator` (dev), `test`, `test_core` |
-| `crypto` | `dart.dev` | codegen, tests, language server, melos, the load bench | `typed_data` | `analyzer`, `build`, `build_daemon`, `build_runner`, `build_test`, `hooks`, `load_bench`, `melos`, `postgres`, `sqlite3`, `web_socket_channel` |
+| `crypto` | `dart.dev` | codegen, tests, language server, melos, the load bench, `tool/sqlite_wasm.dart` | `typed_data` | `analyzer`, `build`, `build_daemon`, `build_runner`, `build_test`, `hooks`, `load_bench`, `melos`, `postgres`, `sqlite3`, `web_socket_channel` |
 | `csslib` | `tools.dart.dev` | tests | `source_span` | `html` |
 | `cupertino_ui` | `flutter.dev` | app (Flutter), tests | `collection`, `flutter`, `flutter_localizations`, `intl` | `material_ui`, `spring_boot_starter_flutter` (dev), `spring_boot_starter_flutter_cupertino` |
 | `dart_style` | `tools.dart.dev` | codegen, tests | `analyzer`, `args`, `collection`, `package_config`, `path`, `pub_semver`, `source_span`, `yaml` | `build_runner`, `source_gen`, `spring_core_dart_generator` |

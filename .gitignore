@@ -38,8 +38,14 @@ framework/starters/spring_boot_starter_supabase/test/stack/supabase/functions/ed
 framework/starters/spring_boot_starter_supabase/test/stack/supabase/functions/ffi-test/
 framework/starters/spring_boot_starter_supabase/test/stack/supabase/functions/ffi-test-wasm/
 
+# SQLite as a WebAssembly module, for the browser tests
+# (dart run tool/sqlite_wasm.dart downloads it).
+framework/starters/spring_boot_starter_data/test/sqlite/web/sqlite3.wasm
+tool/signals_checks/web/sqlite3.wasm
+
 # Local path overrides of the checks package (CI copies the template).
 tool/signals_checks/pubspec_overrides.yaml
+.flutter-plugins-dependencies
 
 # Rust build output (cargo build in framework/rust/).
 framework/rust/target/

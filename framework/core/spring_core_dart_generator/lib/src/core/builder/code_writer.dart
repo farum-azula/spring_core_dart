@@ -62,6 +62,11 @@ final class CodeWriter {
   /// gets a `value is T` test for each (`BeanModule.typeTests`).
   final Map<String, (InterfaceType, Element)> annotationTypes;
 
+  /// The library imported on the web in the place of another one, by the URL
+  /// of that one: the import of the module's library then has a condition
+  /// (`if (dart.library.js_interop)`).
+  final webLibraries = <String, String>{};
+
   /// The type parameters of the generic introspected class being written,
   /// erased to their bound or `dynamic` (the raw introspection): [anyType]
   /// writes the bound in their place.
@@ -168,6 +173,7 @@ final class CodeWriter {
   /// Forgets the declarations of a former library: [topLevelDeclarations],
   /// [sharedTopLevelFunctions] and the functions they share.
   void clearDeclarations() {
+    webLibraries.clear();
     topLevelDeclarations.clear();
     sharedTopLevelFunctions.clear();
     _sharedFunctions.clear();
@@ -832,7 +838,8 @@ final class CodeWriter {
   /// container's API is imported through `spring_boot_dart` when the
   /// package depends on that and not on `spring_core_dart`. The libraries
   /// written with one emitter share its imports (a library and its parts).
-  DartEmitter emitter() => DartEmitter(
+  DartEmitter emitter() => _ConditionalImportEmitter(
+    webLibraries,
     allocator: _ReexportingAllocator(
       Allocator.simplePrefixing(),
       _reexportingLibraries(dependencies),
@@ -919,4 +926,28 @@ final class _QualifyingAllocator implements Allocator {
 
   @override
   Iterable<Directive> get imports => const [];
+}
+
+// Writes the condition of the imports that have another library on the web,
+// which code_builder has no directive for.
+final class _ConditionalImportEmitter extends DartEmitter {
+  _ConditionalImportEmitter(
+    this._webLibraries, {
+    super.allocator,
+    super.orderDirectives,
+    super.useNullSafetySyntax,
+  });
+
+  final Map<String, String> _webLibraries;
+
+  @override
+  StringSink visitDirective(Directive spec, [StringSink? output]) {
+    final web = _webLibraries[spec.url];
+    if (web == null || spec.type != DirectiveType.import) {
+      return super.visitDirective(spec, output);
+    }
+    return (output ?? StringBuffer())
+      ..write("import '${spec.url}' if (dart.library.js_interop) '$web' ")
+      ..write('as ${spec.as};');
+  }
 }

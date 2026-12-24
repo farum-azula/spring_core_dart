@@ -22,11 +22,13 @@ import 'package:spring_boot_starter_logging/spring_auto_configuration.dart'
 import 'package:spring_boot_starter_restclient/spring_auto_configuration.dart'
     as _i14;
 import 'package:spring_boot_starter_web/spring_auto_configuration.dart' as _i15;
-import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i8;
-import 'package:sqlite3/sqlite3.dart' as _i10;
+import 'package:spring_boot_starter_web/spring_boot_starter_web.dart' as _i9;
 
 import '../example.dart' as _i3;
-import 'example.spring.introspection.dart' as _i9;
+import 'example.spring.introspection.dart' as _i10;
+import 'example.spring.sqlite_native.dart'
+    if (dart.library.js_interop) 'example.spring.sqlite_web.dart'
+    as _i8;
 
 part 'example.spring.debug.dart';
 part 'example.spring.env.dart';
@@ -98,21 +100,21 @@ _i1.BeanModule get $application => _i1.BeanModule(
       source: r'package:spring_boot_starter_data#sqlite3',
       types: const [_i7.JdbcDriver],
       conditions: [_i7.ConditionalOnMissingBean.named(r'sqlite3JdbcDriver')],
-      create: (r) => _$sqlite3JdbcDriver(),
+      create: (r) => _i8.sqlite3JdbcDriver(r),
     ),
-    _i1.BeanDefinition<_i8.HandlerExceptionResolver>(
+    _i1.BeanDefinition<_i9.HandlerExceptionResolver>(
       name: r'dataAccessExceptionResolver',
       source: r'package:spring_boot_starter_data#spring_boot_starter_web',
-      types: const [_i8.HandlerExceptionResolver],
+      types: const [_i9.HandlerExceptionResolver],
       conditions: [
         _i7.ConditionalOnMissingBean.named(r'dataAccessExceptionResolver'),
       ],
       create: (r) => _$dataAccessExceptionResolver(),
     ),
-    _i1.BeanDefinition<_i8.WebMvcConfigurer>(
+    _i1.BeanDefinition<_i9.WebMvcConfigurer>(
       name: r'pagingArgumentResolvers',
       source: r'package:spring_boot_starter_data#spring_boot_starter_web',
-      types: const [_i8.WebMvcConfigurer],
+      types: const [_i9.WebMvcConfigurer],
       conditions: [
         _i7.ConditionalOnMissingBean.named(r'pagingArgumentResolvers'),
       ],
@@ -124,167 +126,51 @@ _i1.BeanModule get $application => _i1.BeanModule(
       "# A local Ollama (`ollama serve`) with its model (`ollama pull qwen3:1.7b`).\nspring:\n  main:\n    banner-mode: off\n  ai:\n    model:\n      chat: ollama             # the provider in the build: no other one's code\n    ollama:\n      base-url: http://localhost:11434\n      chat:\n        model: qwen3:1.7b\n        think: false           # a small model answers faster without thinking first\n        temperature: 0\n\nlogging:\n  level:\n    root: warn             # the framework's own lines off\n    example: info          # example.dart's classes (`@Log()`): the answers\n    example.Shelf: debug   # and the model's calls of the tool\n",
     ),
   },
-  introspections: [..._i9.$applicationIntrospections],
+  introspections: [..._i10.$applicationIntrospections],
 );
 
-final class _$Sqlite3Binding implements _i7.SqliteBinding {
-  const _$Sqlite3Binding();
-
-  @override
-  _i7.SqliteDatabase open(
-    String filename, {
-    _i7.SqliteOpenMode mode = _i7.SqliteOpenMode.readWriteCreate,
-    bool uri = false,
-  }) => _$sqlite3Guard(
-    () => _$Sqlite3Database(
-      _i10.sqlite3.open(
-        filename,
-        mode: _i10.OpenMode.values.byName(mode.name),
-        uri: uri,
-      ),
-    ),
-  );
-}
-
-final class _$Sqlite3Database implements _i7.SqliteDatabase {
-  _$Sqlite3Database(this._database);
-
-  final _i10.Database _database;
-
-  @override
-  void execute(String sql, [List<Object?> parameters = const []]) =>
-      _$sqlite3Guard(() => _database.execute(sql, parameters));
-
-  @override
-  ({List<String> columns, List<List<Object?>> rows}) select(
-    String sql, [
-    List<Object?> parameters = const [],
-  ]) => _$sqlite3Guard(() {
-    final result = _database.select(sql, parameters);
-    return (columns: result.columnNames, rows: result.rows);
-  });
-
-  @override
-  _i7.SqliteCursor cursor(String sql, [List<Object?> parameters = const []]) =>
-      _$sqlite3Guard(() {
-        final statement = _database.prepare(sql);
-        try {
-          return _$Sqlite3Cursor(statement, statement.selectCursor(parameters));
-        } on Object {
-          statement.close();
-          rethrow;
-        }
-      });
-
-  @override
-  void createFunction(
-    String name,
-    int argumentCount,
-    Object? Function(List<Object?> arguments) function,
-  ) => _$sqlite3Guard(
-    () => _database.createFunction(
-      functionName: name,
-      function: function,
-      argumentCount: _i10.AllowedArgumentCount(argumentCount),
-      deterministic: true,
-    ),
-  );
-
-  @override
-  int get updatedRows => _database.updatedRows;
-
-  @override
-  int get lastInsertRowId => _database.lastInsertRowId;
-
-  @override
-  bool get autocommit => _database.autocommit;
-
-  @override
-  void close() => _$sqlite3Guard(_database.close);
-}
-
-final class _$Sqlite3Cursor implements _i7.SqliteCursor {
-  _$Sqlite3Cursor(this._statement, this._cursor);
-
-  final _i10.PreparedStatement _statement;
-  final _i10.IteratingCursor _cursor;
-
-  @override
-  List<String> get columns => _cursor.columnNames;
-
-  @override
-  List<Object?>? next() => _$sqlite3Guard(
-    () => _cursor.moveNext()
-        ? [
-            for (var i = 0; i < _cursor.columnNames.length; i++)
-              _cursor.current.columnAt(i),
-          ]
-        : null,
-  );
-
-  @override
-  void close() => _statement.close();
-}
-
-// SqliteException as the SqlError the driver understands: its message (never
-// the statement's values) and its result codes.
-T _$sqlite3Guard<T>(T Function() action) {
-  try {
-    return action();
-  } on _i10.SqliteException catch (e) {
-    throw _i7.SqlError(
-      e.message,
-      vendorCode: e.resultCode,
-      extendedCode: e.extendedResultCode,
-    );
-  }
-}
-
-_i7.JdbcDriver _$sqlite3JdbcDriver() =>
-    _i7.SqliteJdbcDriver(const _$Sqlite3Binding());
-
 final class _$DataAccessExceptionResolver
-    implements _i8.HandlerExceptionResolver {
+    implements _i9.HandlerExceptionResolver {
   const _$DataAccessExceptionResolver();
 
   @override
-  _i8.ErrorResponse? resolveException(
-    _i8.ServerHttpRequest request,
+  _i9.ErrorResponse? resolveException(
+    _i9.ServerHttpRequest request,
     Object error, {
-    _i8.HandlerMethod? handler,
+    _i9.HandlerMethod? handler,
   }) => switch (error) {
-    _i7.OptimisticLockingFailureException() => _i8.ResponseStatusException(
-      _i8.HttpStatus.conflict,
+    _i7.OptimisticLockingFailureException() => _i9.ResponseStatusException(
+      _i9.HttpStatus.conflict,
       'The resource was changed by someone else',
       error,
     ),
-    _i7.DuplicateKeyException() => _i8.ResponseStatusException(
-      _i8.HttpStatus.conflict,
+    _i7.DuplicateKeyException() => _i9.ResponseStatusException(
+      _i9.HttpStatus.conflict,
       'The resource already exists',
       error,
     ),
-    _i7.PermissionDeniedDataAccessException() => _i8.ResponseStatusException(
-      _i8.HttpStatus.forbidden,
+    _i7.PermissionDeniedDataAccessException() => _i9.ResponseStatusException(
+      _i9.HttpStatus.forbidden,
       'Access denied',
       error,
     ),
-    _i7.EmptyResultDataAccessException() => _i8.ResponseStatusException(
-      _i8.HttpStatus.notFound,
+    _i7.EmptyResultDataAccessException() => _i9.ResponseStatusException(
+      _i9.HttpStatus.notFound,
       'Not found',
       error,
     ),
-    _i7.PropertyReferenceException() => _i8.ResponseStatusException(
-      _i8.HttpStatus.badRequest,
+    _i7.PropertyReferenceException() => _i9.ResponseStatusException(
+      _i9.HttpStatus.badRequest,
       'Invalid sort property',
       error,
     ),
-    _i7.InvalidPagingRequestException() => _i8.ResponseStatusException(
-      _i8.HttpStatus.badRequest,
+    _i7.InvalidPagingRequestException() => _i9.ResponseStatusException(
+      _i9.HttpStatus.badRequest,
       'Invalid page or sort request',
       error,
     ),
-    _i7.InvalidDataArgumentException() => _i8.ResponseStatusException(
-      _i8.HttpStatus.badRequest,
+    _i7.InvalidDataArgumentException() => _i9.ResponseStatusException(
+      _i9.HttpStatus.badRequest,
       'Invalid request value',
       error,
     ),
@@ -292,17 +178,17 @@ final class _$DataAccessExceptionResolver
   };
 }
 
-_i8.HandlerExceptionResolver _$dataAccessExceptionResolver() =>
+_i9.HandlerExceptionResolver _$dataAccessExceptionResolver() =>
     const _$DataAccessExceptionResolver();
 
 final class _$PagingArgumentResolver
-    implements _i8.HandlerMethodArgumentResolver {
+    implements _i9.HandlerMethodArgumentResolver {
   const _$PagingArgumentResolver(this._paging);
 
   final _i7.WebPaging _paging;
 
   @override
-  bool supportsParameter(_i8.MethodParameter parameter) {
+  bool supportsParameter(_i9.MethodParameter parameter) {
     final type = parameter.type.type;
     if (type == _i7.Pageable) {
       // Spring: two Pageable parameters need a @Qualifier each, or they
@@ -325,9 +211,9 @@ final class _$PagingArgumentResolver
 
   @override
   Object? resolveArgument(
-    _i8.MethodParameter parameter,
-    _i8.ServerHttpRequest request,
-    _i8.ServerHttpResponse response,
+    _i9.MethodParameter parameter,
+    _i9.ServerHttpRequest request,
+    _i9.ServerHttpResponse response,
   ) {
     final qualifier = parameter.annotation<_i7.Qualifier>()?.value;
     final defaults = parameter.annotations
@@ -351,18 +237,18 @@ final class _$PagingArgumentResolver
   }
 }
 
-final class _$PagingWebMvcConfigurer with _i8.WebMvcConfigurer {
+final class _$PagingWebMvcConfigurer with _i9.WebMvcConfigurer {
   const _$PagingWebMvcConfigurer(this._resolver);
 
   final _$PagingArgumentResolver _resolver;
 
   @override
   void addArgumentResolvers(
-    List<_i8.HandlerMethodArgumentResolver> resolvers,
+    List<_i9.HandlerMethodArgumentResolver> resolvers,
   ) => resolvers.add(_resolver);
 }
 
-_i8.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
+_i9.WebMvcConfigurer _$pagingArgumentResolvers(_i1.Environment environment) =>
     _$PagingWebMvcConfigurer(
       _$PagingArgumentResolver(
         _i7.WebPaging(_i7.WebPagingProperties.of(environment)),

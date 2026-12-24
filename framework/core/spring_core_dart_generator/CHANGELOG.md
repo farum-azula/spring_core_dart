@@ -1,3 +1,8 @@
+## Unreleased
+
+- **Added:** the code of the SQLite driver is written into two libraries beside a module that lists `sqlite3`: `<library>.spring.sqlite_native.dart` over `package:sqlite3/sqlite3.dart` and `<library>.spring.sqlite_web.dart` over `package:sqlite3/wasm.dart`. The module imports the one of its platform (`if (dart.library.js_interop)`), so a build has the code of its platform only, and an application with a SQLite database compiles for the web. The bean `sqlite3JdbcDriver` is the same. A module without `sqlite3` has neither file; with a data starter older than the web driver, the code stays in the module. So it does with a `sqlite3` older than 3.8.0, which the web driver does not work with: the build says so in one line, and the application runs on the other platforms as before.
+- **Added:** `PackageGeneration.libraryFiles`, the libraries a package's part writes beside the module's, and `ModuleEmission.platformReference`, a reference to a declaration of the one for the platform. `PackageGeneration.pageLocations` names the `ResourceLocation` properties whose plain path is beside the page of a web application (`spring.datasource.sqlite.web.module`), which the build does not look for in `lib/resources/`.
+
 ## 0.12.5
 
 - **Changed:** the build's check of two bot handlers of one route takes two `@CallbackMapping` patterns that differ only in the names of their variables (`open:{id}` and `open:{note}`) as one route, as the start does: `NotesBot.open and NotesBot.show take the same updates (@CallbackMapping('open:{}'))`.

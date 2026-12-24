@@ -98,6 +98,9 @@ final class SqliteSession {
   /// Whether [close] was called.
   bool get isClosed => _closed;
 
+  /// Whether a transaction is open.
+  bool get inTransaction => !_database.autocommit;
+
   /// Runs [sql] and returns its rows.
   SqliteRows select(String sql, List<Object?> parameters) =>
       _database.select(sql, parameters);

@@ -180,6 +180,13 @@ Flutter web app can be built with `flutter build web --wasm`: no
 import or a platform check ([dependencies](dependencies.md#1-the-rule)).
 `tool/check_wasm.dart` compiles them, and CI fails on one that does not.
 
+pub.dev must say so too: every package has the tags of the six platforms and
+`is:wasm-ready`. It reads them from the imports, not from what compiles, so an
+unconditional `import 'dart:isolate'` takes the web from the package and from
+every package over it. `tool/pub_dev_tags` runs pub.dev's own tagger on every
+package, and CI fails on a missing tag. What a package does not support is
+named there, tag by tag with the reason, in `lib/exceptions.dart`.
+
 ```dart
 export 'secret_store_stub.dart'
     if (dart.library.ffi) 'secret_store_ffi.dart'; // not import 'dart:ffi'

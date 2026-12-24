@@ -51,6 +51,7 @@ final class ConnectionSettings {
     this.username,
     this.password,
     this.properties = const {},
+    this.propertyPrefix = 'spring.datasource.',
   });
 
   /// The URL: `sqlite:file:books.db`, `sqlite::memory:`,
@@ -65,6 +66,10 @@ final class ConnectionSettings {
 
   /// Driver-specific settings (`spring.datasource.<driver>.*`), by name.
   final Map<String, String> properties;
+
+  /// The prefix of the data source's keys (`spring.datasource.`,
+  /// `spring.datasources.archive.`), for a message that names one of them.
+  final String propertyPrefix;
 
   /// The URL as it may be logged: without its password, and with the
   /// value of every query parameter whose name looks secret (`password`,

@@ -12,8 +12,14 @@
 ///   descriptions of the classes it uses), `*.spring.properties.dart` (the
 ///   binding of its `@ConfigurationProperties` classes),
 ///   `*.spring.proxies.dart` (its AOP proxy classes, a part of the module's
-///   library) and `*.spring.spel.dart` (a function per distinct compiled
-///   SpEL expression, a part of the module's library).
+///   library), `*.spring.spel.dart` (a function per distinct compiled
+///   SpEL expression, a part of the module's library),
+///   `*.spring.signals.dart` (the subclasses its beans on signals are made
+///   as, a part of the module's library), and
+///   `*.spring.sqlite_native.dart` with `*.spring.sqlite_web.dart` (the
+///   SQLite driver, for a package that lists `sqlite3` beside the data
+///   starter: the module imports the second on the web and the first
+///   elsewhere).
 /// - A `main` annotated with `@SpringBootApplication()` (from
 ///   `spring_boot_dart`) gets the same for the whole package, plus
 ///   `springApplication` and `runApplication(args)`, and

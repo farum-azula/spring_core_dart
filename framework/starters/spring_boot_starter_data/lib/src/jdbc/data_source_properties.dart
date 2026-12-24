@@ -343,6 +343,7 @@ final class DataSourceProperties {
       username: username,
       password: password,
       properties: properties,
+      propertyPrefix: prefix,
     );
   }
 

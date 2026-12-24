@@ -6,6 +6,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:code_builder/code_builder.dart';
 import 'package:spring_core_dart_generator/src/core/beans/bean_model.dart';
 import 'package:spring_core_dart_generator/src/core/beans/module_emitter.dart';
+import 'package:spring_core_dart_generator/src/core/builder/generated_path.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
 import 'package:spring_core_dart_generator/src/core/builder/spring_builder.dart';
 import 'package:spring_core_dart_generator/src/core/metadata/spring_metadata.dart';
@@ -66,6 +67,12 @@ final class DataGeneration extends PackageGeneration {
 
   @override
   List<AnnotationPlacement> get placements => dataPlacements;
+
+  @override
+  Set<String> get pageLocations => const {
+    'spring.datasource.sqlite.web.module',
+    'spring.datasources.*.sqlite.web.module',
+  };
 
   @override
   Future<void> prepareModule(ModuleBuild build) async {
@@ -152,8 +159,18 @@ final class DataGeneration extends PackageGeneration {
   // The code the drivers' beans are made by.
   @override
   Iterable<Spec> leadingDeclarations(ModuleEmission emission) => [
-    for (final glue in DataModuleModel.of(emission.module).glue) glue.code,
+    for (final glue in DataModuleModel.of(emission.module).glue)
+      if (glue.webCode == null) glue.code,
   ];
+
+  @override
+  Map<String, Iterable<Spec>> libraryFiles(ModuleEmission emission) => {
+    for (final glue in DataModuleModel.of(emission.module).glue)
+      if (glue.webCode != null) ...{
+        sqliteNativeExtension: glue.standardLibrary,
+        sqliteWebExtension: glue.webLibrary,
+      },
+  };
 
   static DataEmitter _emitter(ModuleEmission emission) =>
       DataEmitter(emission, DataModuleModel.of(emission.module));
