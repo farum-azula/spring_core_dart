@@ -81,13 +81,17 @@ final class HandlerMethod {
       method.annotations.whereType<A>().firstOrNull ??
       classAnnotations.whereType<A>().firstOrNull;
 
-  /// The object the method is called on: the bean from the container
-  /// (a proxy when advice applies), or its target when the proxy
-  /// implements only the bean's interfaces and cannot take the call.
-  Object resolveBean() {
-    final bean = _beanFactory.getBeanByName(beanName);
-    return method.appliesTo(bean) ? bean : AopUtils.getTarget(bean);
-  }
+  /// The object the method is called on: the bean from the container, a
+  /// proxy when advice applies.
+  ///
+  /// A proxy that implements only the bean's interfaces (a `final` or
+  /// `sealed` controller, or a build with `aop_proxies: interfaces`)
+  /// cannot take the call of a method of the class, so the method is
+  /// called on what the proxy holds, when the proxy advises nothing of it.
+  /// When it does, an `AopConfigException` is thrown: advice (a security
+  /// rule, a transaction) is never skipped for a request.
+  Object resolveBean() =>
+      method.receiverOf(_beanFactory.getBeanByName(beanName));
 
   @override
   String toString() => description;

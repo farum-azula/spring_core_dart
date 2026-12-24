@@ -1,3 +1,4 @@
+import 'package:analyzer/dart/constant/value.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:source_gen/source_gen.dart';
@@ -139,6 +140,21 @@ final class _ValidatedPlacement extends AnnotationPlacement {
 
   @override
   bool get isAdvice => true;
+
+  // On a method it only names the groups of a validated class, and on a
+  // `@ConfigurationProperties` class it checks the bound values, not calls.
+  @override
+  bool advisesMethod(
+    DartObject annotation,
+    MethodElement method, {
+    required bool onClass,
+  }) =>
+      onClass &&
+      switch (method.enclosingElement) {
+        final InterfaceElement owner =>
+          !_configurationProperties.hasAnnotationOf(owner),
+        _ => false,
+      };
 
   @override
   String? problem(AnnotationSite site) {

@@ -9,11 +9,18 @@ import 'fake_clock.dart';
 
 final start = DateTime.utc(2026, 1, 1, 12);
 
-class Reports {
+abstract interface class Refreshing {
+  void refresh();
+  void cleanup();
+}
+
+class Reports implements Refreshing {
   final calls = <String>[];
 
+  @override
   void refresh() => calls.add('refresh');
   void hourly() => calls.add('hourly');
+  @override
   void cleanup() => calls.add('cleanup');
   void twice() => calls.add('twice');
   Future<void> sync() async => calls.add('sync');
@@ -284,6 +291,55 @@ void main() {
     ]).run((context) {
       clock.elapse(Duration.zero);
       expect(reports.calls, ['refresh']);
+    });
+  });
+
+  group('a proxy implementing only interfaces, with advice', () {
+    final logs = captureLogs();
+
+    List<BeanDefinition<Object>> advising(Reports reports, String method) => [
+      reportsDefinition({
+        'refresh': [const Scheduled(fixedRate: Duration(seconds: 1))],
+      }, instance: reports),
+      BeanDefinition<AdvisedInterfaceProxyProcessor>(
+        name: 'interfaceProxy',
+        types: const [AdvisedInterfaceProxyProcessor, BeanPostProcessor],
+        create: (_) => AdvisedInterfaceProxyProcessor(method),
+      ),
+    ];
+
+    test('of another method: the task runs on the target', () {
+      final reports = Reports();
+      runner(advising(reports, 'cleanup')).run((context) {
+        clock.elapse(const Duration(seconds: 1));
+        expect(
+          context.context.getBeanByName('reports'),
+          isA<AdvisedInterfaceProxy>(),
+        );
+        expect(reports.calls, ['refresh', 'refresh']);
+        expect(logs.atLevel(SpringLogLevel.error), isEmpty);
+      });
+    });
+
+    test('of the scheduled method: each run is refused and logged', () {
+      final reports = Reports();
+      runner(advising(reports, 'refresh')).run((context) {
+        clock.elapse(const Duration(seconds: 1));
+        expect(reports.calls, isEmpty);
+        final failures = logs.atLevel(SpringLogLevel.error);
+        expect(failures.map((record) => record.message), [
+          'Scheduled task Reports.refresh failed',
+          'Scheduled task Reports.refresh failed',
+        ]);
+        expect(
+          failures.first.error,
+          isA<AopConfigException>().having(
+            (exception) => exception.message,
+            'message',
+            contains('past its proxy'),
+          ),
+        );
+      });
     });
   });
 
@@ -662,4 +718,66 @@ class InterfaceOnlyProxy implements Advised {
 
   @override
   bool removeAdvice(MethodInterceptor advice) => ProxyInvoker.notAdvised(this);
+}
+
+/// Replaces `reports` with a proxy that is not a `Reports` and advises
+/// [advised].
+final class AdvisedInterfaceProxyProcessor extends BeanPostProcessor {
+  AdvisedInterfaceProxyProcessor(this.advised);
+
+  final String advised;
+
+  @override
+  Object postProcessAfterInitialization(Object bean, String beanName) {
+    if (bean is! Reports) {
+      return bean;
+    }
+    return AdvisedInterfaceProxy(
+      bean,
+      ProxyInvoker(
+        const [
+          MethodSignature(
+            name: 'refresh',
+            declaringType: 'Refreshing',
+            targetType: 'Reports',
+          ),
+          MethodSignature(
+            name: 'cleanup',
+            declaringType: 'Refreshing',
+            targetType: 'Reports',
+          ),
+        ],
+        [
+          DefaultPointcutAdvisor(
+            NameMatchMethodPointcut([advised]),
+            ProceedingInterceptor(),
+          ),
+        ],
+        beanName,
+      ),
+    );
+  }
+}
+
+class AdvisedInterfaceProxy with AdvisedWrapper implements Refreshing {
+  AdvisedInterfaceProxy(this._target, this.aopInvoker);
+
+  final Refreshing _target;
+
+  @override
+  final ProxyInvoker aopInvoker;
+
+  @override
+  Object get aopTarget => _target;
+
+  @override
+  void refresh() => _target.refresh();
+
+  @override
+  void cleanup() => _target.cleanup();
+}
+
+final class ProceedingInterceptor implements MethodInterceptor {
+  @override
+  Object? invoke(MethodInvocation invocation) => invocation.proceed();
 }

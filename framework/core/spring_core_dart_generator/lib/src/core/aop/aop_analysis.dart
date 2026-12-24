@@ -4,10 +4,13 @@
 // packages with the consumer's package config, so this is the consumer's
 // version of spring_core_dart.
 import 'package:analyzer/dart/constant/value.dart';
+import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:source_gen/source_gen.dart';
 import 'package:spring_core_dart/aop.dart';
 import 'package:spring_core_dart_generator/src/core/beans/bean_model.dart';
+import 'package:spring_core_dart_generator/src/core/beans/bean_scanner.dart'
+    show BuildErrors;
 import 'package:spring_core_dart_generator/src/core/spel/annotated_method_expressions.dart';
 
 /// Checks the AOP declarations of the scanned [module] and adjusts its
@@ -22,6 +25,11 @@ import 'package:spring_core_dart_generator/src/core/spel/annotated_method_expres
 ///   character position, instead of failing the context at startup. A
 ///   reference to a pointcut the build cannot see (another package's
 ///   holder class) is left to the runtime.
+/// - It fails the build when one of those pointcuts, or an advisor's the
+///   build can read, matches a method that is called by its description
+///   and that the proxy of its bean has not ([ProxyModel.unproxied]): the
+///   call goes to the bean itself, so the advice would never run. The
+///   context checks the same at startup, against every advisor.
 /// - It adds the `@DeclareParents` introductions of the module's aspects
 ///   to the proxies of the module's beans whose class matches the type
 ///   pattern, so the proxy class implements the introduced interface.
@@ -221,6 +229,7 @@ void _analyzeAop(
       bean.advisorPointcut?.annotations ?? const {},
     );
   }
+  _rejectAdvisedUnproxied(module, labelledPointcuts);
   _describeAdvice(
     module,
     labelledPointcuts,
@@ -312,7 +321,11 @@ void _analyzeAop(
         proxy.mixins.isNotEmpty ||
         proxy.introductions.isNotEmpty ||
         bean.aspect != null ||
-        _classMayBeAdvised(proxy, foreign)) {
+        _classMayBeAdvised(proxy, foreign) ||
+        // The context checks them at startup: the factory must list them.
+        proxy.unproxied.any(
+          (member) => _memberMayBeAdvised(proxy, member, foreign),
+        )) {
       continue;
     }
     final names = [...bean.aliases, ...bean.qualifiers];
@@ -346,6 +359,79 @@ void _analyzeAop(
   }
   if (pruned) {
     module.knownAdvisors = known;
+  }
+}
+
+// Fails the build when one of [pointcuts] (each with its label) matches a
+// method of a bean of [module] that is called by its description and that
+// the bean's proxy has not ([ProxyModel.unproxied]): the call goes to the
+// bean itself, so the advice would never run. Every such method is
+// reported, in one error.
+void _rejectAdvisedUnproxied(
+  ModuleModel module,
+  List<(String, ExpressionPointcut)> pointcuts,
+) {
+  final errors = <InvalidGenerationSource>[];
+  void check(
+    ProxyModel proxy,
+    String beanName,
+    List<String> beanNames,
+    Element element,
+  ) {
+    final typeName = proxy.targetType.element.name;
+    for (final member in proxy.unproxied) {
+      final signature = _signature(proxy, member);
+      final label = pointcuts
+          .where(
+            (entry) => entry.$2.matchesBean(signature, beanName, beanNames),
+          )
+          .firstOrNull
+          ?.$1;
+      if (label == null) {
+        continue;
+      }
+      // "`@Before Audit.before`", "the advisor `audit`".
+      final what = label.replaceAll('`', '');
+      errors.add(
+        InvalidGenerationSource(
+          "${what.startsWith('@') ? 'The advice $what' : _capitalized(what)} "
+          'matches '
+          '$typeName.${member.name}, which is called by its description (a '
+          'handler, an event listener, a scheduled task), but it would never '
+          'run: the proxy of $typeName is only its interfaces, none of them '
+          'declares ${member.name}, and such a call goes to the bean itself. '
+          '${proxy.classProxyWay}, move the advised work to a bean this one '
+          'calls, or write the pointcut so that it does not match '
+          '${member.name}.',
+          element: element,
+        ),
+      );
+    }
+  }
+
+  for (final bean in module.beans) {
+    if (bean.proxy case final proxy? when bean.aspect == null) {
+      check(proxy, bean.name, [
+        ...bean.aliases,
+        ...bean.qualifiers,
+      ], bean.element);
+    }
+  }
+  for (final foreignProxy in module.foreignProxies) {
+    check(
+      foreignProxy.proxy,
+      foreignProxy.beanName,
+      foreignProxy.beanNames,
+      foreignProxy.element,
+    );
+  }
+  switch (errors) {
+    case []:
+      return;
+    case [final error]:
+      throw error;
+    default:
+      throw BuildErrors(errors);
   }
 }
 

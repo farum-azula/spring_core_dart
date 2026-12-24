@@ -1450,7 +1450,7 @@ class ModuleEmitter {
     }
     // The bean class, once for the signatures of all its members.
     final advisable = proxy.advisableMembers;
-    final target = advisable.isEmpty
+    final target = advisable.isEmpty && proxy.unproxied.isEmpty
         ? null
         : _constantDeclaration(
             'target',
@@ -1477,11 +1477,21 @@ class ModuleEmitter {
       for (final member in advisable)
         _signature(proxy, member, target!, element),
     ]);
+    // The methods called by their description that the proxy class has
+    // not: the context fails at startup when advice matches one.
+    final unproxied = {
+      if (proxy.unproxied.isNotEmpty)
+        'unproxied': literalConstList([
+          for (final member in proxy.unproxied)
+            _signature(proxy, member, target!, element),
+        ]),
+    };
     // The application's module brings the class (BeanModule.aopProxies).
     if (proxy.deferred) {
-      return _spring(
-        'AopProxyFactory',
-      ).constInstanceNamed('deferred', [], {'signatures': signatures});
+      return _spring('AopProxyFactory').constInstanceNamed('deferred', [], {
+        'signatures': signatures,
+        ...unproxied,
+      });
     }
     if (proxy.unavailableReason case final reason?) {
       return _spring('AopProxyFactory').newInstanceNamed('unavailable', [], {
@@ -1526,6 +1536,7 @@ class ModuleEmitter {
     }
     return _spring('AopProxyFactory').newInstance([], {
       'signatures': signatures,
+      ...unproxied,
       if (proxy.introductions.isNotEmpty) 'introductions': introductions,
       ..._knownAdvisorsArgument(proxy),
       'create': _closure(
@@ -2352,7 +2363,8 @@ class ModuleEmitter {
   };
 
   // The doc comment of a proxy class: [summary], then the advice the build
-  // found around every member, if any.
+  // found around every member, if any, and the methods called by their
+  // description that the class has not.
   List<String> _proxyClassDocs(ProxyModel proxy, String summary) =>
       _docComment([
         ...'$summary (each member says what the build found for it).'.split(
@@ -2363,6 +2375,13 @@ class ModuleEmitter {
           'every',
           'member:',
           ..._listed(proxy.classAdvice, end: '.'),
+        ],
+        if (proxy.unproxied.isNotEmpty) ...[
+          ...'Called on the bean itself, past this proxy:'.split(' '),
+          ..._listed([
+            for (final member in proxy.unproxied) '`${member.name}`',
+          ], end: ';'),
+          ...'advice that matches one of them fails the startup.'.split(' '),
         ],
       ], indent: 0);
 
@@ -3152,6 +3171,10 @@ class ModuleEmitter {
     final bean = _type(beanType, element);
     final parameter = listener.parameterType;
     final named = <String, Expression>{
+      // The method's name: a proxy that is only the interfaces of the bean
+      // is asked whether it advises it before the method is called past
+      // that proxy.
+      'methodName': _str(listener.methodName),
       if (listener.order case final order?) 'order': literalNum(order),
       if (listener.async)
         'async': _spring('Async').constInstance([

@@ -53,6 +53,7 @@ final class EventResultType<R extends Object> {
 ///     EventListenerMethod.of<Shipping, OrderPlaced>(
 ///       'Shipping.onPlaced',
 ///       (bean, event) => bean.onPlaced(event),
+///       methodName: 'onPlaced',
 ///       condition: (event) => event.total >= 100,
 ///     ),
 ///   ],
@@ -69,7 +70,8 @@ final class EventListenerMethod<T extends Object> {
   /// Creates a listener method from raw callbacks: `supports` decides on
   /// the event type, `shouldHandle` on the condition (called right before
   /// `invoke`, inside the multicaster's error handling), `invoke` calls
-  /// the method on the bean; [async] is the method's `@Async`. [of],
+  /// the method on the bean; [async] is the method's `@Async`,
+  /// [methodName] the name of the method `invoke` calls. [of],
   /// [EventListenerMethod.matching] and [forPayload] build these callbacks
   /// for the usual cases.
   EventListenerMethod({
@@ -77,6 +79,7 @@ final class EventListenerMethod<T extends Object> {
     required this._supports,
     required this._invoke,
     this._shouldHandle,
+    this.methodName,
     this.order,
     this.async,
     this.resultType,
@@ -93,12 +96,14 @@ final class EventListenerMethod<T extends Object> {
   ///   id: 'Shipping.onContext',
   ///   accepts: (e) => e is ContextRefreshedEvent || e is ContextClosedEvent,
   ///   invoke: (bean, event) => bean.onContext(),
+  ///   methodName: 'onContext',
   /// );
   /// ```
   EventListenerMethod.matching({
     required this.id,
     required bool Function(Object candidate) accepts,
     required this._invoke,
+    this.methodName,
     this.order,
     this.async,
     this.resultType,
@@ -118,12 +123,14 @@ final class EventListenerMethod<T extends Object> {
   static EventListenerMethod<T> of<T extends Object, E>(
     String id,
     Object? Function(T bean, E event) handler, {
+    String? methodName,
     int? order,
     bool Function(E event)? condition,
     Async? async,
     EventResultType<Object>? resultType,
   }) => EventListenerMethod<T>(
     id: id,
+    methodName: methodName,
     order: order,
     async: async,
     resultType: resultType,
@@ -148,17 +155,20 @@ final class EventListenerMethod<T extends Object> {
   /// EventListenerMethod.forPayload<Audit, OrderPlaced>(
   ///   'Audit.on',
   ///   (bean, event) => bean.on(event),
+  ///   methodName: 'on',
   /// );
   /// ```
   static EventListenerMethod<T> forPayload<T extends Object, P extends Object>(
     String id,
     Object? Function(T bean, PayloadApplicationEvent<P> event) handler, {
+    String? methodName,
     int? order,
     bool Function(PayloadApplicationEvent<P> event)? condition,
     Async? async,
     EventResultType<Object>? resultType,
   }) => EventListenerMethod<T>(
     id: id,
+    methodName: methodName,
     order: order,
     async: async,
     resultType: resultType,
@@ -230,6 +240,14 @@ final class EventListenerMethod<T extends Object> {
   /// or `Class.method` by default.
   final String id;
 
+  /// The name of the method the listener calls; the generator writes it.
+  ///
+  /// `null` when a listener written by hand does not say. Nothing then
+  /// tells which member of a proxy the call stands for, so a proxy that is
+  /// only the interfaces of its bean and advises any of them refuses the
+  /// call (see [invoke]).
+  final String? methodName;
+
   /// The method's `@Order`; `null` without one, which counts as the lowest
   /// precedence (the listener runs last).
   final int? order;
@@ -260,9 +278,20 @@ final class EventListenerMethod<T extends Object> {
   /// Calls the method on [bean] with [event] (or its payload) and returns
   /// the method's result; the caller publishes a non-null result.
   ///
-  /// An AOP proxy that does not implement [T] is unwrapped to its target.
-  Object? invoke(Object bean, Object event) =>
-      _invoke((bean is T ? bean : AopUtils.getTarget(bean)) as T, event);
+  /// A proxy that implements only the bean's interfaces, so is no [T], is
+  /// unwrapped to what it holds, when it advises nothing of the method
+  /// named [methodName]; when it does, an `AopConfigException` is thrown,
+  /// and no advice is skipped (see `AopUtils.getInvocationTarget`).
+  Object? invoke(Object bean, Object event) => _invoke(
+    bean is T
+        ? bean
+        : AopUtils.getInvocationTarget(
+            bean,
+            methodName,
+            takesTheCall: (object) => object is T,
+          ) as T,
+    event,
+  );
 
   @override
   String toString() => 'EventListenerMethod($id)';

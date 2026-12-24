@@ -116,4 +116,178 @@ void main() {
       expect(schemaSent.name, 'findBooks');
     });
   });
+
+  group('a @Tool method of a bean whose proxy is only its interfaces', () {
+    test('runs on the bean behind the proxy when the proxy advises another '
+        'member', () async {
+      final notes = _Notes();
+      final model = MockChatModel()
+        ..respondToolCalls([
+          const ToolCallPart(id: 'c1', name: 'count', arguments: '{}'),
+        ])
+        ..respond('Two notes.');
+      await _notesRunner(model, notes, advised: 'clear').runAsync((
+        context,
+      ) async {
+        expect(context.startupFailure, isNull);
+        final proxy = context.getBean<_Counting>();
+        expect(proxy, isNot(isA<_Notes>()));
+        final tool = ToolCallbacks.from([proxy]).single;
+        final result = await tool.call('{}');
+        expect(result, '2');
+        final chat = context.getBean<ChatClientBuilder>().build();
+        final answer = await chat
+            .prompt('How many notes?')
+            .tools([proxy])
+            .call()
+            .content();
+        expect(answer, 'Two notes.');
+        final response = model.prompts.last.messages
+            .whereType<ToolResponseMessage>()
+            .single;
+        expect(response.responses.single.result, '2');
+        expect(notes.counted, 2);
+      });
+    });
+
+    test('is refused when the proxy advises it, and does not run', () async {
+      final notes = _Notes();
+      await _notesRunner(MockChatModel(), notes, advised: 'count').runAsync((
+        context,
+      ) async {
+        expect(context.startupFailure, isNull);
+        final tool = ToolCallbacks.from([context.getBean<_Counting>()]).single;
+        await expectLater(
+          tool.call('{}'),
+          throwsA(
+            isA<AopConfigException>().having(
+              (exception) => exception.message,
+              'message',
+              contains('past its proxy'),
+            ),
+          ),
+        );
+        expect(notes.counted, 0);
+      });
+    });
+
+    test('tells the model the refusal when a ChatClient runs it', () async {
+      final notes = _Notes();
+      final model = MockChatModel()
+        ..respondToolCalls([
+          const ToolCallPart(id: 'c1', name: 'count', arguments: '{}'),
+        ])
+        ..respond('I could not count them.');
+      await _notesRunner(model, notes, advised: 'count').runAsync((
+        context,
+      ) async {
+        final chat = context.getBean<ChatClientBuilder>().build();
+        final answer = await chat
+            .prompt('How many notes?')
+            .tools([context.getBean<_Counting>()])
+            .call()
+            .content();
+        expect(answer, 'I could not count them.');
+        final response = model.prompts.last.messages
+            .whereType<ToolResponseMessage>()
+            .single;
+        expect(
+          response.responses.single.result,
+          contains('Cannot call _Notes.count past its proxy'),
+        );
+        expect(notes.counted, 0);
+      });
+    });
+  });
+}
+
+// The runner with a final class of notes behind a proxy of its interface,
+// which advises the member named [advised].
+ApplicationContextRunner _notesRunner(
+  MockChatModel model,
+  _Notes notes, {
+  required String advised,
+}) => _runner(model).withUserConfiguration(
+  BeanModule('notes', [
+    BeanDefinition<_Counting>(
+      name: 'notes',
+      types: const [_Counting],
+      create: (_) => _CountingProxy(
+        notes,
+        ProxyInvoker(
+          const [
+            MethodSignature(
+              name: 'count',
+              declaringType: '_Counting',
+              targetType: '_Notes',
+            ),
+            MethodSignature(
+              name: 'clear',
+              declaringType: '_Counting',
+              targetType: '_Notes',
+            ),
+          ],
+          [
+            DefaultPointcutAdvisor(
+              NameMatchMethodPointcut([advised]),
+              _Proceeds(),
+            ),
+          ],
+          'notes',
+        ),
+      ),
+      annotatedMethods: [
+        IntrospectedMethod<_Notes>(
+          'count',
+          invoke: (notes, arguments) => notes.count(),
+          returnType: int,
+          annotations: const [Tool()],
+        ),
+      ],
+    ),
+  ]),
+);
+
+final class _Proceeds implements MethodInterceptor {
+  @override
+  Object? invoke(MethodInvocation invocation) => invocation.proceed();
+}
+
+abstract interface class _Counting {
+  int count();
+
+  void clear();
+}
+
+final class _Notes implements _Counting {
+  int counted = 0;
+
+  @override
+  int count() {
+    counted++;
+    return 2;
+  }
+
+  @override
+  void clear() {}
+}
+
+// What the build makes of a bean whose class a proxy cannot implement: its
+// interfaces, never its class.
+final class _CountingProxy with AdvisedWrapper implements _Counting {
+  _CountingProxy(this._target, this.aopInvoker);
+
+  final _Counting _target;
+
+  @override
+  final ProxyInvoker aopInvoker;
+
+  @override
+  Object get aopTarget => _target;
+
+  @override
+  int count() => _target.count();
+
+  @override
+  void clear() => _target.clear();
 }

@@ -87,6 +87,90 @@ BeanDefinition<Object> _actions({
   ],
 );
 
+abstract interface class NoteActions {
+  void save();
+
+  void clear();
+}
+
+final class Notes implements NoteActions {
+  Notes(this.calls);
+
+  final Calls calls;
+
+  @override
+  void save() => calls.list.add('save');
+
+  @override
+  void clear() => calls.list.add('clear');
+}
+
+// What the build makes of a bean whose class a proxy cannot implement: its
+// interfaces, never its class.
+final class NoteActionsProxy with AdvisedWrapper implements NoteActions {
+  NoteActionsProxy(this._target, this.aopInvoker);
+
+  final NoteActions _target;
+
+  @override
+  final ProxyInvoker aopInvoker;
+
+  @override
+  Object get aopTarget => _target;
+
+  @override
+  void save() => _target.save();
+
+  @override
+  void clear() => _target.clear();
+}
+
+final class Proceeds implements MethodInterceptor {
+  @override
+  Object? invoke(MethodInvocation invocation) => invocation.proceed();
+}
+
+// The notes behind a proxy of their interface, which advises the member
+// named [advised].
+BeanDefinition<Object> _proxiedNotes({required String advised}) =>
+    BeanDefinition<NoteActions>(
+      name: 'notes',
+      types: const [NoteActions],
+      create: (r) => NoteActionsProxy(
+        Notes(r.dependency<Calls>()),
+        ProxyInvoker(
+          const [
+            MethodSignature(
+              name: 'save',
+              declaringType: 'NoteActions',
+              targetType: 'Notes',
+            ),
+            MethodSignature(
+              name: 'clear',
+              declaringType: 'NoteActions',
+              targetType: 'Notes',
+            ),
+          ],
+          [
+            DefaultPointcutAdvisor(
+              NameMatchMethodPointcut([advised]),
+              Proceeds(),
+            ),
+          ],
+          'notes',
+        ),
+      ),
+      annotatedMethods: [
+        IntrospectedMethod<Notes>(
+          'save',
+          invoke: (bean, arguments) => Function.apply(bean.save, arguments),
+          annotations: const [
+            Shortcut('note.save', keys: ['primary+s']),
+          ],
+        ),
+      ],
+    );
+
 SpringApplication _app(
   Map<String, String> properties, {
   List<BeanDefinition<Object>> beans = const [],
@@ -537,5 +621,43 @@ void main() {
     expect(context.getBean<Calls>().list, hasLength(1));
     expect(find.text('⌘K'), findsOneWidget);
     debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('a @Shortcut method runs on the bean behind a proxy of its '
+      'interfaces that advises another member', (tester) async {
+    final context = await _pump(
+      tester,
+      _app(const {}, beans: [_proxiedNotes(advised: 'clear')]),
+    );
+    await _press(
+      tester,
+      LogicalKeyboardKey.keyS,
+      modifier: LogicalKeyboardKey.controlLeft,
+    );
+    expect(context.getBean<NoteActions>(), isNot(isA<Notes>()));
+    expect(context.getBean<Calls>().list, ['save']);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a @Shortcut method the proxy of its bean advises is refused '
+      'past that proxy, and does not run', (tester) async {
+    final context = await _pump(
+      tester,
+      _app(const {}, beans: [_proxiedNotes(advised: 'save')]),
+    );
+    await _press(
+      tester,
+      LogicalKeyboardKey.keyS,
+      modifier: LogicalKeyboardKey.controlLeft,
+    );
+    expect(
+      tester.takeException(),
+      isA<AopConfigException>().having(
+        (exception) => exception.message,
+        'message',
+        contains('past its proxy'),
+      ),
+    );
+    expect(context.getBean<Calls>().list, isEmpty);
   });
 }

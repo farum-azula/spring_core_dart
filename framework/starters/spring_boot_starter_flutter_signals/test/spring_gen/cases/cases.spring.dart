@@ -519,7 +519,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         ) {
           bean.on(event);
           return null;
-        }),
+        }, methodName: r'on'),
       ],
       annotations: const [_i1.Service()],
       aopProxy: const _i1.AopProxyFactory.pruned(

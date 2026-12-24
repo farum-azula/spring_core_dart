@@ -2,8 +2,15 @@
 // their data classes, their schemas in A2UI's types, the checks that fail
 // a catalog at start, the catalog document, the module's build switch and
 // the catalog's id.
-import 'package:a2ui_core/a2ui_core.dart' show Catalog;
+import 'package:a2ui_core/a2ui_core.dart'
+    show
+        A2uiFunctionResponse,
+        AllowedCallers,
+        Catalog,
+        RendererFunctionResponseMessage,
+        RendererToAgentMessage;
 import 'package:spring_boot_starter_ai/a2ui.dart';
+import 'package:spring_boot_starter_test/spring_boot_starter_test.dart';
 import 'package:test/test.dart';
 
 import '../support/build_switch.dart';
@@ -280,4 +287,163 @@ void main() {
       });
     },
   );
+
+  group('an @A2uiFunctionMapping method of a bean whose proxy is only its '
+      'interfaces', () {
+    final logs = captureLogs();
+
+    // What the renderer answers to the agent's call of `feelsLike`, on a
+    // context whose proxy of the thermometer advises [advised].
+    Future<A2uiFunctionResponse> call(
+      _Thermometer thermometer, {
+      required String advised,
+    }) async {
+      final sent = <RendererToAgentMessage>[];
+      final runner = weatherRunner([
+        'logging.level.root=error',
+      ]).withUserConfiguration(_thermometers(thermometer, advised: advised));
+      await runner.runAsync((context) async {
+        expect(context.startupFailure, isNull);
+        expect(context.getBean<_Feeling>(), isNot(isA<_Thermometer>()));
+        final catalog = context.getBean<A2uiCatalogSchema>();
+        final processor = catalog.processorOf(
+          catalog.catalogs,
+          outbound: sent.add,
+        );
+        addTearDown(processor.dispose);
+        await processor.processMessagesAsync([
+          {
+            'version': '1.0',
+            'callRendererFunction': {
+              'functionCallId': 'f1',
+              'callFunction': {
+                '@call': 'feelsLike',
+                'catalogId': catalog.id,
+                'args': {'temperature': 4, 'wind': 10},
+              },
+            },
+          },
+        ]);
+      });
+      return sent.whereType<RendererFunctionResponseMessage>().single.response;
+    }
+
+    test('runs on the bean behind the proxy when the proxy advises another '
+        'member', () async {
+      final thermometer = _Thermometer();
+      final response = await call(thermometer, advised: 'reset');
+      expect(response.error, isNull);
+      expect(response.value, 2);
+      expect(thermometer.read, 1);
+    });
+
+    test('is refused when the proxy advises it, and does not run', () async {
+      final thermometer = _Thermometer();
+      final response = await call(thermometer, advised: 'feelsLike');
+      expect(response.error?.message, contains('past its proxy'));
+      final logged = logs.atLevel(SpringLogLevel.error).single;
+      expect(logged.error, isA<AopConfigException>());
+      expect(thermometer.read, 0);
+    });
+  });
+}
+
+// A final class of a function behind a proxy of its interface, which advises
+// the member named [advised].
+BeanModule _thermometers(
+  _Thermometer thermometer, {
+  required String advised,
+}) => BeanModule('thermometers', [
+  BeanDefinition<_Feeling>(
+    name: 'thermometer',
+    types: const [_Feeling],
+    create: (_) => _FeelingProxy(
+      thermometer,
+      ProxyInvoker(
+        const [
+          MethodSignature(
+            name: 'feelsLike',
+            declaringType: '_Feeling',
+            targetType: '_Thermometer',
+          ),
+          MethodSignature(
+            name: 'reset',
+            declaringType: '_Feeling',
+            targetType: '_Thermometer',
+          ),
+        ],
+        [
+          DefaultPointcutAdvisor(
+            NameMatchMethodPointcut([advised]),
+            _Proceeds(),
+          ),
+        ],
+        'thermometer',
+      ),
+    ),
+    annotatedMethods: [
+      IntrospectedMethod<_Thermometer>(
+        'feelsLike',
+        invoke: (thermometer, arguments) =>
+            thermometer.feelsLike(arguments.single! as WindChill),
+        returnType: int,
+        returnTypeInfo: const ClassType<int>(),
+        parameterTypes: const [WindChill],
+        parameters: const [
+          IntrospectedParameter(
+            'chill',
+            type: ClassType<WindChill>(),
+            isRequired: true,
+          ),
+        ],
+        annotations: const [
+          A2uiFunctionMapping(allowedCallers: AllowedCallers.rendererOrAgent),
+        ],
+      ),
+    ],
+  ),
+]);
+
+final class _Proceeds implements MethodInterceptor {
+  @override
+  Object? invoke(MethodInvocation invocation) => invocation.proceed();
+}
+
+abstract interface class _Feeling {
+  int feelsLike(WindChill chill);
+
+  void reset();
+}
+
+final class _Thermometer implements _Feeling {
+  int read = 0;
+
+  @override
+  int feelsLike(WindChill chill) {
+    read++;
+    return chill.temperature - chill.wind ~/ 5;
+  }
+
+  @override
+  void reset() {}
+}
+
+// What the build makes of a bean whose class a proxy cannot implement: its
+// interfaces, never its class.
+final class _FeelingProxy with AdvisedWrapper implements _Feeling {
+  _FeelingProxy(this._target, this.aopInvoker);
+
+  final _Feeling _target;
+
+  @override
+  final ProxyInvoker aopInvoker;
+
+  @override
+  Object get aopTarget => _target;
+
+  @override
+  int feelsLike(WindChill chill) => _target.feelsLike(chill);
+
+  @override
+  void reset() => _target.reset();
 }

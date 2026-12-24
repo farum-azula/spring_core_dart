@@ -1027,6 +1027,7 @@ class DeclaredTypeConditionModel extends ConditionModel {
 ///   EventListenerMethod.of<Shipping, OrderPlaced>(
 ///     r'Shipping.onPlaced',
 ///     (bean, event) => bean.onPlaced(event),
+///     methodName: r'onPlaced',
 ///   ),
 /// ],
 /// ```
@@ -1821,6 +1822,38 @@ class ProxyModel {
   /// a `MethodSignature` and run through the advice; a wrapper proxy
   /// forwards the others to the target, a subclass proxy inherits them.
   Set<ProxyMember>? advisedMembers;
+
+  /// The methods of the target that are called by their description (the
+  /// bean's annotated methods and its event listener methods) and that the
+  /// proxy class has not: it implements only interfaces of the target (a
+  /// `final` or `sealed` class, or `aop_proxies: interfaces`), and none of
+  /// them declares the method.
+  ///
+  /// Such a call goes to the bean itself, so advice on one of them would
+  /// never run: an advice annotation, or a pointcut the build knows, fails
+  /// the build, and they become `AopProxyFactory.unproxied`, which fails the
+  /// startup for the advice only the context knows. Empty for a proxy that
+  /// implements the target class, a subclass proxy and a proxy that cannot
+  /// be made.
+  ///
+  /// ```dart
+  /// // final class Notes implements NotesApi, whose handler `purge`
+  /// // NotesApi does not declare:
+  /// aopProxy: AopProxyFactory(
+  ///   signatures: const [MethodSignature.of(r'find', _$target0)],
+  ///   unproxied: const [MethodSignature.of(r'purge', _$target0)],
+  ///   create: (target, invoker) => _$NotesProxy((target as Notes), invoker),
+  /// ),
+  /// ```
+  List<ProxyMember> unproxied = const [];
+
+  /// What to change for the proxy to be the target class, for the errors
+  /// about [unproxied] (`Let the proxy be the class (declare Notes without
+  /// final or sealed, and build without aop_proxies: interfaces)`): it
+  /// follows from what keeps the proxy to the interfaces, which is not the
+  /// same for a `final` class and for what a `@Bean` method returns. Empty
+  /// while [unproxied] is.
+  String classProxyWay = '';
 
   /// The members that run through the advice, in the order of their
   /// `MethodSignature` index.

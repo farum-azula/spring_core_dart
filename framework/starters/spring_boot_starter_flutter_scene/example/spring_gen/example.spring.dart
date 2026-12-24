@@ -46,6 +46,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             bean.onLoaded(event);
             return null;
           },
+          methodName: r'onLoaded',
         ),
       ],
       annotations: const [_i1.Service()],

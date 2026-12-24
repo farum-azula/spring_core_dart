@@ -607,11 +607,12 @@ final class _EndpointAdapter implements WebSocketHandler {
         positional.add(value);
       }
     }
+    // The bean of the container, a proxy when advice applies. A proxy
+    // that is only the interfaces of the bean is called past when it
+    // advises nothing of the method, and refuses the call when it does
+    // (`IntrospectedMethod.invoke`).
     final bean = owner.beanFactory.getBeanByName(beanName);
-    final target = handler.method.appliesTo(bean)
-        ? bean
-        : AopUtils.getTarget(bean);
-    var result = handler.method.invoke(target, positional, named);
+    var result = handler.method.invoke(bean, positional, named);
     if (result is Future) {
       result = await result;
     }

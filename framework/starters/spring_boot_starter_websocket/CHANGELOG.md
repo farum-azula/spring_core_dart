@@ -1,3 +1,7 @@
+## Unreleased
+
+- **Fixed:** a method of a `@WebSocketEndpoint` bean behind a proxy of its interfaces only (a `final` or `sealed` class, or a build with `aop_proxies: interfaces`) is not called past the advice of that proxy: a `@PreAuthorize` or another advice of a method an interface declares was skipped. The call now fails with an `AopConfigException` that says what to change; a method the proxy advises nothing of is called as before. Advice that matches an endpoint method none of the interfaces declares, which such a proxy has no member for, fails the build, or the start when the build cannot read it. **Breaking** for an application that ran such a method without its advice.
+
 ## 0.12.4
 
 - No changes of its own; released with the family version 0.12.4.

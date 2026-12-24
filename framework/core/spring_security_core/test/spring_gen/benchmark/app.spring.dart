@@ -194,13 +194,15 @@ _i1.BeanModule get $benchmarkBeans => _i1.BeanModule(r'benchmarkBeans', [
     source: r'asset:spring_security_core/test/benchmark/expressions.dart#Dock',
     create: (r) => _i2.Dock(),
     eventListeners: [
-      _i1.EventListenerMethod.of<_i2.Dock, _i2.Delivered>(r'Dock.onHeavy', (
-        bean,
-        event,
-      ) {
-        bean.onHeavy(event);
-        return null;
-      }, condition: _i2.isHeavy),
+      _i1.EventListenerMethod.of<_i2.Dock, _i2.Delivered>(
+        r'Dock.onHeavy',
+        (bean, event) {
+          bean.onHeavy(event);
+          return null;
+        },
+        methodName: r'onHeavy',
+        condition: _i2.isHeavy,
+      ),
     ],
     annotations: const [_i1.Component()],
     aopProxy: _i1.AopProxyFactory(

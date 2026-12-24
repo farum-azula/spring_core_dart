@@ -772,6 +772,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
         _i3.EventListenerMethod.of<_i1.Session, _i5.ApplicationReadyEvent>(
           r'Session.restore',
           (bean, event) => bean.restore(event),
+          methodName: r'restore',
         ),
       ],
       annotations: const [
@@ -1239,13 +1240,14 @@ _i3.BeanModule get $application => _i3.BeanModule(
         >(r'LifecycleLog.onState', (bean, event) {
           bean.onState(event);
           return null;
-        }),
+        }, methodName: r'onState'),
         _i3.EventListenerMethod.of<_i51.LifecycleLog, _i3.ContextPausedEvent>(
           r'LifecycleLog.onPaused',
           (bean, event) {
             bean.onPaused(event);
             return null;
           },
+          methodName: r'onPaused',
         ),
         _i3.EventListenerMethod.of<
           _i51.LifecycleLog,
@@ -1253,7 +1255,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
         >(r'LifecycleLog.onRestarted', (bean, event) {
           bean.onRestarted(event);
           return null;
-        }),
+        }, methodName: r'onRestarted'),
       ],
       annotations: const [
         _i3.Component(),
@@ -1286,6 +1288,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
         _i3.EventListenerMethod.of<_i11.Basket, _i1.LoggedIn>(
           r'Basket.onLogin',
           (bean, event) => bean.onLogin(event),
+          methodName: r'onLogin',
         ),
         _i3.EventListenerMethod.of<_i11.Basket, _i1.LoggedOut>(
           r'Basket.onLogout',
@@ -1293,6 +1296,7 @@ _i3.BeanModule get $application => _i3.BeanModule(
             bean.onLogout(event);
             return null;
           },
+          methodName: r'onLogout',
         ),
       ],
       annotations: const [
@@ -1749,10 +1753,12 @@ _i3.BeanModule get $application => _i3.BeanModule(
             bean.onLogin(event);
             return null;
           },
+          methodName: r'onLogin',
         ),
         _i3.EventListenerMethod.of<_i16.SupportChat, _i1.LoggedOut>(
           r'SupportChat.onLogout',
           (bean, event) => bean.onLogout(event),
+          methodName: r'onLogout',
         ),
       ],
       annotations: const [

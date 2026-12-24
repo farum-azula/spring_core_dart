@@ -1112,6 +1112,10 @@ class SpringBuilder implements Builder {
           );
         }
       }
+      // What a proxy of this build cannot do for a bean of a library.
+      if (scanner.errors.isNotEmpty) {
+        scanner.throwErrors();
+      }
     }
     final springApplication = refer('springApplication');
     final dependencies = build.dependencies;

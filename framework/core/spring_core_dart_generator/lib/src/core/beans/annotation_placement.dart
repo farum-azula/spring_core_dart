@@ -332,6 +332,21 @@ abstract base class AnnotationPlacement {
   /// bean the container does not proxy, a member the proxy cannot
   /// override).
   bool get isAdvice => false;
+
+  /// Whether the advice [annotation] ([isAdvice]) runs around [method] for
+  /// certain, written on the method itself or, with [onClass], on the class
+  /// the method is written in: the build then fails when the proxy of the
+  /// bean has not the method (`ProxyModel.unproxied`).
+  ///
+  /// False where the annotation is no advice in that place (`@Validated` on
+  /// a method names groups), and where only its advisor can tell (an
+  /// annotation on the class that names the members it leaves out): the
+  /// context checks those at startup, with the pointcut itself.
+  bool advisesMethod(
+    DartObject annotation,
+    MethodElement method, {
+    required bool onClass,
+  }) => isAdvice;
 }
 
 /// A placement covering the annotations [checkers] match (by their class
@@ -726,6 +741,21 @@ final class AnnotationPlacements {
   /// ([AnnotationPlacement.isAdvice]).
   bool isAdvice(DartObject annotation) => switch (annotation.type) {
     final InterfaceType type => covering(type).any((p) => p.isAdvice),
+    _ => false,
+  };
+
+  /// Whether [annotation] is advice that runs around [method] for certain
+  /// ([AnnotationPlacement.advisesMethod]).
+  bool advisesMethod(
+    DartObject annotation,
+    MethodElement method, {
+    required bool onClass,
+  }) => switch (annotation.type) {
+    final InterfaceType type => covering(type).any(
+      (placement) =>
+          placement.isAdvice &&
+          placement.advisesMethod(annotation, method, onClass: onClass),
+    ),
     _ => false,
   };
 

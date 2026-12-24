@@ -76,7 +76,7 @@ class PriceService implements Service {
 }
 
 /// A hand-written proxy, like the generated ones.
-class ServiceProxy implements Service, Advised {
+class ServiceProxy with AdvisedWrapper implements Service {
   ServiceProxy(this._target, this._invoker);
   final PriceService _target;
   final ProxyInvoker _invoker;
@@ -97,20 +97,7 @@ class ServiceProxy implements Service, Advised {
   Object get aopTarget => _target;
 
   @override
-  List<PointcutAdvisor> get aopAdvisors => _invoker.advisors;
-
-  @override
-  void addAdvisor(PointcutAdvisor advisor) => _invoker.addAdvisor(advisor);
-
-  @override
-  bool removeAdvisor(PointcutAdvisor advisor) =>
-      _invoker.removeAdvisor(advisor);
-
-  @override
-  void addAdvice(MethodInterceptor advice) => _invoker.addAdvice(advice);
-
-  @override
-  bool removeAdvice(MethodInterceptor advice) => _invoker.removeAdvice(advice);
+  ProxyInvoker get aopInvoker => _invoker;
 
   @override
   int price(int amount) =>
@@ -1186,31 +1173,75 @@ void main() {
       expect(creator.advisors, hasLength(2));
     });
 
-    test('event listeners receive the target of proxied beans', () {
+    // The bean is its proxy, which is only the interface Service: a
+    // listener method of the class is called on what the proxy holds. The
+    // factory lists `on`, the listener method that Service does not declare.
+    AnnotationConfigApplicationContext listening(
+      EventListenerMethod<PriceService> listener,
+    ) => AnnotationConfigApplicationContext([
+      BeanModule('aop', [
+        BeanDefinition<PriceService>(
+          name: 'priceService',
+          types: const [PriceService, Service],
+          aopProxy: AopProxyFactory(
+            signatures: ServiceProxy.signatures,
+            unproxied: const [
+              MethodSignature(
+                name: 'on',
+                declaringType: 'PriceService',
+                targetType: 'PriceService',
+              ),
+            ],
+            create: (target, invoker) =>
+                ServiceProxy(target as PriceService, invoker),
+          ),
+          create: (_) => PriceService(),
+          eventListeners: [listener],
+        ),
+        aspect(),
+      ]),
+    ], environment: StandardEnvironment(systemEnvironment: {}))..refresh();
+
+    test('an event listener the proxy does not advise receives the target '
+        'of a proxied bean', () {
       final seen = <int>[];
-      AnnotationConfigApplicationContext([
-          BeanModule('aop', [
-            BeanDefinition<PriceService>(
-              name: 'priceService',
-              types: const [PriceService, Service],
-              aopProxy: factory,
-              create: (_) => PriceService(),
-              eventListeners: [
-                EventListenerMethod.of<PriceService, int>('PriceService.on', (
-                  bean,
-                  e,
-                ) {
-                  seen.add(bean.price(e));
-                  return null;
-                }),
-              ],
-            ),
-            aspect(),
-          ]),
-        ], environment: StandardEnvironment(systemEnvironment: {}))
-        ..refresh()
-        ..publishEvent(5);
+      listening(
+        EventListenerMethod.of<PriceService, int>(
+          'PriceService.on',
+          (bean, event) {
+            seen.add(bean.price(event));
+            return null;
+          },
+          methodName: 'on',
+        ),
+      ).publishEvent(5);
       expect(seen, [10]);
+    });
+
+    test('an event listener is not called past the advice of its method', () {
+      final seen = <int>[];
+      final context = listening(
+        EventListenerMethod.of<PriceService, int>(
+          'PriceService.price',
+          (bean, event) => seen.add(bean.price(event)),
+          methodName: 'price',
+        ),
+      );
+      expect(
+        () => context.publishEvent(5),
+        throwsA(
+          isA<AopConfigException>().having(
+            (exception) => exception.message,
+            'message',
+            startsWith(
+              'Cannot call PriceService.price past its proxy ServiceProxy: '
+              'the proxy is only the interfaces of the bean and advises '
+              'price,',
+            ),
+          ),
+        ),
+      );
+      expect(seen, isEmpty);
     });
   });
 }

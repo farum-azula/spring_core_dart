@@ -280,6 +280,133 @@ abstract final class AopUtils {
     }
     return current;
   }
+
+  /// The object to call a method of a bean's class on, for a caller that
+  /// calls methods by their description (a web or message handler, an
+  /// event listener, a scheduled task) and holds [bean]: [bean] itself
+  /// when it [takesTheCall], else what stands behind it.
+  ///
+  /// A proxy that implements only the bean's interfaces (a `final` or
+  /// `sealed` class, or the build option `aop_proxies: interfaces`) cannot
+  /// take the call of a method of the class. The method is then called on
+  /// what the proxy holds, when no advice of the proxy applies to it
+  /// (`ProxyInvoker.advises`). When some does, or may, an
+  /// [AopConfigException] is thrown: the call would skip that advice (a
+  /// security rule, a transaction, a cache), and advice is never skipped
+  /// silently. Advice applies to a method the proxy has and advises, and to
+  /// a method the proxy has not that an advisor matches
+  /// (`AopProxyFactory.unproxied`; the context already fails at startup for
+  /// one). It may apply to a name neither the proxy nor its factory knows:
+  /// such a call is refused as soon as the proxy has advice.
+  ///
+  /// [methodName] is the method called; `null` when the caller does not
+  /// know it, and any advice of the proxy then refuses the call. A proxy
+  /// that does not say which members its advisors match is taken to advise
+  /// each.
+  ///
+  /// A bean that no advice matched has no proxy and is returned as it is:
+  /// what keeps advice from matching only the methods its proxy would not
+  /// have is the check at startup.
+  ///
+  /// ```dart
+  /// final receiver = AopUtils.getInvocationTarget(
+  ///   beanFactory.getBeanByName('notesController'),
+  ///   'remove',
+  ///   takesTheCall: (object) => object is NotesController,
+  /// );
+  /// ```
+  ///
+  /// Spring (Java): `AopUtils.selectInvocableMethod`, which refuses a
+  /// method the proxy does not expose; a JDK proxy runs its advice for a
+  /// method of an interface, so there nothing is skipped either.
+  static Object getInvocationTarget(
+    Object bean,
+    String? methodName, {
+    required bool Function(Object object) takesTheCall,
+  }) {
+    var current = bean;
+    while (!takesTheCall(current) && current is Advised) {
+      final target = current.aopTarget;
+      if (identical(target, current)) {
+        break;
+      }
+      final skipped = _skippedPast(current, methodName);
+      if (skipped != _SkippedAdvice.none) {
+        // The bean's class, also behind a proxy of a proxy.
+        final type = getTarget(target).runtimeType;
+        final called = methodName == null
+            ? 'a method of $type'
+            : '$type.$methodName';
+        final named = methodName == null
+            ? 'Name the method that is called (for an event listener, '
+                  'EventListenerMethod.methodName, which the generator '
+                  'writes: build again), let'
+            : 'Let';
+        throw AopConfigException(
+          'Cannot call $called past its proxy ${current.runtimeType}: the '
+          'proxy is only the interfaces of the bean'
+          '${skipped.refusal(methodName)}. $named the proxy take the call '
+          '(declare the class without final or sealed, and build without '
+          'aop_proxies: interfaces), or move the advised work to a bean '
+          'this one calls.',
+        );
+      }
+      current = target;
+    }
+    return current;
+  }
+
+  static _SkippedAdvice _skippedPast(Advised proxy, String? methodName) =>
+      switch (proxy) {
+        AdvisedWrapper(:final aopInvoker) => aopInvoker._skippedBy(methodName),
+        _ when proxy.aopAdvisors.isEmpty => _SkippedAdvice.none,
+        _ => _SkippedAdvice.unsaid,
+      };
+}
+
+// What a call that goes past a proxy, to the bean itself, would skip.
+enum _SkippedAdvice {
+  // Nothing: no advice applies to the member called.
+  none,
+
+  // The advice of a member the proxy has.
+  ofMember,
+
+  // Advice that matches a method the proxy has not, which its factory
+  // lists (`AopProxyFactory.unproxied`).
+  ofUnproxied,
+
+  // Maybe some: the proxy has advice, and neither it nor its factory knows
+  // the member called.
+  unknown,
+
+  // Maybe some: the proxy has advice and does not say which members it
+  // applies to (an [Advised] that is no [AdvisedWrapper]).
+  unsaid;
+
+  // Why the call of [methodName] is refused, to follow "the proxy is only
+  // the interfaces of the bean".
+  String refusal(String? methodName) => switch (this) {
+    none => '',
+    unsaid =>
+      ' and has advice, and it does not say which members that advice '
+          'applies to (it is no AdvisedWrapper), so the call is refused '
+          'rather than made past that advice',
+    _ when methodName == null =>
+      ' and has advice, and the caller does not say which method it calls, '
+          'so the call is refused rather than made past that advice',
+    ofMember =>
+      ' and advises $methodName, so a call of the bean itself would skip '
+          'that advice',
+    ofUnproxied =>
+      ', and its advice matches $methodName, which none of them declares, '
+          'so a call of the bean itself would skip that advice',
+    unknown =>
+      ' and has advice, and nothing tells whether that advice applies to '
+          '$methodName (no interface of the bean declares it, and the '
+          'factory of the proxy does not list it: AopProxyFactory.unproxied), '
+          'so the call is refused rather than made past that advice',
+  };
 }
 
 /// Knows how to wrap one bean class in its generated proxy class, and which
@@ -332,13 +459,19 @@ final class AopProxyFactory {
   /// the members it found advice for, knowing the advisors listed (see
   /// [knownAdvisors]); [signatures] are those members only, the others
   /// call the bean directly.
+  ///
+  /// [unproxied] are the methods of the bean's class that are called by
+  /// their description and that the proxy class does not have (see
+  /// [unproxied]).
   AopProxyFactory({
     required List<MethodSignature> signatures,
     required Object Function(Object target, ProxyInvoker invoker) this._create,
     List<Introduction> introductions = const [],
+    List<MethodSignature> unproxied = const [],
     this.knownAdvisors,
   }) : signatures = List.unmodifiable(signatures),
        introductions = List.unmodifiable(introductions),
+       unproxied = List.unmodifiable(unproxied),
        _advise = null,
        unavailableReason = null,
        isDeferred = false;
@@ -355,6 +488,7 @@ final class AopProxyFactory {
     required String reason,
   }) : signatures = List.unmodifiable(signatures),
        introductions = const [],
+       unproxied = const [],
        knownAdvisors = null,
        _create = null,
        _advise = null,
@@ -373,17 +507,23 @@ final class AopProxyFactory {
   /// [AopConfigException] saying so ([deferredReason]), instead of being
   /// silently skipped.
   ///
+  /// [unproxied] are the methods of the bean's class that are called by
+  /// their description and that the proxy class would not have (see
+  /// [unproxied]).
+  ///
   /// ```dart
   /// // In a starter's generated module:
   /// aopProxy: const AopProxyFactory.deferred(signatures: [...]),
   /// ```
-  const AopProxyFactory.deferred({required this.signatures})
-    : introductions = const [],
-      knownAdvisors = null,
-      _create = null,
-      _advise = null,
-      unavailableReason = deferredReason,
-      isDeferred = true;
+  const AopProxyFactory.deferred({
+    required this.signatures,
+    this.unproxied = const [],
+  }) : introductions = const [],
+       knownAdvisors = null,
+       _create = null,
+       _advise = null,
+       unavailableReason = deferredReason,
+       isDeferred = true;
 
   /// A bean the build gave no proxy class: no pointcut it knows of matches
   /// the bean ([reason] says so, [prunedReason] when not given). Nothing
@@ -397,6 +537,7 @@ final class AopProxyFactory {
     this.knownAdvisors = const <String>{},
   }) : signatures = const [],
        introductions = const [],
+       unproxied = const [],
        _create = null,
        _advise = null,
        unavailableReason = reason ?? prunedReason,
@@ -431,6 +572,7 @@ final class AopProxyFactory {
     this.knownAdvisors,
   }) : signatures = List.unmodifiable(signatures),
        introductions = List.unmodifiable(introductions),
+       unproxied = const [],
        _create = null,
        unavailableReason = null,
        isDeferred = false;
@@ -459,6 +601,35 @@ final class AopProxyFactory {
   /// The interfaces the proxy class implements for `@DeclareParents`; the
   /// proxy refers to each by its index in [ProxyInvoker.introduction].
   final List<Introduction> introductions;
+
+  /// The methods of the bean's class that are called by their description
+  /// (a web or message handler, an event listener, a scheduled task) and
+  /// that the proxy class does not have: it is only the interfaces of the
+  /// bean, and none of them declares the method.
+  ///
+  /// Such a call goes to the bean itself, past the proxy, so advice that
+  /// matches one of them could never run with it: the context fails at
+  /// startup instead (`AspectAutoProxyCreator`), whether the bean gets a
+  /// proxy or not. Empty for a proxy class that is the bean's class, and
+  /// for a bean without such a method. The generator writes them; a
+  /// factory written by hand lists the methods it lets be called past its
+  /// proxy.
+  ///
+  /// ```dart
+  /// // final class Notes implements NotesApi, with a handler `purge` that
+  /// // NotesApi does not declare.
+  /// const notes = AopTarget('Notes', types: ['Notes', 'NotesApi']);
+  /// AopProxyFactory(
+  ///   signatures: const [MethodSignature.of('find', notes)],
+  ///   unproxied: const [MethodSignature.of('purge', notes)],
+  ///   create: (target, invoker) => NotesProxy(target as Notes, invoker),
+  /// );
+  /// ```
+  ///
+  /// Spring (Java): a JDK proxy has no such method either, and
+  /// `AopUtils.selectInvocableMethod` refuses to call one ("not found in
+  /// any interface(s) of the exposed proxy type").
+  final List<MethodSignature> unproxied;
 
   final Object Function(Object target, ProxyInvoker invoker)? _create;
   final Object? Function(Object bean, ProxyInvoker invoker)? _advise;
@@ -536,6 +707,7 @@ final class AopProxyFactory {
       beanAliases: beanAliases,
       introductions: introductions,
       partial: isPartial,
+      unproxied: unproxied,
     );
     if (_advise case final advise?) {
       return advise(target, invoker) ??
@@ -610,20 +782,19 @@ class AopInvocationException implements Exception {
 ///
 /// ```dart
 /// // The shape of a generated wrapper proxy.
-/// class CalculatorProxy implements Calculator, Advised {
-///   CalculatorProxy(this._target, this._invoker);
+/// class CalculatorProxy with AdvisedWrapper implements Calculator {
+///   CalculatorProxy(this._target, this.aopInvoker);
 ///
 ///   final SimpleCalculator _target;
-///   final ProxyInvoker _invoker;
+///
+///   @override
+///   final ProxyInvoker aopInvoker;
 ///
 ///   @override
 ///   Object get aopTarget => _target;
 ///
 ///   @override
-///   List<PointcutAdvisor> get aopAdvisors => _invoker.advisors;
-///
-///   @override
-///   int add(int a, int b) => _invoker.invoke(
+///   int add(int a, int b) => aopInvoker.invoke(
 ///     proxy: this,
 ///     target: _target,
 ///     methodIndex: 0,
@@ -632,7 +803,7 @@ class AopInvocationException implements Exception {
 ///   )! as int;
 ///
 ///   @override
-///   Future<int> slowAdd(int a, int b) => _invoker.invokeAsync<int>(
+///   Future<int> slowAdd(int a, int b) => aopInvoker.invokeAsync<int>(
 ///     proxy: this,
 ///     target: _target,
 ///     methodIndex: 1,
@@ -659,6 +830,9 @@ final class ProxyInvoker {
   /// [introductions] are the `@DeclareParents` interfaces of the proxy.
   /// [partial]: the proxy class intercepts only [signatures], the members
   /// the build found advice for (see [AopProxyFactory.isPartial]).
+  /// [unproxied]: the methods of the bean's class called by their
+  /// description that the proxy class does not have (see
+  /// [AopProxyFactory.unproxied]).
   ProxyInvoker(
     this.signatures,
     List<PointcutAdvisor> advisors,
@@ -666,6 +840,7 @@ final class ProxyInvoker {
     List<String> beanAliases = const [],
     List<Introduction> introductions = const [],
     this.partial = false,
+    this.unproxied = const [],
   }) : _advisors = [...advisors],
        beanAliases = List.unmodifiable(beanAliases),
        introductions = List.unmodifiable(introductions),
@@ -790,7 +965,78 @@ final class ProxyInvoker {
     null,
   );
 
-  void _forgetChains() => _chains.fillRange(0, _chains.length, null);
+  /// The methods of the bean's class that are called by their description
+  /// and that the proxy class does not have (see
+  /// [AopProxyFactory.unproxied]); [advises] answers for them too.
+  final List<MethodSignature> unproxied;
+
+  // What a call that goes past the proxy would skip, by the name of the
+  // member called (`null`: a member the caller cannot name). A caller that
+  // goes past the proxy asks at every call, so the answer is kept like the
+  // chains are.
+  final Map<String?, _SkippedAdvice> _skipped = {};
+
+  void _forgetChains() {
+    _chains.fillRange(0, _chains.length, null);
+    _skipped.clear();
+  }
+
+  /// Whether a call of the member named [memberName] that goes past the
+  /// proxy, to the bean itself, would skip advice, or might:
+  ///
+  /// - a member the proxy has ([signatures]): when advice applies to it;
+  /// - a method the proxy has not, one of [unproxied]: when an advisor
+  ///   matches it;
+  /// - any other name, and `null` (a member the caller cannot name):
+  ///   nothing tells what the advice of the proxy does with it, so it does
+  ///   as soon as the proxy has advice at all. A [partial] proxy is the
+  ///   exception: the build left out of it the members it found no advice
+  ///   for, so a name it has not is one of those.
+  ///
+  /// Worked out on the first question and kept until the advisors change.
+  ///
+  /// ```dart
+  /// // The proxy of a bean whose `remove` is `@PreAuthorize`d.
+  /// invoker.advises('remove'); // true
+  /// invoker.advises('find'); // false
+  /// ```
+  bool advises(String? memberName) =>
+      _skippedBy(memberName) != _SkippedAdvice.none;
+
+  _SkippedAdvice _skippedBy(String? memberName) =>
+      _skipped[memberName] ??= _findSkipped(memberName);
+
+  _SkippedAdvice _findSkipped(String? memberName) {
+    var known = false;
+    for (var index = 0; index < signatures.length; index++) {
+      if (memberName == null || signatures[index].name == memberName) {
+        known = memberName != null;
+        if (chainFor(index).isNotEmpty) {
+          return _SkippedAdvice.ofMember;
+        }
+      }
+    }
+    for (final signature in unproxied) {
+      if (memberName == null || signature.name == memberName) {
+        known = memberName != null;
+        if (_advisors.any((advisor) => _matches(advisor, signature))) {
+          return _SkippedAdvice.ofUnproxied;
+        }
+      }
+    }
+    return known || partial || _advisors.isEmpty
+        ? _SkippedAdvice.none
+        : _SkippedAdvice.unknown;
+  }
+
+  bool _matches(PointcutAdvisor advisor, MethodSignature signature) =>
+      pointcutMatchesBean(
+        advisor.pointcut,
+        signature,
+        beanName,
+        beanAliases,
+        introducedTypes: introducedTypes,
+      );
 
   /// The interceptors for member [index], outermost first, computed on
   /// the first call and cached until the advisors change.
@@ -805,13 +1051,7 @@ final class ProxyInvoker {
     final signature = signatures[index];
     return [
       for (final advisor in _advisors)
-        if (pointcutMatchesBean(
-          advisor.pointcut,
-          signature,
-          beanName,
-          beanAliases,
-          introducedTypes: introducedTypes,
-        ))
+        if (_matches(advisor, signature))
           switch (advisor.pointcut) {
             final ExpressionPointcut pointcut when pointcut.isRuntime =>
               _DynamicInterceptor(pointcut, advisor.advice, this),

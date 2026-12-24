@@ -91,6 +91,78 @@ class CalculatorSubclass extends Calculator with AdvisedSubclass {
   }
 }
 
+// A `final` class is proxied through its interface only, so a caller that
+// calls its methods by their description (a message handler, a scheduled
+// task) goes past the proxy for the methods the proxy does not advise:
+// here `total`, which the interface does not declare and no advice matches
+// (the proxy's advice is of `add`).
+abstract interface class Sums {
+  int add(int a, int b);
+}
+
+final class Ledger implements Sums {
+  @override
+  int add(int a, int b) => a + b;
+
+  int total(int a) => a + 1;
+}
+
+class SumsProxy with AdvisedWrapper implements Sums {
+  SumsProxy(this._target, this.aopInvoker);
+
+  final Ledger _target;
+
+  @override
+  final ProxyInvoker aopInvoker;
+
+  @override
+  Object get aopTarget => _target;
+
+  @override
+  int add(int a, int b) => (this.aopInvoker.invoke(
+    proxy: this,
+    target: this._target,
+    methodIndex: 0,
+    arguments: [a, b],
+    original: (args) => this._target.add((args[0] as int), (args[1] as int)),
+  ) as int);
+}
+
+Object? _callTotal(Ledger ledger, List<Object?> arguments) =>
+    ledger.total(arguments[0] as int);
+
+const _total = IntrospectedMethod<Ledger>('total', invoke: _callTotal);
+
+const _ledger = AopTarget('Ledger', types: ['Ledger', 'Sums']);
+
+ProxyInvoker _ledgerInvoker() => ProxyInvoker(
+  const [
+    MethodSignature.of(
+      'add',
+      _ledger,
+      returnType: 'int',
+      parameterTypes: ['int', 'int'],
+      parameterNames: ['a', 'b'],
+    ),
+  ],
+  [
+    DefaultPointcutAdvisor(
+      const NameMatchMethodPointcut(['add']),
+      const _Proceed(),
+    ),
+  ],
+  'ledger',
+  unproxied: const [
+    MethodSignature.of(
+      'total',
+      _ledger,
+      returnType: 'int',
+      parameterTypes: ['int'],
+      parameterNames: ['a'],
+    ),
+  ],
+);
+
 final class _Proceed implements MethodInterceptor {
   const _Proceed();
 
@@ -141,6 +213,9 @@ Future<void> main() async {
     ..aopInvoker = _invoker(advised: false);
   final subclassPlain = CalculatorSubclass();
   final plain = Calculator();
+  final ledger = Ledger();
+  final ledgerProxy = SumsProxy(ledger, _ledgerInvoker());
+  final one = <Object?>[1];
   var sink = 0;
   final results = {
     'wrapper, advised': _measure(() => sink += advised.add(sink & 7, 1)),
@@ -155,6 +230,12 @@ Future<void> main() async {
       () => sink += subclassPlain.add(sink & 7, 1),
     ),
     'no proxy': _measure(() => sink += plain.add(sink & 7, 1)),
+    'described call, the bean': _measure(
+      () => sink += _total.invoke(ledger, one) as int,
+    ),
+    'described call past an interface proxy': _measure(
+      () => sink += _total.invoke(ledgerProxy, one) as int,
+    ),
     'wrapper async, advised': await _measureAsync(() => advised.later(1)),
     'wrapper async, no advice': await _measureAsync(() => unadvised.later(1)),
   };

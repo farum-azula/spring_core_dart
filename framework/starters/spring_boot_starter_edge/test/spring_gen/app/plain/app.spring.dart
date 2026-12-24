@@ -33,6 +33,7 @@ _i1.BeanModule get $plainListenerBeans => _i1.BeanModule(
         _i1.EventListenerMethod.of<_i2.Janitor, _i3.SomethingIssued>(
           r'Janitor.cleanup',
           (bean, event) => bean.cleanup(event),
+          methodName: r'cleanup',
         ),
       ],
       annotations: const [_i1.Component()],

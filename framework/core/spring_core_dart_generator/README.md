@@ -1160,7 +1160,21 @@ Among the checks:
   runtime's own parser, so a pointcut accepted here is accepted at
   startup. A syntax error fails the build with the aspect, the advice and
   the character position. A reference to a pointcut of a class outside
-  the module is left to the runtime.
+  the module is left to the runtime. Advice that would never run fails
+  the build as well. A bean that is proxied through its interfaces only
+  (a `final` or `sealed` class, or any bean with `aop_proxies:
+  interfaces`) has no proxy member for a method the framework calls by
+  its description (a handler, an `@EventListener`, a `@Scheduled` method)
+  when none of its interfaces declares the method. An advice annotation
+  on such a method, or on the bean class it is written in, and a pointcut
+  the build can read that matches it, is an error (`@Observed advises
+  Notes.purge, which is called by its description (@Handles), but the
+  advice would never run: the proxy of Notes is only its interfaces, none
+  of them declares purge, and such a call goes to the bean itself.`).
+  Whatever else advises such a method (an annotation on a base class of
+  the bean, an advisor bean with a pointcut of its own) stops the start
+  instead. The generated factory of the proxy lists those methods
+  (`AopProxyFactory.unproxied`).
 - **SpEL of annotations.** The expressions of the cache and method
   security annotations of a proxied bean, the `#{...}` key of
   `@RateLimiter` on a web controller's or a Telegram bot's handler,

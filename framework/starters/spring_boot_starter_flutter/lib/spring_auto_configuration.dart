@@ -1411,6 +1411,7 @@ List<BeanDefinition<Object>> _debugBeanGraph(List<Condition> viewer) => [
           graph.useApplication(event.springApplication);
           return null;
         },
+        methodName: 'useApplication',
       ),
     ],
     preDestroy: (graph) => graph.dispose(),

@@ -949,6 +949,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             bean.onPlaced(event);
             return null;
           },
+          methodName: r'onPlaced',
         ),
         _i1.EventListenerMethod.of<_i5.AdminOrderFeed, _i14.OrderShipped>(
           r'AdminOrderFeed.onShipped',
@@ -956,6 +957,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             bean.onShipped(event);
             return null;
           },
+          methodName: r'onShipped',
         ),
         _i1.EventListenerMethod.of<_i5.AdminOrderFeed, _i23.LowStock>(
           r'AdminOrderFeed.onLowStock',
@@ -963,6 +965,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             bean.onLowStock(event);
             return null;
           },
+          methodName: r'onLowStock',
         ),
       ],
       annotations: const [_i1.Component()],
@@ -2160,6 +2163,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             bean.onVipOrder(event);
             return null;
           },
+          methodName: r'onVipOrder',
           order: 2,
           condition: _i41.isVipOrder,
         ),
@@ -2192,6 +2196,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
         _i1.EventListenerMethod.of<_i41.OrderMailer, _i14.OrderPlaced>(
           r'OrderMailer.onOrderPlaced',
           (bean, event) => bean.onOrderPlaced(event),
+          methodName: r'onOrderPlaced',
           async: const _i1.Async(),
         ),
       ],
@@ -2223,6 +2228,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             bean.onApplicationEvent(event);
             return null;
           },
+          methodName: r'onApplicationEvent',
         ),
       ],
       annotations: const [_i1.Component()],
@@ -2420,20 +2426,21 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
         >(r'LoginAudit.onSuccess', (bean, event) {
           bean.onSuccess(event);
           return null;
-        }),
+        }, methodName: r'onSuccess'),
         _i1.EventListenerMethod.of<
           _i62.LoginAudit,
           _i17.AuthenticationFailureBadCredentialsEvent
         >(r'LoginAudit.onBadCredentials', (bean, event) {
           bean.onBadCredentials(event);
           return null;
-        }),
+        }, methodName: r'onBadCredentials'),
         _i1.EventListenerMethod.of<_i62.LoginAudit, _i17.LogoutSuccessEvent>(
           r'LoginAudit.onLogout',
           (bean, event) {
             bean.onLogout(event);
             return null;
           },
+          methodName: r'onLogout',
         ),
       ],
       annotations: const [
@@ -3118,7 +3125,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
         >(r'ServerAnnouncer.onReady', (bean, event) {
           bean.onReady(event);
           return null;
-        }),
+        }, methodName: r'onReady'),
         _i1.EventListenerMethod<_i63.ServerAnnouncer>.matching(
           id: r'ServerAnnouncer.onContext',
           accepts: (candidate) =>
@@ -3135,6 +3142,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             );
             return null;
           },
+          methodName: r'onContext',
         ),
         _i1.EventListenerMethod.of<
           _i63.ServerAnnouncer,
@@ -3142,7 +3150,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
         >(r'ServerAnnouncer.onServerStarted', (bean, event) {
           bean.onServerStarted(event);
           return null;
-        }),
+        }, methodName: r'onServerStarted'),
       ],
       annotations: const [_i1.Component(), _i1.Log()],
       aopProxy: const _i1.AopProxyFactory.pruned(
@@ -3284,6 +3292,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
             bean.onStockChanged(event);
             return null;
           },
+          methodName: r'onStockChanged',
         ),
       ],
       annotations: const [_i1.Component(), _i1.Log()],
@@ -3307,6 +3316,7 @@ _i1.BeanModule get $appBeans => _i1.BeanModule(
         _i1.EventListenerMethod.of<_i66.StockService, _i14.OrderPlaced>(
           r'StockService.onOrderPlaced',
           (bean, event) => bean.onOrderPlaced(event),
+          methodName: r'onOrderPlaced',
           order: 1,
           resultType: const _i1.EventResultType<_i23.LowStock>(),
         ),

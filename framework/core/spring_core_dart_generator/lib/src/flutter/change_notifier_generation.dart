@@ -1,5 +1,6 @@
 // The `@ChangeNotifierComponent` beans of spring_boot_starter_flutter: a
 // part of its own, as the beans' proxies are the core's.
+import 'package:analyzer/dart/constant/value.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:spring_core_dart_generator/src/core/beans/bean_model.dart';
 import 'package:spring_core_dart_generator/src/core/builder/package_generation.dart';
@@ -53,6 +54,15 @@ final class _NotifyListenersPlacement extends AdvicePlacement {
     : super(const [
         notifyListenersChecker,
       ], effect: 'no listener would hear of it');
+
+  // On the class it leaves out the members its `exclude` names and the
+  // notifier's own, which its pointcut reads at startup.
+  @override
+  bool advisesMethod(
+    DartObject annotation,
+    MethodElement method, {
+    required bool onClass,
+  }) => !onClass;
 
   @override
   String? problem(AnnotationSite site) {

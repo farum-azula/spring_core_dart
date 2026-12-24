@@ -350,13 +350,11 @@ final class ScheduledAnnotationBeanPostProcessor extends BeanPostProcessor
     ScheduledFunction run = () {
       // Looked up at the first run: the bean as other beans see it (its
       // AOP proxy), which exists only once creation is finished.
+      // A proxy that is only the interfaces of the bean is called past
+      // when it advises nothing of the method, and refuses the run when
+      // it does (`IntrospectedMethod.invoke`).
       target ??= _beanFactory!.getBeanByName(scheduled.beanName);
-      final bean = target!;
-      final method = scheduled.method;
-      final result = method.invoke(
-        method.appliesTo(bean) ? bean : AopUtils.getTarget(bean),
-        const [],
-      );
+      final result = scheduled.method.invoke(target!, const []);
       // A returned Future is awaited; other results are ignored.
       return result is Future ? result : null;
     };

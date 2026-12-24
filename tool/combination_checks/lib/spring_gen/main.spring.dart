@@ -828,6 +828,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         _i1.EventListenerMethod.of<_i2.Restocker, _i2.Restocked>(
           r'Restocker.onRestocked',
           (bean, event) => bean.onRestocked(event),
+          methodName: r'onRestocked',
           async: const _i1.Async(),
         ),
       ],

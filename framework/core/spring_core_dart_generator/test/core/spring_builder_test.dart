@@ -649,15 +649,15 @@ class Listener implements ApplicationListener<Shipped> {
           'EventListenerMethod.of<Listener, '
           "Shipped>(r'Listener.onApplicationEvent', "
           '(bean, event) {bean.onApplicationEvent(event); return null;}, '
-          'order: 5,)',
+          "methodName: r'onApplicationEvent', order: 5,)",
         ),
       );
       expect(
         output,
         hasCode(
           "EventListenerMethod.of<Listener, Placed>(r'Listener.onPlaced', "
-          '(bean, event) => bean.onPlaced(event), order: 1, '
-          'resultType: const EventResultType<Shipped>(), '
+          "(bean, event) => bean.onPlaced(event), methodName: r'onPlaced', "
+          'order: 1, resultType: const EventResultType<Shipped>(), '
           'condition: isImportant,)',
         ),
       );
@@ -680,14 +680,14 @@ class Listener implements ApplicationListener<Shipped> {
         output,
         hasCode(
           "EventListenerMethod.of<Listener, Placed>(r'Listener.onAsync', "
-          '(bean, event) => bean.onAsync(event),)',
+          "(bean, event) => bean.onAsync(event), methodName: r'onAsync',)",
         ),
       );
       expect(
         output,
         hasCode(
           "EventListenerMethod.of<Listener, Product>(r'Listener.onLater', "
-          '(bean, event) => bean.onLater(event), '
+          "(bean, event) => bean.onLater(event), methodName: r'onLater', "
           'resultType: const EventResultType<Shipped>(),)',
         ),
       );
@@ -705,7 +705,7 @@ class Listener implements ApplicationListener<Shipped> {
         output,
         hasCode(
           "EventListenerMethod.of<Listener, Product>(r'Listener.onMany', "
-          '(bean, event) => bean.onMany(event), '
+          "(bean, event) => bean.onMany(event), methodName: r'onMany', "
           'resultType: const EventResultType<Placed>(),)',
         ),
       );

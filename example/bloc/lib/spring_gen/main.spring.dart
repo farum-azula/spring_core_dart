@@ -196,6 +196,7 @@ _i4.BeanModule get $application => _i4.BeanModule(
             bean.onEvent(event);
             return null;
           },
+          methodName: r'onEvent',
         ),
         _i4.EventListenerMethod.of<_i16.Journal, _i18.BlocStateChanged>(
           r'Journal.onChange',
@@ -203,6 +204,7 @@ _i4.BeanModule get $application => _i4.BeanModule(
             bean.onChange(event);
             return null;
           },
+          methodName: r'onChange',
         ),
         _i4.EventListenerMethod.of<_i16.Journal, _i18.BlocStateChanged>(
           r'Journal.onCounter',
@@ -210,6 +212,7 @@ _i4.BeanModule get $application => _i4.BeanModule(
             bean.onCounter(event);
             return null;
           },
+          methodName: r'onCounter',
           condition: _i16.ofCounter,
         ),
         _i4.EventListenerMethod.of<_i16.Journal, _i18.BlocFailed>(
@@ -218,6 +221,7 @@ _i4.BeanModule get $application => _i4.BeanModule(
             bean.onFailure(event);
             return null;
           },
+          methodName: r'onFailure',
         ),
       ],
       annotations: const [_i4.Service()],

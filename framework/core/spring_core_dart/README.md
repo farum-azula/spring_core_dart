@@ -2933,13 +2933,28 @@ bean gets depends on its class:
 - **Interface proxy only.** A component class that can be neither
   implemented nor extended (`final`, `sealed`, `interface`, a factory
   constructor, generic) is proxied through the interfaces it implements.
+  A method the framework calls by its description (a controller's
+  handler, an `@EventListener`, a `@Scheduled` method) is a method of the
+  class, which such a proxy cannot take: it is called on the bean behind
+  the proxy, and only when no advice applies to it. Advice on such a
+  method that an interface declares refuses the call with an
+  `AopConfigException`; advice on one that no interface declares, which
+  the proxy has no member for, fails the build, or the start when the
+  build could not read it. So no advice is skipped. Declare such a class
+  without `final`, or keep the advised work in a bean it calls.
 - **No proxy.** Without such an interface, as for a `@Bean` method's type
   that cannot be proxied, the bean keeps its signatures: advice that
   matches it fails the context at startup with the reason and what to
   change. Add an interface with the advised methods and inject the bean
   by it.
 
-`AopUtils.getTarget(bean)` unwraps a proxy. The generator option
+`AopUtils.getTarget(bean)` unwraps a proxy;
+`AopUtils.getInvocationTarget(bean, methodName, takesTheCall: ...)` is
+the object to call a method of the bean's class on, by the rule above,
+for a caller of your own. A proxy factory written by hand names the
+methods called that way which its proxy has not in
+`AopProxyFactory.unproxied`; a name it does not know is refused as soon
+as the proxy has advice. The generator option
 `aop_proxies` (`all` by default, `interfaces`, `none`) controls which
 proxies are generated; subclass proxies only in `all` (see
 [`spring_core_dart_generator`](https://pub.dev/packages/spring_core_dart_generator)).
@@ -3348,6 +3363,33 @@ for (final method in beanFactory.getBeanDefinition(name).annotatedMethods) {
   if (poll != null) {
     Timer.periodic(poll.every, (_) => method.invoke(bean, const []));
   }
+}
+```
+
+An annotation may take a type argument, and the generated code keeps it:
+the annotation can then test a value against the type, which a `Type`
+value never can.
+
+```dart
+@BeanMethodAnnotation()
+class Handles<T extends Object> {
+  const Handles();
+
+  bool takes(Object event) => event is T;
+}
+
+@Component()
+class Orders {
+  final placed = <int>[];
+
+  @Handles<OrderPlaced>()
+  void onPlaced(OrderPlaced order) => placed.add(order.id);
+}
+
+// Where the annotated methods are read:
+final handles = method.annotations.whereType<Handles>();
+if (handles.any((annotation) => annotation.takes(event))) {
+  method.invoke(bean, [event]);
 }
 ```
 

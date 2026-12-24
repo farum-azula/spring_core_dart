@@ -1,3 +1,4 @@
+import 'package:spring_core_dart/src/aop/proxy.dart';
 import 'package:spring_core_dart/src/beans/object_methods.dart';
 import 'package:spring_core_dart/src/beans/type_info.dart';
 import 'package:spring_core_dart/src/expression/compiled_expression.dart';
@@ -394,13 +395,18 @@ final class IntrospectedMethod<T extends Object> {
   /// default value); returns its result (`null` for `void`). Throws
   /// `ArgumentError` when named arguments are given to a method described
   /// without them.
+  ///
+  /// [object] is a `T`, or the bean of the container when its proxy is
+  /// only the bean's interfaces: the method is then called on
+  /// [receiverOf] it, never past advice of the method.
   Object? invoke(
     Object object,
     List<Object?> arguments, [
     Map<Symbol, Object?> namedArguments = const {},
   ]) {
+    final receiver = receiverOf(object);
     if (namedArguments.isEmpty) {
-      return _invoke(object as T, arguments);
+      return _invoke(receiver, arguments);
     }
     final invokeNamed = _invokeNamed;
     if (invokeNamed == null) {
@@ -410,8 +416,24 @@ final class IntrospectedMethod<T extends Object> {
         '$T.$name takes no named parameters',
       );
     }
-    return invokeNamed(object as T, arguments, namedArguments);
+    return invokeNamed(receiver, arguments, namedArguments);
   }
+
+  /// The object the method is called on for [object]: [object] itself
+  /// when it is a `T`; for a proxy that implements only the bean's
+  /// interfaces, what the proxy holds, when the proxy advises nothing of
+  /// this method. [invoke] calls the method on it.
+  ///
+  /// Throws an `AopConfigException` when such a proxy advises the method
+  /// (the call would skip its advice: see `AopUtils.getInvocationTarget`),
+  /// and a `TypeError` for any other object that is no `T`.
+  T receiverOf(Object object) => object is T
+      ? object
+      : AopUtils.getInvocationTarget(
+          object,
+          name,
+          takesTheCall: appliesTo,
+        ) as T;
 
   /// The first annotation of type [A] on the method, or `null`.
   A? annotation<A>() => annotations.whereType<A>().firstOrNull;
@@ -430,10 +452,10 @@ final class IntrospectedMethod<T extends Object> {
     String expression,
   ) => CompiledExpression.find(expressions, annotation, attribute, expression);
 
-  /// Whether [object] can be passed to [invoke]: an instance of `T`. A
-  /// proxy that implements only the bean's interfaces (`aop_proxies:
-  /// interfaces`) is not; call the method on `AopUtils.getTarget(object)`
-  /// then.
+  /// Whether the method is called on [object] itself: an instance of `T`.
+  /// A proxy that implements only the bean's interfaces (a `final` class,
+  /// or `aop_proxies: interfaces`) is not; [invoke] then calls the method
+  /// on [receiverOf] it.
   bool appliesTo(Object object) => object is T;
 
   @override

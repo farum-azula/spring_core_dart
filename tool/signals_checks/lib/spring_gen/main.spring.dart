@@ -1341,6 +1341,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
             bean.on(event);
             return null;
           },
+          methodName: r'on',
         ),
       ],
       annotations: const [_i1.Component()],
@@ -1986,10 +1987,11 @@ _i1.BeanModule get $application => _i1.BeanModule(
         ) {
           bean.on(event);
           return null;
-        }),
+        }, methodName: r'on'),
         _i1.EventListenerMethod.of<_i5.Busy, _i5.LaterTick>(
           r'Busy.assignLater',
           (bean, event) => bean.assignLater(event),
+          methodName: r'assignLater',
           async: const _i1.Async(),
         ),
       ],
@@ -2626,6 +2628,7 @@ _i1.BeanModule get $application => _i1.BeanModule(
         _i1.EventListenerMethod.of<_i5.Cart, _i5.CartEvent>(
           r'Cart.onEvent',
           (bean, event) => bean.onEvent(event),
+          methodName: r'onEvent',
         ),
       ],
       annotatedMethods: [

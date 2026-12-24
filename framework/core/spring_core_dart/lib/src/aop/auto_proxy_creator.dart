@@ -121,19 +121,14 @@ class AspectAutoProxyCreator extends BeanPostProcessor implements Ordered {
         name,
   ];
 
-  // The beans with a deferred placeholder [checkDeferredProxies] checked,
-  // with the definition and the factory in use then, and the advisors it
-  // checked them against: created later, they are not checked again while
-  // all three are the same.
-  List<PointcutAdvisor>? _checkedAdvisors;
-
-  // The beans already warned about ([postProcessAfterInitialization]): a
+  // What the check of lost advice read of each bean it passed (one with a
+  // deferred placeholder, or with methods its proxy class has not): a bean
+  // created later is not checked again while all of it is the same. A
   // prototype is made many times.
-  final _checkedDeferred =
-      <String, (BeanDefinition<Object>, AopProxyFactory)>{};
+  final _checked = <String, _CheckedProxy>{};
 
-  /// Checks at startup that the proxies the build left out or pruned lose
-  /// no advice, and throws an [AopConfigException] when they would:
+  /// Checks at startup that no advice is lost on what a proxy class does
+  /// not intercept, and throws an [AopConfigException] when some would be:
   ///
   /// - advice matches a member of a bean whose own proxy factory is an
   ///   `AopProxyFactory.deferred` placeholder (a starter's bean) and the
@@ -145,15 +140,20 @@ class AspectAutoProxyCreator extends BeanPostProcessor implements Ordered {
   ///   (`AopProxyFactory.knownAdvisors`: no proxy class, or one for some
   ///   members only) and an aspect or advisor bean of this context or an
   ///   ancestor is not one the build knew of (registered in code, by a
-  ///   registrar or with `registerSingleton`).
+  ///   registrar or with `registerSingleton`);
+  /// - advice matches a method of a bean that is called by its description
+  ///   (a handler, an event listener, a scheduled task) and that the bean's
+  ///   proxy class does not have, being only the interfaces of the bean
+  ///   (`AopProxyFactory.unproxied`): the call goes to the bean itself, so
+  ///   the advice would never run.
   ///
   /// The context calls it before it creates the singletons (after it set
   /// the `conversionService`), so a lazy bean fails at startup too, not on
-  /// first use. No advisor is created when no placeholder is left.
+  /// first use. No advisor is created when no bean has a placeholder or
+  /// such a method.
   void checkDeferredProxies() {
-    _checkedAdvisors = null;
-    _checkedDeferred.clear();
-    final deferred = <(String, BeanDefinition<Object>)>[];
+    _checked.clear();
+    final checkable = <(String, BeanDefinition<Object>, AopProxyFactory)>[];
     // Each set of known advisors in use, with a bean using it.
     final pruned = LinkedHashMap<Set<String>, String>.identity();
     for (final name in beanFactory.beanDefinitionNames) {
@@ -162,24 +162,77 @@ class AspectAutoProxyCreator extends BeanPostProcessor implements Ordered {
       if (own == null || definition.aspect != null) {
         continue;
       }
-      if (own.isDeferred) {
-        deferred.add((name, definition));
+      final used = beanFactory.aopProxyOf(definition) ?? own;
+      if (own.isDeferred || used.unproxied.isNotEmpty) {
+        checkable.add((name, definition, used));
       }
-      if (beanFactory.aopProxyOf(definition)?.knownAdvisors case final known?) {
+      if (used.knownAdvisors case final known?) {
         pruned.putIfAbsent(known, () => name);
       }
     }
     pruned.forEach(_checkKnownAdvisors);
-    if (deferred.isEmpty) {
+    if (checkable.isEmpty) {
       return;
     }
-    final checked = _checkedAdvisors = advisors;
-    for (final (name, definition) in deferred) {
-      _checkDeferred(name, definition, checked);
-      _checkedDeferred[name] = (
-        definition,
-        beanFactory.aopProxyOf(definition)!,
-      );
+    for (final (name, definition, used) in checkable) {
+      _checkLostAdviceOnce(name, definition, used);
+    }
+  }
+
+  // Checks the bean [name] ([_checkLostAdvice]) unless it passed with the
+  // same definition, factory, advisors and aliases: all the check reads.
+  void _checkLostAdviceOnce(
+    String name,
+    BeanDefinition<Object> definition,
+    AopProxyFactory used,
+  ) {
+    final current = advisors;
+    final aliases = beanFactory.getAliases(name);
+    if (_checked[name] case final checked?
+        when identical(checked.definition, definition) &&
+            identical(checked.used, used) &&
+            identical(checked.advisors, current) &&
+            _sameNames(checked.aliases, aliases)) {
+      return;
+    }
+    _checkLostAdvice(name, definition, used, current);
+    _checked[name] = (
+      definition: definition,
+      used: used,
+      advisors: current,
+      aliases: aliases,
+    );
+  }
+
+  static bool _sameNames(List<String> one, List<String> other) {
+    if (one.length != other.length) {
+      return false;
+    }
+    for (var index = 0; index < one.length; index++) {
+      if (one[index] != other[index]) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // Throws when one of [advisors] matches what the proxy class of the bean
+  // [name] does not intercept: a method called by its description that the
+  // class has not, or a member its placeholder lists and the factory in
+  // use, [used], leaves out. A method of both kinds is the first: the
+  // class leaves it out for being only interfaces, which no other build
+  // option changes.
+  void _checkLostAdvice(
+    String name,
+    BeanDefinition<Object> definition,
+    AopProxyFactory used,
+    List<PointcutAdvisor> advisors,
+  ) {
+    if (used.unproxied.isNotEmpty) {
+      _checkUnproxied(name, definition, used, advisors);
+    }
+    if (definition.aopProxy?.isDeferred ?? false) {
+      _checkDeferred(name, definition, advisors);
     }
   }
 
@@ -292,6 +345,49 @@ class AspectAutoProxyCreator extends BeanPostProcessor implements Ordered {
     }
   }
 
+  // Throws when an advisor matches a method of the bean [name] that is
+  // called by its description and that its proxy class has not
+  // (`AopProxyFactory.unproxied`).
+  void _checkUnproxied(
+    String name,
+    BeanDefinition<Object> definition,
+    AopProxyFactory used,
+    List<PointcutAdvisor> advisors,
+  ) {
+    final aliases = [
+      ...beanFactory.getAliases(name),
+      ...definition.qualifiers,
+    ];
+    final introducedTypes = [
+      for (final introduction in used.introductions) introduction.interfaceName,
+    ];
+    for (final advisor in advisors) {
+      for (final signature in used.unproxied) {
+        if (!pointcutMatchesBean(
+          advisor.pointcut,
+          signature,
+          name,
+          aliases,
+          introducedTypes: introducedTypes,
+        )) {
+          continue;
+        }
+        final type = signature.targetType;
+        throw AopConfigException(
+          "Advice matches $type.${signature.name} of bean '$name' "
+          '($advisor), a method that is called by its description (a '
+          'handler, an event listener, a scheduled task), but it would '
+          'never run: the proxy of the bean is only its interfaces, none '
+          'of them declares the method, and such a call goes to the bean '
+          'itself. Let the proxy be the class (declare $type without final '
+          'or sealed, and build without aop_proxies: interfaces), move the '
+          'advised work to a bean this one calls, or keep the advice from '
+          'matching the method.',
+        );
+      }
+    }
+  }
+
   /// Returns the proxy of [bean] when an advisor matches one of its
   /// members, or a `@DeclareParents` introduction of a registered aspect
   /// applies to it; else [bean] itself.
@@ -299,7 +395,8 @@ class AspectAutoProxyCreator extends BeanPostProcessor implements Ordered {
   /// Only beans whose definition has a generated proxy factory are
   /// proxied; aspects, advisors and post-processors are skipped. Throws an
   /// `AopConfigException` when advice matches a bean that cannot be
-  /// proxied.
+  /// proxied, or a method of it that is called by its description and that
+  /// its proxy class would not have (`AopProxyFactory.unproxied`).
   @override
   Object postProcessAfterInitialization(Object bean, String beanName) {
     if (!beanFactory.containsBeanDefinition(beanName)) {
@@ -313,18 +410,13 @@ class AspectAutoProxyCreator extends BeanPostProcessor implements Ordered {
         bean is BeanPostProcessor) {
       return bean;
     }
-    // A starter's bean: no advice may match a member the factory in use
-    // does not intercept. Checked at startup, against the same advisors and
-    // factory, it is not checked again.
-    if (definition.aopProxy?.isDeferred ?? false) {
-      final current = advisors;
-      final checked = _checkedDeferred[beanName];
-      if (checked == null ||
-          !identical(checked.$1, definition) ||
-          !identical(checked.$2, proxyFactory) ||
-          !identical(_checkedAdvisors, current)) {
-        _checkDeferred(beanName, definition, current);
-      }
+    // No advice may match what the proxy class does not intercept: a
+    // member the factory in use leaves out of a starter's bean, a method
+    // called by its description that the class has not. Checked at startup,
+    // it is not checked again while what the check reads is the same.
+    final deferred = definition.aopProxy?.isDeferred ?? false;
+    if (deferred || proxyFactory.unproxied.isNotEmpty) {
+      _checkLostAdviceOnce(beanName, definition, proxyFactory);
       // A placeholder still: nothing matches it.
       if (proxyFactory.isDeferred) {
         return bean;
@@ -562,3 +654,13 @@ class AspectAutoProxyCreator extends BeanPostProcessor implements Ordered {
     }
   }
 }
+
+// What the check of lost advice read of a bean that passed it: the bean's
+// definition, the proxy factory in use, the advisors, and the aliases a
+// `bean(...)` pointcut takes it by.
+typedef _CheckedProxy = ({
+  BeanDefinition<Object> definition,
+  AopProxyFactory used,
+  List<PointcutAdvisor> advisors,
+  List<String> aliases,
+});

@@ -71,6 +71,7 @@ _i3.BeanModule get $application => _i3.BeanModule(r'application', [
           bean.onRegistered(event);
           return null;
         },
+        methodName: r'onRegistered',
       ),
     ],
     annotations: const [

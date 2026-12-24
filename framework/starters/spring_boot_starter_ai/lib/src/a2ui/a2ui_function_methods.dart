@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:spring_boot_dart/spring_boot_dart.dart'
-    show AopUtils, ConfigurableListableBeanFactory, IntrospectedMethod;
+    show ConfigurableListableBeanFactory, IntrospectedMethod;
 import 'package:spring_boot_starter_ai/src/a2ui/a2ui_function.dart';
 
 /// The `A2uiFunction` of each `@A2uiFunctionMapping` method of the beans
@@ -38,12 +38,13 @@ A2uiFunction<Object, Object?> _function(
   }
   final singleton = beans.getBeanDefinition(beanName).isSingleton;
   Object? bean;
-  Object target() {
-    final found = singleton
-        ? bean ??= beans.getBeanByName(beanName)
-        : beans.getBeanByName(beanName);
-    return method.appliesTo(found) ? found : AopUtils.getTarget(found);
-  }
+  // The bean of the container, a proxy when advice applies. A proxy that
+  // is only the interfaces of the bean is called past when it advises
+  // nothing of the method, and refuses the call when it does
+  // (`IntrospectedMethod.invoke`).
+  Object target() => singleton
+      ? bean ??= beans.getBeanByName(beanName)
+      : beans.getBeanByName(beanName);
 
   return A2uiFunction<Object, Object?>.method(
     mapping.name ?? method.name,

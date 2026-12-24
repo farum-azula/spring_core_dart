@@ -257,21 +257,21 @@ _i1.BeanModule get $application => _i1.BeanModule(
         >(r'NoteEvents.saved', (bean, event) {
           bean.saved(event);
           return null;
-        }),
+        }, methodName: r'saved'),
         _i1.EventListenerMethod.of<
           _i4.NoteEvents,
           _i8.AfterConvertEvent<_i4.Note>
         >(r'NoteEvents.read', (bean, event) {
           bean.read(event);
           return null;
-        }),
+        }, methodName: r'read'),
         _i1.EventListenerMethod.of<
           _i4.NoteEvents,
           _i8.AfterDeleteEvent<_i4.Note>
         >(r'NoteEvents.deleted', (bean, event) {
           bean.deleted(event);
           return null;
-        }),
+        }, methodName: r'deleted'),
       ],
       annotations: const [_i1.Component()],
       aopProxy: const _i1.AopProxyFactory.pruned(

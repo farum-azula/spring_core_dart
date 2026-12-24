@@ -1,5 +1,6 @@
 ## Unreleased
 
+- **Fixed:** a handler method of a controller behind a proxy of its interfaces only (a `final` or `sealed` class, or a build with `aop_proxies: interfaces`) is not called past the advice of that proxy: a `@PreAuthorize`, a `@Transactional` or a `@Cacheable` of a handler method an interface declares was skipped. The request now fails with an `AopConfigException` that says what to change (declare the controller without `final` or `sealed`, or move the advised work to a bean it calls); a handler the proxy advises nothing of is called as before. Advice that matches a handler method none of the interfaces declares, which such a proxy has no member for, fails the build, or the start when the build cannot read it. **Breaking** for an application that ran such a handler without its advice.
 - **Fixed:** the log line of a request whose handler failed shows its address without the credentials of its query (`token`, `code`).
 
 ## 0.12.4

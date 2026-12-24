@@ -236,4 +236,69 @@ class Me {
   String me(@AuthenticationPrincipal() Object? principal) => '';
 }
 ''');
+
+  // The proxy of a final class is only its interfaces: it has no member
+  // for a method none of them declares, so the check of that method would
+  // never run.
+  group('a secured method no interface of its final class declares fails '
+      'the build', () {
+    Future<String> errorsOf(String annotations) async {
+      final result = await buildPackage({
+        'lib/src/beans.dart': scanRoot,
+        'lib/src/service.dart':
+            '''
+$starterImports
+abstract interface class Printable {
+  String print();
+}
+
+@Service()
+final class Reports implements Printable {
+  @override
+  String print() => 'printed';
+
+  $annotations
+  void purge() {}
+}
+''',
+      }, proxyMode: ProxyMode.all);
+      expect(result.succeeded, isFalse);
+      return result.errors.join('\n');
+    }
+
+    test('with the interface among the ways out, as nothing but a caller '
+        'by the interface could reach it', () async {
+      final errors = await errorsOf('''@PreAuthorize("hasRole('ADMIN')")''');
+      expect(
+        errors,
+        contains(
+          '@PreAuthorize advises Reports.purge, but the advice would never '
+          'run: the proxy of Reports is only its interfaces, and none of them '
+          'declares purge. Let the proxy be the class (declare Reports '
+          'without final or sealed, and build without aop_proxies: '
+          'interfaces), declare purge in an interface of Reports, or move the '
+          'advised work to a bean this one calls.',
+        ),
+      );
+    });
+
+    test('naming what calls it by its description, whichever annotation '
+        'comes first', () async {
+      final errors = await errorsOf('''
+@PreAuthorize("hasRole('ADMIN')")
+  @Scheduled(fixedDelay: Duration(minutes: 1))''');
+      expect(
+        errors,
+        contains(
+          '@PreAuthorize advises Reports.purge, which is called by its '
+          'description (@Scheduled), but the advice would never run: the '
+          'proxy of Reports is only its interfaces, none of them declares '
+          'purge, and such a call goes to the bean itself. Let the proxy be '
+          'the class (declare Reports without final or sealed, and build '
+          'without aop_proxies: interfaces), or move the advised work to a '
+          'bean this one calls.',
+        ),
+      );
+    });
+  });
 }
