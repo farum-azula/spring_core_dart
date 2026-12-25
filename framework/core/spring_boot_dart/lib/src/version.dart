@@ -7,4 +7,4 @@
 ///
 /// It is kept equal to the version in `pubspec.yaml` by
 /// `tool/version.dart`, and CI checks that they match.
-const springBootVersion = '0.12.5';
+const springBootVersion = '0.12.6';

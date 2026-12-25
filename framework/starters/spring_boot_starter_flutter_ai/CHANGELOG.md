@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.6
 
 - **Fixed:** pub.dev lists the package for every platform (Android, iOS, Linux, macOS, web, Windows) and for WebAssembly, on which it already ran. Its main library no longer imports the two libraries that cost it the tags: A2UI's agent package (`antlr4`) and the `video_player` plugin. They are behind two libraries of their own, `a2ui_agent.dart` and `a2ui_basic_widgets.dart`, and the `a2uiCatalog` bean has both, so an application that uses that bean changes nothing. On Windows and Linux, which `video_player` has no player for, `Video` and `AudioPlayer` draw their fallback.
 - **Breaking:** an `A2uiCatalog` built in code is given the widgets of A2UI's basic catalog and the format the model writes its surfaces in. The old call still compiles: an `A2uiConversation` of that catalog throws a `StateError` when it is made, which names each part missing and its import (`A2uiConversation.remote` and a conversation with its own `format:` need the widgets only, a catalog used for its `document()` neither).

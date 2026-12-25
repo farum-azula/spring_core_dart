@@ -1,3 +1,7 @@
+## 0.12.6
+
+- No changes of its own; released with the family version 0.12.6.
+
 ## 0.12.5
 
 - **Fixed:** `HandlerMethod.resolveBean()` does not go past the advice of a controller's proxy. A controller whose class a proxy cannot implement (`final` or `sealed`, or a build with `aop_proxies: interfaces`) is proxied through its interfaces only, and a handler method an interface declares was called on the controller itself: its `@PreAuthorize`, `@Transactional` or `@Cacheable` was skipped. The controller itself is called only when the proxy advises nothing of the method; when it does, the request fails with an `AopConfigException` that says what to change (`IntrospectedMethod.receiverOf` of `spring_core_dart`). Advice that matches a handler method none of the interfaces declares, which such a proxy has no member for, fails the build, or the start when the build cannot read it. **Breaking** for an application that ran such a handler without its advice.

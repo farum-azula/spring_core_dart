@@ -19,7 +19,7 @@ usually an asset, which the build checks is there and declared:
 
 ```yaml
 dependencies:
-  spring_boot_starter_flutter_scene: ^0.12.5
+  spring_boot_starter_flutter_scene: ^0.12.6
 
 flutter:
   assets:

@@ -1,3 +1,7 @@
+## 0.12.6
+
+- No changes of its own; released with the family version 0.12.6.
+
 ## 0.12.5
 
 - **Added:** the package: compiled modules as Spring beans. `spring.ffi.modules.<name>` configures a WebAssembly module by its `location` (`resources:`, `asset:` and `package:` in the build; `https:` or any `ProtocolResolver` prefix with a `sha256`), its `memory` limit, `lazy` and `allow-unverified`; `spring.ffi.defaults` holds what every module has, `spring.ffi.total-memory` caps them together. `FfiModules` loads them at start, all at once, and names every failure in one `FfiModulesLoadException`; each is an `FfiModule` bean (`@Qualifier('<name>')`). Not on pub.dev: a git dependency.

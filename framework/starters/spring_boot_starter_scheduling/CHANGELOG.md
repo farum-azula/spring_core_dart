@@ -1,3 +1,7 @@
+## 0.12.6
+
+- No changes of its own; released with the family version 0.12.6.
+
 ## 0.12.5
 
 - **Fixed:** a `@Scheduled` method of a bean behind a proxy of its interfaces only (a `final` or `sealed` class, or a build with `aop_proxies: interfaces`) is not run past the advice of that proxy: a `@Transactional` or another advice of a method an interface declares was skipped. The run now fails with an `AopConfigException` that says what to change; a method the proxy advises nothing of runs as before. Advice that matches a `@Scheduled` method none of the interfaces declares, which such a proxy has no member for, fails the build, or the start when the build cannot read it. **Breaking** for an application that ran such a task without its advice.

@@ -1,3 +1,7 @@
+## 0.12.6
+
+- No changes of its own; released with the family version 0.12.6.
+
 ## 0.12.5
 
 - **Breaking:** a model's file is `spring.flutter.scene.models.<name>.location` (was `source`), with an optional `sha256`: a file with another digest fails the model's load, naming the key. `SceneModelProperties` is a `ResourceLocation` (`location`, `sha256`, `preload`), so the build checks the models' locations with the others of the configuration (`spring_metadata.json` lists `spring.flutter.scene.models.*` under `locations`). `preload` is as it was; a material keeps `source`.

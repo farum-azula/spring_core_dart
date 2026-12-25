@@ -32,11 +32,11 @@ cd weather_app
 # pubspec.yaml
 dependencies:
   material_ui: ^1.11.0
-  spring_boot_starter_flutter_ai: ^0.12.5
+  spring_boot_starter_flutter_ai: ^0.12.6
 
 dev_dependencies:
   build_runner: ^2.17.0
-  spring_core_dart_generator: ^0.12.5
+  spring_core_dart_generator: ^0.12.6
 ```
 
 Put the two files below in place, then generate the code and run:

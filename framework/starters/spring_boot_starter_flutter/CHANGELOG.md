@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.6
 
 - **Fixed:** pub.dev lists the package for Android, iOS and the web too, and so the packages over it: the `pubspec.yaml` names every platform, where it only had the desktops of the plugin that draws the window's title bar.
 

@@ -1,3 +1,7 @@
+## 0.12.6
+
+- No changes of its own; released with the family version 0.12.6.
+
 ## 0.12.5
 
 - **Breaking:** `SpringApplication(addressResolvers:)` and `SpringApplication.remoteAddresses` are removed: a prefix of your own is a `ProtocolResolver` bean (or one of `resourceLoader: DefaultResourceLoader(protocolResolvers: [...])` for the configuration imports read before any bean).

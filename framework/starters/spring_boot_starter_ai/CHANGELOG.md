@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.6
 
 - **Breaking:** `A2uiAgent` and the formats a model writes its surfaces in (`InferenceFormatFactory`, `ExpressFormatFactory`, `DirectJsonFormatFactory`, `CatalogConfig`) moved from `package:spring_boot_starter_ai/a2ui.dart` to a library of their own: add `import 'package:spring_boot_starter_ai/a2ui_agent.dart';`. The rest of A2UI (the catalog's schema, the actions, the functions, the messages, the agent's client, the properties) stays in `a2ui.dart`, which has nothing of `a2ui_agent` and `antlr4` behind it any more, so a package over it is one for WebAssembly on pub.dev.
 - **Added:** `A2uiAgent.formatFor(capabilities)`: the format of a model by its window.
