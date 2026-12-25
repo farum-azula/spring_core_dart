@@ -1,3 +1,7 @@
+## 0.12.7
+
+- No changes of its own; released with the family version 0.12.7.
+
 ## 0.12.6
 
 - **Fixed:** the package is one for the web and for WebAssembly on pub.dev, as its code is, and so are the packages over it (`spring_boot_starter_ai`): the worker isolate of a SQLite connection is imported only where there are isolates. On the web, `spring.datasource.sqlite.isolate: true` is ignored.

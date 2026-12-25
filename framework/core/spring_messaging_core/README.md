@@ -26,12 +26,12 @@ Spring (Java): `spring-messaging`.
 
 ```yaml
 dependencies:
-  spring_boot_dart: ^0.12.6
-  spring_messaging_core: ^0.12.6
+  spring_boot_dart: ^0.12.7
+  spring_messaging_core: ^0.12.7
 
 dev_dependencies:
   build_runner: ^2.17.0
-  spring_core_dart_generator: ^0.12.6
+  spring_core_dart_generator: ^0.12.7
 ```
 
 ## Quick start

@@ -31,10 +31,10 @@ nothing else.
 
 ```yaml
 dependencies:
-  spring_boot_dart: ^0.12.6
+  spring_boot_dart: ^0.12.7
 dev_dependencies:
   build_runner: ^2.17.0
-  spring_core_dart_generator: ^0.12.6
+  spring_core_dart_generator: ^0.12.7
 ```
 
 *In the guides:* [server, 1. The application](https://github.com/farum-azula/spring_dart/tree/main/example/server_guide#1-the-application), [2. Configuration](https://github.com/farum-azula/spring_dart/tree/main/example/server_guide#2-configuration).
@@ -837,7 +837,7 @@ Good to know:
 
   ```yaml
   dependencies:
-    spring_boot_starter_ai: ^0.12.6
+    spring_boot_starter_ai: ^0.12.7
 
   spring:
     optional_dependencies:

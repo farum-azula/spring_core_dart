@@ -1,7 +1,7 @@
 name: spring_boot_starter_telegram
 description: >-
   Telegram bots for Spring for Dart: commands, buttons and every update of the Bot API, hosted by Telegram or by yourself.
-version: 0.12.6
+version: 0.12.7
 repository: https://github.com/farum-azula/spring_dart/tree/main/framework/starters/spring_boot_starter_telegram
 documentation: https://farum-azula.org/components/spring-boot-starter-telegram
 issue_tracker: https://github.com/farum-azula/spring_dart/issues
@@ -18,15 +18,15 @@ resolution: workspace
 dependencies:
   # The health indicator (HealthContributor), read by the actuator's
   # endpoint when spring_boot_starter_actuator is there.
-  spring_boot_actuator: ^0.12.6
-  spring_boot_dart: ^0.12.6
-  spring_boot_starter_logging: ^0.12.6
-  spring_boot_starter_restclient: ^0.12.6
+  spring_boot_actuator: ^0.12.7
+  spring_boot_dart: ^0.12.7
+  spring_boot_starter_logging: ^0.12.7
+  spring_boot_starter_restclient: ^0.12.7
   # The messaging base the bot's handlers are built on (@MessageMapping,
   # MethodMessageHandler), re-exported.
-  spring_messaging_core: ^0.12.6
-  spring_security_core: ^0.12.6
-  spring_web_dart: ^0.12.6
+  spring_messaging_core: ^0.12.7
+  spring_security_core: ^0.12.7
+  spring_web_dart: ^0.12.7
 
 dev_dependencies:
   # The tests of the A2UI catalog of a Telegram message: A2UI's reading
@@ -35,9 +35,9 @@ dev_dependencies:
   build_runner: ^2.17.0
   dart_style: ^3.1.0
   html: ^0.15.7
-  spring_boot_starter_test: ^0.12.6
+  spring_boot_starter_test: ^0.12.7
   # The example's server: the Mini App's endpoints and its front, and the
   # webhook's tests.
-  spring_boot_starter_web: ^0.12.6
-  spring_core_dart_generator: ^0.12.6
+  spring_boot_starter_web: ^0.12.7
+  spring_core_dart_generator: ^0.12.7
   test: ^1.33.0

@@ -23,7 +23,7 @@ this package alone is enough.
 
 ```yaml
 dependencies:
-  spring_security_core: ^0.12.6
+  spring_security_core: ^0.12.7
 ```
 
 It brings and re-exports `spring_boot_dart` and the logging starter, so an

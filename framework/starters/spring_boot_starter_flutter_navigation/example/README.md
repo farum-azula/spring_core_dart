@@ -23,8 +23,8 @@ Material starter and on `material_ui`:
 
 ```yaml
 dependencies:
-  spring_boot_starter_flutter_navigation: ^0.12.6
-  spring_boot_starter_flutter_material: ^0.12.6
+  spring_boot_starter_flutter_navigation: ^0.12.7
+  spring_boot_starter_flutter_material: ^0.12.7
   material_ui: ^1.11.0
 ```
 

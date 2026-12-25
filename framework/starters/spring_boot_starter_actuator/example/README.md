@@ -18,12 +18,12 @@ Kubernetes probes on.
 
 ```yaml
 dependencies:
-  spring_boot_starter_actuator: ^0.12.6
-  spring_boot_starter_security: ^0.12.6   # only to secure the endpoints
+  spring_boot_starter_actuator: ^0.12.7
+  spring_boot_starter_security: ^0.12.7   # only to secure the endpoints
 
 dev_dependencies:
   build_runner: ^2.17.0
-  spring_core_dart_generator: ^0.12.6   # required: finds the starters and your beans
+  spring_core_dart_generator: ^0.12.7   # required: finds the starters and your beans
 ```
 
 From the package directory:

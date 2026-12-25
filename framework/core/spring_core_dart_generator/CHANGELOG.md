@@ -1,3 +1,7 @@
+## 0.12.7
+
+- No changes of its own; released with the family version 0.12.7.
+
 ## 0.12.6
 
 - **Added:** the code of the SQLite driver is written into two libraries beside a module that lists `sqlite3`: `<library>.spring.sqlite_native.dart` over `package:sqlite3/sqlite3.dart` and `<library>.spring.sqlite_web.dart` over `package:sqlite3/wasm.dart`. The module imports the one of its platform (`if (dart.library.js_interop)`), so a build has the code of its platform only, and an application with a SQLite database compiles for the web. The bean `sqlite3JdbcDriver` is the same. A module without `sqlite3` has neither file; with a data starter older than the web driver, the code stays in the module. So it does with a `sqlite3` older than 3.8.0, which the web driver does not work with: the build says so in one line, and the application runs on the other platforms as before.

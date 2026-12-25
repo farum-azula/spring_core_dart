@@ -1,7 +1,7 @@
 name: spring_boot_starter_supabase
 description: >-
   Supabase starter for spring_boot_dart: its database through Spring Data, Auth through Spring Security, Realtime as streams, Storage and Edge Functions as declared interfaces.
-version: 0.12.6
+version: 0.12.7
 repository: https://github.com/farum-azula/spring_dart/tree/main/framework/starters/spring_boot_starter_supabase
 documentation: https://farum-azula.org/components/spring-boot-starter-supabase
 issue_tracker: https://github.com/farum-azula/spring_dart/issues
@@ -17,26 +17,26 @@ environment:
 resolution: workspace
 
 dependencies:
-  spring_boot_dart: ^0.12.6
+  spring_boot_dart: ^0.12.7
   # The sessions (SupabaseSessionRepository) and the vector store
   # (SupabaseVectorStore) of Spring AI on the project's database. Optional
   # (see `spring:` below): an application has them, and the AI starter's
   # own modules, only when it depends on spring_boot_starter_ai itself;
   # their modules are in the build only when switched on.
-  spring_boot_starter_ai: ^0.12.6
-  spring_boot_starter_cache: ^0.12.6
-  spring_boot_starter_data: ^0.12.6
+  spring_boot_starter_ai: ^0.12.7
+  spring_boot_starter_cache: ^0.12.7
+  spring_boot_starter_data: ^0.12.7
   # Like every starter: logging comes with it.
-  spring_boot_starter_logging: ^0.12.6
+  spring_boot_starter_logging: ^0.12.7
   # The HTTP calls (RestClient, the transport and its allowed addresses)
   # and Edge Functions as HTTP service interfaces.
-  spring_boot_starter_restclient: ^0.12.6
+  spring_boot_starter_restclient: ^0.12.7
   # @Scheduled: on timers, or on the calls of pg_cron
   # (spring.supabase.scheduling.mode: pg-cron).
-  spring_boot_starter_scheduling: ^0.12.6
-  spring_boot_starter_websocket: ^0.12.6
-  spring_security_core: ^0.12.6
-  spring_web_dart: ^0.12.6
+  spring_boot_starter_scheduling: ^0.12.7
+  spring_boot_starter_websocket: ^0.12.7
+  spring_security_core: ^0.12.7
+  spring_web_dart: ^0.12.7
 
 dev_dependencies:
   build_runner: ^2.17.0
@@ -47,9 +47,9 @@ dev_dependencies:
   # A server that checks the project's tokens (test/server_*_test.dart):
   # the filter chain and the web starter it runs on. Tests only: the
   # starter itself sets properties and depends on neither.
-  spring_boot_starter_security: ^0.12.6
-  spring_boot_starter_test: ^0.12.6
-  spring_core_dart_generator: ^0.12.6
+  spring_boot_starter_security: ^0.12.7
+  spring_boot_starter_test: ^0.12.7
+  spring_core_dart_generator: ^0.12.7
   test: ^1.33.0
 
 # What the generator reads of this package. An optional dependency is not

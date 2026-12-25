@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.7
 
 - **Added:** the look of a Markdown table: `styles.table` takes `rule`, `border` and `border-width` (the frame), `padding`, `header`, `header-text` and `header-overhang` (a header wider than the table). A bean `MarkdownTableHeaderShape` gives the header a shape. Without them tables look as before.
 - **Added:** a bean `MarkdownHeadingBuilder` shows the headings of a `MarkdownView` its own way: it gets the heading, the ones before it, and its text, in upper case too.

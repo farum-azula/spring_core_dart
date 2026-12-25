@@ -51,11 +51,11 @@ page.
 ```yaml
 # pubspec.yaml
 dependencies:
-  spring_boot_starter_ai: ^0.12.6
+  spring_boot_starter_ai: ^0.12.7
 
 dev_dependencies:
   build_runner: ^2.17.0
-  spring_core_dart_generator: ^0.12.6
+  spring_core_dart_generator: ^0.12.7
 ```
 
 `package:spring_boot_starter_ai/spring_boot_starter_ai.dart` exports the

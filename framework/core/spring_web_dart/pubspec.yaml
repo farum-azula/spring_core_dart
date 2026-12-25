@@ -1,7 +1,7 @@
 name: spring_web_dart
 description: >-
   Spring Web for Dart: @GetMapping, @PathVariable, @RequestBody, ResponseEntity, server-sent events and HTTP/WebSocket client transports for the VM, Flutter and the web.
-version: 0.12.6
+version: 0.12.7
 repository: https://github.com/farum-azula/spring_dart/tree/main/framework/core/spring_web_dart
 documentation: https://farum-azula.org/components/spring-web-dart
 issue_tracker: https://github.com/farum-azula/spring_dart/issues
@@ -17,7 +17,7 @@ environment:
 resolution: workspace
 
 dependencies:
-  spring_core_dart: ^0.12.6
+  spring_core_dart: ^0.12.7
 
 dev_dependencies:
   # Fake timers and a fake clock, as in a Flutter widget test (the Dart
