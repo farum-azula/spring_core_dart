@@ -10,8 +10,10 @@ import 'package:spring_boot_starter_flutter/src/theme/spring_type_scale.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:spring_boot_dart/spring_boot_dart.dart' show BracePlaceholders;
 import 'package:spring_boot_starter_flutter/src/theme/content_change.dart';
+import 'package:spring_boot_starter_flutter/src/markdown/markdown_headings.dart';
 import 'package:spring_boot_starter_flutter/src/markdown/markdown_outline.dart';
 import 'package:spring_boot_starter_flutter/src/markdown/code_tokens.dart';
+import 'package:spring_boot_starter_flutter/src/markdown/markdown_table.dart';
 import 'package:spring_boot_starter_flutter/src/theme/theme_values.dart';
 import 'package:spring_boot_starter_flutter/src/spring_scope.dart';
 import 'package:spring_boot_starter_flutter/src/text/text_morph.dart';
@@ -705,17 +707,48 @@ class _MarkdownViewState extends State<MarkdownView>
           text: text,
           id: MarkdownHeading.idOf(text, _ids),
         );
+        final before = List.of(_headings);
         _headings.add(heading);
+        final key = _outline.keyOf(heading.id, page: _builtFor);
+        final line = _morph == null ? null : _line++;
+        Widget show(
+          TextStyle style, {
+          Key? key,
+          TextStyle? codeStyle,
+          bool upperCase = false,
+        }) => _text(
+          key: key,
+          TextSpan(
+            children: [
+              for (final span in _inline(
+                upperCase ? _upperCase(children) : children,
+                look,
+                code: _codeIn(style).merge(codeStyle),
+              ))
+                _breakAfterUnderscores(span),
+            ],
+          ),
+          style: style,
+          line: line,
+        );
+        final builder = SpringScope.maybeOf(
+          context,
+        )?.getBeanProvider<MarkdownHeadingBuilder>().getIfAvailable();
+        if (builder == null) {
+          return [show(look.heading(level), key: key)];
+        }
         return [
-          _text(
-            key: _outline.keyOf(heading.id, page: _builtFor),
-            TextSpan(
-              children: [
-                for (final span in _inline(children, look))
-                  _breakAfterUnderscores(span),
-              ],
+          KeyedSubtree(
+            key: key,
+            child: builder.build(
+              context,
+              MarkdownHeadingContent(
+                show,
+                heading: heading,
+                before: before,
+                style: look.heading(level),
+              ),
             ),
-            style: look.heading(level),
           ),
         ];
       case 'p':
@@ -1016,6 +1049,11 @@ class _MarkdownViewState extends State<MarkdownView>
       (max, row) =>
           (row.children?.length ?? 0) > max ? row.children!.length : max,
     );
+    final style = look.table;
+    final shape = SpringScope.maybeOf(
+      context,
+    )?.getBeanProvider<MarkdownTableHeaderShape>().getIfAvailable();
+    final header = style.headerDecoration(shape?.shapeOf(context));
     // A long table: its columns measured from their longest cells, its
     // rows coming in over a few frames.
     if (rows.length > _LongTable.from) {
@@ -1030,33 +1068,29 @@ class _MarkdownViewState extends State<MarkdownView>
                 },
             ],
         ],
-        rule: look.rule,
-        cellWidth: look.cellWidth,
-        fill: look.tableFill,
+        style: style,
+        header: header,
+        shaped: shape != null,
       );
     }
-    // Each column as wide as its text up to `cellWidth`, the text wrapping
+    // Each column as wide as its text up to `cell-width`, the text wrapping
     // beyond; a table wider than the view scrolls sideways instead of
-    // squeezing its columns. With `tableFill`, a narrower table widens its
+    // squeezing its columns. With `fill`, a narrower table widens its
     // columns to the view's width, so it lines up with the text.
     final grid = Table(
-      border: TableBorder.all(color: look.rule),
-      defaultColumnWidth: IntrinsicColumnWidth(flex: look.tableFill ? 1 : null),
+      border: style.lines(shaped: shape != null),
+      defaultColumnWidth: IntrinsicColumnWidth(flex: style.fill ? 1 : null),
       children: [
-        for (final row in rows)
+        for (final (index, row) in rows.indexed)
           TableRow(
+            decoration: index == 0 ? header : null,
             children: [
               for (var i = 0; i < width; i++)
                 Container(
-                  constraints: BoxConstraints(maxWidth: look.cellWidth),
-                  padding: const EdgeInsets.all(6),
+                  constraints: BoxConstraints(maxWidth: style.cellWidth),
+                  padding: style.padding,
                   child: switch (row.children?.elementAtOrNull(i)) {
-                    final md.Element cell => _text(
-                      TextSpan(children: _inline(cell.children ?? [], look)),
-                      style: cell.tag == 'th'
-                          ? const TextStyle(fontWeight: FontWeight.w600)
-                          : null,
-                    ),
+                    final md.Element cell => _cell(cell, look).child,
                     _ => const SizedBox.shrink(),
                   },
                 ),
@@ -1065,12 +1099,12 @@ class _MarkdownViewState extends State<MarkdownView>
       ],
     );
     return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
+      builder: (context, constraints) => _TableScroll(
+        style: style,
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            minWidth: look.tableFill && constraints.hasBoundedWidth
-                ? constraints.maxWidth
+            minWidth: style.fill && constraints.hasBoundedWidth
+                ? math.max(0, constraints.maxWidth - style.margin.horizontal)
                 : 0,
           ),
           child: grid,
@@ -1081,14 +1115,39 @@ class _MarkdownViewState extends State<MarkdownView>
 
   _Cell _cell(md.Element cell, _Look look) {
     final span = TextSpan(children: _inline(cell.children ?? [], look));
-    final style = cell.tag == 'th'
-        ? const TextStyle(fontWeight: FontWeight.w600)
-        : null;
+    final style = cell.tag == 'th' ? look.table.headerStyle : null;
     return _Cell(span, style, _text(span, style: style));
   }
 
-  List<InlineSpan> _inline(List<md.Node> nodes, _Look look) => [
-    for (final node in nodes) _span(node, look),
+  // [nodes] in upper case, except the code in them.
+  static List<md.Node> _upperCase(List<md.Node> nodes) => [
+    for (final node in nodes)
+      switch (node) {
+        md.Text() => md.Text(_unescape(node.text).toUpperCase()),
+        md.Element(:final children?) when node.tag != 'code' => md.Element(
+          node.tag,
+          _upperCase(children),
+        )..attributes.addAll(node.attributes),
+        _ => node,
+      },
+  ];
+
+  // Code in a heading grows with it, a little smaller, as on GitHub.
+  static TextStyle _codeIn(TextStyle heading) => TextStyle(
+    fontSize: switch (heading.fontSize) {
+      final size? => size * 0.85,
+      null => null,
+    },
+    fontWeight: heading.fontWeight,
+  );
+
+  // [code] is over the theme's style of inline code.
+  List<InlineSpan> _inline(
+    List<md.Node> nodes,
+    _Look look, {
+    TextStyle? code,
+  }) => [
+    for (final node in nodes) _span(node, look, code),
   ];
 
   // A heading's long identifier (`spring_boot_starter_flutter`) may break
@@ -1104,7 +1163,7 @@ class _MarkdownViewState extends State<MarkdownView>
     _ => span,
   };
 
-  InlineSpan _span(md.Node node, _Look look) {
+  InlineSpan _span(md.Node node, _Look look, TextStyle? code) {
     if (node is md.Text) {
       // A line break inside a paragraph is a space (a hard break is `br`).
       return TextSpan(text: _unescape(node.text).replaceAll('\n', ' '));
@@ -1112,7 +1171,7 @@ class _MarkdownViewState extends State<MarkdownView>
     if (node is! md.Element) {
       return const TextSpan();
     }
-    final children = _inline(node.children ?? const [], look);
+    final children = _inline(node.children ?? const [], look, code: code);
     switch (node.tag) {
       case 'strong':
         return TextSpan(
@@ -1132,10 +1191,12 @@ class _MarkdownViewState extends State<MarkdownView>
       case 'code':
         return TextSpan(
           text: _unescape(node.textContent).replaceAll('\n', ' '),
-          style: look.code.copyWith(
-            color: look.inlineText,
-            backgroundColor: look.inlineBackground ?? look.codeBackground,
-          ),
+          style: look.code
+              .copyWith(
+                color: look.inlineText,
+                backgroundColor: look.inlineBackground ?? look.codeBackground,
+              )
+              .merge(code),
         );
       case 'br':
         return const TextSpan(text: '\n');
@@ -1312,8 +1373,7 @@ final class _Look {
     this.codeHeader,
     this.codeTitle,
     this.callouts = const {},
-    this.cellWidth = 280,
-    this.tableFill = true,
+    required this.table,
     this.codeCopy = true,
     this.codeStyle = _noStyle,
   });
@@ -1364,8 +1424,7 @@ final class _Look {
         codeHeader: color('header') ?? background,
         codeTitle: color('title') ?? codeTitle,
         callouts: callouts,
-        cellWidth: cellWidth,
-        tableFill: tableFill,
+        table: table,
         codeCopy: codeCopy,
         codeStyle: codeStyle,
       ),
@@ -1398,6 +1457,7 @@ final class _Look {
         codeBackground: const Color(0x14000000),
         link: const Color(0xFF1A73E8),
         rule: const Color(0x33000000),
+        table: const MarkdownTableStyle.plain(Color(0x33000000)),
         headings: {
           for (var level = 1; level <= 6; level++)
             'h$level': base.copyWith(
@@ -1438,20 +1498,6 @@ final class _Look {
     }
 
     final link = colorOf('link', 'color');
-    final table = theme.styles['table']?.resolve(const {});
-    T? tableValue<T>(T Function(StyleValues values) read) {
-      if (table == null) {
-        return null;
-      }
-      try {
-        return read(table);
-      } on StateError {
-        return null; // not set, or not of its kind
-      }
-    }
-
-    final cellWidth = tableValue((values) => values.number('cell-width'));
-    final tableFill = tableValue((values) => values.flag('fill'));
     bool? codeCopy;
     try {
       codeCopy = theme.styles['code']?.resolve(const {}).flag('copy');
@@ -1506,8 +1552,10 @@ final class _Look {
         CodeTokenKind.type: color('type') ?? scheme.onSecondaryContainer,
       },
       syntax: theme.syntaxOf,
-      cellWidth: cellWidth ?? 280,
-      tableFill: tableFill ?? true,
+      table: MarkdownTableStyle.of(
+        theme.styles['table']?.resolve(const {}),
+        rule: scheme.outlineVariant,
+      ),
       codeCopy: codeCopy ?? true,
       codeStyle: (name) {
         try {
@@ -1564,14 +1612,8 @@ final class _Look {
   /// The colors of the callouts by kind (`styles.callout.<kind>`).
   final Map<String, Color> callouts;
 
-  /// The widest a table's column grows before its text wraps
-  /// (`styles.table.cell-width`); a table wider than the view scrolls
-  /// sideways.
-  final double cellWidth;
-
-  /// Whether a table narrower than the view widens its columns to the
-  /// view's width (`styles.table.fill`, `true` by default).
-  final bool tableFill;
+  /// The look of the tables (`styles.table`).
+  final MarkdownTableStyle table;
 
   /// Whether every code block has a button that copies its text
   /// (`styles.code.copy`, `true` by default).
@@ -1607,6 +1649,26 @@ final class _Cell {
   int get length => span?.toPlainText().length ?? 0;
 }
 
+// The scroll view of a table wider than the page. Its scrollbar stays
+// inside the frame: a scrollbar keeps to the padding of the MediaQuery,
+// and the view is wider than the frame where the header is.
+class _TableScroll extends StatelessWidget {
+  const _TableScroll({required this.style, required this.child});
+
+  final MarkdownTableStyle style;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(padding: style.scrollbarInsets),
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: style.margin,
+      child: child,
+    ),
+  );
+}
+
 // A table of many rows: each column as wide as its longest cells (up to
 // `cellWidth`), measured once, and the rows coming in a few at a frame (up
 // to [budget] characters), so no frame lays out the whole table and
@@ -1614,9 +1676,9 @@ final class _Cell {
 class _LongTable extends StatefulWidget {
   const _LongTable(
     this.rows, {
-    required this.rule,
-    required this.cellWidth,
-    required this.fill,
+    required this.style,
+    required this.header,
+    required this.shaped,
   });
 
   // A table of more rows than this is a long one.
@@ -1625,12 +1687,12 @@ class _LongTable extends StatefulWidget {
   static const budget = 1500;
   // The cells of a column measured: its longest ones by their text.
   static const measured = 4;
-  static const padding = 6.0;
 
   final List<List<_Cell>> rows;
-  final Color rule;
-  final double cellWidth;
-  final bool fill;
+  final MarkdownTableStyle style;
+  // What is behind the header.
+  final Decoration? header;
+  final bool shaped;
 
   @override
   State<_LongTable> createState() => _LongTableState();
@@ -1699,8 +1761,8 @@ class _LongTableState extends State<_LongTable> {
             painter.dispose();
           }
           return math.min(
-            (text + _LongTable.padding * 2 + 1).ceilToDouble(),
-            widget.cellWidth,
+            (text + widget.style.padding.horizontal + 1).ceilToDouble(),
+            widget.style.cellWidth,
           );
         }(),
     ];
@@ -1717,22 +1779,23 @@ class _LongTableState extends State<_LongTable> {
         }
       });
     }
-    final side = BorderSide(color: widget.rule);
+    final style = widget.style;
     return LayoutBuilder(
       builder: (context, constraints) {
         var widths = measured;
         final total = widths.fold(0.0, (sum, w) => sum + w);
         // Like the flex of a short table: what the view has left is shared
         // out evenly.
-        if (widget.fill &&
+        final room = constraints.maxWidth - style.margin.horizontal;
+        if (style.fill &&
             constraints.hasBoundedWidth &&
-            total < constraints.maxWidth &&
+            total < room &&
             widths.isNotEmpty) {
-          final extra = (constraints.maxWidth - total) / widths.length;
+          final extra = (room - total) / widths.length;
           widths = [for (final w in widths) w + extra];
         }
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
+        return _TableScroll(
+          style: style,
           child: SizedBox(
             width: widths.fold<double>(0, (sum, w) => sum + w),
             child: Column(
@@ -1741,30 +1804,28 @@ class _LongTableState extends State<_LongTable> {
                 for (final (piece, end) in _ends.indexed)
                   Table(
                     // One line between two pieces: the upper one's bottom.
-                    border: TableBorder(
-                      top: piece == 0 ? side : BorderSide.none,
-                      bottom: side,
-                      left: side,
-                      right: side,
-                      horizontalInside: side,
-                      verticalInside: side,
+                    border: style.lines(
+                      header: piece == 0,
+                      last: end == rows.length,
+                      shaped: widget.shaped,
                     ),
                     columnWidths: {
                       for (final (i, w) in widths.indexed)
                         i: FixedColumnWidth(w),
                     },
                     children: [
-                      for (final row in rows.sublist(
-                        piece == 0 ? 0 : _ends[piece - 1],
-                        end,
-                      ))
+                      for (final (index, row)
+                          in rows
+                              .sublist(piece == 0 ? 0 : _ends[piece - 1], end)
+                              .indexed)
                         TableRow(
+                          decoration: piece == 0 && index == 0
+                              ? widget.header
+                              : null,
                           children: [
                             for (var i = 0; i < widths.length; i++)
                               Padding(
-                                padding: const EdgeInsets.all(
-                                  _LongTable.padding,
-                                ),
+                                padding: style.padding,
                                 child: i < row.length
                                     ? row[i].child
                                     : const SizedBox(),

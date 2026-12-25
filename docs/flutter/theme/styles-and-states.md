@@ -420,6 +420,33 @@ styles:
     h1: $colors.on-surface     # but # in the text's color
 ```
 
+A bean, `MarkdownHeadingBuilder`, shows the headings its own way. It gets
+the heading (`heading`: its level, text and anchor), the headings above it
+(`before`) and the theme's style of its level (`style`). `content.text()`
+is the heading's text with its links and code; it takes another `style`, a
+`codeStyle` over the theme's inline code, and `upperCase: true` leaves the
+code as it is:
+
+```dart
+@Component()
+class BarHeadings() implements MarkdownHeadingBuilder {
+  @override
+  Widget build(BuildContext context, MarkdownHeadingContent content) =>
+      switch (content.heading.level) {
+        2 => DecoratedBox(
+          decoration: const BoxDecoration(
+            border: Border(left: BorderSide(width: 4)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.only(left: 12),
+            child: content.text(upperCase: true),
+          ),
+        ),
+        _ => content.text(),
+      };
+}
+```
+
 A table's column is as wide as its text, up to `styles.table.cell-width`
 (280 by default), where the text wraps. A table wider than the view
 scrolls sideways instead of squeezing its columns, so it reads on a phone.
@@ -432,6 +459,26 @@ styles:
   table:
     cell-width: 240
     fill: true        # the default
+    padding: [12, 9]
+    rule: { color: $colors.secondary, alpha: 22% }
+    border: $colors.secondary
+    border-width: 1
+    header: { color: $colors.secondary, alpha: 14% }
+    header-text: $colors.secondary
+    header-overhang: 8
+```
+
+The frame, the lines, the room in the cells and the header have keys of
+their own; `header-overhang` makes the header wider than the table. The shape of the header is a
+bean, `MarkdownTableHeaderShape`; with one, the frame goes around the rows
+under the header:
+
+```dart
+@Component()
+class RoundHeader() implements MarkdownTableHeaderShape {
+  @override
+  ShapeBorder shapeOf(BuildContext context) => const StadiumBorder();
+}
 ```
 
 ### Callouts

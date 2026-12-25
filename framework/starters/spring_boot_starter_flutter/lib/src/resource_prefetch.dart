@@ -67,7 +67,7 @@ final class ResourcePrefetch extends SplashTask
   static const file = 'lib/resources/spring_gen/prefetch/resources.json';
 
   static const _owner = 'spring.resources.prefetch';
-  static const _slice = Duration(milliseconds: 8);
+  static const _slice = Duration(milliseconds: 4);
   static const _log = SpringLog('spring_boot_starter_flutter.ResourcePrefetch');
 
   /// The globs of the files in the file (`spring.resources.prefetch
@@ -137,14 +137,14 @@ final class ResourcePrefetch extends SplashTask
       return;
     }
     final watch = Stopwatch()..start();
-    final String text;
+    final ByteData data;
     try {
-      text = await bundle.loadString(file, cache: false);
+      data = await bundle.load(file);
     } on Object catch (error) {
       _log.warning('$file is not read: $error');
       return;
     }
-    final lines = const LineSplitter().convert(text);
+    final lines = utf8Lines(Uint8List.sublistView(data));
     var count = 0;
     final slice = Stopwatch()..start();
     for (final (i, line) in lines.indexed.skip(1)) {

@@ -67,7 +67,9 @@ export 'src/magnifier/page_changes.dart';
 export 'src/magnifier/page_magnifier.dart';
 export 'src/magnifier/page_magnifier_customizer.dart';
 export 'src/markdown/code_tokens.dart';
+export 'src/markdown/markdown_headings.dart';
 export 'src/markdown/markdown_outline.dart';
+export 'src/markdown/markdown_table.dart' show MarkdownTableHeaderShape;
 export 'src/markdown/markdown_view.dart';
 export 'src/properties/flutter_properties.dart';
 export 'src/resources/resource_cache.dart'

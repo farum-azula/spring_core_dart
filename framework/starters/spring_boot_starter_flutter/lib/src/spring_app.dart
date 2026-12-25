@@ -113,6 +113,14 @@ final class WidgetsAppFactory implements SpringAppFactory {
 
   @override
   Widget build(BuildContext context, SpringAppRequest app) {
+    final widget = _app(app);
+    return switch (app.settings.scrollBehavior) {
+      final behavior? => ScrollConfiguration(behavior: behavior, child: widget),
+      null => widget,
+    };
+  }
+
+  Widget _app(SpringAppRequest app) {
     final settings = app.settings;
     final shown = app.shown;
     if (app.router case final router?) {
@@ -304,8 +312,8 @@ final class FlutterAppSettings {
   /// `MaterialApp.builder`; `null` by default.
   TransitionBuilder? builder;
 
-  /// The app's scroll behavior; `null` for the app widget's default. Not
-  /// used by a `WidgetsApp`.
+  /// The app's scroll behavior: its scrollbars, drag devices and physics;
+  /// `null` for the app widget's default.
   ScrollBehavior? scrollBehavior;
 
   /// The app's keyboard shortcuts; `null` for Flutter's defaults.

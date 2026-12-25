@@ -1,3 +1,7 @@
+## Unreleased
+
+- **Added:** `utf8Lines(bytes)`, the lines of a UTF-8 file decoded as they are asked for: a file of megabytes is read with pauses, not in one stall.
+
 ## 0.12.6
 
 - No changes of its own; released with the family version 0.12.6.

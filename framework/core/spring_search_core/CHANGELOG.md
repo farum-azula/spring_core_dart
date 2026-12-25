@@ -1,3 +1,7 @@
+## Unreleased
+
+- **Fixed:** reading a prebuilt index on the web no longer stops the page: a file of 14 MB held its thread for about 140 ms, several lost frames; it is now read in pieces of 4 ms.
+
 ## 0.12.6
 
 - No changes of its own; released with the family version 0.12.6.

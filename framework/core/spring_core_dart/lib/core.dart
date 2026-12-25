@@ -101,6 +101,7 @@ export 'package:spring_core_dart/src/core/io/resource_property_source.dart';
 export 'package:spring_core_dart/src/core/io/resources.dart';
 export 'package:spring_core_dart/src/core/io/url_fetcher.dart';
 export 'package:spring_core_dart/src/core/io/url_resource.dart';
+export 'package:spring_core_dart/src/core/io/utf8_lines.dart';
 export 'package:spring_core_dart/src/core/io/versioned_resource.dart';
 export 'package:spring_core_dart/src/core/isolate/isolate_handoff.dart';
 export 'package:spring_core_dart/src/core/isolate/isolate_info.dart';

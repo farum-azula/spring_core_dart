@@ -2,6 +2,7 @@
 // colored by the theme's languages (syntax.<name>, CodeSyntax), links
 // handed to onLink, HTML in the Markdown shown as text, a front matter
 // left out.
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -937,4 +938,244 @@ void main() {
       );
     },
   );
+
+  testWidgets('code in a heading is sized to the heading', (tester) async {
+    await tester.pumpWidget(
+      _app(const MarkdownView('# A `b`\n\n`c`', selectable: false)),
+    );
+    final sizes = <String, double>{};
+    for (final text in tester.widgetList<RichText>(find.byType(RichText))) {
+      void visit(InlineSpan span, TextStyle parent) {
+        if (span is! TextSpan) {
+          return;
+        }
+        final style = parent.merge(span.style);
+        if (span.text case final text?) {
+          sizes[text.trim()] = style.fontSize!;
+        }
+        for (final child in span.children ?? const <InlineSpan>[]) {
+          visit(child, style);
+        }
+      }
+
+      visit(text.text, const TextStyle(fontSize: 14));
+    }
+    expect(sizes['b'], closeTo(sizes['A']! * 0.85, 0.01));
+    expect(sizes['b'], greaterThan(sizes['c']!));
+  });
+
+  group('a MarkdownHeadingBuilder', () {
+    late _NotedHeadings headings;
+
+    Future<void> show(WidgetTester tester, String markdown) async {
+      headings = _NotedHeadings();
+      final context = SpringApplication([
+        BeanModule('test', [
+          BeanDefinition<MarkdownHeadingBuilder>(
+            name: 'headings',
+            types: const [MarkdownHeadingBuilder],
+            create: (_) => headings,
+          ),
+        ]),
+      ], bannerMode: BannerMode.off).run(const []);
+      addTearDown(context.close);
+      await tester.pumpWidget(
+        SpringScope(
+          applicationContext: context,
+          child: _app(MarkdownView(markdown, selectable: false)),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('gets each heading and the ones before it', (tester) async {
+      await show(tester, '# One\n\ntext\n\n## Two\n\n### Three');
+      expect(headings.seen, [
+        ('One', 1, 0),
+        ('Two', 2, 1),
+        ('Three', 3, 2),
+      ]);
+    });
+
+    testWidgets('shows the text in upper case, the code as it is', (
+      tester,
+    ) async {
+      await show(tester, '## Why `@Bean` & [links](https://a.dev/b)');
+      expect(
+        tester.widget<RichText>(find.byType(RichText).first).text.toPlainText(),
+        'WHY @Bean & LINKS',
+      );
+    });
+  });
+
+  group('styles.table', () {
+    Future<void> show(
+      WidgetTester tester,
+      Map<String, String> properties, {
+      int rows = 2,
+    }) => tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        builder: (context, _) => Center(
+          child: SizedBox(
+            width: 600,
+            child: SingleChildScrollView(
+              child: SpringTheme(
+                data: SpringThemes(properties).data('light'),
+                child: MarkdownView(
+                  '| A | B |\n|---|---|\n${'| one | two |\n' * rows}',
+                  selectable: false,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('without them a table is plain lines', (tester) async {
+      await show(tester, {});
+      expect(tester.getSize(find.byType(Table)).width, 600);
+      expect(find.byType(DecoratedBox), findsNothing);
+    });
+
+    testWidgets('the frame has a color and a width of its own', (tester) async {
+      await show(tester, {
+        'styles.table.border': '#00FFFF',
+        'styles.table.border-width': '2',
+      });
+      expect(tester.getSize(find.byType(Table)).width, 598);
+      expect(
+        tester.renderObject(find.byType(Table)),
+        paints..something(
+          (method, arguments) =>
+              method == #drawPath &&
+              (arguments[1] as Paint).strokeWidth == 2 &&
+              (arguments[1] as Paint).color == const Color(0xFF00FFFF),
+        ),
+      );
+    });
+
+    testWidgets('padding is the room around the text of a cell', (
+      tester,
+    ) async {
+      await show(tester, {});
+      final height = tester.getSize(find.byType(Table)).height;
+      await show(tester, {'styles.table.padding': '16'});
+      expect(tester.getSize(find.byType(Table)).height, height + 3 * 20);
+    });
+
+    for (final rows in [2, 40]) {
+      testWidgets('the header is one strip wider than the table, $rows rows', (
+        tester,
+      ) async {
+        await show(tester, {
+          'styles.table.header': '#112233',
+          'styles.table.header-text': '#445566',
+          'styles.table.header-overhang': '8',
+        }, rows: rows);
+        await tester.pumpAndSettle();
+        expect(tester.getSize(find.byType(Table).first).width, 584);
+        final table = find.byType(Table).first;
+        final height = tester
+            .renderObject<RenderTable>(table)
+            .getRowBox(0)
+            .height;
+        expect(
+          tester.renderObject(table),
+          paints..rect(
+            rect: Rect.fromLTWH(-8, 0, 600, height),
+            color: const Color(0xFF112233),
+          ),
+        );
+        final text = tester.widget<RichText>(
+          find.descendant(of: table, matching: find.byType(RichText)).first,
+        );
+        expect(text.text.style!.color, const Color(0xFF445566));
+      });
+    }
+
+    for (final rows in [2, 40]) {
+      testWidgets('a scrollbar stays inside the frame, $rows rows', (
+        tester,
+      ) async {
+        await show(tester, {
+          'styles.table.border': '#00FFFF',
+          'styles.table.border-width': '2',
+          'styles.table.header-overhang': '8',
+        }, rows: rows);
+        expect(
+          MediaQuery.paddingOf(tester.element(find.byType(Table).first)),
+          const EdgeInsets.fromLTRB(9, 2, 9, 2),
+        );
+      });
+    }
+
+    testWidgets('a bean shapes the header, outside the frame', (
+      tester,
+    ) async {
+      final shapes = _NotedShapes();
+      final context = SpringApplication([
+        BeanModule('test', [
+          BeanDefinition<MarkdownTableHeaderShape>(
+            name: 'shapes',
+            types: const [MarkdownTableHeaderShape],
+            create: (_) => shapes,
+          ),
+        ]),
+      ], bannerMode: BannerMode.off).run(const []);
+      addTearDown(context.close);
+      await tester.pumpWidget(
+        SpringScope(
+          applicationContext: context,
+          child: _app(
+            SpringTheme(
+              data: SpringThemes({
+                'styles.table.border': '#00FFFF',
+              }).data('light'),
+              child: const MarkdownView(
+                '| A | B | C |\n|---|---|---|\n| 1 | 2 | 3 |',
+                selectable: false,
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(shapes.asked, 1);
+      final header = tester
+          .renderObject<RenderTable>(find.byType(Table))
+          .getRowBox(0)
+          .height;
+      expect(
+        tester.renderObject(find.byType(Table)),
+        paints..something(
+          (method, arguments) =>
+              method == #drawPath &&
+              (arguments[1] as Paint).color == const Color(0xFF00FFFF) &&
+              (arguments[0] as Path).getBounds().top == header,
+        ),
+      );
+    });
+  });
+}
+
+class _NotedShapes() implements MarkdownTableHeaderShape {
+  var asked = 0;
+
+  @override
+  ShapeBorder shapeOf(BuildContext context) {
+    asked++;
+    return const StadiumBorder();
+  }
+}
+
+class _NotedHeadings() implements MarkdownHeadingBuilder {
+  final seen = <(String, int, int)>[];
+
+  @override
+  Widget build(BuildContext context, MarkdownHeadingContent content) {
+    final MarkdownHeading(:text, :level) = content.heading;
+    seen.add((text, level, content.before.length));
+    return content.text(upperCase: true);
+  }
 }

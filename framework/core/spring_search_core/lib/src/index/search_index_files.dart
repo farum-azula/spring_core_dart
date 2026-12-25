@@ -90,6 +90,9 @@ final class SearchIndexFiles {
   static const _documents = 100;
   static const _terms = 1000;
 
+  // Read at once: a part of a frame, the rest of it draws.
+  static const _slice = Duration(milliseconds: 4);
+
   /// The index of [language] from its file, when there is one built with
   /// [analyzer] from [sources]; `null` otherwise.
   Future<SearchIndex?> read(
@@ -102,11 +105,11 @@ final class SearchIndexFiles {
     if (!resource.exists()) {
       return null;
     }
-    final List<String> lines;
+    final Iterator<String> lines;
     final Map<String, Object?> json;
     try {
-      lines = const LineSplitter().convert(await resource.readAsString());
-      json = jsonDecode(lines.first) as Map<String, Object?>;
+      lines = utf8Lines(await resource.readAsBytes()).iterator..moveNext();
+      json = jsonDecode(lines.current) as Map<String, Object?>;
     } on Object catch (error) {
       _log.warning('$location is not read: $error');
       return null;
@@ -120,10 +123,20 @@ final class SearchIndexFiles {
       return null;
     }
     try {
-      return await SearchIndex.fromJsonParts(lines.skip(1), analyzer);
+      return await SearchIndex.fromJsonParts(
+        _rest(lines),
+        analyzer,
+        budget: _slice,
+      );
     } on Object catch (error) {
       _log.warning('$location is not read: $error');
       return null;
+    }
+  }
+
+  static Iterable<String> _rest(Iterator<String> lines) sync* {
+    while (lines.moveNext()) {
+      yield lines.current;
     }
   }
 

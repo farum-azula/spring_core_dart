@@ -25,6 +25,21 @@ class AddDelegate implements FlutterAppCustomizer {
   }
 }
 
+class PlainScroll() implements FlutterAppCustomizer {
+  @override
+  void customize(FlutterAppSettings app) =>
+      app.scrollBehavior = const PlainScrollBehavior();
+}
+
+class const PlainScrollBehavior() extends ScrollBehavior {
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => KeyedSubtree(key: const ValueKey('plain scrollbar'), child: child);
+}
+
 SpringApplication application({
   List<BeanDefinition<Object>> beans = const [],
   Map<String, String> properties = const {},
@@ -186,6 +201,32 @@ void main() {
     expect(app.navigatorObservers, [observer]);
     expect(app.title, 'customized');
   });
+
+  for (final overscroll in ['platform', 'none']) {
+    testWidgets('a widgets app scrolls as a customizer says, overscroll '
+        '$overscroll', (tester) async {
+      await tester.pumpWidget(
+        SpringApplicationWidget(
+          application: () => application(
+            properties: {
+              'spring.flutter.app.type': 'widgets',
+              'spring.flutter.theme.motion.overscroll': overscroll,
+            },
+            beans: [
+              BeanDefinition<PlainScroll>(
+                name: 'plainScroll',
+                types: const [PlainScroll, FlutterAppCustomizer],
+                create: (_) => PlainScroll(),
+              ),
+            ],
+          ),
+          home: const SingleChildScrollView(child: SizedBox(height: 2000)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('plain scrollbar')), findsOneWidget);
+    });
+  }
 
   testWidgets('locales: script tags, messages in a directory', (tester) async {
     await pump(

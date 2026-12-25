@@ -153,7 +153,9 @@ void main() {
     expect(warmUp.laidOut, isEmpty);
   });
 
-  test('the warm-up waits until no font comes in for a while', () async {
+  testWidgets('the warm-up waits until no font comes in for a while', (
+    tester,
+  ) async {
     final fonts = _Fonts();
     final warmUp = _WarmUp(const [
       _Texts(['日本語', '本の語 and text']),
@@ -163,15 +165,16 @@ void main() {
     final run = warmUp
         .run(SplashTaskContext(_NoContext(), progress.add))
         .then((_) => ended = true);
-    await pumpEventQueue();
+    await tester.pump();
     expect(warmUp.laidOut.single.runes.toSet(), '日本語の'.runes.toSet());
     expect(warmUp.laidOut.single.length, 4);
-    await Future<void>.delayed(const Duration(milliseconds: 60));
+    await tester.pump(const Duration(milliseconds: 60));
     fonts.fontIn();
-    await Future<void>.delayed(const Duration(milliseconds: 30));
+    await tester.pump(const Duration(milliseconds: 30));
     fonts.fontIn();
-    await Future<void>.delayed(const Duration(milliseconds: 30));
+    await tester.pump(const Duration(milliseconds: 30));
     expect(ended, isFalse, reason: 'a font came in 30 ms ago');
+    await tester.pump(const Duration(milliseconds: 20));
     await run;
     expect(warmUp.laidOut, hasLength(1), reason: 'laid out once');
     expect(progress, [0.5, closeTo(2 / 3, 1e-9)]);

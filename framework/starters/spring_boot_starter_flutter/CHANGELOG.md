@@ -1,3 +1,12 @@
+## Unreleased
+
+- **Added:** the look of a Markdown table: `styles.table` takes `rule`, `border` and `border-width` (the frame), `padding`, `header`, `header-text` and `header-overhang` (a header wider than the table). A bean `MarkdownTableHeaderShape` gives the header a shape. Without them tables look as before.
+- **Added:** a bean `MarkdownHeadingBuilder` shows the headings of a `MarkdownView` its own way: it gets the heading, the ones before it, and its text, in upper case too.
+- **Fixed:** `spring.resources.prefetch` no longer stops the page while it takes its file apart: 17 MB of pages held the thread for about 220 ms, a dozen lost frames in the middle of a scroll; the work is now done in pieces of 4 ms.
+- **Fixed:** code in a Markdown heading is sized to the heading; it had the size of code in the text.
+- **Fixed:** the scrollbar of a wide Markdown table stays inside the table's frame, and no longer keeps to the insets of the device.
+- **Fixed:** the `scrollBehavior` a `FlutterAppCustomizer` sets reaches a `WidgetsApp` (`spring.flutter.app.type: widgets`) too; only the Material and Cupertino apps used it.
+
 ## 0.12.6
 
 - **Fixed:** pub.dev lists the package for Android, iOS and the web too, and so the packages over it: the `pubspec.yaml` names every platform, where it only had the desktops of the plugin that draws the window's title bar.

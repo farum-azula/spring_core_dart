@@ -29,9 +29,9 @@ final class _File extends ByteArrayResource implements ContextResource {
   final List<String> reads;
 
   @override
-  Future<String> readAsString({Encoding encoding = utf8}) {
+  Future<Uint8List> readAsBytes() {
     reads.add(pathWithinContext);
-    return super.readAsString(encoding: encoding);
+    return super.readAsBytes();
   }
 }
 
