@@ -12,6 +12,7 @@ import '../publish.dart'
         acceptedDryRun,
         invalidTopics,
         markdownBudget,
+        notPublished,
         oversizedMarkdown,
         unrepeatedFormatterOptions;
 import '../version.dart' as family;
@@ -33,6 +34,27 @@ void main() {
 
   void changelog(String text) =>
       File(p.join(package.path, 'CHANGELOG.md')).writeAsStringSync(text);
+
+  // publish.yml names its packages by hand, a job or a matrix entry each, so a
+  // package without one stays at its old version and no job fails.
+  test('publish.yml publishes every package of the family once, but those '
+      'kept off pub.dev', () {
+    final workflow = File(
+      p.join(_repository, '.github', 'workflows', 'publish.yml'),
+    ).readAsStringSync();
+    final named = [
+      for (final line in workflow.split('\n'))
+        if (RegExp(
+          r'^\s+- spring_|^\s+package: \[|--package spring_',
+        ).hasMatch(line))
+          for (final name in RegExp(r'\bspring_\w+').allMatches(line)) name[0]!,
+    ];
+
+    expect(
+      named,
+      unorderedEquals(family.family.where((it) => !notPublished.contains(it))),
+    );
+  });
 
   group('the topics pub.dev refuses at the upload, not in a dry run', () {
     test('a topic must start with a letter', () {

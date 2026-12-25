@@ -6,7 +6,8 @@ name: 'Release: publish to pub.dev'
 #
 #   tests → spring_core_dart → spring_core_dart_generator, spring_boot_dart,
 #           spring_web_dart
-#         → spring_boot_starter_logging, spring_boot_starter_scheduling,
+#         → spring_messaging_core,
+#           spring_boot_starter_logging, spring_boot_starter_scheduling,
 #           spring_boot_starter_cache, spring_boot_starter_restclient,
 #           spring_boot_starter_websocket, spring_boot_actuator,
 #           spring_boot_starter_web, spring_boot_starter_test
@@ -172,6 +173,7 @@ jobs:
       fail-fast: false
       matrix:
         package:
+          - spring_messaging_core
           - spring_boot_starter_logging
           - spring_boot_starter_scheduling
           - spring_boot_starter_cache
