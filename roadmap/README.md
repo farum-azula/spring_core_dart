@@ -34,6 +34,17 @@ Rules every plan follows:
 
 ## Priorities
 
+**First (the owner, 25 December 2026): the generator, built as Spring AOT
+is** ([generator_rewrite.md](generator_rewrite.md)): the stages apart, a
+processor per concern and a contribution per bean in place of the large
+scanner and emitter, in the style of `spring_messaging_core`; no change of
+the generated code. It starts when the FFI rewrite in progress is finished.
+
+**With it: the framework made faster** ([blazing/](blazing/README.md)): the
+in-memory data store on typed columns and indexes, an index by type in the
+bean container, routes, JSON and AOP written directly by the generator; and
+why the cache's layout stays as it is.
+
 **Release 0.10.1 (the owner, 27 November 2026):**
 [release_0_10_1.md](release_0_10_1.md) — `RestClient` and the
 `@HttpExchange` service clients (`spring_boot_starter_restclient`, no
@@ -362,6 +373,8 @@ What comes next, in order:
 | File | Package | Status |
 |---|---|---|
 | [toml_config.md](toml_config.md) | `spring_core_dart`, `spring_boot_dart`, generator | planned: `application.toml` beside `.properties` and YAML, a parser of our own, read at start and at build time |
+| [generator_rewrite.md](generator_rewrite.md) | generator | planned, first priority: the structure of Spring AOT (stages, processors, contributions per bean), the style of `spring_messaging_core`, the generated code unchanged |
+| [blazing/](blazing/README.md) | `spring_core_dart`, `spring_web_dart`, `spring_boot_starter_data`, `spring_boot_starter_web`, generator | planned, with the numbers measured: what is made faster, and what is left alone |
 | [generator_by_starter.md](generator_by_starter.md) | generator | planned, as soon as possible: a module per starter (folder, one interface to the core, runs only with its starter), tests per part, the generated code unchanged |
 | [generated_code_performance.md](generated_code_performance.md) | generator, all packages | planned, a release of its own: faster and smaller generated code, incremental output per library (with the editor metadata per starter and properties typed in code instead of the hand file), per-platform branches, `docs/codegen.md` |
 | [spring_core_dart.md](spring_core_dart.md) | `spring_core_dart`, generator | JSON next steps, Jakarta annotations under question (incremental generation moved to [generated_code_performance.md](generated_code_performance.md)) |
